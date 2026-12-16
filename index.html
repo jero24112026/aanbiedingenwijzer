@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aanbiedingenwijzer</title>
+<meta name="claude:search" content="Een app die actuele folderaanbiedingen van Nederlandse supermarkten en andere winkels bundelt per categorie: boodschappen, dranken, drogist, baby, dierenverzorging en huishouden. Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkel, en de app rekent uit bij welke winkels in de buurt je je acties haalt, met per winkel een afvinklijst en verwachte parkeerkosten. Hij laat ook zien welke acties binnenkort starten, zodat je slim kunt wachten. Lijkt op een folder-app of prijsvergelijker met rode banden en gele actiestickers.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151110);--ink:light-dark(#1b1410,#f6efea);--mute:light-dark(#6b5f58,#b3a69e);--red:light-dark(#cf2e1c,#b8271a);--sun:#ffd23f;--card:light-dark(#f5f2f0,#221b18);--line:light-dark(#e4ddd8,#3a302b);--ok:light-dark(#0f7a43,#5fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.price{font-variant-numeric:tabular-nums;white-space:nowrap}
+.stk{display:inline-block;background:var(--sun);color:#1b1410;font-weight:800;font-size:13px;padding:2px 8px;border-radius:4px;transform:rotate(-2deg);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:22px 0 20px}
+header h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:6px 0 16px;max-width:62ch;opacity:.92}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.ctl input,.ctl select{background:#fff;color:#1b1410;border:0;border-radius:8px;min-height:44px;padding:0 12px}
+.ctl input[type=range]{background:transparent;padding:0;accent-color:var(--sun)}
+.ctl .err{color:var(--sun);font-weight:600}
+.demo{font-size:13px;opacity:.88;margin-top:12px}
+</style>
+<header>
+ <div class="wrap">
+  <h1>Aanbiedingenwijzer</h1>
+  <p>Zet je boodschappen op een lijstje. Je ziet per winkel wat je daar in de aanbieding haalt, met reistijd en verwachte parkeerkosten, en welke acties binnenkort beginnen.</p>
+  <div class="ctl">
+   <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
+   <label>Max. reisafstand: <span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
+   <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
+   <label>Vaste winkel<select id="vast"></select></label>
+   <label>Extra winkels<select id="max"><option value="0">Alleen vaste winkel</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
+   <label>Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
+  </div>
+  <div class="demo" id="src">Aanbiedingen laden…</div>
+  <datalist id="towns"></datalist>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px}
+nav button{background:none;border:0;border-bottom:4px solid transparent;padding:12px 14px;min-height:48px;font-weight:600;color:var(--mute)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+nav .n{background:var(--red);color:#fff;border-radius:99px;font-size:13px;padding:0 7px;margin-left:4px}
+</style>
+<nav><div class="wrap" role="tablist">
+ <button role="tab" id="tabLijst" data-t="lijst">Mijn lijstje <span class="n" id="cnt"></span></button>
+ <button role="tab" id="tabAanb" data-t="aanb">Aanbiedingen</button>
+</div></nav>
+
+<style>
+#lijst{padding:20px 0 40px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+h2{font-size:clamp(24px,3.5vw,32px);margin-bottom:12px}
+.add{position:relative}
+.add input{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:10px;padding:0 14px;background:var(--bg)}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;z-index:4;overflow:hidden}
+.sug button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:44px}
+.sug button:hover,.sug button.on{background:var(--card)}
+.sug small{color:var(--mute);white-space:nowrap}
+.items{list-style:none;margin:14px 0 0;padding:0}
+.items li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.items .nm{font-weight:600}
+.items small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px}
+.qty button,.x{background:none;border:0;width:40px;height:44px;font-size:20px}
+.qty span{min-width:22px;text-align:center;font-weight:600}
+.x{color:var(--mute)}
+.wt{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:2px;cursor:pointer}
+.wt input{width:18px;height:18px;accent-color:var(--red)}
+.empty{color:var(--mute);padding:16px 0}
+.lbtn{background:none;border:0;color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+#bulk{margin-top:10px}#bulk summary,.alt summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+#bulk textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font:inherit;font-size:16px;margin:6px 0}
+.sug em,.alt em{font-style:normal;background:var(--sun);color:#1b1410;border-radius:4px;padding:0 5px;font-size:12px;font-weight:700}
+</style>
+<main>
+<section id="lijst" class="wrap">
+ <div class="cols">
+  <div>
+   <h2>Mijn lijstje</h2>
+   <div class="add">
+    <input id="addIn" placeholder="Typ wat je nodig hebt, bijv. koffie, wasmiddel" autocomplete="off" aria-label="Product toevoegen">
+    <div class="sug" id="sug" hidden></div>
+   </div>
+   <details id="bulk"><summary>Plak een heel lijstje</summary><textarea id="bulkIn" rows="6" placeholder="Eén product per regel, bijv.&#10;2 melk&#10;koffiebonen&#10;wasmiddel x2&#10;kattenbrokken"></textarea><button class="cp" data-bulk="1">Alles toevoegen</button></details>
+   <p class="hint">Een algemeen woord zoals ‘kaas’ vindt alle kaasacties. Kies je een product uit de suggesties, dan vergelijk je precies dat product.</p>
+   <ul class="items" id="items"></ul>
+   <button class="lbtn" id="clear">Lijst leegmaken</button>
+  </div>
+  <div id="plan"></div>
+ </div>
+</section>
+
+<style>
+.best{background:var(--red);color:#fff;border-radius:16px;padding:20px}
+.best .big{font-size:clamp(40px,8vw,56px);font-weight:800;line-height:1}
+.best p{margin:6px 0 0}
+.best .w{margin-top:14px;background:#0003;border-radius:10px;padding:10px 12px}
+.store{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.store h3{font-size:20px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;padding:12px 14px;background:var(--card)}
+.store h3 small{font-size:13px;font-weight:500;color:var(--mute)}
+.pk{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 14px;font-size:14px;border-top:1px solid var(--line)}
+.pk.off2{color:var(--mute)}
+.cp{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:40px;padding:0 12px;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--red);flex:none;margin-top:1px}
+.ck small{display:block;color:var(--mute);font-size:13px}
+.row.dn .ck b{text-decoration:line-through;color:var(--mute)}
+.alt{grid-column:1/-1;font-size:14px;margin-top:4px}.alt summary{color:var(--red);min-height:36px}.alt>div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.row s{color:var(--mute);font-size:13px;margin-right:6px}
+.sec{margin-top:26px}
+.sec h3{font-size:22px;margin-bottom:8px}
+.sec>p{color:var(--mute);margin:0 0 8px}
+.wait{border-left:6px solid var(--sun);background:var(--card);border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.wait .s{color:var(--ok);font-weight:800}
+.wait small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.bars div{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:15px}
+.bars i{display:block;height:22px;background:var(--red);border-radius:4px}
+.bars small{color:var(--mute)}
+</style>
+
+<style>
+#aanb{padding:20px 0 40px}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:0 14px;min-height:44px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fl input[type=search],.fl select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);flex:1 1 200px}
+.fl label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.fl label input{width:20px;height:20px;accent-color:var(--red)}
+.meta{color:var(--mute);font-size:15px;margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.off{background:var(--card);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.off .ch{font-size:13px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.off h4{margin:0;font-size:17px;line-height:1.2}
+.off .sz{font-size:13px;color:var(--mute)}
+.off .pr{font-size:26px;font-weight:800;line-height:1}
+.off s{color:var(--mute);font-size:13px}
+.off .vd{font-size:13px;color:var(--mute)}
+.off button{margin-top:auto;border:2px solid var(--ink);background:none;border-radius:10px;min-height:44px;font-weight:600}
+.off button:hover{background:var(--ink);color:var(--bg)}
+.more{display:block;margin:18px auto 0;border:2px solid var(--ink);background:none;border-radius:10px;min-height:44px;padding:0 20px;font-weight:600}
+</style>
+<section id="aanb" class="wrap" hidden>
+ <h2>Aanbiedingen</h2>
+ <div class="fl" id="weeks"></div>
+ <div class="fl" id="cats"></div>
+ <div class="fl">
+  <input type="search" id="q" placeholder="Zoek product of merk" aria-label="Zoek in aanbiedingen">
+  <select id="chainSel" aria-label="Winkel"></select>
+  <label><input type="checkbox" id="reach"> Alleen binnen mijn reisafstand</label>
+ </div>
+ <div class="meta" id="meta"></div>
+ <div class="grid" id="grid"></div>
+ <button class="more" id="more" hidden>Toon meer</button>
+</section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;display:flex;gap:14px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
+#toast button{background:none;border:0;color:var(--sun);font-weight:800;min-height:36px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--mute);font-size:14px}
+footer p{margin:0 0 6px;max-width:80ch}
+</style>
+<div id="toast" hidden></div>
+<footer><div class="wrap">
+ <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
+ <p>Filiaallocaties, afstanden en parkeertarieven zijn schattingen per woonplaats. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v.toLocaleString('nl-NL',{style:'currency',currency:'EUR'});
+const km1=v=>v.toLocaleString('nl-NL',{maximumFractionDigits:1,minimumFractionDigits:1})+' km';
+const r2=v=>Math.round(v*100)/100;
+function rnd(k){let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}let t=(h>>>0)+0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9+&]+/g,' ').trim();
+const d0=new Date(),TODAY=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}`;
+const fdate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})};
+
+const CAT=[['boodschappen','Boodschappen'],['dranken','Dranken'],['drogist','Drogist & verzorging'],['baby','Baby'],['dier','Dierenverzorging'],['huishouden','Huishouden']];
+const CATN=Object.fromEntries(CAT);
+const KW=[['baby',/luier|pampers|\bbaby|billendoek|waterwipes|huggies|difrax|\bkids\b/],
+ ['dier',/\bkat|katten|\bhond|honden|catisfaction|whiskas|felix|sheba|pedigree|brokken|vogelzaad|konijn|dierenvoer/],
+ ['drogist',/deo|shampoo|conditioner|douchegel|showergel|tandpasta|tandenborstel|scheer|verband|inlegkruis|tampon|vitamine|lucovitaal|melatonine|omega 3|dagcreme|bodylotion|handzeep|make up|haarkleur|tissues|zakdoek|andrelon|head&shoulders|odorex|rexona|\bdove\b|\baxe\b|nivea|sensodyne|oral b|always|paracetamol/],
+ ['huishouden',/wasmiddel|wasverzachter|wasparfum|wascapsule|vaatwas|afwas|toiletblok|\bwc\b|luchtverfris|ambi pur|febreze|swiffer|glorix|bleek|reinig|keukenpapier|keukenrol|toiletpapier|vuilniszak|biotex|glansspoel|handwas|vloerdoek/],
+ ['dranken',/cola|fanta|sprite|\bbier\b|pils|wijn|cava|prosecco|\bsap\b|juice|ice tea|oasis|schweppes|tonic|\bwater\b|\bspa\b|frisdrank|taksi|fristi|punchy|soda|bubbly|electrolyte|heineken|grolsch|amstel/]];
+const cls=n=>{const k=norm(n);for(const[c,re]of KW)if(re.test(k))return c;return'boodschappen'};
+
+const KNOWN=[['Albert Heijn','super',.9],['Jumbo','super',.8],['Lidl','super',.5],['Aldi','super',.45],['Plus','super',.45],['Dirk','super',.5,t=>t.la>51.7&&t.la<52.75&&t.lo<5.5],['Vomar','super',.5,t=>t.la>52.2&&t.la<52.95&&t.lo<5.3],['Hoogvliet','super',.5,t=>t.la>51.75&&t.la<52.35&&t.lo<5.4],['Dekamarkt','super',.45,t=>t.la>52.25&&t.lo<5.2],['Poiesz','super',.6,t=>t.la>52.7&&t.lo>5.4],['Kruidvat','drogist',.7],['Etos','drogist',.45],['DA','drogist',.25],['Trekpleister','drogist',.25],['Action','nonfood',.5],['Pets Place','dier',.3],['Welkoop','dier',.3]];
+let CH=[],CHM={},BR=[],OFF=[],META={};
+const TW=`Amsterdam,52.374,4.890,4;Rotterdam,51.922,4.479,4;Den Haag,52.077,4.299,4;Utrecht,52.091,5.122,3;Eindhoven,51.441,5.478,3;Tilburg,51.556,5.091,3;Groningen,53.219,6.567,3;Almere Stad,52.370,5.214,3;Breda,51.587,4.776,3;Nijmegen,51.843,5.853,3;Enschede,52.218,6.896,3;Haarlem,52.381,4.637,3;Arnhem,51.980,5.911,3;Zaanstad,52.453,4.814,3;Amersfoort,52.155,5.388,3;Apeldoorn,52.210,5.969,3;'s-Hertogenbosch,51.699,5.304,3;Hoofddorp,52.303,4.689,3;Maastricht,50.848,5.689,3;Leiden,52.158,4.493,3;Dordrecht,51.810,4.674,3;Zoetermeer,52.057,4.493,3;Zwolle,52.513,6.094,3;Deventer,52.255,6.164,2;Delft,52.007,4.356,2;Alkmaar,52.632,4.749,2;Heerlen,50.884,5.982,2;Venlo,51.370,6.168,2;Leeuwarden,53.201,5.809,2;Amsterdam-Zuidoost,52.307,4.972,2;Hilversum,52.223,5.176,2;Hengelo (Overijssel),52.266,6.793,2;Amstelveen,52.301,4.864,2;Roosendaal,51.531,4.465,2;Purmerend,52.505,4.960,2;Oss,51.765,5.518,2;Schiedam,51.919,4.389,2;Spijkenisse,51.845,4.329,2;Helmond,51.482,5.661,2;Vlaardingen,51.913,4.342,2;Almelo,52.357,6.662,2;Gouda,52.017,4.708,2;Zaandam,52.439,4.826,2;Lelystad,52.508,5.475,2;Alphen aan den Rijn,52.129,4.655,2;Hoorn,52.642,5.060,2;Velsen-Zuid,52.460,4.650,2;Ede,52.033,5.658,2;Bergen op Zoom,51.495,4.292,2;Capelle aan den IJssel,51.929,4.578,2;Assen,52.997,6.563,2;Nieuwegein,52.029,5.081,2;Veenendaal,52.029,5.559,2;Zeist,52.090,5.233,2;Den Helder,52.960,4.759,2;Hardenberg,52.576,6.619,2;Emmen,52.779,6.907,2;Oosterhout (Noord-Brabant),51.645,4.860,2;Doetinchem,51.965,6.289,2;Kerkrade,50.866,6.063,2;Kampen,52.555,5.911,2;Weert,51.252,5.707,2;Woerden,52.085,4.883,2;Sittard,50.998,5.869,2;Heerhugowaard,52.671,4.849,2;Rijswijk (Zuid-Holland),52.036,4.325,2;Middelburg,51.500,3.614,2;Emmeloord,52.711,5.749,2;Zwijndrecht,51.818,4.633,2;Waalwijk,51.682,5.071,2;Huizen,52.299,5.242,2;Vlissingen,51.443,3.574,2;Ridderkerk,51.873,4.603,2;Soest,52.173,5.292,2;Roermond,51.194,5.987,2;Drachten,53.113,6.099,2;Heerenveen,52.959,5.919,2;Medemblik,52.772,5.106,2;Tiel,51.887,5.429,2;Harderwijk,52.342,5.621,2;Maarssen,52.139,5.042,1;Venray,51.525,5.975,1;Hoogeveen,52.722,6.476,1;Barendrecht,51.857,4.535,1;Nijkerk,52.220,5.486,1;Voorburg,52.074,4.360,1;Beverwijk,52.483,4.657,1;Goes,51.504,3.889,1;Zutphen,52.138,6.201,1;Heemskerk,52.511,4.672,1;Wageningen,51.970,5.667,1;Castricum,52.548,4.669,1;Hoogvliet,51.863,4.362,1;Gorinchem,51.837,4.972,1;Uden,51.661,5.619,1;IJsselstein,52.020,5.043,1;Epe,52.347,5.983,1;Sneek,53.033,5.659,1;Geleen,50.974,5.829,1;Maassluis,51.923,4.250,1;Wijchen,51.809,5.725,1;IJmuiden,52.460,4.610,1;Papendrecht,51.832,4.688,1;Oldenzaal,52.313,6.929,1;Bussum,52.273,5.161,1;Valkenswaard,51.351,5.460,1;Meppel,52.696,6.194,1;Ypenburg,52.041,4.370,1;Winterswijk,51.972,6.719,1;Boxtel,51.591,5.329,1;Brunssum,50.947,5.971,1;Leusden,52.133,5.432,1;Best,51.508,5.390,1;Krimpen aan den IJssel,51.917,4.603,1;Delfzijl,53.330,6.918,1;Barneveld,52.140,5.585,1;Veendam,53.107,6.879,1;Groot IJsselmonde,51.883,4.549,1;Dronten,52.525,5.718,1;Terneuzen,51.336,3.828,1;Geldrop,51.422,5.560,1;Uithoorn,52.237,4.826,1;Culemborg,51.955,5.228,1;Dalfsen,52.512,6.257,1;Zaltbommel,51.810,5.244,1;Werkendam,51.810,4.894,1;Zevenaar,51.930,6.071,1;Oisterwijk,51.579,5.189,1;Leiderdorp,52.158,4.529,1;Geldermalsen,51.881,5.289,1;Heemstede,52.350,4.623,1;Beuningen,51.861,5.767,1;Duiven,51.947,6.014,1;Dongen,51.627,4.939,1;Wassenaar,52.146,4.403,1;Veghel,51.617,5.549,1;Waddinxveen,52.045,4.651,1;Ommoord,51.960,4.545,1;Vught,51.653,5.287,1;Hoensbroek,50.924,5.925,1;Baarn,52.212,5.287,1;Noordwijk-Binnen,52.234,4.445,1;Diemen,52.340,4.963,1;Haaksbergen,52.157,6.739,1;Sliedrecht,51.821,4.776,1;Steenbergen,51.584,4.319,1;Oud-Beijerland,51.824,4.412,1;Wierden,52.359,6.593,1;Schijndel,51.623,5.432,1;Nuenen,51.470,5.553,1;Putten,52.259,5.607,1;Scheveningen,52.105,4.276,1;Loon op Zand,51.627,5.075,1;Aalsmeer,52.259,4.760,1;Goirle,51.521,5.067,1;Voorschoten,52.127,4.449,1;Losser,52.261,7.004,1;Lisse,52.260,4.557,1;Borssele,51.423,3.735,1;Volendam,52.495,5.071,1;Hellevoetsluis,51.833,4.133,1;Elburg,52.447,5.843,1;Hoogezand,53.162,6.761,1;Brummen,52.090,6.156,1;Oegstgeest,52.180,4.469,1;Hendrik-Ido-Ambacht,51.844,4.639,1;Geertruidenberg,51.702,4.857,1;Leerdam,51.893,5.092,1;Borne,52.301,6.748,1;Heiloo,52.603,4.688,1;Elst,51.919,5.842,1;Tubbergen,52.407,6.785,1;Tegelen,51.344,6.136,1;Berkel en Rodenrijs,51.993,4.479,1;Raalte,52.386,6.275,1;Katwijk aan Zee,52.203,4.399,1;Stadskanaal,52.989,6.950,1;Cranendonck,51.304,5.589,1;Vianen,51.992,5.092,1;Tongelre,51.449,5.520,1;Leek,53.163,6.376,1;Lichtenvoorde,51.987,6.567,1;Wisch,51.926,6.417,1;Nunspeet,52.379,5.786,1;Bodegraven,52.083,4.750,1;'s-Gravenzande,52.002,4.165,1;Aalten,51.925,6.581,1;Zeewolde,52.330,5.542,1;Benthuizen,52.078,4.544,1;Groesbeek,51.777,5.936,1;Pijnacker,52.020,4.429,1;Driebergen-Rijsenburg,52.053,5.281,1;Winschoten,53.144,7.035,1;Hillegom,52.291,4.583,1;Alblasserdam,51.866,4.661,1;Rhoon,51.858,4.422,1;Eersel,51.358,5.318,1;Bergeijk,51.319,5.358,1;Rhenen,51.959,5.568,1;Weesp,52.307,5.042,1;Naaldwijk,51.994,4.210,1;Velp,51.995,5.974,1;Middelharnis,51.758,4.165,1;Wijk bij Duurstede,51.974,5.342,1;Enkhuizen,52.703,5.292,1;Urk,52.663,5.601,1;Steenwijk,52.788,6.121,1;Naarden,52.296,5.162,1;Sint-Oedenrode,51.568,5.460,1;Zandvoort,52.371,4.533,1;Korrewegwijk,53.232,6.568,1;Gennep,51.698,5.974,1;Bergschenhoek,51.990,4.499,1;Merenwijk,52.177,4.509,1;Eibergen,52.100,6.649,1;Schiebroek,51.958,4.471,1;Rijen,51.591,4.919,1;Lindenholt,51.833,5.793,1;Harlingen,53.175,5.422,1;Hoge Vucht,51.608,4.792,1;Gemert,51.556,5.690,1;Harenkarspel,52.734,4.777,1;Staphorst,52.645,6.211,1;Sassenheim,52.225,4.522,1;Mijdrecht,52.207,4.862,1;Boskoop,52.075,4.656,1;Dieren,52.053,6.100,0.6;Bennekom,51.998,5.676,0.6;Coevorden,52.661,6.740,0.6;Breukelen,52.174,5.001,0.6;Woudrichem,51.815,5.001,0.6;Lopik,51.972,4.949,0.6;Lombardijen,51.874,4.522,0.6;Vreewijk,51.884,4.520,0.6;Bloemhof,51.897,4.499,0.6;Twello,52.237,6.103,0.6;Dokkum,53.322,5.997,0.6;Grave,51.759,5.739,0.6;Franeker,53.185,5.541,0.6;Joure,52.966,5.803,0.6;Reeuwijk,52.047,4.725,0.6;Heesch,51.734,5.527,0.6;Wolvega,52.875,5.997,0.6;Vaassen,52.286,5.967,0.6;Korvel,51.550,5.071,0.6;Lunteren,52.085,5.622,0.6;Zuidwijk,51.875,4.485,0.6;Rozenburg,51.904,4.249,0.6;Boxmeer,51.647,5.947,0.6;Appingedam,53.322,6.858,0.6;Lochem,52.159,6.411,0.6;Schoonhoven,51.947,4.849,0.6;Vriezenveen,52.408,6.622,0.6;Marsdijk,53.018,6.585,0.6;Bemmel,51.892,5.899,0.6;Klazienaveen,52.724,6.990,0.6;Pendrecht,51.872,4.469,0.6;Hattem,52.475,6.064,0.6;Noordwijkerhout,52.262,4.493,0.6;De Lier,51.975,4.249,0.6;Ommen,52.521,6.421,0.6;Made,51.677,4.793,0.6;Eijsden,50.780,5.718,0.6;Uitgeest,52.529,4.710,0.6;Lunetten,52.062,5.135,0.6;Goedereede,51.818,3.981,0.6;Monster,52.026,4.175,0.6;Laren (Noord-Holland),52.257,5.228,0.6;Camminghaburen,53.210,5.843,0.6;Doesburg (Gelderland),52.013,6.139,0.6;Goor,52.233,6.586,0.6;Woudenberg,52.081,5.417,0.6;Stein (Limburg),50.969,5.767,0.6;Carnisse,51.889,4.478,0.6;Opmeer,52.707,4.944,0.6;Oosterbeek,51.986,5.846,0.6;Prinsenbeek,51.598,4.713,0.6;Someren,51.385,5.711,0.6;Hoogland,52.182,5.374,0.6;Oosterpark,53.224,6.585,0.6;Bleiswijk,52.011,4.532,0.6;Zierikzee,51.650,3.919,0.6;Oirschot,51.505,5.314,0.6;Borculo,52.116,6.522,0.6;Doorn,52.033,5.346,0.6;Spangen,51.917,4.435,0.6;Ermelo,52.298,5.622,0.6;Hatert,51.806,5.831,0.6;Eerbeek,52.105,6.058,0.6;Lemmer,52.846,5.709,0.6;Leesten,52.128,6.232,0.6;'s-Gravenland,51.923,4.553,0.6;Haelen,51.236,5.957,0.6;Bloemendaal (Zuid-Holland),52.029,4.694,0.6;Halsteren,51.528,4.268,0.6;Oudewater,52.025,4.868,0.6;Bladel,51.368,5.221,0.6;Liesveld,51.932,4.832,0.6;Burgum,53.192,5.990,0.6;Voorthuizen,52.187,5.606,0.6;Nieuw-Lekkerland,51.889,4.687,0.6;Asten,51.404,5.749,0.6;Beilen,52.863,6.514,0.6;Veldhuizen,52.075,5.012,0.6;Renkum,51.977,5.733,0.6;Mierlo,51.440,5.619,0.6;Hoek van Holland,51.977,4.133,0.6;Haren,53.172,6.609,0.6;Strijen,51.745,4.551,0.6;Statenkwartier,52.093,4.276,0.6;Kudelstaart,52.234,4.751,0.6;Oosterwolde,52.992,6.291,0.6;Warnsveld,52.138,6.231,0.6;Lent,51.862,5.867,0.6;Bolsward,53.066,5.532,0.6;Heeze,51.383,5.571,0.6;Bargeres,52.762,6.881,0.6;Zaandijk,52.475,4.807,0.6;Huizum,53.192,5.811,0.6;De Bilt,52.110,5.181,0.6;Heerde,52.387,6.040,0.6;Scherpenzeel,52.080,5.489,0.6;Arcen,51.477,6.181,0.6;Slikkerveer,51.885,4.605,0.6;Kapelle,51.486,3.958,0.6;Sint Willebrord,51.548,4.589,0.6;Princenhage,51.576,4.739,0.6;Vroomshoop,52.461,6.565,0.6;Beek (Limburg),50.941,5.797,0.6;Sappemeer,53.164,6.790,0.6;Axel,51.267,3.908,0.6;Emmer-Compascuum,52.812,7.047,0.6;Lindenheuvel,50.985,5.817,0.6;De Kruiskamp,51.700,5.260,0.6;Rijnsburg,52.190,4.442,0.6;Heeswijk-Dinther,51.651,5.475,0.6;Ouderkerk aan de Amstel,52.295,4.907,0.6;Budel,51.272,5.575,0.6;Hilvarenbeek,51.486,5.138,0.6;Angelslo,52.781,6.926,0.6;Oosteinde,52.279,4.796,0.6;Bedum,53.301,6.603,0.6;Neede,52.134,6.614,0.6;Groenewoud,51.539,5.090,0.6;Udenhout,51.609,5.143,0.6;Bolnes,51.895,4.579,0.6;Heer,50.838,5.730,0.6;Oude Pekela,53.104,7.010,0.6;Tholen,51.532,4.221,0.6;De Greiden,52.950,5.914,0.6;Broekhoven,51.548,5.092,0.6;Rheden,52.005,6.029,0.6;Edam,52.512,5.048,0.6;Emmerhout,52.788,6.939,0.6;Honselersdijk,52.007,4.224,0.6;Stiens,53.262,5.758,0.6;Limmen,52.569,4.694,0.6;Feijenoord,51.912,4.506,0.6;Teteringen,51.609,4.821,0.6;Elsloo,50.949,5.771,0.6;Nederweert,51.286,5.749,0.6;Meerhoven,51.443,5.411,0.6;Randenbroek,52.149,5.401,0.6;Zuidhorn,53.247,6.403,0.6;Reusel,51.362,5.165,0.6;Gorredijk,53.007,6.064,0.6;Roden,53.138,6.421,0.6;Hengstdal,51.833,5.883,0.6;Vaals,50.771,6.018,0.6;Hasselt,52.593,6.095,0.6;Vleuten,52.106,5.015,0.6;Delden,52.260,6.711,0.6;Abcoude,52.273,4.969,0.6;Zundert,51.472,4.656,0.6;Delfshaven,51.905,4.453,0.6;Panningen,51.327,5.979,0.6;Overschie,51.939,4.428,0.6;Peelo,53.017,6.562,0.6;Raamsdonksveer,51.697,4.874,0.6;Kerkdriel,51.772,5.335,0.6;Yerseke,51.492,4.050,0.6;Scharn,50.850,5.733,0.6;Amby,50.862,5.732,0.6;Selwerd,53.235,6.554,0.6;Berghem,51.770,5.568,0.6;Den Burg,53.054,4.797,0.6;Heino,52.437,6.233,0.6;Eelde,53.136,6.563,0.6;Waalre,51.387,5.444,0.6;Heythuysen,51.250,5.899,0.6;Orden,52.201,5.934,0.6;Leersum,52.012,5.428,0.6;Woudhuis,52.213,6.011,0.6;De Doornakkers,51.438,5.509,0.6;Bunnik,52.067,5.199,0.6;De Drait,53.097,6.068,0.6;Gilze,51.544,4.940,0.6;Druten,51.888,5.606,0.6;De Heeg,50.825,5.723,0.6;Kortenhoef,52.239,5.107,0.6;Driemanspolder,52.052,4.485,0.6;Muiden,52.330,5.069,0.6;Dauwendaele,51.493,3.626,0.6;Zuid-Scharwoude,52.687,4.808,0.6;Frankhuis,52.525,6.068,0.6;Reuver,51.284,6.078,0.6;De Reit,51.560,5.049,0.6;Bilgaard,53.216,5.796,0.6;Nistelrode,51.704,5.563,0.6;Sint Pancras,52.660,4.783,0.6;Helpman,53.198,6.580,0.6;De Blaak,51.546,5.045,0.6;Palenstein,52.056,4.509,0.6;Emmermeer,52.801,6.893,0.6;Schaijk,51.746,5.632,0.6;Nieuw-Loosdrecht,52.199,5.139,0.6;Ruurlo,52.088,6.450,0.6;Katwijk aan den Rijn,52.194,4.422,0.6;Duindorp,52.091,4.260,0.6;Ouddorp,51.812,3.935,0.6;Terheijden,51.643,4.754,0.6;Schagen,52.788,4.799,0.6;Matenveld,52.188,5.999,0.6;Hoogerheide,51.424,4.325,0.6;Poeldijk,52.024,4.219,0.6;Zuiderburen,53.173,5.843,0.6;Aalburg,51.755,5.132,0.6;Zelhem,52.007,6.349,0.6;Wilnis,52.197,4.897,0.6;Broek op Langedijk,52.674,4.806,0.6;Obdam,52.676,4.907,0.6;Maasbracht,51.139,5.886,0.6;Noord-Scharwoude,52.698,4.811,0.6;Kerkelanden,52.218,5.136,0.6;Meerssen,50.888,5.750,0.6;Wijhe,52.387,6.135,0.6;Westervoort,51.956,5.972,0.6;Gendt,51.877,5.971,0.6;Damwâld,53.290,5.998,0.6;Surhuisterveen,53.185,6.170,0.6;Grou,53.095,5.837,0.6;Helden,51.319,6.000,0.6;Montfoort,52.046,4.953,0.6;Bunde,50.897,5.732,0.6;Odijk,52.053,5.236,0.6;Boekel,51.603,5.675,0.6;Opheusden,51.932,5.632,0.6;Varsseveld,51.943,6.458,0.6;Noord-Hofland,52.141,4.459,0.6;Klundert,51.665,4.535,0.6;Doornsteeg,52.230,5.454,0.6;Grasrijk,51.439,5.415,0.6;Ginneken,51.566,4.793,0.6;Bavel,51.566,4.831,0.6;Malberg,50.862,5.654,0.6;Veldhoven,51.418,5.403,0.6;Neder-Hardinxveld,51.829,4.855,0.6;Oud Gastel,51.587,4.460,0.6;Zandberg,51.573,4.785,0.6;Coevering,51.417,5.575,0.6;Zeelst,51.424,5.416,0.6;Giessendam,51.833,4.836,0.6;Kollum,53.277,6.153,0.6;Matendonk,52.198,6.011,0.6;Baarlo,51.331,6.094,0.6;Woenselse Heide,51.483,5.467,0.6;Vaartbroek,51.480,5.498,0.6;Beek (Noord-Brabant),51.529,5.634,0.6;Meijel,51.344,5.885,0.6;Marum,53.144,6.263,0.6;Heusdenhout,51.588,4.819,0.6;Groenswaard,52.052,4.645,0.6;Vogelwijk,52.076,4.248,0.6;Bennebroek,52.321,4.599,0.6;Aarle-Rixtel,51.510,5.638,0.6;Waspik,51.687,4.944,0.6;Buitenpost,53.252,6.145,0.6;Krakeel,52.723,6.511,0.6;Dinteloord,51.635,4.369,0.6;Amerongen,52.002,5.460,0.6;Arnemuiden,51.502,3.675,0.6;Blaricum,52.273,5.242,0.6;Hoge Mors,52.156,4.460,0.6;Maasbree,51.358,6.049,0.6;Sevenum,51.413,6.037,0.6;De Westereen,53.257,6.036,0.6;Biddinghuizen,52.455,5.693,0.6;Maasdijk,51.959,4.214,0.35;Vogelkwartier,52.198,5.967,0.35;Biesdonk,51.606,4.785,0.35;Hapert,51.368,5.257,0.35;Brukske,51.521,5.993,0.35;Uithuizen,53.407,6.671,0.35;Son,51.511,5.493,0.35;Maartensdijk,52.155,5.175,0.35;Matenhoeve,52.191,6.013,0.35;Vorden,52.105,6.310,0.35;Essesteijn,52.085,4.373,0.35;Binnenstad,52.213,5.960,0.35;Hoeven (Noord-Brabant),51.579,4.583,0.35;Gieten,53.005,6.764,0.35;Gageldonk,51.602,4.739,0.35;Fijnaart,51.638,4.469,0.35;Silvolde,51.909,6.388,0.35;Heteren,51.957,5.756,0.35;Hippolytushoef,52.907,4.963,0.35;Giessenburg,51.851,4.890,0.35;Pernis,51.888,4.389,0.35;Soestdijk,52.191,5.285,0.35;Olst,52.337,6.110,0.35;De Wijert,53.194,6.571,0.35;Katendrecht,51.901,4.483,0.35;Zeeland,51.697,5.676,0.35;'s-Heerenberg,51.877,6.259,0.35;Duivendrecht,52.329,4.940,0.35;Maarheeze,51.312,5.617,0.35;Nieuw-Buinen,52.962,6.950,0.35;Nieuw-Lotbroek,50.913,5.928,0.35;Schinveld,50.969,5.979,0.35;Voorhout,52.222,4.485,0.35;Offenbeek,51.282,6.095,0.35;Oostvoorne,51.913,4.099,0.35;Heugem,50.828,5.708,0.35;Maarn,52.064,5.371,0.35;Schalkhaar,52.268,6.194,0.35;Driehuizen,52.209,5.944,0.35;Westerbork,52.850,6.608,0.35;Wouw,51.522,4.390,0.35;Nuth,50.917,5.886,0.35;Munstergeleen,50.975,5.864,0.35;Borger,52.923,6.793,0.35;Bijvanck,52.286,5.265,0.35;Maasland,51.934,4.272,0.35;Ulvenhout,51.549,4.799,0.35;Stramproy,51.194,5.719,0.35;Hengelo (Gelderland),52.051,6.310,0.35;Hurdegaryp,53.213,5.941,0.35;Haastrecht,52.001,4.776,0.35;Dirksland,51.749,4.100,0.35;Boven-Hardinxveld,51.823,4.882,0.35;Westerhaar-Vriezenveensewijk,52.456,6.624,0.35;Keent,51.242,5.701,0.35;Kesteren,51.935,5.569,0.35;Ootmarsum,52.408,6.901,0.35;Vliedberg,51.690,5.190,0.35;De Kwakel,52.239,4.793,0.35;Ven,51.640,5.550,0.35;Terborg,51.920,6.354,0.35;Oostburg,51.326,3.487,0.35;Twekkelerveld,52.231,6.860,0.35;Spakenburg,52.250,5.367,0.35;Vredenburg,51.954,5.903,0.35;Doorwerth,51.979,5.797,0.35;Ten Boer,53.276,6.694,0.35;Hedel,51.748,5.261,0.35;Bocholtz,50.818,6.006,0.35;Breskens,51.396,3.556,0.35;Matendreef,52.200,5.986,0.35;Sprengenbos,52.219,5.942,0.35;Eckart,51.473,5.494,0.35;Peize,53.147,6.497,0.35;Bleijerheide,50.855,6.068,0.35;Numansdorp,51.732,4.438,0.35;Warmond,52.197,4.503,0.35;Spoorwijk,52.053,4.313,0.35;Zonnemaat,51.931,6.062,0.35;Kalsdonk,51.540,4.471,0.35;Berlicum,51.678,5.400,0.35;Oog in Al,52.086,5.085,0.35;Zoeterwoude-Dorp,52.120,4.496,0.35;Melle,51.662,5.634,0.35;Wolfsbos,52.717,6.499,0.35;Sluisoord,52.223,5.981,0.35;Malburgen West,51.968,5.897,0.35;Wisselaar,51.613,4.784,0.35;Ochten,51.910,5.569,0.35;Liempde,51.569,5.372,0.35;Rijsbergen,51.517,4.697,0.35;Bakel,51.503,5.740,0.35;Krooswijk,51.647,4.592,0.35;Workum,52.980,5.447,0.35;Ophoven,50.990,5.859,0.35;Middenbeemster,52.549,4.912,0.35;Hilversumse Meent,52.271,5.137,0.35;Theereheide,51.638,5.337,0.35;Appelscha,52.955,6.351,0.35;Bitswijk,51.669,5.609,0.35;Ouderkerk aan den IJssel,51.934,4.636,0.35;Harkema,53.183,6.133,0.35;Geitenkamp,52.004,5.939,0.35;Wapenveld,52.429,6.074,0.35;Heel,51.179,5.894,0.35;De Rijp,52.557,4.846,0.35;Quirijnstok,51.584,5.098,0.35;Ossendrecht,51.394,4.326,0.35;Ekenrooi,51.397,5.486,0.35;Vollenhove,52.681,5.954,0.35;Strijp,52.031,4.301,0.35;Naastenbest,51.505,5.386,0.35;Sint Annaparochie,53.276,5.657,0.35;Herkenbosch,51.153,6.064,0.35;Valkenburg (Zuid-Holland),52.180,4.432,0.35;Vries,53.074,6.578,0.35;Balk,52.898,5.580,0.35;Zuidlaren,53.094,6.682,0.35;Bloemendaal (Noord-Holland),52.403,4.622,0.35;Nieuwe Pekela,53.079,6.965,0.35;Westeinde,53.209,5.768,0.35;Ter Apel,52.877,7.060,0.35;Gendringen,51.873,6.376,0.35;Geffen,51.740,5.464,0.35;Loven,51.565,5.097,0.35;Enschot,51.578,5.139,0.35;Anklaar,52.231,5.985,0.35;Sas van Gent,51.227,3.799,0.35;Meteren,51.865,5.283,0.35;Aldlân-Oost,53.189,5.828,0.35;Schoonebeek,52.663,6.885,0.35;Muschberg en Geestenberg,51.444,5.523,0.35;Haaren,51.602,5.222,0.35;Terwinselen,50.867,6.025,0.35;Genoenhuis,51.409,5.539,0.35;Ureterp,53.092,6.167,0.35;Leuken,51.253,5.735,0.35;Hunnerberg,51.842,5.879,0.35;Welgelegen,52.214,5.976,0.35;Markelo,52.235,6.499,0.35;Brunnepe,52.562,5.903,0.35;Sprenkelaar,52.225,5.999,0.35;Mariarade,50.929,5.927,0.35;Heerjansdam,51.836,4.564,0.35;Besoijen,51.683,5.050,0.35;Veltum,51.520,5.960,0.35;Brakkenstein,51.813,5.865,0.35;Vlietwijk,52.124,4.457,0.35;Molenhoek,51.711,5.368,0.35;Rolde,52.984,6.649,0.35;Stolwijk,51.972,4.774,0.35;Berkum,52.524,6.137,0.35;Noordgeest,51.509,4.279,0.35;Overveen,52.392,4.614,0.35;Zuid-Berghuizen,52.301,6.933,0.35;Westenenk,52.196,5.957,0.35;Moesel,51.238,5.718,0.35;Flevowijk,52.546,5.913,0.35;Rucphen,51.532,4.558,0.35;Paterswolde,53.145,6.565,0.35;Melick,51.159,6.017,0.35;Wilhelminadorp,51.497,5.392,0.35;Linne,51.155,5.939,0.35;Hoogwoud,52.716,4.939,0.35;Schipluiden,51.976,4.314,0.35;Overloon,51.572,5.947,0.35;Sprundel,51.538,4.597,0.35;Helvoirt,51.632,5.231,0.35;Componistenkwartier,52.190,5.966,0.35;Cuijk,51.731,5.879,0.35;Noordwolde,52.890,6.142,0.35;Belcrum,51.599,4.770,0.35;Oirsbeek,50.951,5.908,0.35;Erp,51.600,5.607,0.35;Donk,51.538,5.629,0.35;Borgele,52.276,6.149,0.35;Vlokhoven,51.467,5.483,0.35;Volkel,51.642,5.654,0.35;Urmond,50.991,5.772,0.35;Kwintsheul,52.013,4.256,0.35;Jagershoef,51.473,5.467,0.35;Gulpen,50.816,5.889,0.35;Posterholt,51.123,6.035,0.35;Kerschoten,52.233,5.967,0.35;Lieshout,51.520,5.595,0.35;Gorssel,52.202,6.201,0.35;Terbregge,51.953,4.515,0.35;Nieuw-Beijerland,51.813,4.343,0.35;De Goorn,52.626,4.947,0.35;Schutsboom,51.462,5.623,0.35;Leende,51.351,5.554,0.35;Klaaswaal,51.770,4.446,0.35;Dronryp,53.200,5.650,0.35;Beetsterzwaag,53.059,6.077,0.35;Aalst (Noord-Brabant),51.397,5.478,0.35;Ugchelen,52.185,5.932,0.35;'t Hofke,51.449,5.519,0.35;Lienden,51.948,5.518,0.35;Baalder,52.586,6.653,0.35;Zesgehuchten,51.417,5.550,0.35;Winkel,52.754,4.903,0.35;Vreeswijk,52.011,5.093,0.35;Brummelhof,52.205,5.968,0.35;Overhoven,51.009,5.866,0.35;Harskamp,52.130,5.753,0.35;Den Dungen,51.665,5.372,0.35;Feanwâlden,53.236,5.988,0.35;Putte,51.360,4.396,0.35;Akkrum,53.050,5.831,0.35;Zonderwijk,51.411,5.394,0.35;Linschoten,52.063,4.915,0.35;Renswoude,52.073,5.540,0.35;Kunrade,50.878,5.931,0.35;Annen,53.057,6.719,0.35;Valkenburg (Limburg),50.865,5.832,0.35;Besterd,51.564,5.087,0.35;Valthermond,52.882,6.963,0.35;Breezand,52.890,4.804,0.35;Spaubeek,50.940,5.843,0.35;Lisserbroek,52.257,4.572,0.35;Lakerlopen,51.438,5.501,0.35;Klarenbeek,51.510,3.611,0.35;Grootegast,53.212,6.274,0.35;Sint Anthonis,51.627,5.882,0.35;Othene,51.331,3.860,0.35;Margraten,50.821,5.821,0.35;Herten,51.181,5.963,0.35;Groot-Ammers,51.923,4.824,0.35;Dalen,52.699,6.756,0.35;Jubbega,53.004,6.122,0.35;Norg,53.067,6.458,0.35;Sint Nicolaasga,52.923,5.742,0.35;Makkum,53.055,5.402,0.35;Eefde,52.167,6.225,0.35;Oldebroek,52.445,5.901,0.35;Maurik,51.961,5.422,0.35;Geenhoven,51.359,5.460,0.35;Salderes,51.515,5.390,0.35;Hulsberg,50.889,5.856,0.35;Wieringerwerf,52.851,5.026,0.35;Berg (Limburg),50.862,5.783,0.35;De Mheen,52.220,5.991,0.35;IJlst,53.010,5.623,0.35;Spekholzerheide,50.856,6.025,0.35;Lievendaal,51.442,5.434,0.35;Heelsum,51.984,5.758,0.35;Ens,52.637,5.828,0.35;Oudkarspel,52.716,4.806,0.35;Lauradorp,50.912,6.046,0.35;Alphen,51.482,4.958,0.35;Chevremont,50.876,6.060,0.35;Middenmeer,52.807,4.999,0.35;Stegeslag,51.942,6.062,0.35;Ederveen,52.063,5.578,0.35;Bruinisse,51.662,4.094,0.35;Barger-Oosterveld,52.770,6.958,0.35;Oostermeenthe,52.793,6.131,0.35;Coendersborg,53.194,6.589,0.35;Brinkhorst,52.213,5.952,0.35;Staatsliedenkwartier,52.200,5.977,0.35;Stadsfenne,53.040,5.678,0.35;Havelte,52.769,6.240,0.35;Oude Wetering,52.214,4.644,0.35;Matenhorst,52.205,5.993,0.35;Rijsoord,51.851,4.596,0.35;Lobith,51.862,6.118,0.35;Ammerzoden,51.749,5.221,0.35;Voerendaal,50.883,5.930,0.35;Kessel,51.292,6.054,0.35;Bunschoten,52.243,5.379,0.35;Tuikwerd,53.317,6.900,0.35;Griffioen,51.505,3.596,0.35;Wildervank,53.081,6.862,0.35;Andelst,51.908,5.729,0.35;Zetten,51.928,5.714,0.35;Oostendorp,52.447,5.854,0.35;Zaamslag,51.313,3.913,0.35;Beesd,51.888,5.192,0.35;Arkel,51.864,4.994,0.35;Raam,51.660,5.636,0.35;Avenhorn,52.617,4.951,0.35;Driel,51.959,5.814,0.35;Rivierenkwartier,52.189,5.977,0.35;Peij,51.094,5.896,0.35;Haulerwijk,53.065,6.335,0.35;Waubach,50.918,6.050,0.35;Siddeburen,53.250,6.868,0.35;Meezenbroek,50.897,5.991,0.35;Nijkerkerveen,52.195,5.467,0.35;Lith,51.806,5.439,0.35;Koudekerke,51.482,3.554,0.35;Hees,51.841,5.828,0.35;Wemeldinge,51.518,3.997,0.35;Burgemeesterswijk,51.989,5.896,0.35;Leest,51.610,5.543,0.35;Kaalheide,50.865,6.036,0.35;Montfort,51.126,5.949,0.35;Diessen,51.476,5.175,0.35;Sint Odiliënberg,51.143,6.000,0.35;Nieuwe-Niedorp,52.740,4.899,0.35;Elspeet,52.292,5.789,0.35;Matengaarde,52.198,5.996,0.35;Waterakkers,52.504,4.656,0.35;Kollumerzwaag,53.262,6.075,0.35;Chaam,51.506,4.861,0.35;Bleskensgraaf,51.873,4.783,0.35;Goutum,53.177,5.804,0.35;De Uithof,52.085,5.175,0.35;Voldijn,51.401,5.472,0.35;Uithuizermeeden,53.414,6.724,0.35;Heesterakker,51.486,5.497,0.35;Cothen,51.997,5.308,0.35;Brielle,51.902,4.162,0.35;Beusichem,51.950,5.292,0.35;Giesbeek,51.993,6.067,0.35;Zuid-Beijerland,51.751,4.368,0.35;Kerensheide,50.972,5.777,0.35;Someren-Eind,51.358,5.733,0.35;Mook,51.752,5.882,0.35;Middelbeers,51.467,5.250,0.35;Almkerk,51.771,4.960,0.35;Roelofarendsveen,52.203,4.633,0.35;De Peulen,51.824,4.822,0.35;Corlaer,52.216,5.465,0.35;Menaam,53.218,5.661,0.35;Nijenheim,52.087,5.219,0.35;Koewacht,51.228,3.974,0.35;Broek in Waterland,52.434,4.996,0.35;Oranjewijk,52.049,4.654,0.35;Belfort,50.847,5.660,0.35;Gouderak,51.984,4.678,0.35;Reitdiep,53.243,6.520,0.35;Ruinen,52.763,6.354,0.35;Adegeest,52.136,4.452,0.35;Koudum,52.916,5.448,0.35;Veen,51.778,5.108,0.35;Ulestraten,50.906,5.782,0.35;Commandeurs,52.509,4.658,0.35;Mekkelholt,52.236,6.891,0.35;Baarle-Nassau,51.447,4.929,0.35;Sint-Michielsgestel,51.642,5.353,0.35;Geldermalsen-West,51.880,5.280,0.35;Limbricht,51.012,5.838,0.35;Egmond-Binnen,52.596,4.656,0.35;Kerckebosch,52.078,5.266,0.35;Brakel,51.818,5.090,0.35;Beekbergen,52.160,5.964,0.35;Wekerom,52.112,5.714,0.35;Berltsum,53.244,5.651,0.35;West-Terschelling,53.359,5.215,0.35;Stadbroek,51.002,5.877,0.35;Grijpskerk,53.263,6.308,0.35;Westkapelle,51.529,3.440,0.35;Duinzigt,52.105,4.325,0.35;De Heeze,52.201,5.954,0.35;Ospel,51.297,5.785,0.35;Egmond aan Zee,52.620,4.627,0.35;Well,51.550,6.089,0.35;Bredeweg,51.760,5.942,0.35;Rugge,51.899,4.152,0.35;De Wijk,52.673,6.290,0.35;Harkstede,53.213,6.699,0.35;'t Zand,52.837,4.756,0.35;Ruinerwold,52.723,6.249,0.35;Neerbeek,50.950,5.815,0.35;Luyksgestel,51.289,5.324,0.35;Blaarthem,51.425,5.458,0.35;Nieuwdorp,50.962,5.773,0.35;De Rompert,51.717,5.317,0.35;Oldemarkt,52.821,5.975,0.35;De Hagen,51.994,5.103,0.35;Tolkamer,51.855,6.103,0.35;Dwingeloo,52.834,6.369,0.35;Born,51.032,5.810,0.35;Callantsoog,52.840,4.696,0.35;Pottenberg,50.851,5.657,0.35;Sluiskil,51.278,3.836,0.35;Simpelveld,50.834,5.982,0.35;Oud-Vossemeer,51.571,4.199,0.35;Capelle-West,51.917,4.567,0.35;Scheemda,53.173,6.972,0.35;Liessel,51.413,5.821,0.35;Heksenberg,50.921,5.974,0.35;Holz,50.864,6.074,0.35;Noardburgum,53.221,6.005,0.35;Het Oostrik,52.250,6.217,0.35;Gronsveld,50.811,5.731,0.35;De Bouwhof,52.185,5.947,0.35;Oostrum,51.529,6.017,0.35;Limmel,50.867,5.707,0.35;Haaften,51.816,5.211,0.35;Tweede Exloërmond,52.909,6.933,0.35;Loppersum,53.332,6.747,0.35;De Hoven,52.249,6.144,0.35;Meerveldhoven,51.417,5.416,0.35;Herpen,51.772,5.642,0.35;Hallum,53.307,5.784,0.35;Grevenbicht,51.038,5.775,0.35;Halfweg (Noord-Holland),52.383,4.754,0.35;Wanroij,51.657,5.818,0.35;Vinkeveen,52.215,4.934,0.35;Oosterhout (Gelderland),51.880,5.826,0.35;'s Gravenmoer,51.656,4.941,0.35;Schimmert,50.907,5.824,0.35;Zeddam,51.903,6.260,0.35;Ooyerhoek,52.128,6.223,0.35;Herwijnen,51.827,5.129,0.35;Elden,51.958,5.882,0.35;Thorn,51.162,5.842,0.35;Zevenhuizen,52.218,5.978,0.35;Bellingwolde,53.116,7.165,0.35;Midwoud,52.717,5.075,0.35;Nieuwerkerk,51.651,4.001,0.35;Angeren,51.916,5.958,0.35;Leunen,51.510,5.979,0.35;Ysselsteyn,51.490,5.897,0.35;Zuidbroek,53.163,6.861,0.35;Andel,51.783,5.058,0.35;Hopel,50.892,6.050,0.35;Nijrees,52.335,6.664,0.35;Kop van Zuid,51.906,4.487,0.35;Otterlo,52.100,5.772,0.35;Oosterhoogebrug,53.229,6.601,0.35;Eerschot,51.568,5.474,0.35;Vondelwijk,52.055,4.653,0.35;Zevenhoven,52.182,4.779,0.35;Sleen,52.772,6.803,0.35;Gameren,51.801,5.204,0.35;Tinga,53.021,5.646,0.35;Rossum (Gelderland),51.801,5.333,0.35;Farmsum,53.322,6.926,0.35;Pierik,52.501,6.112,0.35;Kootstertille,53.213,6.092,0.35;Veenoord,52.711,6.849,0.35;Gytsjerk,53.243,5.895,0.35;Diever,52.854,6.318,0.35;Haps,51.689,5.861,0.35;Baardwijk,51.692,5.096,0.35;Merum,51.173,5.960,0.35;Den Oever,52.934,5.031,0.35;Nieuwkuijk,51.690,5.182,0.35;Loenen,52.117,6.019,0.35;Giethoorn,52.740,6.079,0.35;Drumpt,51.897,5.410,0.35;Lutjebroek,52.697,5.204,0.35;Westdorpe,51.233,3.826,0.35;Abbekerk,52.732,5.018,0.35;Middelstum,53.347,6.642,0.35;Haarsteeg,51.712,5.199,0.35;Wijk aan Zee,52.494,4.594,0.35;Sint Philipsland,51.617,4.165,0.35;Oosterzij,52.585,4.706,0.35;Ooij,51.855,5.939,0.35;Beesel,51.268,6.039,0.35;Pannerden,51.891,6.039,0.35;Gracht,50.852,6.028,0.35;Doornenburg,51.890,6.000,0.35;Wommels,53.109,5.587,0.35;Pathmos,52.214,6.876,0.35;Oosterland,51.650,4.036,0.35;Blijham,53.109,7.076,0.35;Slochteren,53.221,6.805,0.35;Milsbeek,51.725,5.949,0.35;Wessem,51.160,5.881,0.35;Villapark,51.441,5.494,0.35;Oud-Loosdrecht,52.207,5.081,0.35;Schoonoord,52.846,6.756,0.35;Aduard,53.257,6.460,0.35;Monnickendam,52.458,5.037,0.35;Haanrade,50.880,6.074,0.35;Buchten,51.043,5.810,0.35;Passart,50.924,5.947,0.35;Aardenburg,51.273,3.447,0.35;Valendries,51.807,5.734,0.35;Akert,51.414,5.560,0.35;Stepekolk,51.455,5.613,0.35;Heeg,52.969,5.611,0.35;Berg en Bos,52.220,5.933,0.35;Werkhoven,52.025,5.244,0.35;Puth,50.954,5.874,0.35;Oerle,51.423,5.372,0.35;Oudehaske,52.957,5.871,0.35;Nieuw-Vossemeer,51.590,4.218,0.35;Waarland,52.727,4.832,0.35;Schagerbrug,52.803,4.758,0.35;Dorst,51.590,4.857,0.35;Wijlre,50.833,5.896,0.35;Schilberg,51.099,5.886,0.35;Broekhem,50.871,5.821,0.35;Vogelenzang,52.319,4.578,0.35;Vlagtwedde,53.028,7.108,0.35;Groessen,51.932,6.026,0.35;Warffum,53.392,6.558,0.35;Steenderen,52.064,6.188,0.35;Berg en Dal,51.822,5.917,0.35;Sluis,51.308,3.386,0.35;Onstwedde,53.035,7.040,0.35;Ferwert,53.338,5.825,0.35;Standdaarbuiten,51.613,4.514,0.35;De Domp,53.031,5.677,0.35;Bosschenhoofd,51.561,4.540,0.35;Beringe,51.337,5.949,0.35;Stompetoren,52.613,4.821,0.35;Raamsdonk,51.688,4.908,0.35;Kadoelen,52.417,4.906,0.35;Wanssum,51.536,6.076,0.35;Wagenberg,51.665,4.749,0.35;Berkhout,52.641,5.001,0.35;Oostdorp,52.150,4.393,0.35;Diepenheim,52.200,6.556,0.35;Vijfhuizen,52.351,4.678,0.35;Obbicht,51.028,5.781,0.35;Oud-Caberg,50.865,5.664,0.35;Midwolda,53.195,7.014,0.35;Haamstede,51.697,3.743,0.35;Vuren,51.825,5.046,0.35;Deil,51.884,5.243,0.35;Emmer-Erfscheidenveen,52.807,6.989,0.35;Hoogkamp,51.996,5.880,0.35;Uddel,52.259,5.781,0.35;Vlodrop,51.133,6.076,0.35;Budel-Schoot,51.248,5.565,0.35;Tricht,51.891,5.268,0.35;Haalderen,51.888,5.929,0.35;Marken,52.458,5.103,0.35;Opperdoes,52.759,5.075,0.35;Odoorn,52.849,6.851,0.35;Den Ham,52.466,6.496,0.35;Esch,51.611,5.290,0.35;Vledder,52.856,6.208,0.35;Heechterp,53.210,5.822,0.35;Landsmeer,52.431,4.915,0.35;Wieringerwaard,52.836,4.865,0.35;West-Souburg,51.464,3.592,0.35;Oentsjerk,53.250,5.900,0.35;Hoogeloon,51.398,5.268,0.35;Kruisland,51.569,4.410,0.35;IJzendijke,51.322,3.617,0.35;Klimmen,50.876,5.881,0.35;Gasselternijveen,52.988,6.853,0.35;Zeilberg,51.455,5.819,0.35;Mijnsheerenland,51.797,4.487,0.35;Beegden,51.189,5.919,0.35;Westmaas,51.787,4.475,0.35;Winkewijert,52.191,5.958,0.35;Kakert,50.904,6.005,0.35;Ilpendam,52.463,4.950,0.35;Waardenburg,51.833,5.257,0.35;Amstenrade,50.939,5.924,0.35;Gerwen,51.490,5.563,0.35;Borgharen,50.877,5.688,0.35;Laren (Gelderland),52.194,6.365,0.35;Baflo,53.362,6.514,0.35;Steenwijkerwold,52.804,6.064,0.35;Merkelbeek,50.954,5.941,0.35;Overasselt,51.760,5.789,0.35;Oudega,53.125,5.999,0.35;Ballast,52.672,6.733,0.35;Wagenborgen,53.256,6.933,0.35;Langenoord,52.188,5.380,0.35;Oosterhesselen,52.754,6.722,0.35;Kootwijkerbroek,52.151,5.669,0.35;Brabander,51.536,5.968,0.35;Obergum,53.333,6.517,0.35;Leens,53.360,6.379,0.35;Bosch en Duin,52.117,5.242,0.35;Woolde,52.272,6.759,0.35;Noordbroek,53.195,6.874,0.35;Valburg,51.912,5.790,0.35;Soerendonk,51.301,5.575,0.35;Boornbergum,53.083,6.046,0.35;Huijbergen,51.432,4.376,0.35;Elshout,51.701,5.142,0.35;Deest,51.890,5.667,0.35;Genderen,51.736,5.088,0.35;Rijswijk (Noord-Brabant),51.797,5.025,0.35;Petten,52.767,4.661,0.35;Westerhoven,51.333,5.396,0.35;Lichtenberg,50.902,6.025,0.35;Vorstenbosch,51.653,5.550,0.35;Opeinde,53.134,6.057,0.35;Onderdijk,52.743,5.138,0.35;Minnertsga,53.251,5.595,0.35;Aalden,52.790,6.718,0.35;Beersdal,50.906,5.964,0.35;Tuk,52.797,6.094,0.35;Noordeinde,52.017,4.483,0.35;Nederwoud,52.101,5.571,0.35;Maaskantje,51.658,5.371,0.35;Kamperland,51.572,3.704,0.35;Heijen,51.675,5.981,0.35;Serooskerke,51.548,3.594,0.35;Scherpenisse,51.547,4.106,0.35;Rijpwetering,52.193,4.583,0.35;Muiderberg,52.326,5.121,0.35;Meerlo,51.513,6.085,0.35;Eexta,53.164,6.983,0.35;Wolphaartsdijk,51.532,3.819,0.35;Westerzicht,51.463,3.587,0.35;Schoonrewoerd,51.921,5.117,0.35;Leuth,51.839,5.992,0.35;Kloetinge,51.498,3.915,0.35;Alverna,51.804,5.760,0.35;Rothem,50.877,5.739,0.35;Oudeschoot,52.933,5.956,0.35;Witmarsum,53.105,5.469,0.35;Spierdijk,52.651,4.943,0.35;Ottersum,51.703,5.983,0.35;Twijzelerheide,53.240,6.046,0.35;Oranjewoud,52.946,5.950,0.35;Ammerstol,51.928,4.808,0.35;Aalst (Gelderland),51.782,5.128,0.35;Zegge,51.557,4.518,0.35;Groenekan,52.123,5.153,0.35;De Haven,52.210,5.974,0.35;Warga,53.151,5.844,0.35;Noordeloos,51.903,4.942,0.35;Oosterblokker,52.669,5.118,0.35;Doornspijk,52.418,5.818,0.35;Schinnen,50.943,5.889,0.35;Budschop,51.285,5.759,0.35;Broeksittard,51.003,5.895,0.35;Malta,51.650,3.933,0.35;Garyp,53.167,5.967,0.35;Scharnegoutum,53.061,5.678,0.35;Koningsbosch,51.052,5.958,0.35;Deuteren,51.687,5.267,0.35;Budel-Dorplein,51.237,5.588,0.35;Tynaarlo,53.078,6.617,0.35;Sexbierum,53.218,5.484,0.35;Goudswaard,51.794,4.276,0.35;Drogeham,53.202,6.112,0.35;Aldeboarn,53.050,5.900,0.35;Exloo,52.883,6.864,0.35;Megen,51.822,5.563,0.35;Orthen,51.706,5.305,0.35;Weiteveen,52.672,6.987,0.35;Hengevelde,52.199,6.636,0.35;Wolfheze,52.003,5.790,0.35;Voorst,52.170,6.142,0.35;Stavenisse,51.587,4.013,0.35;Oostkapelle,51.567,3.551,0.35;Biesland,50.841,5.676,0.35;Vrieheide,50.922,5.967,0.35;Driemond,52.306,5.017,0.35;Drachtstercompagnie,53.135,6.142,0.35;Nederhemert,51.765,5.168,0.35;Tivoli,51.421,5.508,0.35;Reek,51.746,5.682,0.35;Kijkduin,52.068,4.222,0.35;Gasselte,52.972,6.794,0.35;Nederhemert-Noord,51.763,5.173,0.35;Gemonde,51.618,5.357,0.35;Schildwolde,53.233,6.816,0.35;Rozendaal,52.006,5.963,0.35;Driebruggen,52.044,4.800,0.35;Colijnsplaat,51.599,3.849,0.35;Terschuur,52.165,5.517,0.35;Hoogmade,52.169,4.582,0.35;Dirkshorn,52.750,4.775,0.35;De Knipe,52.968,5.971,0.35;Klein Driene,52.269,6.816,0.35;Houthem,50.873,5.793,0.35;Gouwsluis,52.119,4.669,0.35;Etten,51.917,6.336,0.35;Epse,52.225,6.200,0.35;Bangert,52.736,5.180,0.35;Ravenstein,51.797,5.650,0.35;Middelrode,51.664,5.419,0.35;Lierop,51.419,5.679,0.35;Duizel,51.368,5.297,0.35;Zwaanshoek,52.313,4.617,0.35;Nieuwehorne,52.951,6.063,0.35;Bakkeveen,53.081,6.257,0.35;Babberich,51.907,6.111,0.35;Meeden,53.140,6.926,0.35;Hofgeest,52.443,4.658,0.35;Austerlitz,52.080,5.315,0.35;Holwerd,53.368,5.901,0.35;Domburg,51.563,3.496,0.35;Wolder,50.838,5.659,0.35;Ophemert,51.845,5.388,0.35;Lepelstraat,51.548,4.276,0.35;Ubachsberg,50.853,5.949,0.35;Riethoven,51.354,5.388,0.35;Abdissenbosch,50.917,6.033,0.35;Heusden (Noord-Brabant),51.384,5.764,0.35;Westlaren,53.085,6.665,0.35;Welberg,51.577,4.331,0.35;Piershil,51.793,4.314,0.35;Nieuwkoop,52.151,4.776,0.35;Nijnsel,51.551,5.483,0.35;Lage Mierde,51.406,5.147,0.35;Hulst,51.280,4.053,0.35;Bredevoort,51.942,6.621,0.35;Afferden,51.880,5.635,0.35;Tytsjerk,53.213,5.910,0.35;Milheeze,51.502,5.779,0.35;Langenboom,51.704,5.731,0.35;Binnenhof,52.164,4.536,0.35;Odiliapeel,51.643,5.706,0.35;Nieuwpoort,51.936,4.868,0.35;Niekerk,53.225,6.353,0.35;Berkenwoude,51.945,4.707,0.35;Sint Jacobiparochie,53.273,5.604,0.35;Husken,50.896,5.956,0.35;Overberg,52.040,5.494,0.35;Woudsend,52.944,5.628,0.35;Noordhorn,53.262,6.396,0.35;Mechelen,50.796,5.926,0.35;Giessen,51.790,5.031,0.35;Weijpoort,52.082,4.803,0.35;Nieuw-Dordrecht,52.748,6.968,0.35;Bruchem,51.787,5.236,0.35;Bergharen,51.851,5.669,0.35;Winsum,53.330,6.521,0.35;Wijnandsrade,50.906,5.883,0.35;Wijbosch,51.617,5.468,0.35;Heiligerlee,53.157,7.010,0.35;Heijplaat,51.893,4.421,0.35;Eenrum,53.362,6.458,0.35;Rottevalle,53.145,6.104,0.35;Rossum (Overijssel),52.352,6.922,0.35;Grashoek,51.361,5.943,0.35;De Glip,52.331,4.611,0.35;Speelheide,51.506,5.405,0.35;Slootdorp,52.843,4.972,0.35;Hensbroek,52.658,4.885,0.35;Woensdrecht,51.429,4.304,0.35;Einighausen,51.002,5.828,0.35;Oudemirdum,52.850,5.535,0.35;Houten,52.028,5.168,0.35;De Noord,52.708,4.851,0.35;Westwoud,52.685,5.135,0.35;Waarder,52.061,4.821,0.35;Oldehove,53.303,6.396,0.35;Het Loo,52.234,5.953,0.35;Neerkant,51.368,5.867,0.35;Hollandsche Rading,52.175,5.178,0.35;Abcoven,51.528,5.083,0.35;Westeneng,52.127,5.715,0.35;Klein-Zundert,51.481,4.654,0.35;Heerle,51.519,4.360,0.35;Garderen,52.231,5.714,0.35;Zoutelande,51.502,3.485,0.35;Beek gem Montferland,51.907,6.188,0.35;Sint Joost,51.117,5.899,0.35;Eastermar,53.175,6.060,0.35;Hooge Mierde,51.388,5.129,0.35;Handel,51.580,5.710,0.35;Emst,52.316,5.974,0.35;Ulrum,53.359,6.333,0.35;Nieuw-Roden,53.132,6.397,0.35;De Kieviet,52.123,4.358,0.35;Westerlee,53.146,6.987,0.35;Loosbroek,51.678,5.507,0.35;Vijlen,50.788,5.965,0.35;Sintjohannesga,52.932,5.856,0.35;Schermerhorn,52.601,4.892,0.35;Beltrum,52.067,6.564,0.35;Steensel,51.377,5.353,0.35;Schoondijke,51.354,3.556,0.35;Usquert,53.403,6.611,0.35;Rockanje,51.872,4.071,0.35;De Loo,52.672,6.740,0.35;Brouwershaven,51.727,3.913,0.35;Beers,51.726,5.828,0.35;Koningslust,51.358,5.993,0.35;Brand,51.458,5.624,0.35;Nieuwveen,52.197,4.757,0.35;Nieuwoord,52.467,6.550,0.35;Hooge Zwaluwe,51.688,4.744,0.35;Oosthuizen,52.572,4.996,0.35;Guttecoven,51.015,5.818,0.35;Schelluinen,51.843,4.926,0.35;Jirnsum,53.078,5.793,0.35;Zuilichem,51.809,5.136,0.35;Zevenbergschen Hoek,51.672,4.679,0.35;Wijnjewoude,53.058,6.205,0.35;Nispen,51.483,4.461,0.35;Aagtekerke,51.547,3.510,0.35;Zwaagdijk-Oost,52.708,5.140,0.35;Uffelte,52.790,6.281,0.35;Oirlo,51.512,6.037,0.35;Marrum,53.323,5.802,0.35;Wooldrik,52.217,6.917,0.35;Wellerlooi,51.534,6.136,0.35;Meliskerke,51.514,3.510,0.35;Eext,53.017,6.735,0.35;Spijk,53.390,6.838,0.35;Poortvliet,51.544,4.143,0.35;Oudeschild,53.039,4.847,0.35;Dommelen,51.346,5.434,0.35;Brachterbeek,51.147,5.904,0.35;Zoutkamp,53.339,6.304,0.35;Vierpolders,51.879,4.179,0.35;Gulden Bodem,51.994,5.891,0.35;Tzummarum,53.237,5.546,0.35;Bergstoep,51.922,4.785,0.35;Lammerenburg,51.467,3.558,0.35;Echtenerbrug,52.871,5.821,0.35;Sint Jansklooster,52.678,6.006,0.35;Oldeberkoop,52.938,6.131,0.35;Marsum,53.211,5.726,0.35;Hegelsom,51.439,6.039,0.35;Langeheit,52.492,4.758,0.35;Oosterholt,52.559,5.956,0.35;Melderslo,51.462,6.086,0.35;America,51.437,5.979,0.35;Lottum,51.462,6.161,0.35;Holtum,51.047,5.822,0.35;Kelpen-Oler,51.218,5.826,0.35;Burdaard,53.294,5.879,0.35;Ternaard,53.382,5.965,0.35;Hollum,53.439,5.638,0.35;Stampersgat,51.613,4.444,0.35;Spainkbos,52.222,5.947,0.35;Kruisberg,50.942,5.965,0.35;Boskamp,52.331,6.128,0.35;Nieuw- en Sint Joosland,51.483,3.657,0.35;Nes (Friesland),53.445,5.774,0.35;Donkerbroek,53.017,6.239,0.35;Doenrade,50.968,5.907,0.35;De Maer,52.519,4.682,0.35;Papenveer,52.185,4.725,0.35;Opijnen,51.829,5.299,0.35;Rijnsaterwoude,52.196,4.671,0.35;Nieuwenhoorn,51.854,4.143,0.35;Mariahout,51.541,5.572,0.35;Angerlo,51.996,6.135,0.35;Roosteren,51.083,5.818,0.35;Tijnje,53.031,5.992,0.35;Terwolde,52.283,6.100,0.35;Merselo,51.530,5.928,0.35;Sprengenweg-Noord,52.218,5.951,0.35;Vlierden,51.445,5.758,0.35;Twisk,52.741,5.053,0.35;Oostelbeers,51.472,5.269,0.35;Egchel,51.314,5.972,0.35;Broeksterwâld,53.275,5.996,0.35;Nieuwolda,53.244,6.975,0.35;Blokzijl,52.727,5.961,0.35;Ankeveense Rade,52.259,5.102,0.35;Waterdonken,51.610,4.805,0.35;Weerestein,52.304,4.589,0.35;Scharendijke,51.736,3.843,0.35;Puiflijk,51.878,5.590,0.35;Mantgum,53.129,5.719,0.35;Blitterswijck,51.531,6.108,0.35;Hoek,53.205,5.802,0.35;Valthe,52.846,6.894,0.35;Stein (Zuid-Holland),52.003,4.782,0.35;Renesse,51.733,3.775,0.35;Langweer,52.958,5.722,0.35;Horssen,51.856,5.610,0.35;Hoogblokland,51.875,4.976,0.35;Koekange,52.699,6.317,0.35;Waarde,51.417,4.068,0.35;Ingen,51.959,5.485,0.35;Spechtenkamp,52.139,5.018,0.35;Noordbarge,52.772,6.887,0.35;Leeuwen,51.210,5.999,0.35;Augustinusga,53.218,6.162,0.35;Ooy,51.919,6.058,0.35;Glimmen,53.139,6.629,0.35;Eerde,51.604,5.499,0.35;Woubrugge,52.170,4.636,0.35;Sellingen,52.946,7.151,0.35;Oppenhuizen,53.012,5.695,0.35;Middelsluis,51.742,4.442,0.35;Bakhuizen,52.870,5.459,0.35;Zijtaart,51.593,5.542,0.35;Ommelanderwijk,53.089,6.906,0.35;Breugel,51.517,5.511,0.35;Wirdum,53.149,5.804,0.35;Venhorst,51.608,5.737,0.35;Keijenborg,52.029,6.294,0.35;Kerkehout,52.110,4.380,0.35;Kedichem,51.860,5.050,0.35;Haarle,52.359,6.381,0.35;Wissenkerke,51.585,3.747,0.35;Tuindorp,51.930,4.378,0.35;Tienray,51.495,6.093,0.35;Heide,51.068,5.872,0.35;Grijpskerke,51.534,3.561,0.35;Leimuiden,52.224,4.669,0.35;Hem,52.661,5.183,0.35;Sterrenberg,51.993,5.884,0.35;Wernhout,51.455,4.642,0.35;Noordhoek,51.642,4.532,0.35;Moerdijk,51.702,4.626,0.35;Doonheide,51.567,5.694,0.35;Oost-Vlieland,53.297,5.074,0.35;Hattemerbroek,52.474,6.022,0.35;De Koog,53.097,4.761,0.35;Bakenberg,52.005,5.877,0.35;Twijzel,53.232,6.090,0.35;Magele,52.469,6.521,0.35;Sibbe,50.844,5.826,0.35;Grafhorst,52.583,5.933,0.35;Ellecom,52.032,6.088,0.35;Zoelen,51.913,5.403,0.35;Hummelo,52.004,6.233,0.35;Heumen,51.765,5.844,0.35;Baambrugge,52.246,4.989,0.35;Wijdenes,52.635,5.157,0.35;Sint Laurens,51.528,3.603,0.35;Oosteind,51.644,4.898,0.35;Heerewaarden,51.818,5.393,0.35;Emmerschans,52.801,6.939,0.35;Banholt,50.790,5.808,0.35;Schiermonnikoog,53.480,6.152,0.35;Bergen,52.669,4.704,0.35;Son en Breugel,51.517,5.496,0.35`.split(';').map(s=>{const a=s.split(',');return{n:a[0],la:+a[1],lo:+a[2],s:+a[3]}});
+const TWM=new Map(TW.map(t=>[norm(t.n),t]));
+
+function park(t,d,k){const r=rnd(k+'pk'),cen=d<1+t.s*.25,rate=[1,1.2,2.2,3.4,5.5][Math.ceil(t.s)]*(.8+rnd(k+'h')*.5);
+ if(t.s>=2&&cen&&r<.85)return{t:'betaald',h:r2(rate)};if(r<.55)return{t:'gratis'};if(r<.8)return{t:'blauw'};return{t:'betaald',h:r2(rate*.8)}}
+const pkCost=p=>p.t==='betaald'?Math.max(.5,Math.round(p.h*.5*10)/10):0;
+const pkTxt=p=>p.t==='gratis'?'Gratis parkeren (eigen terrein)':p.t==='blauw'?'Blauwe zone: gratis met parkeerschijf':`Betaald parkeren, ca. ${eur(p.h)}/uur → ${eur(pkCost(p))} voor 30 min`;
+function dist(a,b,c,d){const x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*6371*Math.asin(Math.sqrt(h))*1.25}
+
+function build(){
+ const names=new Set(OFF.map(o=>o.w));
+ CH=KNOWN.map(([n,k,d,reg])=>({id:norm(n),n,k,d,reg}));
+ for(const n of names)if(!CH.some(c=>c.id===norm(n)))CH.push({id:norm(n),n,k:'other',d:.3});
+ CHM=Object.fromEntries(CH.map(c=>[c.id,c]));
+ BR=[];
+ for(const t of TW)for(const c of CH){if(c.reg&&!c.reg(t))continue;const n=Math.round(c.d*t.s*(.6+rnd(t.n+c.id)*.8));
+  for(let i=0;i<n;i++){const k=t.n+c.id+i,a=rnd(k+'a')*6.283,d=.3+rnd(k+'d')*(.8+t.s*.9);BR.push({c:c.id,pk:park(t,d,k),la:t.la+d*Math.cos(a)/111,lo:t.lo+d*Math.sin(a)/(111*Math.cos(t.la*Math.PI/180))})}}
+}
+
+let S={town:'Utrecht',km:5,mode:'fiets',vast:'albert heijn',max:'1',stop:'1',tab:'lijst',cat:'alle',when:'nu',reach:true,chain:'',q:'',done:{},list:[{t:'melk',q:1,w:true},{t:'kaas',q:1,w:true},{t:'koffie',q:1,w:true},{t:'wasmiddel',q:1,w:true},{t:'shampoo',q:1,w:true},{t:'kattensnoepjes',q:2,w:true}]};
+try{const o=JSON.parse(localStorage.getItem('aanbiedingenwijzer.v1')||'null');if(o){for(const k of['town','km','mode','stop'])if(k in o)S[k]=o[k]}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('aanbiedingenwijzer.v2')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+if(!TWM.has(norm(S.town)))S.town='Utrecht';
+const save=()=>{try{localStorage.setItem('aanbiedingenwijzer.v2',JSON.stringify(S))}catch(e){}};
+const SPEED={lopen:5,fiets:15,auto:30},VERB={lopen:'lopen',fiets:'fietsen',auto:'rijden'};
+const mins=k=>Math.max(1,Math.round(k/SPEED[S.mode]*60))+' min '+VERB[S.mode];
+const car=()=>S.mode==='auto';
+
+function near(all){const t=TWM.get(norm(S.town));const m={};if(!t)return m;for(const b of BR){const d=dist(t.la,t.lo,b.la,b.lo);if((all||d<=S.km)&&(!(b.c in m)||d<m[b.c].d))m[b.c]={d,b}}return m}
+const isNow=o=>o.a<=TODAY&&TODAY<=o.b,isSoon=o=>o.a>TODAY;
+const stem=t=>t.length>4?t.replace(/(en|s|e)$/,''):t;
+const BRANDW=/^(melkunie|melkan|kaasland)/;
+function wq(t,ws){let b=0;for(const w of ws){if(w===t||w===stem(t)||stem(w)===t)return 3;if(w.endsWith(t)&&t.length>=3)b=Math.max(b,2);else if(w.startsWith(t)&&!BRANDW.test(w))b=Math.max(b,1)}return b}
+function mq(tk,o){o.ws=o.ws||o.k.split(' ');let q=3;for(const t of tk){const v=wq(t,o.ws);if(!v)return 0;q=Math.min(q,v)}return q}
+function matches(txt,pool){const tk=norm(txt).split(' ').filter(Boolean);if(!tk.length)return[];const r=[];let best=0;for(const o of pool){const q=mq(tk,o);if(q){r.push([o,q]);best=Math.max(best,q)}}return r.filter(x=>x[1]===best||x[1]>=2).map(x=>x[0])}
+
+const HUIS=/^(ah|jumbo|plus|1 de beste|hoogvliet|g woon|deka|poiesz|kruidvat|etos|da|lidl|aldi)\b/;
+function est(o){let p=o.p,old=o.o,pct=null,m;const d=o.d.toLowerCase();
+ if(!(p&&old&&old>p)){
+  if(m=d.match(/(\d+)\s*\+\s*(\d+)/))pct=+m[2]/(+m[1]+ +m[2]);else if(/2e\s*gratis/.test(d))pct=.5;else if(/2e\s*halve/.test(d))pct=.25;else if((m=d.match(/€\s*(\d+)(?:[,.](\d{2}))?\s*korting/))&&o.o)pct=(+m[1]+(m[2]?+('0.'+m[2]):0))/o.o;else if(m=d.match(/(\d+)\s*%/))pct=+m[1]/100;
+  if(!p&&(m=d.match(/(\d+)\s*voor\s*(\d+)(?:[,.](\d{1,2}))?/)))p=(+m[2]+(m[3]?+('0.'+m[3].padEnd(2,'0')):0))/+m[1];
+  else if(!p&&(m=d.match(/(?:^|\s)voor\s*(\d+)[,.](\d{2})/)))p=+(m[1]+'.'+m[2]);
+  if(p&&pct&&!old)old=r2(p/(1-pct));}
+ if(p&&old&&old>p)pct=1-p/old;
+ const sav=p&&old?old-p:pct?pct*2.5:0;
+ return{p:p?r2(p):null,o:old?r2(old):null,pct,sav:r2(sav),approx:!(p&&old)}}
+
+function plan(){
+ const N=near(false),ALL=near(true),vast=S.vast;
+ const reach=Object.keys(N);
+ if(vast&&!N[vast]&&ALL[vast])N[vast]=ALL[vast];
+ const nowP=OFF.filter(o=>isNow(o)&&o.ch in N),soonP=OFF.filter(o=>isSoon(o)&&o.ch in N);
+ const its=S.list.map(it=>{const m=matches(it.t,nowP);const by={};for(const o of m)if(!by[o.ch]||o.e.sav>by[o.ch].e.sav)by[o.ch]=o;
+  return{it,by,m,sm:matches(it.t,soonP)}});
+ const cand=[...new Set(its.flatMap(x=>Object.keys(x.by)))].filter(c=>c!==vast&&reach.includes(c));
+ const K=+S.max;let best=null;
+ const evalC=sub=>{const mem=vast?[vast,...sub]:sub;let sc=sub.length*(+S.stop);const pick=[];
+  for(const x of its){let o=null;for(const c of mem){const v=x.by[c];if(v&&(!o||v.e.sav>o.e.sav))o=v}pick.push(o);if(o)sc-=o.e.sav*x.it.q}
+  if(car())for(const c of sub)sc+=pkCost(N[c].b.pk);
+  if(!best||sc<best.sc-1e-9)best={sc,sub:sub.slice(),mem,pick}};
+ const rec=(st,sub)=>{evalC(sub);if(sub.length<K)for(let i=st;i<cand.length;i++){sub.push(cand[i]);rec(i+1,sub);sub.pop()}};
+ rec(0,[]);
+ const waits=[];
+ its.forEach((x,j)=>{if(!x.it.w||!x.sm.length)return;const o=best.pick[j];const cur=o?o.e.sav:0;const s=x.sm.reduce((a,b)=>b.e.sav>a.e.sav?b:a);
+  if(s.e.sav*x.it.q>=cur*x.it.q+.25)waits.push({x,s,save:r2((s.e.sav-cur)*x.it.q)})});
+ const per=reach.map(c=>{let n=0,sv=0;for(const x of its){const o=x.by[c];if(o){n++;sv+=o.e.sav*x.it.q}}return{c,n,sv:r2(sv)}}).filter(x=>x.n).sort((a,b)=>b.sv-a.sv);
+ return{N,its,best,waits,per,nowP};
+}
+function alts(x,o,pool){
+ const tk=norm(x.it.t).split(' ').filter(t=>t.length>=4);const kw=new Set(tk.map(stem));
+ const cat=o?o.c:(x.m[0]&&x.m[0].c);
+ return pool.filter(a=>a!==o&&(!cat||a.c===cat)&&tk.some(t=>wq(t,a.ws||(a.ws=a.k.split(' ')))>=2)&&(!o||a.e.sav>=o.e.sav*.6||HUIS.test(norm(a.n)))).sort((a,b)=>(HUIS.test(norm(b.n))-HUIS.test(norm(a.n)))||b.e.sav-a.e.sav).slice(0,4)}
+const priceHtml=(o,q)=>o.e.p?`${o.e.o?`<s>${eur(r2(o.e.o*q))}</s>`:''}<b>${eur(r2(o.e.p*q))}</b>`:`<small>${o.e.sav?'≈ '+eur(r2(o.e.sav*q))+' korting':''}</small>`;
+
+function renderList(){
+ $('cnt').textContent=S.list.length;
+ const nowP=OFF.filter(isNow);
+ $('items').innerHTML=S.list.length?S.list.map((it,i)=>{const n=matches(it.t,nowP).length;return`<li><div><div class="nm">${esc(it.t)}</div><small>${n?n+(n===1?' actie':' acties')+' gevonden':'Nu geen actie gevonden'}</small><label class="wt"><input type="checkbox" data-w="${i}" ${it.w?'checked':''}> Mag wachten op een betere actie</label></div><div class="qty"><button data-d="${i}" aria-label="Minder">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer">+</button></div><button class="x" data-x="${i}" aria-label="Verwijder">×</button></li>`}).join(''):'<li class="empty">Je lijstje is leeg. Typ hierboven wat je nodig hebt, of plak een heel lijstje.</li>';
+ renderPlan();
+}
+const COPY=[];let ALT=[];
+function renderPlan(){
+ const el=$('plan');COPY.length=0;ALT=[];
+ if(!OFF.length){el.innerHTML='<h2>Waar haal je wat</h2><p class="empty">Nog geen aanbiedingen geladen.</p>';return}
+ if(!TWM.has(norm(S.town))){el.innerHTML='<h2>Waar haal je wat</h2><p class="empty">Kies eerst je woonplaats bovenaan.</p>';return}
+ if(!S.list.length){el.innerHTML='<h2>Waar haal je wat</h2><p class="empty">Zet producten op je lijstje om je route te zien.</p>';return}
+ const R=plan(),B=R.best,dn=S.done||{};
+ let sv=0,known=0,nod=0,apx=false;R.its.forEach((x,j)=>{const o=B.pick[j];if(o){sv+=o.e.sav*x.it.q;if(o.e.p)known+=o.e.p*x.it.q;if(o.e.approx)apx=true}else nod++});
+ const pkT=car()?r2(B.mem.reduce((a,c)=>a+(R.N[c]?pkCost(R.N[c].b.pk):0),0)):0;
+ const wsave=r2(R.waits.reduce((a,w)=>a+w.save,0));
+ const used=B.mem.filter(c=>R.its.some((x,j)=>(B.pick[j]?B.pick[j].ch:S.vast)===c));
+ let h=`<h2>Waar haal je wat</h2><div class="best"><div class="big price">${apx?'≈ ':''}${eur(r2(sv))}</div><p>besparing met acties bij <b>${esc(used.map(c=>CHM[c].n).join(' + ')||'—')}</b>${known?` · actieprijzen samen ${eur(r2(known))}`:''}${car()?(pkT?` · parkeren ca. ${eur(pkT)}`:' · gratis parkeren'):''}</p>${nod?`<p>${nod} ${nod===1?'product heeft':'producten hebben'} nu geen actie in de buurt: ${nod===1?'die haal je':'die haal je'} bij je vaste winkel.</p>`:''}${wsave>0?`<div class="w">Wacht je met ${R.waits.length} ${R.waits.length===1?'product':'producten'} tot de volgende folder, dan bespaar je nog ${apx?'ongeveer ':''}${eur(wsave)} extra.</div>`:''}</div>`;
+ for(const c of B.mem){const rows=R.its.map((x,j)=>{const o=B.pick[j];return(o?o.ch:S.vast)===c?{x,o}:null}).filter(Boolean);if(!rows.length)continue;
+  const nb=R.N[c],ix=COPY.length,ch=CHM[c];
+  COPY.push(ch.n+(nb?' ('+km1(nb.d)+')':'')+'\n'+rows.map(r=>'- '+r.x.it.t+' × '+r.x.it.q+(r.o?': '+r.o.n+' '+r.o.f+' ['+r.o.d+']':'')).join('\n'));
+  h+=`<div class="store"><h3>${esc(ch.n)}${c===S.vast?' <small>vaste winkel</small>':''} <small>${nb?km1(nb.d)+' · '+mins(nb.d)+' · ':''}${rows.length} ${rows.length===1?'product':'producten'}</small></h3><div class="pk ${car()?'':'off2'}">${nb?(car()?esc(pkTxt(nb.b.pk)):S.mode==='fiets'?'Fiets: gratis stallen':'Te voet: geen parkeerkosten'):'Geen filiaal gevonden in de buurt'}<button class="cp" data-copy="${ix}">Kopieer lijst</button></div>`+
+  rows.map(({x,o})=>{const key=norm(x.it.t);const al=alts(x,o,R.nowP);const ai=ALT.length;ALT.push(al);
+   return`<div class="row ${dn[key]?'dn':''}"><label class="ck"><input type="checkbox" data-k="${esc(key)}" ${dn[key]?'checked':''}><span><b>${esc(x.it.t)} × ${x.it.q}</b>${o?`<small>${esc(o.n)} · ${esc(o.f)} · t/m ${esc(fdate(o.b))}${HUIS.test(norm(o.n))?' · huismerk':''}</small>`:'<small>Geen actie: normale prijs</small>'}</span></label><div class="price">${o?`<span class="stk">${esc(o.d)}</span><br>${priceHtml(o,x.it.q)}`:''}</div>${al.length?`<details class="alt"><summary>${al.length} ${al.length===1?'alternatief':'alternatieven'}${al.some(a=>HUIS.test(norm(a.n)))?', ook huismerk':''}</summary>${al.map((a,k)=>`<div><span><b>${esc(CHM[a.ch].n)}</b> · ${esc(a.n)} ${esc(a.f)}${HUIS.test(norm(a.n))?' · <em>huismerk</em>':''}<br><span class="stk">${esc(a.d)}</span> ${a.e.p?eur(a.e.p)+' p.st.':''}</span><button class="cp" data-use="${ai}-${k}">Kies</button></div>`).join('')}</details>`:''}</div>`}).join('')+'</div>'}
+ h+=`<button class="lbtn" data-reset="1">Alle vinkjes weghalen</button><div class="sec"><h3>Slim wachten</h3>`;
+ h+=R.waits.length?'<p>Voor deze producten start binnenkort een betere actie binnen je reisafstand.</p>'+R.waits.map(w=>`<div class="wait"><div><b>${esc(w.x.it.t)}</b> × ${w.x.it.q}</div><div class="s price">${w.s.e.approx?'≈ ':''}−${eur(w.save)}</div><small>${esc(w.s.n)} ${esc(w.s.f)} bij ${esc(CHM[w.s.ch].n)}: ${esc(w.s.d)}${w.s.e.p?' ('+eur(w.s.e.p)+' p.st.)':''}, vanaf ${esc(fdate(w.s.a))}</small></div>`).join(''):`<p>${OFF.some(isSoon)?'Geen van je producten wordt binnenkort goedkoper. Gewoon nu halen.':'De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal zondag of maandag.'}</p>`;
+ h+='</div>';
+ if(R.per.length){const mx=Math.max(...R.per.map(p=>p.sv),.01);h+=`<div class="sec"><h3>Wie heeft de meeste acties voor jou</h3><p>Producten van je lijstje in de aanbieding, en de geschatte besparing.</p><div class="bars">`+R.per.slice(0,8).map(p=>`<div><span>${esc(CHM[p.c].n)}</span><i style="width:${Math.max(4,p.sv/mx*100)}%"></i><span class="price">${eur(p.sv)} <small>${p.n} van ${R.its.length}</small></span></div>`).join('')+'</div></div>'}
+ if(apx)h+='<p class="hint">≈ Bij acties zonder vermelde normale prijs, zoals 1+1 gratis, is de besparing geschat.</p>';
+ el.innerHTML=h;
+}
+
+let shown=48;
+function renderAanb(){
+ const nN=OFF.filter(isNow).length,nS=OFF.filter(isSoon).length;
+ $('weeks').innerHTML=[['nu',`Nu geldig (${nN})`],['straks',`Binnenkort (${nS})`]].map(([w,t])=>`<button class="chip" data-wk="${w}" aria-pressed="${S.when===w}">${t}</button>`).join('');
+ $('cats').innerHTML=[['alle','Alles'],...CAT].map(([id,n])=>`<button class="chip" data-cat="${id}" aria-pressed="${S.cat===id}">${esc(n)}</button>`).join('');
+ const N=near(false),q=S.q.trim();
+ let L=OFF.filter(o=>(S.when==='nu'?isNow(o):isSoon(o))&&(S.cat==='alle'||o.c===S.cat)&&(!S.chain||o.ch===S.chain)&&(!S.reach||o.ch in N));
+ if(q)L=matches(q,L);
+ L.sort((a,b)=>(b.e.pct||0)-(a.e.pct||0));
+ $('meta').textContent=`${L.length} aanbiedingen${S.reach?' binnen '+S.km+' km van '+S.town:''}, hoogste korting eerst.`;
+ $('grid').innerHTML=L.slice(0,shown).map(o=>`<div class="off"><div class="ch"><span>${esc(CHM[o.ch].n)}${N[o.ch]?' · '+km1(N[o.ch].d):''}</span><span>${esc(CATN[o.c])}</span></div><h4>${esc(o.n)}</h4><div class="sz">${esc(o.f)}</div><div><span class="stk">${esc(o.d)}</span></div><div class="pr price">${o.e.p?eur(o.e.p):''}</div>${o.e.o?`<s class="price">normaal ${eur(o.e.o)}</s>`:''}${HUIS.test(norm(o.n))?'<div class="vd">Huismerk</div>':''}<div class="vd">${isSoon(o)?'vanaf '+esc(fdate(o.a))+' ':''}t/m ${esc(fdate(o.b))}</div><button data-add="${o.id}">+ Op mijn lijstje</button></div>`).join('')||`<p class="empty">${S.when==='straks'&&!nS?'De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal in het weekend.':'Geen aanbiedingen gevonden met deze filters.'}</p>`;
+ $('more').hidden=L.length<=shown;
+}
+
+function tab(t){S.tab=t;$('lijst').hidden=t!=='lijst';$('aanb').hidden=t!=='aanb';$('tabLijst').setAttribute('aria-selected',t==='lijst');$('tabAanb').setAttribute('aria-selected',t==='aanb');if(t==='aanb')renderAanb();save()}
+function all(){$('kmV').textContent=S.km+' km';renderList();if(S.tab==='aanb')renderAanb()}
+let tt;function toast(msg,undo){const T=$('toast');T.innerHTML=`<span>${esc(msg)}</span>${undo?'<button id="undo">Ongedaan maken</button>':''}`;T.hidden=false;clearTimeout(tt);tt=setTimeout(()=>T.hidden=true,4500);if(undo)$('undo').onclick=()=>{undo();T.hidden=true}}
+function addT(t){t=t.trim();if(!t)return;const e=S.list.find(i=>norm(i.t)===norm(t));if(e)e.q++;else S.list.push({t,q:1,w:true});save();toast(t+' staat op je lijstje');all()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button,input');if(!b)return;const d=b.dataset;
+ if(d.t)tab(d.t);
+ else if(d.u){S.list[+d.u].q++;save();renderList()}
+ else if(d.d){const it=S.list[+d.d];if(it.q>1){it.q--;save();renderList()}}
+ else if(d.x){const i=+d.x,it=S.list.splice(i,1)[0];save();renderList();toast(it.t+' verwijderd',()=>{S.list.splice(i,0,it);save();renderList()})}
+ else if(d.w){S.list[+d.w].w=b.checked;save();renderPlan()}
+ else if(d.k){S.done=S.done||{};S.done[d.k]=b.checked;save();b.closest('.row').classList.toggle('dn',b.checked)}
+ else if(d.copy){navigator.clipboard.writeText(COPY[+d.copy]).then(()=>toast('Lijst gekopieerd'),()=>toast('Kopiëren lukt hier niet'))}
+ else if(d.reset){S.done={};save();renderPlan()}
+ else if(d.wk){S.when=d.wk;shown=48;save();renderAanb()}
+ else if(d.cat){S.cat=d.cat;shown=48;save();renderAanb()}
+ else if(d.add){addT(OFF[+d.add].n)}
+ else if(d.use){const[i,k]=d.use.split('-').map(Number);const a=ALT[i][k];const row=b.closest('.row');const key=row.querySelector('[data-k]').dataset.k;const it=S.list.find(x=>norm(x.t)===key);if(it){const old=it.t;it.t=a.n;save();renderList();toast('Vervangen door '+a.n,()=>{it.t=old;save();renderList()})}}
+ else if(d.bulk){const v=$('bulkIn').value;let n=0;for(let line of v.split(/\n|;|,(?!\d)/)){line=line.replace(/^[\s•*\-–]+|\s+$/g,'');if(!line)continue;let q=1,m;if(m=line.match(/^(\d+)\s*(?:x|×|stuks?)?\s+(.+)$/i)){q=+m[1];line=m[2]}else if(m=line.match(/^(.+?)\s*(?:x|×)\s*(\d+)$/i)){line=m[1];q=+m[2]}const e=S.list.find(i=>norm(i.t)===norm(line));if(e)e.q+=q;else S.list.push({t:line,q,w:true});n++}save();$('bulkIn').value='';$('bulk').open=false;all();toast(n+' producten toegevoegd')}
+ else if(d.s!=null){addT(sug[+d.s]);$('addIn').value='';$('sug').hidden=true;$('addIn').focus()}
+});
+$('clear').onclick=()=>{const old=S.list;S.list=[];save();renderList();toast('Lijst leeggemaakt',()=>{S.list=old;save();renderList()})};
+$('more').onclick=()=>{shown+=48;renderAanb()};
+let sug=[],si=0;
+function showSug(){const v=$('addIn').value.trim(),box=$('sug');if(!v){box.hidden=true;sug=[];return}
+ const tk=norm(v).split(' ').filter(Boolean),sc=o=>{const n=norm(o.n);let s=mq(tk,o)*3;for(const t of tk)if(n.startsWith(t))s+=3;return s+(isNow(o)?1:0)-n.length/60};
+ const ms=matches(v,OFF.filter(o=>isNow(o)||isSoon(o))).sort((a,b)=>sc(b)-sc(a));const seen=new Set(),best=[];for(const o of ms){const k=norm(o.n);if(!seen.has(k)&&k!==norm(v)){seen.add(k);best.push(o)}if(best.length>5)break}
+ sug=[...best.map(o=>o.n),v];si=0;
+ box.innerHTML=sug.map((s,i)=>{const o=best[i];return`<button data-s="${i}" class="${i===si?'on':''}"><span>${o?esc(s):'“'+esc(s)+'”'}${i===0&&o?' <em>beste match</em>':''}</span><small>${o?esc(CHM[o.ch].n)+' · '+esc(o.d):'alle acties met dit woord'}</small></button>`}).join('');box.hidden=false}
+$('addIn').addEventListener('input',showSug);
+$('addIn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!sug.length)return;e.preventDefault();si=(si+(e.key==='ArrowDown'?1:sug.length-1))%sug.length;[...$('sug').querySelectorAll('[data-s]')].forEach((b,i)=>b.classList.toggle('on',i===si))}
+ else if(e.key==='Enter'){e.preventDefault();if(sug.length)addT(sug[si]);else addT($('addIn').value);$('addIn').value='';$('sug').hidden=true}
+ else if(e.key==='Escape')$('sug').hidden=true});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.add'))$('sug').hidden=true});
+$('town').addEventListener('change',()=>{const t=TWM.get(norm($('town').value));if(t){S.town=t.n;$('town').value=t.n;$('townErr').textContent='';save();all()}else $('townErr').textContent='Kies een plaats uit de lijst'});
+$('km').addEventListener('input',()=>{S.km=+$('km').value;save();all()});
+for(const k of['mode','vast','max','stop'])$(k).onchange=()=>{S[k]=$(k).value;save();all()};
+$('reach').onchange=()=>{S.reach=$('reach').checked;shown=48;save();renderAanb()};
+$('chainSel').onchange=()=>{S.chain=$('chainSel').value;shown=48;save();renderAanb()};
+$('q').addEventListener('input',()=>{S.q=$('q').value;shown=48;save();renderAanb()});
+
+$('towns').innerHTML=TW.map(t=>`<option value="${esc(t.n)}">`).join('');
+$('town').value=S.town;$('km').value=S.km;$('mode').value=S.mode;$('max').value=S.max;$('stop').value=S.stop;$('reach').checked=S.reach;$('q').value=S.q;
+function start(data){
+ META=data||{};OFF=(META.offers||[]).filter(o=>o&&o.w&&o.n&&o.a&&o.b).map((o,i)=>({w:String(o.w),n:String(o.n),f:String(o.f||''),o:+o.o||null,p:+o.p||null,d:String(o.d||'Actie'),a:String(o.a),b:String(o.b),c:CATN[o.c]?o.c:cls(o.n),id:i,ch:norm(o.w),k:norm(o.w+' '+o.n+' '+(o.f||''))})).filter(o=>o.b>=TODAY);OFF.forEach(o=>o.e=est(o));
+ build();
+ const groc=CH.filter(c=>c.k==='super');$('vast').innerHTML=CH.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');if(!CHM[S.vast])S.vast=groc[0].id;$('vast').value=S.vast;
+ $('chainSel').innerHTML='<option value="">Alle winkels</option>'+CH.filter(c=>OFF.some(o=>o.ch===c.id)).map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');$('chainSel').value=S.chain;
+ const nc=new Set(OFF.map(o=>o.ch)).size;
+ $('src').textContent=OFF.length?`${OFF.length} echte folderacties van ${nc} winkels, bijgewerkt ${META.updated?new Date(META.updated).toLocaleString('nl-NL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'onbekend'}${META.bron?' (bron: '+META.bron+')':''}. Filiaallocaties en parkeertarieven zijn schattingen.`:'Er zijn op dit moment geen geldige acties geladen. De volgende update haalt de nieuwe folders op.';
+ tab(S.tab);all();
+}
+fetch('offers.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(()=>{$('src').textContent='De aanbiedingen konden niet worden geladen.';start({offers:[]})});
+}
+</script>
+</body>
+</html>
