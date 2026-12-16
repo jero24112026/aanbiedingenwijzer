@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aanbiedingenwijzer</title>
-<meta name="claude:search" content="Een app die actuele folderaanbiedingen van Nederlandse supermarkten en andere winkels bundelt per categorie: boodschappen, dranken, drogist, baby, dierenverzorging en huishouden. Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkel, en de app rekent uit bij welke winkels in de buurt je je acties haalt, met per winkel een afvinklijst en verwachte parkeerkosten. Hij laat ook zien welke acties binnenkort starten, zodat je slim kunt wachten. Lijkt op een folder-app of prijsvergelijker met rode banden en gele actiestickers.">
+<meta name="claude:search" content="Een app die actuele folderaanbiedingen van Nederlandse supermarkten en andere winkels bundelt per categorie: boodschappen, dranken, drogist, baby, dierenverzorging en huishouden. Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkel, en de app rekent uit bij welke winkels in de buurt je je acties haalt, met per winkel een afvinklijst op looproute en verwachte parkeerkosten. Hij laat ook zien welke acties binnenkort starten, zodat je slim kunt wachten. Lijkt op een folder-app of prijsvergelijker met rode banden en gele actiestickers.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -126,6 +126,9 @@ h2{font-size:clamp(24px,3.5vw,32px);margin-bottom:12px}
 .ck input{width:22px;height:22px;accent-color:var(--red);flex:none;margin-top:1px}
 .ck small{display:block;color:var(--mute);font-size:13px}
 .row.dn .ck b{text-decoration:line-through;color:var(--mute)}
+.aisle{padding:6px 14px;font-size:13px;font-weight:700;color:var(--red);border-top:1px solid var(--line);background:var(--bg)}
+.route{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px}.route summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.route ol{margin:6px 0;padding-left:22px}.route li{display:flex;align-items:center;gap:6px;padding:2px 0}.route li span{flex:1}.route li .cp{min-width:44px}.route li .cp:disabled{opacity:.35}
 .alt{grid-column:1/-1;font-size:14px;margin-top:4px}.alt summary{color:var(--red);min-height:36px}.alt>div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
 .row s{color:var(--mute);font-size:13px;margin-right:6px}
 .sec{margin-top:26px}
@@ -257,6 +260,24 @@ function est(o){let p=o.p,old=o.o,pct=null,m;const d=o.d.toLowerCase();
  const sav=p&&old?old-p:pct?pct*2.5:0;
  return{p:p?r2(p):null,o:old?r2(old):null,pct,sav:r2(sav),approx:!(p&&old)}}
 
+
+const AIS={agf:'Groente & fruit',brood:'Brood & banket',vlees:'Vlees, vis & vega',kaas:'Kaas & vleeswaren',zuivel:'Zuivel & eieren',maaltijd:'Verse maaltijden & soep',houdbaar:'Pasta, sauzen & conserven',ontbijt:'Ontbijt, koffie & thee',snoep:'Snoep, koek & chips',dranken:'Frisdrank, bier & wijn',drogist:'Drogisterij & baby',huishouden:'Huishouden',dier:'Dierenvoer',diepvries:'Diepvries'};
+const ROUTE0=['agf','brood','vlees','kaas','zuivel','maaltijd','houdbaar','ontbijt','snoep','dranken','drogist','huishouden','dier','diepvries'];
+const AISRE=[['diepvries',/diepvries|\bijs\b|roomijs|ijssalon|ben & jerry|hertog|frites|bevroren|wagner/],
+ ['kaas',/kaas|zaanlander|vleeswaren|\bpate\b|yorkham|salami|filet americain|johma/],
+ ['zuivel',/melk|yoghurt|kwark|\bvla\b|\bpap\b|boter|margarine|halvarine|becel|lurpak|eieren|\bei\b|slagroom|drinkyoghurt|chocomel|optimel|almhof|fristi|mullermilk|protein|alpro/],
+ ['maaltijd',/maaltijd|soep|pizza|pinsa|oosterse|shared dining|easy eats|stamppotten|ovenschotel|ovenspecialiteit|kadir|wereldgerecht/],
+ ['vlees',/vlees|gehakt|\bkip|varken|rund|biefstuk|worst|spek|\bham\b|rollade|schnitzel|hamburger|zalm|\bvis\b|garnalen|kabeljauw|dorade|surimi|tonijn|vega|falafel|tenders|ragout|beenham|carpaccio|gourmet|pizzarette|porchetta|cordon/],
+ ['houdbaar',/pasta|spaghetti|penne|rijst|noedel|noodle|samyang|tortilla|saus|ketchup|mayonaise|olie|azijn|conserv|bonen|\bmais\b|linzen|in pak|\bhak\b|bonduelle|kruiden|bouillon|knorr|santa maria|conimex|calve|hellmann|tafelzuren|bakmix|pannenkoek|meel|silvo|cup a soup|cup-a-soup|unox/],
+ ['agf',/groente|fruit|appel|\bpeer|peren|banaan|bananen|sinaas|mandarijn|citroen|tomaat|tomaten|komkommer|\bsla\b|avocado|kiwi|ananas|meloen|bessen|druif|aardappel|\buien\b|paprika|courgette|broccoli|boerenkool|andijvie|wortel|champignon|rauwkost|lychee|grapefruit|pompoen|hutspot|zuurkool|salade|smoothie|verse sap|innocent|slaverrijker|roerbak/],
+ ['brood',/brood|bollen|croissant|stol|vlaai|banket|muffin|danerolles|afbak|toast|beschuit|crackers|ontbijtkoek|krentenbol|pavlova|bladerdeeg/],
+ ['ontbijt',/koffie|\bthee\b|cups|capsule|hagelslag|pindakaas|\bjam\b|muesli|cornflakes|granola|cafe royal|pickwick/],
+ ['snoep',/chips|snoep|chocola|koek|reep|kransjes|noten|popcorn|borrel|zoutjes|cookies|oreo|milka|verkade|croky|doritos|bugles|scrocchi|picos|dennenappel|suikerspin|kerstkrans|rice cookies|hands off/]];
+function aisle(x,o){const c=o?o.c:cls(x.it.t);if(c==='dranken')return'dranken';if(c==='drogist'||c==='baby')return'drogist';if(c==='huishouden')return'huishouden';if(c==='dier')return'dier';
+ const k=norm((o?o.n+' ':'')+x.it.t);for(const[a,re]of AISRE)if(re.test(k))return a;return'houdbaar'}
+const route=()=>{const r=(S.route||[]).filter(a=>AIS[a]);for(const a of ROUTE0)if(!r.includes(a))r.push(a);return r};
+function routeHtml(){const r=route();return`<details class="route"><summary>Looproute aanpassen</summary><p class="hint">Zet de afdelingen in de volgorde waarin jij door je winkel loopt. De volgorde geldt voor alle winkels.</p><ol>${r.map((a,i)=>`<li><span>${AIS[a]}</span><button class="cp" data-mv="${i}:-1" aria-label="${AIS[a]} omhoog" ${i?'':'disabled'}>↑</button><button class="cp" data-mv="${i}:1" aria-label="${AIS[a]} omlaag" ${i<r.length-1?'':'disabled'}>↓</button></li>`).join('')}</ol><button class="lbtn" data-rr="1">Standaardroute herstellen</button></details>`}
+
 function plan(){
  const N=near(false),ALL=near(true),vast=S.vast;
  const reach=Object.keys(N);
@@ -302,13 +323,13 @@ function renderPlan(){
  const wsave=r2(R.waits.reduce((a,w)=>a+w.save,0));
  const used=B.mem.filter(c=>R.its.some((x,j)=>(B.pick[j]?B.pick[j].ch:S.vast)===c));
  let h=`<h2>Waar haal je wat</h2><div class="best"><div class="big price">${apx?'≈ ':''}${eur(r2(sv))}</div><p>besparing met acties bij <b>${esc(used.map(c=>CHM[c].n).join(' + ')||'—')}</b>${known?` · actieprijzen samen ${eur(r2(known))}`:''}${car()?(pkT?` · parkeren ca. ${eur(pkT)}`:' · gratis parkeren'):''}</p>${nod?`<p>${nod} ${nod===1?'product heeft':'producten hebben'} nu geen actie in de buurt: ${nod===1?'die haal je':'die haal je'} bij je vaste winkel.</p>`:''}${wsave>0?`<div class="w">Wacht je met ${R.waits.length} ${R.waits.length===1?'product':'producten'} tot de volgende folder, dan bespaar je nog ${apx?'ongeveer ':''}${eur(wsave)} extra.</div>`:''}</div>`;
- for(const c of B.mem){const rows=R.its.map((x,j)=>{const o=B.pick[j];return(o?o.ch:S.vast)===c?{x,o}:null}).filter(Boolean);if(!rows.length)continue;
+ const RT=route();for(const c of B.mem){const rows=R.its.map((x,j)=>{const o=B.pick[j];return(o?o.ch:S.vast)===c?{x,o,a:aisle(x,o)}:null}).filter(Boolean);if(!rows.length)continue;rows.sort((p,q)=>RT.indexOf(p.a)-RT.indexOf(q.a));
   const nb=R.N[c],ix=COPY.length,ch=CHM[c];
-  COPY.push(ch.n+(nb?' ('+km1(nb.d)+')':'')+'\n'+rows.map(r=>'- '+r.x.it.t+' × '+r.x.it.q+(r.o?': '+r.o.n+' '+r.o.f+' ['+r.o.d+']':'')).join('\n'));
+  COPY.push(ch.n+(nb?' ('+km1(nb.d)+')':'')+'\n'+rows.map((r,i)=>(i===0||rows[i-1].a!==r.a?'\n'+AIS[r.a]+'\n':'')+'- '+r.x.it.t+' × '+r.x.it.q+(r.o?': '+r.o.n+' '+r.o.f+' ['+r.o.d+']':'')).join('\n'));
   h+=`<div class="store"><h3>${esc(ch.n)}${c===S.vast?' <small>vaste winkel</small>':''} <small>${nb?km1(nb.d)+' · '+mins(nb.d)+' · ':''}${rows.length} ${rows.length===1?'product':'producten'}</small></h3><div class="pk ${car()?'':'off2'}">${nb?(car()?esc(pkTxt(nb.b.pk)):S.mode==='fiets'?'Fiets: gratis stallen':'Te voet: geen parkeerkosten'):'Geen filiaal gevonden in de buurt'}<button class="cp" data-copy="${ix}">Kopieer lijst</button></div>`+
-  rows.map(({x,o})=>{const key=norm(x.it.t);const al=alts(x,o,R.nowP);const ai=ALT.length;ALT.push(al);
-   return`<div class="row ${dn[key]?'dn':''}"><label class="ck"><input type="checkbox" data-k="${esc(key)}" ${dn[key]?'checked':''}><span><b>${esc(x.it.t)} × ${x.it.q}</b>${o?`<small>${esc(o.n)} · ${esc(o.f)} · t/m ${esc(fdate(o.b))}${HUIS.test(norm(o.n))?' · huismerk':''}</small>`:'<small>Geen actie: normale prijs</small>'}</span></label><div class="price">${o?`<span class="stk">${esc(o.d)}</span><br>${priceHtml(o,x.it.q)}`:''}</div>${al.length?`<details class="alt"><summary>${al.length} ${al.length===1?'alternatief':'alternatieven'}${al.some(a=>HUIS.test(norm(a.n)))?', ook huismerk':''}</summary>${al.map((a,k)=>`<div><span><b>${esc(CHM[a.ch].n)}</b> · ${esc(a.n)} ${esc(a.f)}${HUIS.test(norm(a.n))?' · <em>huismerk</em>':''}<br><span class="stk">${esc(a.d)}</span> ${a.e.p?eur(a.e.p)+' p.st.':''}</span><button class="cp" data-use="${ai}-${k}">Kies</button></div>`).join('')}</details>`:''}</div>`}).join('')+'</div>'}
- h+=`<button class="lbtn" data-reset="1">Alle vinkjes weghalen</button><div class="sec"><h3>Slim wachten</h3>`;
+  rows.map(({x,o,a},ri)=>{const key=norm(x.it.t);const hd=ri===0||rows[ri-1].a!==a?`<div class="aisle">${ri+1>0?'':''}${AIS[a]}</div>`:'';const al=alts(x,o,R.nowP);const ai=ALT.length;ALT.push(al);
+   return hd+`<div class="row ${dn[key]?'dn':''}"><label class="ck"><input type="checkbox" data-k="${esc(key)}" ${dn[key]?'checked':''}><span><b>${esc(x.it.t)} × ${x.it.q}</b>${o?`<small>${esc(o.n)} · ${esc(o.f)} · t/m ${esc(fdate(o.b))}${HUIS.test(norm(o.n))?' · huismerk':''}</small>`:'<small>Geen actie: normale prijs</small>'}</span></label><div class="price">${o?`<span class="stk">${esc(o.d)}</span><br>${priceHtml(o,x.it.q)}`:''}</div>${al.length?`<details class="alt"><summary>${al.length} ${al.length===1?'alternatief':'alternatieven'}${al.some(a=>HUIS.test(norm(a.n)))?', ook huismerk':''}</summary>${al.map((a,k)=>`<div><span><b>${esc(CHM[a.ch].n)}</b> · ${esc(a.n)} ${esc(a.f)}${HUIS.test(norm(a.n))?' · <em>huismerk</em>':''}<br><span class="stk">${esc(a.d)}</span> ${a.e.p?eur(a.e.p)+' p.st.':''}</span><button class="cp" data-use="${ai}-${k}">Kies</button></div>`).join('')}</details>`:''}</div>`}).join('')+'</div>'}
+ h+=routeHtml()+`<button class="lbtn" data-reset="1">Alle vinkjes weghalen</button><div class="sec"><h3>Slim wachten</h3>`;
  h+=R.waits.length?'<p>Voor deze producten start binnenkort een betere actie binnen je reisafstand.</p>'+R.waits.map(w=>`<div class="wait"><div><b>${esc(w.x.it.t)}</b> × ${w.x.it.q}</div><div class="s price">${w.s.e.approx?'≈ ':''}−${eur(w.save)}</div><small>${esc(w.s.n)} ${esc(w.s.f)} bij ${esc(CHM[w.s.ch].n)}: ${esc(w.s.d)}${w.s.e.p?' ('+eur(w.s.e.p)+' p.st.)':''}, vanaf ${esc(fdate(w.s.a))}</small></div>`).join(''):`<p>${OFF.some(isSoon)?'Geen van je producten wordt binnenkort goedkoper. Gewoon nu halen.':'De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal zondag of maandag.'}</p>`;
  h+='</div>';
  if(R.per.length){const mx=Math.max(...R.per.map(p=>p.sv),.01);h+=`<div class="sec"><h3>Wie heeft de meeste acties voor jou</h3><p>Producten van je lijstje in de aanbieding, en de geschatte besparing.</p><div class="bars">`+R.per.slice(0,8).map(p=>`<div><span>${esc(CHM[p.c].n)}</span><i style="width:${Math.max(4,p.sv/mx*100)}%"></i><span class="price">${eur(p.sv)} <small>${p.n} van ${R.its.length}</small></span></div>`).join('')+'</div></div>'}
@@ -344,6 +365,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,input');i
  else if(d.k){S.done=S.done||{};S.done[d.k]=b.checked;save();b.closest('.row').classList.toggle('dn',b.checked)}
  else if(d.copy){navigator.clipboard.writeText(COPY[+d.copy]).then(()=>toast('Lijst gekopieerd'),()=>toast('Kopiëren lukt hier niet'))}
  else if(d.reset){S.done={};save();renderPlan()}
+ else if(d.mv){const[i,dir]=d.mv.split(':').map(Number);const r=route();const j=i+dir;if(j>=0&&j<r.length){[r[i],r[j]]=[r[j],r[i]];S.route=r;save();renderPlan();const det=document.querySelector('.route');if(det)det.open=true;const bt=document.querySelector(`[data-mv="${j}:${dir}"]`)||document.querySelector(`[data-mv="${j}:${-dir}"]`);if(bt)bt.focus()}}
+ else if(d.rr){S.route=null;save();renderPlan();const det=document.querySelector('.route');if(det)det.open=true}
  else if(d.wk){S.when=d.wk;shown=48;save();renderAanb()}
  else if(d.cat){S.cat=d.cat;shown=48;save();renderAanb()}
  else if(d.add){addT(OFF[+d.add].n)}
