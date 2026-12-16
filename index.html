@@ -159,6 +159,8 @@ h2{font-size:clamp(24px,3.5vw,32px);margin-bottom:12px}
 .off .pr{font-size:26px;font-weight:800;line-height:1}
 .off s{color:var(--mute);font-size:13px}
 .off .vd{font-size:13px;color:var(--mute)}
+.off .np{font-size:13px;color:var(--mute);line-height:1.35}
+.off .np b{color:var(--ink);font-size:15px}
 .off button{margin-top:auto;border:2px solid var(--ink);background:none;border-radius:10px;min-height:44px;font-weight:600}
 .off button:hover{background:var(--ink);color:var(--bg)}
 .more{display:block;margin:18px auto 0;border:2px solid var(--ink);background:none;border-radius:10px;min-height:44px;padding:0 20px;font-weight:600}
@@ -250,15 +252,20 @@ function mq(tk,o){o.ws=o.ws||o.k.split(' ');let q=3;for(const t of tk){const v=w
 function matches(txt,pool){const tk=norm(txt).split(' ').filter(Boolean);if(!tk.length)return[];const r=[];let best=0;for(const o of pool){const q=mq(tk,o);if(q){r.push([o,q]);best=Math.max(best,q)}}return r.filter(x=>x[1]===best||x[1]>=2).map(x=>x[0])}
 
 const HUIS=/^(ah|jumbo|plus|1 de beste|hoogvliet|g woon|deka|poiesz|kruidvat|etos|da|lidl|aldi)\b/;
-function est(o){let p=o.p,old=o.o,pct=null,m;const d=o.d.toLowerCase();
+function est(o){let p=o.p,old=o.o,pct=null,m,eurOff=0;const d=o.d.toLowerCase();
  if(!(p&&old&&old>p)){
-  if(m=d.match(/(\d+)\s*\+\s*(\d+)/))pct=+m[2]/(+m[1]+ +m[2]);else if(/2e\s*gratis/.test(d))pct=.5;else if(/2e\s*halve/.test(d))pct=.25;else if((m=d.match(/€\s*(\d+)(?:[,.](\d{2}))?\s*korting/))&&o.o)pct=(+m[1]+(m[2]?+('0.'+m[2]):0))/o.o;else if(m=d.match(/(\d+)\s*%/))pct=+m[1]/100;
+  if(m=d.match(/(\d+)\s*\+\s*(\d+)/))pct=+m[2]/(+m[1]+ +m[2]);else if(/2e\s*gratis/.test(d))pct=.5;else if(/2e\s*halve/.test(d))pct=.25;else if(m=d.match(/€\s*(\d+)(?:[,.](\d{2}))?\s*korting/)){eurOff=+m[1]+(m[2]?+('0.'+m[2]):0);if(o.o)pct=eurOff/o.o}else if(m=d.match(/(\d+)\s*%/))pct=+m[1]/100;
   if(!p&&(m=d.match(/(\d+)\s*voor\s*(\d+)(?:[,.](\d{1,2}))?/)))p=(+m[2]+(m[3]?+('0.'+m[3].padEnd(2,'0')):0))/+m[1];
   else if(!p&&(m=d.match(/(?:^|\s)voor\s*(\d+)[,.](\d{2})/)))p=+(m[1]+'.'+m[2]);
   if(p&&pct&&!old)old=r2(p/(1-pct));}
  if(p&&old&&old>p)pct=1-p/old;
- const sav=p&&old?old-p:pct?pct*2.5:0;
- return{p:p?r2(p):null,o:old?r2(old):null,pct,sav:r2(sav),approx:!(p&&old)}}
+ const sav=p&&old?old-p:eurOff?eurOff:pct?pct*2.5:0;
+ return{p:p?r2(p):null,o:old?r2(old):null,pct,sav:r2(sav),approx:!(p&&old),eurOff}}
+// Zonder prijs (vaak acties op een hele reeks, "Alle Axe") schatten we het voordeel per stuk met
+// het onderste kwartiel van de normale prijzen uit de folders in dezelfde categorie: liever te laag dan te hoog.
+function fillBase(L){const q1=a=>{a=[...a].sort((x,y)=>x-y);return a[Math.floor((a.length-1)/4)]};const by={},all=[];
+ for(const o of L)if(o.o){(by[o.c]=by[o.c]||[]).push(o.o);all.push(o.o)}const fb=all.length>=10?q1(all):2.5;
+ for(const o of L)if(!o.e.p&&o.e.pct&&!o.e.eurOff){const b=(by[o.c]||[]).length>=30?q1(by[o.c]):fb;o.e.base=r2(b);o.e.sav=r2(o.e.pct*b)}}
 
 
 const AIS={agf:'Groente & fruit',brood:'Brood & banket',vlees:'Vlees, vis & vega',kaas:'Kaas & vleeswaren',zuivel:'Zuivel & eieren',maaltijd:'Verse maaltijden & soep',houdbaar:'Pasta, sauzen & conserven',ontbijt:'Ontbijt, koffie & thee',snoep:'Snoep, koek & chips',dranken:'Frisdrank, bier & wijn',drogist:'Drogisterij & baby',huishouden:'Huishouden',dier:'Dierenvoer',diepvries:'Diepvries'};
@@ -303,7 +310,7 @@ function alts(x,o,pool){
  const tk=norm(x.it.t).split(' ').filter(t=>t.length>=4);const kw=new Set(tk.map(stem));
  const cat=o?o.c:(x.m[0]&&x.m[0].c);
  return pool.filter(a=>a!==o&&(!cat||a.c===cat)&&tk.some(t=>wq(t,a.ws||(a.ws=a.k.split(' ')))>=2)&&(!o||a.e.sav>=o.e.sav*.6||HUIS.test(norm(a.n)))).sort((a,b)=>(HUIS.test(norm(b.n))-HUIS.test(norm(a.n)))||b.e.sav-a.e.sav).slice(0,4)}
-const priceHtml=(o,q)=>o.e.p?`${o.e.o?`<s>${eur(r2(o.e.o*q))}</s>`:''}<b>${eur(r2(o.e.p*q))}</b>`:`<small>${o.e.sav?'≈ '+eur(r2(o.e.sav*q))+' korting':''}</small>`;
+const priceHtml=(o,q)=>o.e.p?`${o.e.o?`<s>${eur(r2(o.e.o*q))}</s>`:''}<b>${eur(r2(o.e.p*q))}</b>`:`<small>prijs verschilt per product${o.e.sav?'<br>≈ '+eur(r2(o.e.sav*q))+' korting':''}</small>`;
 
 function renderList(){
  $('cnt').textContent=S.list.length;
@@ -318,11 +325,11 @@ function renderPlan(){
  if(!TWM.has(norm(S.town))){el.innerHTML='<h2>Waar haal je wat</h2><p class="empty">Kies eerst je woonplaats bovenaan.</p>';return}
  if(!S.list.length){el.innerHTML='<h2>Waar haal je wat</h2><p class="empty">Zet producten op je lijstje om je route te zien.</p>';return}
  const R=plan(),B=R.best,dn=S.done||{};
- let sv=0,known=0,nod=0,apx=false;R.its.forEach((x,j)=>{const o=B.pick[j];if(o){sv+=o.e.sav*x.it.q;if(o.e.p)known+=o.e.p*x.it.q;if(o.e.approx)apx=true}else nod++});
+ let sv=0,known=0,unk=0,nod=0,apx=false;R.its.forEach((x,j)=>{const o=B.pick[j];if(o){sv+=o.e.sav*x.it.q;if(o.e.p)known+=o.e.p*x.it.q;else unk++;if(o.e.approx)apx=true}else nod++});
  const pkT=car()?r2(B.mem.reduce((a,c)=>a+(R.N[c]?pkCost(R.N[c].b.pk):0),0)):0;
  const wsave=r2(R.waits.reduce((a,w)=>a+w.save,0));
  const used=B.mem.filter(c=>R.its.some((x,j)=>(B.pick[j]?B.pick[j].ch:S.vast)===c));
- let h=`<h2>Waar haal je wat</h2><div class="best"><div class="big price">${apx?'≈ ':''}${eur(r2(sv))}</div><p>besparing met acties bij <b>${esc(used.map(c=>CHM[c].n).join(' + ')||'—')}</b>${known?` · actieprijzen samen ${eur(r2(known))}`:''}${car()?(pkT?` · parkeren ca. ${eur(pkT)}`:' · gratis parkeren'):''}</p>${nod?`<p>${nod} ${nod===1?'product heeft':'producten hebben'} nu geen actie in de buurt: ${nod===1?'die haal je':'die haal je'} bij je vaste winkel.</p>`:''}${wsave>0?`<div class="w">Wacht je met ${R.waits.length} ${R.waits.length===1?'product':'producten'} tot de volgende folder, dan bespaar je nog ${apx?'ongeveer ':''}${eur(wsave)} extra.</div>`:''}</div>`;
+ let h=`<h2>Waar haal je wat</h2><div class="best"><div class="big price">${apx?'≈ ':''}${eur(r2(sv))}</div><p>besparing met acties bij <b>${esc(used.map(c=>CHM[c].n).join(' + ')||'—')}</b>${known?` · actieprijzen samen ${eur(r2(known))}${unk?` (plus ${unk} ${unk===1?'product':'producten'} zonder bekende prijs)`:''}`:''}${car()?(pkT?` · parkeren ca. ${eur(pkT)}`:' · gratis parkeren'):''}</p>${nod?`<p>${nod} ${nod===1?'product heeft':'producten hebben'} nu geen actie in de buurt: ${nod===1?'die haal je':'die haal je'} bij je vaste winkel.</p>`:''}${wsave>0?`<div class="w">Wacht je met ${R.waits.length} ${R.waits.length===1?'product':'producten'} tot de volgende folder, dan bespaar je nog ${apx?'ongeveer ':''}${eur(wsave)} extra.</div>`:''}</div>`;
  const RT=route();for(const c of B.mem){const rows=R.its.map((x,j)=>{const o=B.pick[j];return(o?o.ch:S.vast)===c?{x,o,a:aisle(x,o)}:null}).filter(Boolean);if(!rows.length)continue;rows.sort((p,q)=>RT.indexOf(p.a)-RT.indexOf(q.a));
   const nb=R.N[c],ix=COPY.length,ch=CHM[c];
   COPY.push(ch.n+(nb?' ('+km1(nb.d)+')':'')+'\n'+rows.map((r,i)=>(i===0||rows[i-1].a!==r.a?'\n'+AIS[r.a]+'\n':'')+'- '+r.x.it.t+' × '+r.x.it.q+(r.o?': '+r.o.n+' '+r.o.f+' ['+r.o.d+']':'')).join('\n'));
@@ -347,7 +354,7 @@ function renderAanb(){
  if(q)L=matches(q,L);
  L.sort((a,b)=>(b.e.pct||0)-(a.e.pct||0));
  $('meta').textContent=`${L.length} aanbiedingen${S.reach?' binnen '+S.km+' km van '+S.town:''}, hoogste korting eerst.`;
- $('grid').innerHTML=L.slice(0,shown).map(o=>`<div class="off"><div class="ch"><span>${esc(CHM[o.ch].n)}${N[o.ch]?' · '+km1(N[o.ch].d):''}</span><span>${esc(CATN[o.c])}</span></div><h4>${esc(o.n)}</h4><div class="sz">${esc(o.f)}</div><div><span class="stk">${esc(o.d)}</span></div><div class="pr price">${o.e.p?eur(o.e.p):''}</div>${o.e.o?`<s class="price">normaal ${eur(o.e.o)}</s>`:''}${HUIS.test(norm(o.n))?'<div class="vd">Huismerk</div>':''}<div class="vd">${isSoon(o)?'vanaf '+esc(fdate(o.a))+' ':''}t/m ${esc(fdate(o.b))}</div><button data-add="${o.id}">+ Op mijn lijstje</button></div>`).join('')||`<p class="empty">${S.when==='straks'&&!nS?'De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal in het weekend.':'Geen aanbiedingen gevonden met deze filters.'}</p>`;
+ $('grid').innerHTML=L.slice(0,shown).map(o=>`<div class="off"><div class="ch"><span>${esc(CHM[o.ch].n)}${N[o.ch]?' · '+km1(N[o.ch].d):''}</span><span>${esc(CATN[o.c])}</span></div><h4>${esc(o.n)}</h4><div class="sz">${esc(o.f)}</div><div><span class="stk">${esc(o.d)}</span></div>${o.e.p?`<div class="pr price">${eur(o.e.p)}</div>`:`<div class="np">Prijs verschilt per product${o.e.sav?`<br><b class="price">≈ ${eur(o.e.sav)} voordeel p.st.</b>`:''}</div>`}${o.e.o?`<s class="price">normaal ${eur(o.e.o)}</s>`:''}${HUIS.test(norm(o.n))?'<div class="vd">Huismerk</div>':''}<div class="vd">${isSoon(o)?'vanaf '+esc(fdate(o.a))+' ':''}t/m ${esc(fdate(o.b))}</div><button data-add="${o.id}">+ Op mijn lijstje</button></div>`).join('')||`<p class="empty">${S.when==='straks'&&!nS?'De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal in het weekend.':'Geen aanbiedingen gevonden met deze filters.'}</p>`;
  $('more').hidden=L.length<=shown;
 }
 
@@ -397,7 +404,7 @@ $('q').addEventListener('input',()=>{S.q=$('q').value;shown=48;save();renderAanb
 $('towns').innerHTML=TW.map(t=>`<option value="${esc(t.n)}">`).join('');
 $('town').value=S.town;$('km').value=S.km;$('mode').value=S.mode;$('max').value=S.max;$('stop').value=S.stop;$('reach').checked=S.reach;$('q').value=S.q;
 function start(data){
- META=data||{};OFF=(META.offers||[]).filter(o=>o&&o.w&&o.n&&o.a&&o.b).map((o,i)=>({w:String(o.w),n:String(o.n),f:String(o.f||''),o:+o.o||null,p:+o.p||null,d:String(o.d||'Actie'),a:String(o.a),b:String(o.b),c:CATN[o.c]?o.c:cls(o.n),id:i,ch:norm(o.w),k:norm(o.w+' '+o.n+' '+(o.f||''))})).filter(o=>o.b>=TODAY);OFF.forEach(o=>o.e=est(o));
+ META=data||{};OFF=(META.offers||[]).filter(o=>o&&o.w&&o.n&&o.a&&o.b).map((o,i)=>({w:String(o.w),n:String(o.n),f:String(o.f||''),o:+o.o||null,p:+o.p||null,d:String(o.d||'Actie'),a:String(o.a),b:String(o.b),c:CATN[o.c]?o.c:cls(o.n),id:i,ch:norm(o.w),k:norm(o.w+' '+o.n+' '+(o.f||''))})).filter(o=>o.b>=TODAY);OFF.forEach(o=>o.e=est(o));fillBase(OFF);
  build();
  const groc=CH.filter(c=>c.k==='super');$('vast').innerHTML=CH.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');if(!CHM[S.vast])S.vast=groc[0].id;$('vast').value=S.vast;
  $('chainSel').innerHTML='<option value="">Alle winkels</option>'+CH.filter(c=>OFF.some(o=>o.ch===c.id)).map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');$('chainSel').value=S.chain;
