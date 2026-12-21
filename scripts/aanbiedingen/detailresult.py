@@ -78,7 +78,7 @@ def fetch_dekamarkt():
             prods = o.get("products") or []
             info = (prods[0].get("productInformation") or {}) if prods else {}
             d, size = _deal(o.get("textPriceSign"))
-            sub = (o.get("subText") or "").split(". ")[0].rstrip(".")
+            sub = re.sub(r"\s*Van €.*$", "", o.get("subText") or "").strip().rstrip(".")
             f = sub or o.get("packaging") or size
             was, now = num(o.get("normalPrice")), num(o.get("offerPrice"))
             pu = _price(d, was, now)

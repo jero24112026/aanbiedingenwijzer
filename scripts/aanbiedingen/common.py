@@ -38,7 +38,7 @@ def get(url: str, *, data: bytes | None = None, headers: dict | None = None,
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 body = r.read()
                 enc = r.headers.get("Content-Encoding", "")
-                if enc == "gzip":
+                if enc == "gzip" or body[:2] == b"\x1f\x8b":
                     body = gzip.decompress(body)
                 elif enc == "deflate":
                     body = zlib.decompress(body)
