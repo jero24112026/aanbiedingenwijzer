@@ -1,7 +1,9 @@
 // Vakantiestand: je lijstje met de naam in het land waar je bent, wat erop lijkt of hoe je het zelf maakt.
-// De woordenlijst (data/vakantie.json) laadt pas als je een land kiest. Er gaat niets naar een server.
+// De woordenlijst (data/vakantie.json) en de acties (data/acties-<land>.json) laden pas als je een land kiest.
+// Er gaat niets naar een server.
 "use strict";
 let VAK = null, // de woordenlijst
+  VAKACT = {}, // per land: de acties van buitenlandse winkels, bijvoorbeeld { fr: [...] }
   vakFout = false;
 const vakGelijk = (a, b) => a === b || stem(a) === b || a === stem(b) || stem(a) === stem(b);
 
@@ -41,16 +43,64 @@ const vakDelen = (p, land, producten) =>
   (p.d || []).map(([nl, hoeveel, hoe]) => {
     const q = vakZoek(nl, producten),
       n = q && vakNaam(q, land);
-    return { nl, hoeveel, hoe, naam: n ? n.tekst : nl };
+    return { nl, hoeveel, hoe, q, naam: n ? n.tekst : nl };
   });
 
+// --- Acties van buitenlandse winkels koppelen aan de woordenlijst ---
+const VAKSTOP = new Set("de des du d la le les l a au aux en et of".split(" "));
+const vakKern = w => (w.length > 3 ? w.replace(/[sx]$/, "") : w); // enkelvoud, voor het Frans
+const vakWoorden = t => norm(t.replace(/œ/gi, "oe").replace(/\([^)]*\)/g, " ")).split(" ").filter(w => w && !VAKSTOP.has(w)).map(vakKern);
+
+// Zoekt bij welk product een actie hoort. Het eerste woord moet gelijk zijn ("Pommes" is geen
+// "Cake aux pommes") en de langste naam wint ("Pommes de terre" is geen "Pommes").
+function vakActieProduct(o, land) {
+  const w = vakWoorden(o.n).filter(x => !/^\d+$/.test(x)),
+    zin = w.join(" ");
+  if ((VAK.landen[land].niet || []).some(t => zin.startsWith(vakWoorden(t).join(" ")))) return null;
+  let best = null,
+    lengte = 0;
+  for (const p of VAK.producten)
+    for (const naam of [...((p.n || {})[land] || "").replace(/^~/, "").split(" of "), ...((p.z || {})[land] || [])]) {
+      const k = vakWoorden(naam),
+        l = k.join("").length;
+      if (l > lengte && k[0] === w[0] && k.every(x => w.includes(x))) {
+        best = p;
+        lengte = l;
+      }
+    }
+  return best;
+}
+function vakActies(p, land) {
+  return (VAKACT[land] || [])
+    .filter(o => o.vp === p && o.b >= TODAY)
+    .sort((a, b) => (a.a > TODAY) - (b.a > TODAY) || (a.p || 0) - (b.p || 0))
+    .slice(0, 2);
+}
+const vakActieHtml = (p, land) =>
+  vakActies(p, land)
+    .map(o => `<br><span class="vakactie"><b>${esc(o.w)}</b>: ${esc(o.n)}${o.f ? ", " + esc(o.f) : ""} · ${esc(o.d)}${o.p ? " " + eur(o.p) : ""}${o.o ? ` <s>${eur(o.o)}</s>` : ""} · ${o.a > TODAY ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}</span>`)
+    .join("");
+
+const vakJson = url => fetch(url).then(r => (r.ok ? r.json() : Promise.reject()));
+let vakBezig = false;
 function vakLaden() {
+  if (vakBezig) return;
+  vakBezig = true;
   vakFout = false;
-  return fetch("data/vakantie.json")
-    .then(r => (r.ok ? r.json() : Promise.reject()))
-    .then(d => (VAK = d))
+  const land = S.land;
+  return (VAK ? Promise.resolve() : vakJson("data/vakantie.json").then(d => (VAK = d)))
+    .then(() => {
+      if (!VAK.landen[land] || !VAK.landen[land].acties) return;
+      // Zonder acties werkt de vertaling gewoon door.
+      return vakJson(`data/acties-${land}.json`)
+        .catch(() => ({ offers: [] }))
+        .then(d => (VAKACT[land] = d.offers.map(o => ({ ...o, vp: vakActieProduct(o, land) }))));
+    })
     .catch(() => (vakFout = true))
-    .then(() => renderPlan());
+    .then(() => {
+      vakBezig = false;
+      renderPlan();
+    });
 }
 
 const vakVink = (key, titel, sub, dn) =>
@@ -65,11 +115,11 @@ function vakRegel(it, p, land, dn) {
     delen = vakDelen(p, land, VAK.producten);
   const nl = esc(it.t) + (norm(p.s[0]) !== key && !p.s.some(s => norm(s) === key) ? ` (gelezen als ${esc(p.s[0].toLowerCase())})` : "");
   let h = n
-    ? vakVink(key, esc(n.tekst) + aantal, nl + (n.lijkt ? " · <em>lijkt erop</em>" : "") + (tip ? "<br>" + esc(tip) : ""), dn)
+    ? vakVink(key, esc(n.tekst) + aantal, nl + (n.lijkt ? " · <em>lijkt erop</em>" : "") + (tip ? "<br>" + esc(tip) : "") + vakActieHtml(p, land), dn)
     : `<div class="row"><div><b>${nl}${aantal}</b><small class="vaksub">Niet kant-en-klaar te vinden. Dit heb je nodig om het zelf te maken.</small></div></div>`;
   if (delen.length)
     h += `<details class="vakzelf"${n ? "" : " open"}><summary>Zelf maken, voor ${esc(p.v)}${it.q > 1 ? " (je hebt er " + it.q + " nodig)" : ""}</summary>${delen
-      .map(d => vakVink(key + "/" + norm(d.nl), esc(d.naam), `${esc(d.nl)}, ${esc(d.hoeveel)}${d.hoe ? " · " + esc(d.hoe) : ""}`, dn))
+      .map(d => vakVink(key + "/" + norm(d.nl), esc(d.naam), `${esc(d.nl)}, ${esc(d.hoeveel)}${d.hoe ? " · " + esc(d.hoe) : ""}` + (d.q ? vakActieHtml(d.q, land) : ""), dn))
       .join("")}</details>`;
   return h;
 }
@@ -78,7 +128,8 @@ function vakRegel(it, p, land, dn) {
 function vakantiePlan(el) {
   document.body.classList.toggle("vak", !!S.land);
   if (!S.land) return false;
-  if (!VAK) {
+  const mist = VAK && VAK.landen[S.land] && VAK.landen[S.land].acties && !VAKACT[S.land];
+  if (!VAK || mist) {
     el.innerHTML = `<h2>Vakantielijstje</h2><p class="empty">${vakFout ? "De woordenlijst kon niet worden geladen. Kies het land opnieuw als je internet hebt." : "Woordenlijst laden…"}</p>`;
     if (!vakFout) vakLaden();
     return true;
@@ -113,7 +164,7 @@ function vakantiePlan(el) {
           .map(({ it, p, a }, i) => (i && rijen[i - 1].a === a ? "" : `<div class="aisle">${AIS[a]}</div>`) + vakRegel(it, p, S.land, dn))
           .join("")}</div><button class="lbtn" data-reset="1">Alle vinkjes weghalen</button><p class="hint">Allergie? Lees altijd het etiket: een vervanger kan andere ingrediënten hebben. De vertalingen zijn nog niet door een moedertaalspreker nagekeken.</p>`
       : '<p class="empty">Zet producten op je lijstje om ze te vertalen.</p>') +
-    `<div class="sec"><h3>Waar is het meestal goedkoop</h3><p>${esc(L.uitleg)}</p><ul class="vakwinkels">${L.winkels.map(([n, t]) => `<li><b>${esc(n)}</b><span>${esc(t)}</span></li>`).join("")}</ul><p class="hint">Bron: ${esc(L.bron)}. Dit is een algemeen beeld; de acties van deze week kennen we hier nog niet. De tabbladen Acties en Winkels gaan over Nederland.</p></div>`;
+    `<div class="sec"><h3>Waar is het meestal goedkoop</h3><p>${esc(L.uitleg)}</p><ul class="vakwinkels">${L.winkels.map(([n, t, url]) => `<li><div><b>${esc(n)}</b><small class="vaksub">${esc(t)}</small></div>${/^https:/.test(url || "") ? `<a class="cp" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Website van ${esc(n)}">${/^https:\/\/[^/]+\/$/.test(url) ? "Website" : "Acties"} ↗</a>` : ""}</li>`).join("")}</ul><p class="hint">Bron: ${esc(L.bron)}. ${L.acties ? "Acties van " + esc(L.acties) + " staan bij je producten; van de andere winkels kennen we de acties niet." : "Dit is een algemeen beeld; de acties van deze week kennen we hier nog niet."} De knoppen openen de website van de winkel, met hun eigen privacyregels. De tabbladen Acties en Winkels gaan over Nederland.</p></div>`;
   el.querySelector("[data-nl]").onclick = () => landKiezen("");
   return true;
 }

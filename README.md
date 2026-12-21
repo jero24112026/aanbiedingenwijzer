@@ -34,8 +34,10 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
+| `data/acties-fr.json` | Acties van Aldi Frankrijk voor de vakantiestand, zelfde formaat als `offers.json` |
 | `fonts/` | Het lettertype Nunito, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
+| `scripts/update_vakantie.py` | Haalt de acties van buitenlandse winkels op voor de vakantiestand |
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
 | `scripts/prijsverloop.py` | Werkt `data/prijzen.json` bij |
 | `scripts/producten.py`, `scripts/boodschappen.txt` | Kiest per actie en per gewone boodschap een product bij AH en Jumbo. Kiest hij het verkeerde, pas dan de regel in `boodschappen.txt` aan en draai `producten.py --woorden` |
@@ -73,7 +75,9 @@ Eén product per regel, met de hand bijgehouden:
 
 `s` Nederlandse namen (de eerste is de hoofdnaam) · `g` afdeling (zie `AIS` in `js/plan.js`) · `n` naam per land (`de`, `fr`, `es`, `it`, `be`; `bf` is Belgisch Frans) · `~` ervoor betekent "lijkt erop" · `t` tip per land, `*` voor alle landen · `d` onderdelen om het zelf te maken (`[Nederlandse naam, hoeveelheid, hoe]`), voor de hoeveelheid in `v`. Zonder naam in een land toont de app meteen de onderdelen. Voor België geldt de Nederlandse naam als er geen eigen naam staat.
 
-Onder `landen` staat per land het prijsniveau van de ketens, met bron.
+`z` extra zoeknamen per land, om acties bij het product te vinden.
+
+Onder `landen` staat per land het prijsniveau van de ketens met bron, en per winkel een link naar de acties op de eigen website (`[naam, prijsniveau, link]`). `acties` noemt de winkels waarvan we zelf acties ophalen; `niet` zijn acties die op een product lijken maar iets anders zijn. Lidl Frankrijk halen we niet op: hun voorwaarden verbieden dat zonder toestemming.
 
 ## Acties bijwerken
 

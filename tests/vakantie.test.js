@@ -24,7 +24,7 @@ for (const f of ["basis", "winkels", "status", "zoeken", "plan", "scherm", "vaka
 const run = code => vm.runInContext(code, ctx);
 const D = JSON.parse(lees("data/vakantie.json"));
 ctx.D = D;
-run("VAK = D");
+run("VAK = D; VAKACT = { fr: [] }");
 const LANDEN = ["de", "fr", "es", "it", "be"];
 const zoek = t => {
   ctx.T = t;
@@ -106,4 +106,51 @@ test("de landkeuze in index.html heeft dezelfde landen als de woordenlijst", () 
   const sel = lees("index.html").match(/<select id="land">([\s\S]*?)<\/select>/)[1];
   const v = [...sel.matchAll(/value="([^"]*)"/g)].map(m => m[1]).filter(Boolean);
   assert.deepEqual(v.sort(), Object.keys(D.landen).sort());
+});
+
+// --- Acties uit het buitenland ---
+const actie = (n, extra) => ({ w: "Aldi", n, f: "1 kg", d: "20% korting", p: 1.5, o: 2, a: "2000-01-01", b: "2999-01-01", c: "boodschappen", ...extra });
+const bij = n => {
+  ctx.O = actie(n);
+  const p = run('vakActieProduct(O, "fr")');
+  return p && p.s[0];
+};
+
+test("een Franse actie hoort bij het juiste product", () => {
+  assert.equal(bij("Pommes"), "Appel");
+  assert.equal(bij("Pommes de terre à frites"), "Aardappelen");
+  assert.equal(bij("Cake aux pommes (Véritable)"), null);
+  assert.equal(bij("5 filets de saumon"), "Zalm");
+  assert.equal(bij("Saumon fumé d'écosse"), "Gerookte zalm");
+  assert.equal(bij("Beurre de cacahuètes crémeux"), "Pindakaas");
+  assert.equal(bij("30 capsules l'or® espresso"), "Koffiecups");
+  assert.equal(bij("14 pains au chocolat"), null);
+  assert.equal(bij("Lait corps"), null);
+});
+
+test("acties staan bij het product en verlopen acties niet", () => {
+  ctx.A = [actie("Pommes"), actie("Pommes <golden>", { p: 1.2 }), actie("Pommes oud", { b: "2000-02-01" })];
+  run(`VAKACT = { fr: A.map(o => ({ ...o, vp: vakActieProduct(o, "fr") })) };
+    S.land = "fr"; S.done = {}; S.list = [{ t: "appels", q: 1 }]; COPY.length = 0; vakantiePlan($("plan"));`);
+  const h = els.plan.innerHTML;
+  assert.match(h, /<b>Aldi<\/b>: Pommes &lt;golden&gt;[\s\S]*1,20[\s\S]*<b>Aldi<\/b>: Pommes, 1 kg/);
+  assert.doesNotMatch(h, /Pommes oud/);
+  run('S.land = ""');
+});
+
+test("links naar winkels zijn https en openen los van de app", () => {
+  const links = Object.values(D.landen).flatMap(l => l.winkels.map(w => w[2]).filter(Boolean));
+  assert.ok(links.length > 20);
+  for (const u of links) assert.equal(new URL(u).protocol, "https:");
+  run('S.land = "de"; vakantiePlan($("plan"))');
+  assert.match(els.plan.innerHTML, /href="https:\/\/www\.penny\.de\/angebote" target="_blank" rel="noopener noreferrer"/);
+  run('S.land = ""');
+});
+
+test("elk land met acties heeft een geldig actiebestand", () => {
+  for (const [land, l] of Object.entries(D.landen)) {
+    if (!l.acties) continue;
+    const { offers } = JSON.parse(lees(`data/acties-${land}.json`));
+    for (const o of offers) assert.ok(o.w && o.n && o.a <= o.b && run("CATN")[o.c], JSON.stringify(o));
+  }
 });
