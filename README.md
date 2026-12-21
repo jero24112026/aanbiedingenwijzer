@@ -14,7 +14,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/zoeken.js` | Producten zoeken en het voordeel van een actie schatten |
 | `js/plan.js` | Welke winkels, looproute en slim wachten |
 | `js/scherm.js` | Het scherm tekenen |
-| `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
+| `js/extra.js` | Vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
 | `js/welkom.js` | Welkomstscherm bij het eerste bezoek |
 | `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |
 | `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
@@ -25,7 +25,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
-| `fonts/` | Het lettertype Archivo, lokaal zodat er niets naar Google gaat |
+| `fonts/` | Het lettertype Figtree, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
 | `scripts/prijsverloop.py` | Werkt `data/prijzen.json` bij |
@@ -106,7 +106,7 @@ De app staat via GitHub Pages online op https://jero24112026.github.io/aanbiedin
 
 Bij elke pull request draaien de controle `scripts/controle.py` en de tests. De controle keurt af als een code- of opmaakbestand groter wordt dan 40 KB, als de app iets van een andere website noemt of laadt (alleen het eigen Supabase-adres mag), als er tracking of cookies in staan, of als `data/offers.json` niet het juiste formaat heeft. Daarnaast verbiedt een Content Security Policy in `index.html` de browser zelf om iets van een ander domein te laden. Het sjabloon van de pull request heeft een korte checklist voor de rest. De regels staan in `CLAUDE.md`.
 
-Zonder account bewaart de app het lijstje en de instellingen alleen in de browser (`localStorage`, onder `aanbiedingenwijzer.*`) en stuurt niets weg. Onderaan de app staan de privacytekst, de knop "Wis mijn gegevens" en "Rondleiding opnieuw".
+Zonder account bewaart de app het lijstje en de instellingen alleen in de browser (`localStorage`, onder `aanbiedingenwijzer.*`) en stuurt niets weg. Op het scherm Instellingen staan de privacytekst, de knop "Wis mijn gegevens" en "Rondleiding opnieuw".
 
 ## Inloggen en pakketten aanzetten
 

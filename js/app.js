@@ -29,7 +29,7 @@ document.addEventListener("click", e => {
   } else if (d.w) {
     S.list[+d.w].w = b.checked;
     save();
-    renderPlan();
+    renderList();
   } else if (d.k) {
     S.done = S.done || {};
     S.done[d.k] = b.checked;
@@ -127,6 +127,15 @@ document.addEventListener("click", e => {
     $("addIn").focus();
   }
 });
+// Onthoud welke producten zijn opengeklapt, want het lijstje wordt vaak opnieuw getekend.
+document.addEventListener(
+  "toggle",
+  e => {
+    const k = e.target.dataset && e.target.dataset.it;
+    if (k) OPEN[e.target.open ? "add" : "delete"](k);
+  },
+  true,
+);
 $("clear").onclick = () => {
   const old = S.list;
   S.list = [];
@@ -178,7 +187,7 @@ function showSug() {
   box.innerHTML = sug
     .map((s, i) => {
       const o = best[i];
-      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(s) : "“" + esc(s) + "”"}${i === 0 && o ? " <em>beste match</em>" : ""}</span><small>${o ? esc(CHM[o.ch].n) + " · " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
+      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(s) : "“" + esc(s) + "”"}${i === 0 && o ? " <em>beste match</em>" : ""}</span><small>${o ? esc(CHM[o.ch].n) + ": " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
     })
     .join("");
   box.hidden = false;
@@ -281,6 +290,9 @@ function start(data) {
   $("src").textContent = OFF.length
     ? `${OFF.length} echte folderacties van ${nc} winkels, bijgewerkt ${META.updated ? new Date(META.updated).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "onbekend"}${META.bron ? " (bron: " + META.bron + ")" : ""}. ${echteFilialen() ? "Filialen uit OpenStreetMap (© OpenStreetMap-bijdragers); parkeertarieven zijn schattingen." : "Filiaallocaties en parkeertarieven zijn schattingen."}`
     : "Er zijn op dit moment geen geldige acties geladen. De volgende update haalt de nieuwe folders op.";
+  $("aanbSub").textContent = OFF.length
+    ? `${OFF.length.toLocaleString("nl-NL")} acties van ${nc} winkels${META.updated ? ", bijgewerkt " + fdate(META.updated.slice(0, 10)) : ""}`
+    : "Er zijn nu geen acties geladen";
   tab(S.tab);
   all();
 }

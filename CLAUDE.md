@@ -6,14 +6,14 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 
 | Bestand | Inhoud | Lezen? |
 |---|---|---|
-| `index.html` | Alleen de HTML (kop, tabbladen, lijst, aanbiedingen, welkomstscherm, rondleiding, accountvenster, voettekst met privacytekst) | Ja, klein |
-| `css/app.css` | Alle opmaak, in dezelfde volgorde als de onderdelen in `index.html`; nieuwe onderdelen onderaan | Alleen bij opmaakwijzigingen |
+| `index.html` | Alleen de HTML (hoofdmenu, de schermen Lijstje, Winkels, Aanbiedingen en Instellingen met privacytekst, welkomstscherm, rondleiding, accountvenster) | Ja, klein |
+| `css/app.css` | Alle opmaak, in dezelfde volgorde als de onderdelen in `index.html`; nieuwe onderdelen onderaan. Kleuren staan als variabelen bovenaan (licht en donker); gebruik die | Alleen bij opmaakwijzigingen |
 | `js/*.js` | De app, verdeeld in losse scripts (zie hieronder). Ze delen één globale ruimte en laden in de volgorde van `index.html` | Alleen het bestand dat je nodig hebt (zoek eerst met grep) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app en offline gebruik. Nieuw script in `js/`? Zet het ook in `SCHIL` in `sw.js` | Alleen bij werk daaraan |
 | `data/plaatsen.js` | 1.401 woonplaatsen: `naam,breedte,lengte,grootte` per regel | Nee. Zoek met grep als je één plaats nodig hebt |
 | `data/offers.json` | De acties (circa 200 KB), elke ochtend door de Action bijgewerkt | Nee. Formaat staat in `README.md`; filter met `python3 -c` of `grep` |
 | `data/prijzen.json`, `data/filialen.json` | Prijsverloop en filialen, door Actions bijgewerkt | Nee |
-| `fonts/` | Lettertype Archivo, lokaal (AVG) | Nee |
+| `fonts/` | Lettertype Figtree, lokaal (AVG) | Nee |
 | `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
 | `scripts/aanbiedingen/<winkel>.py` | Eén ophaler per winkel | Alleen de winkel waar het om gaat |
 | `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |

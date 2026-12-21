@@ -88,3 +88,23 @@ test("profiel: wizard bij eerste login, alleen Google", () => {
   assert.match(prof, /profielVelden\(true\)/); // wizard: niets voorgekozen
   assert.match(acc, /profielHtml\(\)/);
 });
+
+test("hoofdmenu: vier schermen, elk met een eigen kop", () => {
+  const knoppen = [...html.matchAll(/role="tab" id="(\w+)" data-t="(\w+)" aria-controls="(\w+)"/g)];
+  assert.deepEqual(knoppen.map(k => k[2]), ["lijst", "winkels", "aanb", "inst"]);
+  const scherm = lees("js/scherm.js");
+  for (const [, id, t, paneel] of knoppen) {
+    assert.equal(t, paneel);
+    assert.match(html, new RegExp(`<section id="${t}" role="tabpanel" aria-labelledby="${id}"[^>]*>\\s*<header class="top">`));
+    assert.ok(scherm.includes(`${t}: "${id}"`), `${t} staat niet in TABS`);
+  }
+});
+
+test("rondleiding en tips wijzen naar onderdelen die bestaan", () => {
+  const bron = html + lees("js/scherm.js") + lees("js/plan.js");
+  const doelen = [...lees("js/rondleiding.js").matchAll(/doel: "([^"]+)"/g)].map(m => m[1]);
+  assert.ok(doelen.length > 5);
+  for (const d of doelen)
+    for (const deel of d.replace(/:not\([^)]*\)/g, "").split(" "))
+      assert.match(bron, new RegExp(deel[0] === "#" ? `id="${deel.slice(1)}"` : `class="[^"]*\\b${deel.slice(1)}\\b`), `${d} ontbreekt`);
+});

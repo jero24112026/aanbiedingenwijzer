@@ -134,7 +134,12 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
   vm.runInContext(tweeWinkels + "instellingenTonen(); all();", c2);
   assert.equal((els.plan.innerHTML.match(/<small>vaste winkel<\/small>/g) || []).length, 2);
   assert.match(els.plan.innerHTML, /1 product heeft nu geen actie in de buurt: die haal je bij Lidl\./);
-  assert.match(els.vast.innerHTML, /<summary>Albert Heijn \+ Lidl<\/summary>/);
+  assert.match(els.planTabs.innerHTML, /data-wkies="albert heijn" aria-pressed="true"/);
+  assert.equal((els.plan.innerHTML.match(/class="store"/g) || []).length, 2);
+  assert.equal((els.plan.innerHTML.match(/ hidden><div class="winkelkop"/g) || []).length, 1); // één winkel tegelijk in beeld
+  assert.match(els.items.innerHTML, /<b>koffie<\/b><small>Lidl, Lidl koffie<\/small>/); // beste actie staat al op het lijstje
+  assert.match(els.items.innerHTML, /Lidl, nu geen actie/);
+  assert.match(els.bespTitel.textContent, /^Je bespaart/);
   assert.equal((els.vast.innerHTML.match(/ checked/g) || []).length, 2);
   assert.match(els.instSam.textContent, /Albert Heijn \+ Lidl/);
 });
