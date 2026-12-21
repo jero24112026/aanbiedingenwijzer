@@ -253,3 +253,9 @@ nav button.pakt{animation:pakt .45s ease}
 @keyframes pakt{40%{transform:scale(1.15)}}
 nav .n:empty{display:none}
 nav button{font-size:15px;padding:0 4px}
+
+/* Bij de winkel: lijstje openen op basis van locatie */
+.bij{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px;font-size:14px}
+.bij label{display:flex;align-items:center;gap:8px;min-height:44px}
+body.wm .bij{display:none}
+#bijKeuze .cp{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin:8px 0;font-size:16px}

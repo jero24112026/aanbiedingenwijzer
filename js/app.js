@@ -304,7 +304,11 @@ $("wipe").addEventListener("click", e => {
 // Eerste bezoek: welkomstscherm, dan de rondleiding. Daarna alleen nog de melding over favorieten.
 function naStart() {
   accountStart();
-  const verder = () => (RL.klaar ? favMelding() : rondleiding(0));
+  const verder = () => {
+    if (!RL.klaar) return rondleiding(0);
+    favMelding();
+    bijAuto();
+  };
   if (!lees("welkom", 0)) welkomTonen(verder);
   else verder();
 }
