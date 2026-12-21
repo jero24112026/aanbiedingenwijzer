@@ -253,3 +253,52 @@ nav button.pakt{animation:pakt .45s ease}
 @keyframes pakt{40%{transform:scale(1.15)}}
 nav .n:empty{display:none}
 nav button{font-size:15px;padding:0 4px}
+
+/* Vaste winkels: uitklaplijst met vinkjes */
+.veld{display:flex;flex-direction:column;gap:4px;scroll-margin-top:64px}.ctl .veld{font-size:13px;font-weight:600}.dlg .veld{margin:10px 0}
+.kies{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:400}
+.kies summary{cursor:pointer;min-height:44px;padding:10px 12px}
+.kies>div{max-height:264px;overflow:auto;border-top:1px solid var(--line);padding:4px 0}
+.kies label,.ctl .kies label,.dlg .kies label{display:flex;flex-direction:row;align-items:center;gap:10px;margin:0;min-height:44px;padding:0 12px;font-size:16px;font-weight:400;cursor:pointer}
+.kies input,.ctl .kies input,.dlg .kies label input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--red)}
+
+/* Klantenkaart: altijd zwart op wit, ook in het donkere thema, anders leest de scanner hem niet */
+.kaartvlak{background:#fff;color:#000;border-radius:16px;border:1px solid var(--line);padding:16px 8px;margin:14px 0;text-align:center}
+.kaartvlak svg{display:block;width:100%;height:130px}
+.kaartvlak b{display:block;margin-top:8px;font-size:18px;letter-spacing:.08em;overflow-wrap:anywhere}
+.kaartvlak img{display:block;max-width:100%;max-height:65vh;margin:0 auto}
+#kaartDlg .start{padding:0 24px}#kaartDlg label input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+#kaartDlg .err{color:#b4472f;font-weight:600;margin:0}#kaartDlg .err:empty{display:none}
+.wmbar .knoppen{flex:none}
+
+/* Online bestellen */
+.best-l{list-style:none;margin:12px 0;padding:0}
+.best-l li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.best-l small{display:block;color:var(--mute);margin-top:2px}
+.best-t{margin:12px 0}.best-t div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.best-t dd{margin:0;text-align:right}.best-t .tot{font-weight:900;font-size:1.1em}
+.best-min{background:var(--sun);color:#2b2d33;border-radius:12px;padding:8px 12px}
+.best-go{display:block;text-align:center;text-decoration:none;padding:14px;font-weight:800}
+.best-l .ck{display:flex;margin:0}.best-l .ck input{width:22px;margin:1px 0 0}
+
+/* Bij de winkel: lijstje openen op basis van locatie */
+.bij{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px;font-size:14px}
+.bij label{display:flex;align-items:center;gap:8px;min-height:44px}
+body.wm .bij{display:none}
+#bijKeuze .cp{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin:8px 0;font-size:16px}
+
+/* Vakantiestand (js/vakantie.js) */
+.vak .bij,.vak #bestelKnop{display:none}
+.vakland{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:15px}
+.vakland select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);font-weight:600}
+.vak .items small,.vak .items .wt,.vak .favl small{display:none}
+.vaksub{display:block;color:var(--mute);font-size:13px}
+.vakzelf{padding:0 14px 8px;font-size:14px}.vakzelf summary{color:var(--red);min-height:40px;cursor:pointer}
+.vakwinkels{list-style:none;margin:0;padding:0}.vakwinkels li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.vakwinkels span{color:var(--mute);text-align:right}
+
+/* Niet aanwezig: alternatief en goedkopere winkel */
+.lbtn.weg{grid-column:1/-1;justify-self:start;min-height:40px;font-size:14px}.row.dn .weg,.row.dn .wegvak{display:none}
+.wegvak{grid-column:1/-1;font-size:15px;margin-top:4px;outline:0}.wegvak p{margin:6px 0}
+.wegvak>div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}.wegvak .cp{flex:none}
+.wegvak .elders{background:var(--tint);border:0;border-radius:12px;padding:10px 12px;margin-top:6px}
+.wegvak.kort{display:flex;gap:10px;align-items:center}

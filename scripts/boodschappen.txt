@@ -1,0 +1,192 @@
+# Gewone boodschappen waarvoor scripts/producten.py één product per webwinkel kiest.
+# [afdeling]  regex op de afdelingsnaam van de winkel
+# woord, ander woord = zoekterm | tweede keus ! woorden die niet in de productnaam mogen
+# Zonder zoekterm wordt het eerste woord gezocht.
+[zuivel]
+melk, halfvolle melk = halfvolle melk ! chocolade langlekker houdbare geiten lactosevrij
+volle melk ! chocolade langlekker houdbare geiten lactosevrij halfvolle koffiemelk chocolademelk
+karnemelk
+yoghurt, halfvolle yoghurt = halfvolle yoghurt ! griekse aardbei vanille
+griekse yoghurt = yoghurt griekse stijl ! aardbei honing vanille
+kwark, magere kwark = kwark mager | magere kwark ! aardbei vanille yoghurt stracciatella
+vla, vanillevla = vla vanillesmaak | vanille vla ! aardbeien
+eieren = scharreleieren | eieren ! gekookt gekookte
+boter, roomboter = roomboter ongezouten | roomboter ! croissant smeerbaar gezouten met
+margarine
+slagroom ! spuitbus
+creme fraiche
+kookroom
+koffiemelk = halfvolle koffiemelk
+[kaas]
+kaas, jong belegen kaas = jong belegen ! kaasblokjes blokjes geraspte geraspt
+jonge kaas = jong ! belegen kaasblokjes blokjes geraspte geraspt
+oude kaas = oud ! kaasblokjes blokjes geraspte geraspt
+geraspte kaas = geraspte kaas | kaas geraspt
+mozzarella ! geraspt geraspte mini
+feta
+brie
+parmezaan = parmigiano
+[vlees|vis]
+kipfilet ! gerookte plakken gerookt roasted blokjes
+gehakt, rundergehakt = rundergehakt ! gekruid
+half om half gehakt = gemengd gehakt | half om half gehakt | gehakt half om half ! gekruid
+speklappen = speklappen | speklap ! kruidenmix
+spekreepjes, spekjes = spekreepjes ! vegan plantaardige
+hamburgers = hamburger | runderhamburger ! vegan vega mini plantaardige
+rookworst ! vegetarisch vegan vega mager plantaardige kip
+zalm, zalmfilet = zalmfilet ! gerookte warmgerookt
+garnalen
+[vis|vlees|conserven]
+tonijn = tonijnstukken in water | tonijn stukken in water
+[vleeswaren]
+ham = achterham
+salami
+filet americain
+[brood|bakker]
+brood, volkoren brood = volkoren heel | volkoren brood | bus volkoren ! crackers beschuit bollen toast pasta knackebrod baguette stokbrood
+wit brood = wit heel | wit brood | tijgerbrood wit ! bollen crackers panini baguette stokbrood
+croissants = croissant ! chocolade
+[ontbijt|brood|bakker]
+beschuit ! bollen meerzadenbeschuit
+crackers ! mini
+cornflakes
+havermout ! proteine
+muesli ! repen
+hagelslag = chocoladehagelslag puur | hagelslag puur ! mini
+pindakaas ! stukjes
+jam = jam aardbeien | jam aardbei ! light
+honing
+bloem, tarwebloem = tarwebloem
+bakpoeder
+ontbijtkoek = ontbijtkoek naturel ! reep
+[koffie|ontbijt]
+suiker = kristalsuiker
+[groente|aardappel|fruit]
+bananen ! gedroogde
+appels = elstar ! sap
+peren = conference
+sinaasappels = handsinaasappelen
+mandarijnen
+citroenen ! sap
+druiven = pitloze druiven
+aardbeien
+blauwe bessen
+kiwi
+avocado ! guacamole
+tomaten = trostomaten
+cherrytomaten = cherrytomaten | cherry tomaten | snoeptomaten
+komkommer
+paprika = paprika rood | rode paprika ! gegrilde reepjes puntpaprika geroosterde courgette
+sla, ijsbergsla = ijsbergsla ! gesneden
+uien = gele uien
+rode uien ! gesneden
+knoflook
+wortels, wortel = winterpeen
+broccoli
+bloemkool
+courgette
+champignons
+spinazie ! creme
+sperziebonen
+prei
+aardappelen, aardappels = kruimige aardappelen | aardappelen kruimig ! groot
+krieltjes
+gember
+[groente|conserven]
+bruine bonen ! gedroogde
+kikkererwten ! soep tomatensoep
+mais = maiskorrels
+doperwten = doperwten ! wortelen worteltjes 0
+[pasta|rijst|wereldkeuken|soepen|conserven|sauzen|kruiden]
+pasta, penne = penne ! spinazie
+spaghetti
+macaroni
+rijst, witte rijst = witte rijst | witte snelkookrijst
+noedels = woknoedels | noedels
+couscous ! meal groenten
+tomatenblokjes
+tomatenpuree
+pastasaus
+passata
+soep, tomatensoep = tomatensoep
+bouillonblokjes, bouillon = bouillonblokjes | bouillontabletten | bouillon groente | bouillon kip
+olijfolie
+zonnebloemolie
+azijn = natuurazijn
+mayonaise
+ketchup, tomatenketchup = tomatenketchup
+mosterd ! soep
+curry = currysaus
+zout = keukenzout
+peper, zwarte peper = zwarte peper gemalen | zwarte peper
+wraps = tortilla wraps ! glutenvrije
+pesto ! mayonaise
+ketjap = ketjap manis | manis ketjap
+[wereldkeuken|zuivel]
+kokosmelk
+[koffie|thee]
+koffie, filterkoffie = snelfiltermaling | filterkoffie ! decaf
+koffiebonen
+koffiepads
+koffiecups, koffiecapsules = koffiecups | lungo capsules
+thee, zwarte thee = english breakfast | earl grey | zwarte thee
+groene thee
+[koek|snoep|chocolade|chips|borrel]
+chips = chips naturel ! nootjes
+chocolade = reep melk | chocoladereep melk ! hazelnoten
+stroopwafels
+drop
+popcorn
+[fris|sap|water]
+cola = cola regular | coca cola original taste ! mini
+cola zero = cola zero ! cream cherry mini kruidnoot flavour
+sinas = sinas regular | sinas ! zero mini
+spa rood, bruiswater = mineraalwater koolzuurhoudend | mineraalwater bruisend
+water = mineraalwater zonder koolzuur | mineraalwater koolzuurvrij
+appelsap
+sinaasappelsap
+ijsthee, ice tea = ice tea ! zero green
+energydrink = energy drink ! aa
+[bier|wijn]
+bier, pils = pilsener | pils ! 0
+rode wijn = merlot ! 3l
+witte wijn = chardonnay
+[diepvries|groente|aardappel]
+friet, patat = extra krokante friet | friet | patat ! verse visfriet
+[diepvries]
+pizza = pizza margherita
+ijs = roomijs vanille | vanille ijs
+[vis|diepvries]
+vissticks ! plantaardige glutenvrij
+[drogist|verzorging|gezond]
+shampoo ! baby droog luizen
+conditioner
+douchegel
+tandpasta ! kind kids
+deodorant = deodorant spray | deodorant
+handzeep
+paracetamol
+tampons
+maandverband
+[drogist|huishoud]
+zakdoekjes, tissues = zakdoekjes | tissues
+[baby]
+luiers ! zwem
+billendoekjes
+[huishoud]
+wasmiddel = wasmiddel kleur | kleur vloeibaar wasmiddel ! zwart
+wasverzachter
+vaatwastabletten
+afwasmiddel
+toiletpapier, wc papier = toiletpapier ! vochtig
+keukenpapier, keukenrol = keukenpapier
+allesreiniger
+bleek = bleek | dikbleek
+vuilniszakken, afvalzakken = vuilniszakken | huisvuilzakken | pedaalemmerzakken
+aluminiumfolie
+bakpapier
+[dier]
+kattenvoer, kattenbrokken = kattenbrokken
+kattenbakvulling = kattenbakvulling | kattenbakkorrels
+hondenvoer, hondenbrokken = hondenbrokken
+hondensnacks = hondensnack

@@ -12,16 +12,18 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app en offline gebruik. Nieuw script in `js/`? Zet het ook in `SCHIL` in `sw.js` | Alleen bij werk daaraan |
 | `data/plaatsen.js` | 1.401 woonplaatsen: `naam,breedte,lengte,grootte` per regel | Nee. Zoek met grep als je één plaats nodig hebt |
 | `data/offers.json` | De acties (circa 200 KB), elke ochtend door de Action bijgewerkt | Nee. Formaat staat in `README.md`; filter met `python3 -c` of `grep` |
-| `data/prijzen.json`, `data/filialen.json` | Prijsverloop en filialen, door Actions bijgewerkt | Nee |
+| `data/prijzen.json`, `data/filialen.json`, `data/producten.json` | Prijsverloop, filialen en producten van AH en Jumbo, door Actions bijgewerkt | Nee |
+| `data/vakantie.json` | Woordenlijst voor de vakantiestand, één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
 | `fonts/` | Lettertype Nunito, lokaal (AVG) | Nee |
 | `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
 | `scripts/aanbiedingen/<winkel>.py` | Eén ophaler per winkel | Alleen de winkel waar het om gaat |
 | `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |
+| `scripts/producten.py`, `scripts/boodschappen.txt` | Productnummers voor Online bestellen: welke zoekterm hoort bij welke boodschap | Alleen bij werk daaraan |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties | Draai hem, lees hem niet |
 | `tests/` | Tests van de rekenlogica: `node --test tests/*.test.js`, en van de ophalers: `python3 -m unittest discover tests` | Draai ze |
 | `supabase/` | Server voor accounts en pakketten: SQL en vijf functies (Deno, zonder pakketten) | Alleen bij werk aan accounts |
 
-De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), `winkelslijst` (Winkels-tab, besparingsteller), `effecten` (tasje en confetti), en als laatste `app` (event-handlers en het laden van de gegevens).
+De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `vakantie` (lijstje vertalen in het buitenland), `alternatief` ("Niet aanwezig": `SOORT`, `alternatieven`, `S.weg`), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), `winkelslijst` (Winkels-tab, besparingsteller), `effecten` (tasje en confetti), `klantenkaart` (kaart per winkel tonen bij het afrekenen), `bestellen` (mandje bij AH of Jumbo, `WEBWINKELS`), `bijwinkel` (lijstje openen op basis van locatie), en als laatste `app` (event-handlers en het laden van de gegevens).
 
 ## Werkwijze
 
@@ -43,7 +45,7 @@ De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filiale
 
 - Zonder account verlaten gegevens van gebruikers het toestel niet. De app werkt altijd volledig zonder account.
 - Accounts en betaalde pakketten zijn de enige uitzondering, besproken met de eigenaren (december 2026): inloggen via Supabase (EU, Frankfurt), betalen via Stripe. Op de server staat alleen het e-mailadres, de Stripe-klant, de functies uit het pakket en, alleen met de functie `lijst_sync` en als de gebruiker dat aanzet, het lijstje. Geen andere servers, databases of formulieren.
-- Niets laden van andere domeinen: geen CDN, Google Fonts, kaarten, embeds of externe afbeeldingen. Alleen het eigen Supabase-adres mag in `connect-src`.
+- Niets laden van andere domeinen: geen CDN, Google Fonts, kaarten, embeds of externe afbeeldingen. Alleen het eigen Supabase-adres mag in `connect-src`. Links naar ah.nl en jumbo.com (Online bestellen) openen pas als de gebruiker erop tikt.
 - Geen analytics, tracking, advertenties of cookies.
 - Opslag op het toestel alleen in `localStorage` onder `aanbiedingenwijzer.*`. "Wis mijn gegevens" wist alles met dat voorvoegsel; gebruik `lees`/`bewaar` uit `js/status.js`.
 - Een gebruiker kan zijn account en alles op de server zelf verwijderen. Nieuwe gegevens op de server gaan ook mee bij het verwijderen en staan in de privacytekst.

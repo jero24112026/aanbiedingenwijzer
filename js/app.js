@@ -216,7 +216,7 @@ $("km").addEventListener("input", () => {
   save();
   all();
 });
-for (const k of ["mode", "vast", "max", "stop"])
+for (const k of ["mode", "max", "stop"])
   $(k).onchange = () => {
     S[k] = $(k).value;
     save();
@@ -271,16 +271,12 @@ function start(data) {
   OFF.forEach(o => (o.e = est(o)));
   fillBase(OFF);
   build();
-  const groc = CH.filter(c => c.k === "super");
-  $("vast").innerHTML = CH.map(c => `<option value="${c.id}">${esc(c.n)}</option>`).join("");
-  if (!CHM[S.vast]) S.vast = groc[0].id;
-  $("vast").value = S.vast;
   $("chainSel").innerHTML =
     '<option value="">Alle winkels</option>' +
     CH.filter(c => OFF.some(o => o.ch === c.id))
       .map(c => `<option value="${c.id}">${esc(c.n)}</option>`)
       .join("");
-  $("chainSel").value = S.chain;
+  instellingenTonen();
   const nc = new Set(OFF.map(o => o.ch)).size;
   $("src").textContent = OFF.length
     ? `${OFF.length} echte folderacties van ${nc} winkels, bijgewerkt ${META.updated ? new Date(META.updated).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "onbekend"}${META.bron ? " (bron: " + META.bron + ")" : ""}. ${echteFilialen() ? "Filialen uit OpenStreetMap (© OpenStreetMap-bijdragers); parkeertarieven zijn schattingen." : "Filiaallocaties en parkeertarieven zijn schattingen."}`
@@ -304,7 +300,11 @@ $("wipe").addEventListener("click", e => {
 // Eerste bezoek: welkomstscherm, dan de rondleiding. Daarna alleen nog de melding over favorieten.
 function naStart() {
   accountStart();
-  const verder = () => (RL.klaar ? favMelding() : rondleiding(0));
+  const verder = () => {
+    if (!RL.klaar) return rondleiding(0);
+    favMelding();
+    bijAuto();
+  };
   if (!lees("welkom", 0)) welkomTonen(verder);
   else verder();
 }

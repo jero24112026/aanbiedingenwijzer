@@ -3,8 +3,7 @@
 
 // --- Instellingen: na de eerste keer ingeklapt tot één regel ---
 function instSamenvatting() {
-  const ch = CHM[S.vast];
-  $("instSam").textContent = [S.town, S.km + " km", { lopen: "lopen", fiets: "fiets", auto: "auto" }[S.mode], ch && ch.n]
+  $("instSam").textContent = [S.town, S.km + " km", { lopen: "lopen", fiets: "fiets", auto: "auto" }[S.mode], vastNamen(S.vast)]
     .filter(Boolean)
     .join(" · ");
 }
@@ -12,6 +11,35 @@ function instellingenOpen(open) {
   $("inst").open = open;
 }
 $("inst").open = !lees("welkom", 0);
+
+// --- Vaste winkels: een uitklaplijst met vinkjes, in de instellingen en in het profiel ---
+const vastNamen = l => (l.length > 3 ? l.length + " vaste winkels" : l.map(c => (CHM[c] ? CHM[c].n : c)).join(" + "));
+const vastHtml = l =>
+  `<details class="kies"><summary>${esc(vastNamen(l) || "Kies…")}</summary><div>${CH.map(c => `<label><input type="checkbox" value="${esc(c.id)}"${l.includes(c.id) ? " checked" : ""}> ${esc(c.n)}</label>`).join("")}</div></details>`;
+const vastGekozen = el => [...el.querySelectorAll(".kies input:checked")].map(i => i.value);
+document.addEventListener("change", e => {
+  const kies = e.target.closest(".kies");
+  if (!kies) return;
+  const app = !!kies.closest("#vast");
+  if (app && !vastGekozen(kies.parentNode).length) {
+    e.target.checked = true;
+    toast("Kies minstens één vaste winkel");
+  }
+  const l = vastGekozen(kies.parentNode);
+  kies.querySelector("summary").textContent = vastNamen(l) || "Kies…";
+  if (!app) return; // in het profiel pas bij opslaan
+  S.vast = l;
+  save();
+  all();
+});
+// Zet de bewaarde instellingen in de velden bovenaan de app.
+function instellingenTonen() {
+  S.vast = vastLijst(S.vast);
+  $("vast").innerHTML = vastHtml(S.vast);
+  for (const k of ["town", "km", "mode", "max", "stop"]) $(k).value = S[k];
+  $("chainSel").value = S.chain;
+  $("reach").checked = S.reach;
+}
 
 // --- Thema: systeem, licht of donker ---
 function thema() {
@@ -33,7 +61,11 @@ async function winkelmodus(c) {
   WM = c;
   document.body.classList.toggle("wm", !!c);
   $("wmBar").hidden = !c;
-  if (c) $("wmNaam").textContent = CHM[c] ? CHM[c].n : "";
+  if (c) {
+    $("wmNaam").textContent = CHM[c] ? CHM[c].n : "";
+    $("wmKaart").textContent = kaartNaam(c);
+    $("wmKaart").hidden = ZONDERKAART.includes(c);
+  }
   renderPlan();
   scrollTo(0, 0);
   try {
@@ -44,7 +76,11 @@ async function winkelmodus(c) {
     }
   } catch (e) {}
 }
-$("wmUit").onclick = () => winkelmodus(null);
+$("wmUit").onclick = () => {
+  const c = WM;
+  winkelmodus(null);
+  bijNaWinkel(c);
+};
 document.addEventListener("visibilitychange", () => {
   // Een wake lock vervalt als de app naar de achtergrond gaat; vraag hem opnieuw aan.
   if (WM && document.visibilityState === "visible" && navigator.wakeLock)

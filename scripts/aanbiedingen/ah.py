@@ -7,6 +7,7 @@ ah.nl zelf weigert de servers van GitHub, de app-API niet. Werkwijze, zoals de a
 Etos-acties staan in dezelfde API, als sectie van het type ETOS.
 """
 import json
+from urllib.parse import quote
 
 from .common import classify, get, get_json, nice_deal, num, offer, unit_price
 
@@ -70,7 +71,8 @@ def _item(chain, it, section_cat):
     return key, offer(chain, name, size, d, a[:10], b[:10], c, pu, was)
 
 
-def fetch():
+def fetch(bron=None):
+    """De acties. Met een lijst als `bron` komt daar per actie (actie, ruwe gegevens) in, voor scripts/producten.py."""
     token = _token()
     meta = get_json(API + "/mobile-services/bonuspage/v3/metadata", headers=_headers(token))
     seen, out = set(), []
@@ -86,4 +88,30 @@ def fetch():
                     if r and (chain, r[0]) not in seen:
                         seen.add((chain, r[0]))
                         out.append(r[1])
+                        if bron is not None:
+                            bron.append((r[1], it))
     return out
+
+
+def _product(p):
+    """Productregel uit de API -> [id, naam, formaat, normale prijs, afdeling] of None als je het niet kunt bestellen."""
+    prijs = num(p.get("priceBeforeBonus")) or num(p.get("currentPrice"))
+    if not p.get("webshopId") or not prijs or not p.get("availableOnline", True) or p.get("isVirtualBundle"):
+        return None
+    return [p["webshopId"], p.get("title") or "", p.get("salesUnitSize") or "", prijs, p.get("mainCategory") or ""]
+
+
+def zoek(term, headers):
+    """Producten uit de webwinkel voor een zoekwoord."""
+    url = f"{API}/mobile-services/product/search/v2?query={quote(term)}&size=40"
+    return [r for p in get_json(url, headers=headers).get("products") or [] if (r := _product(p))]
+
+
+def actieproduct(it, headers):
+    """Eén bestelbaar product bij een actie: het product zelf, of het eerste uit de bonusgroep."""
+    if it.get("product"):
+        return _product(it["product"])
+    g = it["bonusGroup"]
+    url = f'{API}/mobile-services/bonuspage/v2/segment?segmentId={g["id"]}&date={g["bonusStartDate"]}'
+    prods = get_json(url, headers=headers).get("products") or []
+    return next((r for p in prods if (r := _product(p))), None)

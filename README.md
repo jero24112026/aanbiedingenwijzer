@@ -1,6 +1,6 @@
 # Pakkel
 
-Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, dranken, drogist, baby, dierenverzorging, huishouden). Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkel, en de app laat per winkel zien wat je daar in de aanbieding haalt, met reistijd, verwachte parkeerkosten en advies om op de volgende folder te wachten.
+Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, dranken, drogist, baby, dierenverzorging, huishouden). Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkels, en de app laat per winkel zien wat je daar in de aanbieding haalt, met reistijd, verwachte parkeerkosten en advies om op de volgende folder te wachten.
 
 ## Bestanden
 
@@ -14,30 +14,38 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/zoeken.js` | Producten zoeken en het voordeel van een actie schatten |
 | `js/plan.js` | Welke winkels, looproute en slim wachten |
 | `js/scherm.js` | Het scherm tekenen |
-| `js/extra.js` | Instellingen inklappen, thema, winkelmodus, favorieten, prijsverloop |
-| `js/winkelslijst.js` | Tab Winkels (vaste winkel kiezen) en de besparingsteller |
+| `js/vakantie.js` | Vakantiestand: je lijstje vertaald, met vervangers en zelf maken |
+| `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel, en melden als een andere winkel goedkoper is |
+| `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
+| `js/winkelslijst.js` | Tab Winkels (vaste winkels kiezen) en de besparingsteller |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
+| `js/klantenkaart.js` | Klantenkaart per winkel (zoals de Bonuskaart) tonen, ook vanzelf als alles is afgevinkt. Blijft alleen op het toestel |
+| `js/bijwinkel.js` | Opent het lijstje van de winkel waar je bent, met een keuze bij meer winkels naast elkaar. De locatie blijft op het toestel |
 | `js/welkom.js` | Welkomstscherm bij het eerste bezoek |
 | `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |
 | `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
 | `js/profiel.js` | Profiel: wizard bij de eerste keer inloggen en standaardwaarden aanpassen in "Mijn account" |
+| `js/bestellen.js` | Online bestellen: het lijstje als gevuld mandje bij AH of Jumbo, met geschat totaal |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
+| `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
+| `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
 | `fonts/` | Het lettertype Nunito, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
 | `scripts/prijsverloop.py` | Werkt `data/prijzen.json` bij |
+| `scripts/producten.py`, `scripts/boodschappen.txt` | Kiest per actie en per gewone boodschap een product bij AH en Jumbo. Kiest hij het verkeerde, pas dan de regel in `boodschappen.txt` aan en draai `producten.py --woorden` |
 | `scripts/filialen.py` | Haalt de filialen uit OpenStreetMap |
 | `scripts/winkelcheck.py` | Meldt winkels waarvoor het ophalen niets meer oplevert |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties |
 | `tests/` | Tests voor de rekenlogica (`node --test tests/*.test.js`, zonder npm) |
 | `supabase/` | De server voor accounts en pakketten: database en vijf kleine functies |
 | `.github/workflows/update-offers.yml` | Haalt elke ochtend de acties op |
-| `.github/workflows/na-bijwerken.yml` | Daarna: prijsverloop bijwerken en een issue bij een winkel die niets oplevert |
+| `.github/workflows/na-bijwerken.yml` | Daarna: prijsverloop en producten bijwerken, en een issue bij een winkel die niets oplevert |
 | `.github/workflows/filialen.yml` | Eens per maand de filialen uit OpenStreetMap |
 | `.github/workflows/controle.yml` | Controle en tests bij elke pull request |
 | `CLAUDE.md` | Kaart van de app en de regels voor Claude |
@@ -54,6 +62,18 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 `w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
 Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+
+## Formaat van `data/vakantie.json`
+
+Eén product per regel, met de hand bijgehouden:
+
+```json
+{"s":["Kwark","magere kwark"],"g":"zuivel","n":{"de":"Magerquark","fr":"~Fromage blanc"},"t":{"fr":"Vaak iets dunner"}}
+```
+
+`s` Nederlandse namen (de eerste is de hoofdnaam) · `g` afdeling (zie `AIS` in `js/plan.js`) · `n` naam per land (`de`, `fr`, `es`, `it`, `be`; `bf` is Belgisch Frans) · `~` ervoor betekent "lijkt erop" · `t` tip per land, `*` voor alle landen · `d` onderdelen om het zelf te maken (`[Nederlandse naam, hoeveelheid, hoe]`), voor de hoeveelheid in `v`. Zonder naam in een land toont de app meteen de onderdelen. Voor België geldt de Nederlandse naam als er geen eigen naam staat.
+
+Onder `landen` staat per land het prijsniveau van de ketens, met bron.
 
 ## Acties bijwerken
 

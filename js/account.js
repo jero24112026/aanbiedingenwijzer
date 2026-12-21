@@ -227,6 +227,7 @@ async function instellingenOphalen() {
   if (r.length && (!S.instTijd || r[0].bijgewerkt > S.instTijd)) {
     for (const k of INST_VELDEN) if (k in r[0].data) S[k] = r[0].data[k];
     S.instTijd = r[0].bijgewerkt;
+    instellingenTonen();
     bewaar("v2", S);
     all();
   } else if (r.length || S.ingesteld) instellingenVersturen();

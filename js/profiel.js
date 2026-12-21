@@ -15,8 +15,8 @@ function profielVelden(leeg) {
     <label>Vervoer<select id="pf_mode">${kies}${optie("lopen", "Lopen", v("mode"))}${optie("fiets", "Fiets", v("mode"))}${optie("auto", "Auto", v("mode"))}</select></label>
     <label>Max. reisafstand<select id="pf_km">${kies}${kms.map(k => optie(k, k + " km", v("km"))).join("")}</select></label>
   </div><div class="stap" data-stap="2" ${leeg ? "hidden" : ""}>
-    <label>Vaste winkel<select id="pf_vast">${kies}${CH.map(c => optie(c.id, c.n, v("vast"))).join("")}</select></label>
-    <label>Extra winkels<select id="pf_max">${kies}${optie("0", "Alleen vaste winkel", v("max"))}${[1, 2, 3].map(n => optie(n, "+ " + n + " winkel" + (n > 1 ? "s" : ""), v("max"))).join("")}</select></label>
+    <div class="veld" id="pf_vast" role="group" aria-label="Vaste winkels"><span>Vaste winkels</span>${vastHtml(leeg ? [] : S.vast)}</div>
+    <label>Extra winkels<select id="pf_max">${kies}${optie("0", "Alleen vaste winkels", v("max"))}${[1, 2, 3].map(n => optie(n, "+ " + n + " winkel" + (n > 1 ? "s" : ""), v("max"))).join("")}</select></label>
     <label>Extra winkel waard vanaf<select id="pf_stop">${kies}${[["0", "€ 0"], ["1", "€ 1"], ["1.5", "€ 1,50"], ["3", "€ 3"], ["5", "€ 5"]].map(([w, t]) => optie(w, t + " besparing", v("stop"))).join("")}</select></label>
   </div>`;
 }
@@ -34,8 +34,10 @@ function profielLezen(root, stap) {
     uit.km = +g("km");
   }
   if (!stap || stap === 2) {
-    if (!g("vast") || !g("max") || !g("stop")) return toast("Vul alle keuzes in"), null;
-    uit.vast = g("vast");
+    const vast = vastGekozen(root.querySelector("#pf_vast"));
+    if (!vast.length) return toast("Kies minstens één vaste winkel"), null;
+    if (!g("max") || !g("stop")) return toast("Vul alle keuzes in"), null;
+    uit.vast = vast;
     uit.max = g("max");
     uit.stop = g("stop");
   }
@@ -45,9 +47,7 @@ function profielLezen(root, stap) {
 // Zet de waarden in S, in de instellingen bovenaan de app en bewaar ze (en dus ook op de server).
 function profielToepassen(w) {
   Object.assign(S, w, { ingesteld: true });
-  $("town").value = S.town;
-  $("km").value = S.km;
-  for (const k of ["mode", "vast", "max", "stop"]) $(k).value = S[k];
+  instellingenTonen();
   save();
   all();
 }

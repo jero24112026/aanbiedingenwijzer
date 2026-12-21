@@ -1,4 +1,4 @@
-// Winkels-tab (winkels in de buurt, vaste winkel kiezen) en de besparingsteller bovenaan.
+// Winkels-tab (winkels in de buurt, vaste winkels kiezen) en de besparingsteller bovenaan.
 "use strict";
 function spaarZet(sv, apx) {
   const el = $("spaar");
@@ -16,7 +16,7 @@ function renderWinkels() {
   el.innerHTML = ids
     .map(c => {
       const n = OFF.filter(o => o.ch === c && isNow(o)).length;
-      const vast = c === S.vast;
+      const vast = S.vast.includes(c);
       return `<div class="wk"><div><b class="wlabel" style="--h:${tint(c)}">${esc(CHM[c].n)}</b><small>${km1(N[c].d)} · ${n} acties nu</small></div><button class="cp${vast ? " aan" : ""}" data-vast="${esc(c)}" aria-pressed="${vast}">${vast ? "✓ Vaste winkel" : "Maak vast"}</button></div>`;
     })
     .join("") || '<p class="empty">Geen winkels binnen je reisafstand.</p>';
@@ -24,8 +24,10 @@ function renderWinkels() {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-vast]");
   if (!b) return;
-  S.vast = b.dataset.vast;
-  $("vast").value = S.vast;
+  const c = b.dataset.vast;
+  if (S.vast.length === 1 && S.vast[0] === c) return toast("Kies minstens één vaste winkel");
+  S.vast = S.vast.includes(c) ? S.vast.filter(x => x !== c) : [...S.vast, c];
+  $("vast").innerHTML = vastHtml(S.vast);
   save();
   all();
   renderWinkels();
