@@ -1,48 +1,24 @@
-import json, re, sys, urllib.request
+import json, re, sys, time, urllib.request
 sys.path.insert(0, "scripts")
 from aanbiedingen.common import get, get_json, UA
 def P(*a): print(*a, flush=True)
-def final(u):
-    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30) as r: return r.geturl()
-def links(tag, base):
-    sp = get_json(base + "spreads.json")
-    for i, s in enumerate(sp):
-        for p in s.get("pages") or []:
-            t = p.get("text") or ""
-            for m in re.finditer(r"[^\n]{0,60}(?:t/m|geldig|t\.m\.)[^\n]{0,60}", t, re.I):
-                if i < 3: P(tag, "DATE", p.get("number"), m.group(0))
-        key = "-".join(str(p["number"]) for p in s.get("pages") or [])
-        for h in get_json(f"{base}page/{key}/hotspots_data.json?page=1"):
-            if h.get("type") == "externalLink": P(tag, "L", key, "|", h.get("title"), "|", h.get("url"))
-for tag, root in [("DA", "https://view.publitas.com/da-drogisterij"), ("PETS", "https://folder.petsplace.nl/"), ("WK", "https://folder.welkoop.nl/")]:
+base = "https://view.publitas.com/da-drogisterij/da-folder-wk50-51-52-2026-wk52/"
+sp = get_json(base + "spreads.json")
+for s in sp[1:4]:
+    for p in s["pages"]: P(f"=== DAPAGE {p['number']}\n" + (p.get("text") or "")[:1800])
+for i in range(2):
+    t0 = time.time()
     try:
-        b = final(root).rstrip("/") + "/"; P(tag, "BASE", b); links(tag, b)
-    except Exception as e: P(tag, "ERR", repr(e))
-try:
-    sp = get_json(final("https://view.folders.nl/vomar/").rstrip("/") + "/spreads.json")
-    for s in sp[:2]:
-        for p in s["pages"]: P("VOMAR DATE", re.findall(r"[^\n]*geldig[^\n]*", p.get("text") or ""))
-except Exception as e: P("VOMAR ERR", repr(e))
-# DA promoties
-try:
-    t = get("https://www.da.nl/aanbiedingen")
-    d = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', t, re.S).group(1))
-    for a in d["props"]["pageProps"]["products"]["aggregations"]:
-        P("DA AGG", a.get("attribute_code"), a.get("label"), [(o["label"], o["count"]) for o in a["options"]][:40])
-except Exception as e: P("DA ERR", repr(e))
-# Welkoop acties-dier
-def wk(url):
-    t = get(url)
-    m = re.search(r'<script id="mobify-data"[^>]*>(.*?)</script>', t, re.S)
-    d = json.loads(m.group(1))
-    for q in d["__PRELOADED_STATE__"]["__reactQuery"]["queries"]:
-        data = q.get("state", {}).get("data")
-        if isinstance(data, dict) and "hits" in data: return data
-try:
-    data = wk("https://www.welkoop.nl/acties/acties-dier"); P("WK total", data.get("total"), data.get("limit"), [k for k in data if k != "hits"])
-    P("WK hitkeys", list(data["hits"][0]))
-    for h in data["hits"]:
-        rp = h.get("representedProduct") or {}
-        P("WK H", h.get("productName"), "|", h.get("price"), h.get("priceMax"), "|", [p.get("calloutMsg") for p in h.get("productPromotions") or []], "|", h.get("c_tieredPrices"), "|", h.get("c_promoLabels"), "|", (rp.get("c_primaryCategory") or {}).get("parentCategoryTree"), "|", {k: v for k, v in rp.items() if re.search("promo|date|actie|geldig", k, re.I)})
-    data2 = wk("https://www.welkoop.nl/acties/acties-dier?offset=24"); P("WK p2", len(data2["hits"]), data2["hits"][0]["productName"])
-except Exception as e: P("WK ERR", repr(e))
+        t = get("https://www.da.nl/aanbiedingen", timeout=60, tries=1); P("DA ok", len(t), round(time.time()-t0))
+        d = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', t, re.S).group(1))
+        for a in d["props"]["pageProps"]["products"]["aggregations"]:
+            P("DA AGG", a.get("attribute_code"), a.get("label"), [(o["label"], o["count"]) for o in a["options"]][:40])
+        break
+    except Exception as e: P("DA ERR", repr(e), round(time.time()-t0))
+for u in ["https://www.welkoop.nl/acties/acties-dier?limit=96", "https://www.welkoop.nl/acties/acties-dier?sz=96"]:
+    try:
+        t = get(u); m = re.search(r'"limit":(\d+),"effectiveSearchMode"[^\n]{0,50}', t); P("WKL", u, len(t), m and m.group(0), len(re.findall(r'"hitType":"product"', t)))
+    except Exception as e: P("WKL ERR", u, repr(e))
+t = get("https://www.welkoop.nl/acties")
+for m in list(re.finditer(r"klantenpas|geel label|yellow", t, re.I))[:12]:
+    s = re.sub(r"<[^>]+>", " ", t[max(0, m.start()-150):m.start()+200]); P("WKK", re.sub(r"\s+", " ", s))
