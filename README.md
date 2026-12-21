@@ -1,4 +1,4 @@
-# Aanbiedingenwijzer
+# Pakkel
 
 Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, dranken, drogist, baby, dierenverzorging, huishouden). Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkel, en de app laat per winkel zien wat je daar in de aanbieding haalt, met reistijd, verwachte parkeerkosten en advies om op de volgende folder te wachten.
 
@@ -25,7 +25,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
-| `fonts/` | Het lettertype Archivo, lokaal zodat er niets naar Google gaat |
+| `fonts/` | Het lettertype Nunito, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
 | `scripts/prijsverloop.py` | Werkt `data/prijzen.json` bij |

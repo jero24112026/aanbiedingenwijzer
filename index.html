@@ -6,13 +6,13 @@
 <!-- Beveiligingsregel: de browser laadt alleen bestanden van deze site zelf (AVG). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Aanbiedingenwijzer</title>
+<title>Pakkel</title>
 <meta name="claude:search" content="Een app die actuele folderaanbiedingen van Nederlandse supermarkten en andere winkels bundelt per categorie: boodschappen, dranken, drogist, baby, dierenverzorging en huishouden. Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkel, en de app rekent uit bij welke winkels in de buurt je je acties haalt, met per winkel een afvinklijst op looproute en verwachte parkeerkosten. Hij laat ook zien welke acties binnenkort starten, zodat je slim kunt wachten. Lijkt op een folder-app of prijsvergelijker met rode banden en gele actiestickers.">
-<meta name="theme-color" content="#cf2e1c">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Aanbiedingen">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pakkel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -24,7 +24,7 @@
 <link rel="apple-touch-startup-image" href="icons/start-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="icons/start-1640x2360.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="icons/start-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -32,7 +32,7 @@
 
 <header>
  <div class="wrap">
-  <div class="kop"><h1>Aanbiedingenwijzer</h1><button class="acc" id="accountKnop" hidden>Inloggen</button></div>
+  <div class="kop"><h1><span class="logo" aria-label="pakkel">pakkel<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2z" fill="#7FD8BE" stroke="#2B2D33" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="#2B2D33" stroke-width="1.6" stroke-linecap="round"/></svg></span></h1><button class="acc" id="accountKnop" hidden>Inloggen</button></div>
   <p>Zet je boodschappen op een lijstje. Je ziet per winkel wat je daar in de aanbieding haalt, met reistijd en verwachte parkeerkosten, en welke acties binnenkort beginnen.</p>
   <details class="inst" id="inst"><summary><span id="instSam"></span><span class="wijzig">Instellingen</span></summary>
   <div class="ctl">
@@ -96,7 +96,7 @@
 <div id="welkom" class="welkom" hidden>
  <div class="welkom-in">
   <img src="icons/icoon-192.png" alt="" width="96" height="96">
-  <h1>Aanbiedingenwijzer</h1>
+  <h1><span class="logo" aria-label="pakkel">pakkel<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2z" fill="#7FD8BE" stroke="#2B2D33" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="#2B2D33" stroke-width="1.6" stroke-linecap="round"/></svg></span></h1>
   <p>Je boodschappenlijstje langs alle folders, met de beste route.</p>
   <div id="welkomLogin" hidden>
    <button class="sso sso-google" data-login="google"><img src="icons/google.svg" alt=""> Doorgaan met Google</button>
