@@ -28,7 +28,9 @@ De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filiale
 - Eén wijziging per gesprek, tenzij de eigenaar om meer vraagt. Lees alleen de bestanden die de wijziging raakt.
 - Werk op een branch en open een pull request naar `main`. Vul de checklist in het sjabloon in.
 - Draai voor de pull request `python3 scripts/controle.py` en `node --test tests/*.test.js`; dezelfde controle draait in GitHub.
-- Lokaal testen: `python3 -m http.server 8000` en open http://localhost:8000.
+- Zuinig met tokens: test niet in een browser maar vertrouw op de tests in GitHub Actions (`tests/`, `scripts/controle.py`). Wacht niet op runs: een mislukte geplande run maakt zelf een issue. Houd antwoorden in de chat kort en lees geen grote databestanden.
+- Nieuw onderdeel of nieuw element in `index.html`? Voeg een test toe in `tests/`, zodat het niet met de hand hoeft te worden doorgeklikt. `tests/pagina.test.js` controleert al scripts, element-ids, `sw.js`, manifest en JSON.
+- Lokaal testen (alleen als de eigenaar erom vraagt): `python3 -m http.server 8000` en open http://localhost:8000.
 - Verandert de structuur, werk dan deze tabel en `README.md` bij.
 
 ## Regels: licht
