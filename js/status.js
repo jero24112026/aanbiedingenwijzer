@@ -23,22 +23,37 @@ let S = {
     { t: "kattensnoepjes", q: 2, w: true },
   ],
 };
-try {
-  const o = JSON.parse(localStorage.getItem("aanbiedingenwijzer.v1") || "null");
-  if (o) {
-    for (const k of ["town", "km", "mode", "stop"]) if (k in o) S[k] = o[k];
-  }
-} catch (e) {}
-try {
-  const s = JSON.parse(localStorage.getItem("aanbiedingenwijzer.v2") || "null");
-  if (s) S = Object.assign(S, s);
-} catch (e) {}
-if (!TWM.has(norm(S.town))) S.town = "Utrecht";
-const save = () => {
+// Alle opslag staat onder deze voorvoegsel; "Wis mijn gegevens" wist alles wat ermee begint.
+const OPSLAG = "aanbiedingenwijzer.";
+const lees = (k, standaard) => {
   try {
-    localStorage.setItem("aanbiedingenwijzer.v2", JSON.stringify(S));
+    const v = JSON.parse(localStorage.getItem(OPSLAG + k) || "null");
+    return v == null ? standaard : v;
+  } catch (e) {
+    return standaard;
+  }
+};
+const bewaar = (k, v) => {
+  try {
+    localStorage.setItem(OPSLAG + k, JSON.stringify(v));
   } catch (e) {}
 };
+function wisAlles() {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(OPSLAG)) localStorage.removeItem(k);
+  } catch (e) {}
+}
+// Oude opslag (v1) eenmalig overzetten en daarna weggooien.
+{
+  const v1 = lees("v1", null);
+  if (v1 && !lees("v2", null)) for (const k of ["town", "km", "mode", "stop"]) if (k in v1) S[k] = v1[k];
+  try {
+    localStorage.removeItem(OPSLAG + "v1");
+  } catch (e) {}
+}
+S = Object.assign(S, lees("v2", {}));
+if (!TWM.has(norm(S.town))) S.town = "Utrecht";
+const save = () => bewaar("v2", S);
 const SPEED = { lopen: 5, fiets: 15, auto: 30 },
   VERB = { lopen: "lopen", fiets: "fietsen", auto: "rijden" };
 const mins = k => Math.max(1, Math.round((k / SPEED[S.mode]) * 60)) + " min " + VERB[S.mode];

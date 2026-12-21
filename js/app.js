@@ -295,9 +295,8 @@ $("wipe").addEventListener("click", e => {
     b.textContent = "Zeker weten? Klik nog een keer";
     return;
   }
-  try {
-    for (const k of ["aanbiedingenwijzer.v1", "aanbiedingenwijzer.v2"]) localStorage.removeItem(k);
-  } catch (e) {}
+  wisAlles();
+  if (typeof accountWis === "function") accountWis();
   location.reload();
 });
 fetch("data/offers.json", { cache: "no-store" })
