@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   filialen:
@@ -31,3 +32,13 @@ jobs:
           git commit -m "Filialen bijgewerkt $(TZ=Europe/Amsterdam date +'%Y-%m-%d')"
           git pull --rebase --quiet
           git push
+
+      - name: Melding maken bij mislukken
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titel="Mislukt: Filialen bijwerken"
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          nr=$(gh issue list --state open --search "in:title \"$titel\"" --json number --jq '.[0].number // empty')
+          if [ -n "$nr" ]; then gh issue comment "$nr" --body "Weer mislukt: $url"; else gh issue create --title "$titel" --body "De workflow 'Filialen bijwerken' is mislukt: $url"; fi
