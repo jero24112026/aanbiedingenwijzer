@@ -31,7 +31,7 @@ test("js/app.js laadt als laatste", () => {
 
 test("elk element dat de code met $(\"id\") zoekt, staat in index.html", () => {
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
-  const dynamisch = new Set(["undo", "pakketten", "kaartNr", "kaartFout", "kaartFoto"]); // ids die de code zelf aanmaakt
+  const dynamisch = new Set(["undo", "pakketten", "kaartNr", "kaartFout", "kaartFoto", "kaartVideo"]); // ids die de code zelf aanmaakt
   const ontbreekt = [];
   for (const s of jsBestanden) {
     for (const m of lees(s).matchAll(/\$\("([A-Za-z0-9_-]+)"\)/g)) {
