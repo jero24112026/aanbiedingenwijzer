@@ -27,28 +27,21 @@ try:
     P("PETS geldig", re.findall(r"(?:geldig|t/m|tot en met|Actie)[^<\"]{0,100}", t)[:30])
     P("PETS toolbar", re.findall(r"toolbar-amount[^<]*<[^>]*>[^<]*", t)[:3], re.findall(r'href="([^"]*acties[^"]*p=\d+[^"]*)"', t)[:5])
 except Exception as e: P("PETS ERR", repr(e))
-# Welkoop
-try:
-    t = get("https://www.welkoop.nl/acties/acties-dier")
-    P("WK len", len(t), re.findall(r"window\.__[A-Z_]+__", t)[:10], re.findall(r'<script[^>]*id="([^"]+)"', t)[:10])
-    for k in ["__PRELOADED_STATE__", "\"price\":", "priceMax", "promotions", "calloutMsg", "c_", "productName", "hits"]:
-        for m in list(re.finditer(re.escape(k), t))[:2]: P("WKCTX", k, m.start(), t[max(0, m.start()-200):m.start()+900].replace("\n"," "))
-    a = t.find('data-testid="sf-product-tile-'); P("WKTILE", re.sub(r"<style.*?</style>", "", t[a:a+12000], flags=re.S)[:3000])
-except Exception as e: P("WK ERR", repr(e))
-# Vomar
-for u in ["https://view.publitas.com/folder-deze-week/", "https://www.vomar.nl/folder", "https://view.publitas.com/vomar/"]:
+
+for chain, base in [("VOMAR", "https://view.folders.nl/vomar/vomar-week-52-2026")]:
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30) as r:
-            P("VURL", u, r.geturl(), r.status)
-    except Exception as e: P("VURL ERR", u, repr(e))
-try:
-    base = "https://view.publitas.com/folder-deze-week/online-weekfolder-week-52"
-    sp = get_json(base + "/spreads.json"); P("V spreads", len(sp), json.dumps(sp[0])[:800])
-    for s in sp[:12]:
-        for p in s.get("pages") or []:
-            txt = p.get("text") or p.get("textContent") or ""
-            if not txt:
-                for k in ("textUrl", "text_url"):
-                    if p.get(k): txt = get(p[k] if p[k].startswith("http") else "https://view.publitas.com" + p[k])
-            P(f"\n=== VPAGE {p.get('number')} keys={list(p)}\n" + str(txt)[:3000])
-except Exception as e: P("V ERR", repr(e))
+        sp = get_json(base + "/spreads.json"); P(chain, "spreads", len(sp))
+        n = 0
+        for s in sp[:6]:
+            key = "-".join(str(p["number"]) for p in s.get("pages") or [])
+            try:
+                hs = get_json(f"{base}/page/{key}/hotspots_data.json?page=1")
+            except Exception as e:
+                P("HSERR", key, repr(e)); continue
+            P("HS", key, len(hs))
+            for h in hs[:6]: P("H", json.dumps(h, ensure_ascii=False)[:1200])
+    except Exception as e: P(chain, "ERR", repr(e))
+for u in ["https://view.folders.nl/vomar/", "https://view.folders.nl/da/", "https://view.folders.nl/pets-place/", "https://view.folders.nl/welkoop/"]:
+    try:
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30) as r: P("FURL", u, r.geturl(), r.status)
+    except Exception as e: P("FURL ERR", u, repr(e))
