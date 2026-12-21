@@ -12,22 +12,22 @@ Traceback (most recent call last):
   File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/update_offers.py", line 84, in main
     got = [o for o in fn() if valid(o) and o["b"] >= day]
                       ^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/plus.py", line 66, in fetch
-    for block in _period(mv, period):
-                 ^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/plus.py", line 35, in _period
-    raise ValueError(f"plus.nl gaf geen JSON terug: {text[:200]!r}") from None
-ValueError: plus.nl gaf geen JSON terug: '��\x1f\x00������t�a����Rw7��%\\o\x11�\x11�Va\x11n\x19\x1e�U01\x01\x0e�fb�\x1a��j�*\x16\x11\x1e\x0e~���^�wտ���Q]��pW�XXX��X�ˌ��Ç\x1f��`\x1cg��\x06��`0\x18̡ΈT�F��N��\x04�r�\x07�h��\\��N�������{�ś�v\rUP���$�:^u��K�~��4k�\x13��[�ƻU]S�Md�\x13��_�@���}���v�\x02�\t�c\nN�\x17Ö�0N�31\x10W'
+  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/plus.py", line 64, in fetch
+    mv = get_json(BASE + "/moduleservices/moduleversioninfo",
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 57, in get_json
+    raise ValueError(f"{url} gaf geen JSON terug: {text[:200]!r}") from None
+ValueError: https://www.plus.nl/moduleservices/moduleversioninfo gaf geen JSON terug: '\x0b\x14�{"versionToken":"iVjGMwp35cidIKDriy2g7A"}\x03'
 
-Vandaag: 2026-12-21. Acties nu: 438, verlopen: 0, na bijwerken: 869
+Vandaag: 2026-12-21. Acties nu: 869, verlopen: 0, na bijwerken: 870
 
 Ophaler                 voor  nieuw  status
 Albert Heijn + Etos        0      -  mislukt: https://www.ah.nl/bonus: HTTP Error 403: Forbidden
-Jumbo                     22    117  ok
+Jumbo                    117    117  ok
 Dirk                     159    159  ok
-Dekamarkt                 74    212  ok
-Plus                       4      -  mislukt: plus.nl gaf geen JSON terug: '��\x1f\x00������t�a����Rw7��%\\o\x11�\x11�Va\x11n\x19\x1e�U01\x01\x0e�fb�\x1a��j�*\x16\x11\x1e\x0e~���^�wտ���Q]��pW�XXX��
+Dekamarkt                211    212  ok
+Plus                       4      -  mislukt: https://www.plus.nl/moduleservices/moduleversioninfo gaf geen JSON terug: '\x0b\x14�{"versionToken":"iVjGMwp35cidIKDriy2g7A"}\x03'
 Hoogvliet                179    180  ok
-Poiesz                     0    200  ok
+Poiesz                   199    200  ok
 
 offers.json bijgewerkt.
