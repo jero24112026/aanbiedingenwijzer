@@ -1,0 +1,44 @@
+name: Acties bijwerken
+
+on:
+  schedule:
+    # Elke ochtend rond 06:15 (Nederlandse wintertijd). Winkels starten hun folders
+    # op verschillende dagen, dus dagelijks draaien houdt alles actueel.
+    - cron: "15 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-offers-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Brotli installeren (plus.nl comprimeert daarmee)
+        run: pip install --quiet brotli
+
+      - name: Acties ophalen
+        run: python3 scripts/update_offers.py
+
+      - name: Wijzigingen opslaan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add offers.json
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen."
+            exit 0
+          fi
+          git commit -m "Acties bijgewerkt $(TZ=Europe/Amsterdam date +'%Y-%m-%d %H:%M')"
+          git push
