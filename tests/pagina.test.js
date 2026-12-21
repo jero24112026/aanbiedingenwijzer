@@ -96,3 +96,14 @@ test("de app heet Pakkel en het lettertype staat lokaal", () => {
   assert.match(lees("sw.js"), /fonts\/nunito\.woff2/);
   assert.doesNotMatch(lees("css/app.css"), /https?:\/\//);
 });
+
+test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina", () => {
+  for (const id of ["winkels", "profiel", "wlijst", "spaar", "spaarBedrag", "tabWinkels", "tabProfiel", "inst"]) {
+    assert.ok(html.includes(`id="${id}"`), `id ${id} ontbreekt`);
+  }
+  assert.ok(html.indexOf('id="profiel"') < html.indexOf('id="inst"'), "instellingen staan in het profiel");
+  for (const f of ["js/winkelslijst.js", "js/effecten.js"]) {
+    assert.ok(scripts.includes(f), `${f} niet geladen`);
+    assert.match(lees("sw.js"), new RegExp(f.replace(".", "\\.")));
+  }
+});

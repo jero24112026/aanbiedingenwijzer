@@ -21,6 +21,7 @@ function renderPlan() {
   const el = $("plan");
   COPY.length = 0;
   ALT = [];
+  spaarZet(null);
   if (!OFF.length) {
     el.innerHTML = '<h2>Waar haal je wat</h2><p class="empty">Nog geen aanbiedingen geladen.</p>';
     return;
@@ -51,6 +52,7 @@ function renderPlan() {
       if (o.e.approx) apx = true;
     } else nod++;
   });
+  spaarZet(sv, apx);
   const pkT = car() ? r2(B.mem.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
   const wsave = r2(R.waits.reduce((a, w) => a + w.save, 0));
   const used = B.mem.filter(c => R.its.some((x, j) => (B.pick[j] ? B.pick[j].ch : S.vast) === c));
@@ -180,10 +182,12 @@ function renderAanb() {
 function tab(t) {
   S.tab = t;
   $("lijst").hidden = t !== "lijst";
-  $("aanb").hidden = t !== "aanb";
-  $("tabLijst").setAttribute("aria-selected", t === "lijst");
-  $("tabAanb").setAttribute("aria-selected", t === "aanb");
+  for (const [id, nm] of [["lijst", "Lijst"], ["aanb", "Aanb"], ["winkels", "Winkels"], ["profiel", "Profiel"]]) {
+    $(id).hidden = t !== id;
+    $("tab" + nm).setAttribute("aria-selected", t === id);
+  }
   if (t === "aanb") renderAanb();
+  if (t === "winkels") renderWinkels();
   save();
 }
 function all() {

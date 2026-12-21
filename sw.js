@@ -19,6 +19,8 @@ const SCHIL = [
   "js/extra.js",
   "js/account.js",
   "js/profiel.js",
+  "js/winkelslijst.js",
+  "js/effecten.js",
   "js/app.js",
   "icons/icoon-192.png",
 ];

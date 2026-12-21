@@ -34,25 +34,17 @@
  <div class="wrap">
   <div class="kop"><h1><span class="logo" aria-label="pakkel">pakkel<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2z" fill="#7FD8BE" stroke="#2B2D33" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="#2B2D33" stroke-width="1.6" stroke-linecap="round"/></svg></span></h1><button class="acc" id="accountKnop" hidden>Inloggen</button></div>
   <p>Zet je boodschappen op een lijstje. Je ziet per winkel wat je daar in de aanbieding haalt, met reistijd en verwachte parkeerkosten, en welke acties binnenkort beginnen.</p>
-  <details class="inst" id="inst"><summary><span id="instSam"></span><span class="wijzig">Instellingen</span></summary>
-  <div class="ctl">
-   <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
-   <label>Max. reisafstand: <span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
-   <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
-   <label>Vaste winkel<select id="vast"></select></label>
-   <label>Extra winkels<select id="max"><option value="0">Alleen vaste winkel</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
-   <label>Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
-   <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
-  </div>
-  </details>
+  <div class="spaar" id="spaar" hidden>Deze week bespaar je <b id="spaarBedrag"></b></div>
   <div class="demo" id="src">Aanbiedingen laden…</div>
   <datalist id="towns"></datalist>
  </div>
 </header>
 
 <nav><div class="wrap" role="tablist">
- <button role="tab" id="tabLijst" data-t="lijst" aria-controls="lijst">Mijn lijstje <span class="n" id="cnt"></span></button>
- <button role="tab" id="tabAanb" data-t="aanb" aria-controls="aanb">Aanbiedingen</button>
+ <button role="tab" id="tabLijst" data-t="lijst" aria-controls="lijst">Lijstje <span class="n" id="cnt"></span></button>
+ <button role="tab" id="tabAanb" data-t="aanb" aria-controls="aanb">Acties</button>
+ <button role="tab" id="tabWinkels" data-t="winkels" aria-controls="winkels">Winkels</button>
+ <button role="tab" id="tabProfiel" data-t="profiel" aria-controls="profiel">Profiel</button>
 </div></nav>
 
 <main>
@@ -87,6 +79,27 @@
  <div class="meta" id="meta"></div>
  <div class="grid" id="grid"></div>
  <button class="more" id="more" hidden>Toon meer</button>
+</section>
+
+<section id="winkels" class="wrap" role="tabpanel" aria-labelledby="tabWinkels" hidden>
+ <h2>Winkels bij jou</h2>
+ <p class="hint">Winkels binnen je reisafstand. Kies je vaste winkel; die komt altijd mee in je plan.</p>
+ <div class="wlijst" id="wlijst"></div>
+</section>
+
+<section id="profiel" class="wrap" role="tabpanel" aria-labelledby="tabProfiel" hidden>
+ <h2>Profiel</h2>
+  <details class="inst" id="inst"><summary><span id="instSam"></span><span class="wijzig">Instellingen</span></summary>
+  <div class="ctl">
+   <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
+   <label>Max. reisafstand: <span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
+   <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
+   <label>Vaste winkel<select id="vast"></select></label>
+   <label>Extra winkels<select id="max"><option value="0">Alleen vaste winkel</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
+   <label>Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
+   <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
+  </div>
+  </details>
 </section>
 </main>
 
@@ -142,6 +155,8 @@
 <script src="js/rondleiding.js"></script>
 <script src="js/account.js"></script>
 <script src="js/profiel.js"></script>
+<script src="js/winkelslijst.js"></script>
+<script src="js/effecten.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

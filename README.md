@@ -15,6 +15,8 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/plan.js` | Welke winkels, looproute en slim wachten |
 | `js/scherm.js` | Het scherm tekenen |
 | `js/extra.js` | Instellingen inklappen, thema, winkelmodus, favorieten, prijsverloop |
+| `js/winkelslijst.js` | Tab Winkels (vaste winkel kiezen) en de besparingsteller |
+| `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
 | `js/welkom.js` | Welkomstscherm bij het eerste bezoek |
 | `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |
 | `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
