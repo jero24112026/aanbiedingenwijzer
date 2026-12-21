@@ -11,11 +11,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = [ROOT / "index.html", *sorted((ROOT / "css").glob("*.css")), *sorted((ROOT / "js").glob("*.js"))]
+APP = [ROOT / "index.html", ROOT / "sw.js", *sorted((ROOT / "css").glob("*.css")), *sorted((ROOT / "js").glob("*.js"))]
 MAX_KB = 40
 
 # Domeinen die de app wel mag noemen (alleen als tekst of link, niet om iets te laden).
 TOEGESTAAN: set[str] = set()
+# Het eigen Supabase-project (inloggen en pakketten, zie js/account.js). Niets anders.
+TOEGESTAAN_ACHTER = (".supabase.co",)
 TRACKING = re.compile(r"gtag\(|google-analytics|googletagmanager|analytics\.js|fbq\(|hotjar|matomo|plausible|document\.cookie", re.I)
 URL = re.compile(r"https?://([a-z0-9.-]+)", re.I)
 VELDEN = {"w", "n", "f", "d", "p", "o", "a", "b", "c"}
@@ -29,6 +31,8 @@ for f in APP:
     if kb > MAX_KB:
         fouten.append(f"{naam} is {kb:.0f} KB, maximaal {MAX_KB} KB. Splits het bestand op.")
     for domein in sorted({d.lower() for d in URL.findall(tekst)} - TOEGESTAAN):
+        if domein.endswith(TOEGESTAAN_ACHTER):
+            continue
         fouten.append(f"{naam} noemt {domein}. De app laadt niets van andere websites (AVG).")
     for m in sorted({m.group(0) for m in TRACKING.finditer(tekst)}):
         fouten.append(f"{naam} bevat '{m}'. Geen tracking, analytics of cookies (AVG).")

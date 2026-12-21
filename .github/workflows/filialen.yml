@@ -1,0 +1,33 @@
+name: Filialen bijwerken
+
+# Eens per maand de echte filialen uit OpenStreetMap halen (data/filialen.json).
+on:
+  schedule:
+    - cron: "0 4 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  filialen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Filialen ophalen
+        run: python3 scripts/filialen.py
+
+      - name: Opslaan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add data/filialen.json
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen."
+            exit 0
+          fi
+          git commit -m "Filialen bijgewerkt $(TZ=Europe/Amsterdam date +'%Y-%m-%d')"
+          git pull --rebase --quiet
+          git push

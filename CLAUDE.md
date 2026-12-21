@@ -6,37 +6,44 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 
 | Bestand | Inhoud | Lezen? |
 |---|---|---|
-| `index.html` | Alleen de HTML (kop, tabbladen, lijst, aanbiedingen, voettekst met privacytekst) | Ja, klein |
-| `css/app.css` | Alle opmaak, in dezelfde volgorde als de onderdelen in `index.html` | Alleen bij opmaakwijzigingen |
-| `js/app.js` | Alle rekenlogica en het tekenen van het scherm | Alleen het deel dat je nodig hebt (zoek eerst met grep) |
+| `index.html` | Alleen de HTML (kop, tabbladen, lijst, aanbiedingen, welkomstscherm, rondleiding, accountvenster, voettekst met privacytekst) | Ja, klein |
+| `css/app.css` | Alle opmaak, in dezelfde volgorde als de onderdelen in `index.html`; nieuwe onderdelen onderaan | Alleen bij opmaakwijzigingen |
+| `js/*.js` | De app, verdeeld in losse scripts (zie hieronder). Ze delen één globale ruimte en laden in de volgorde van `index.html` | Alleen het bestand dat je nodig hebt (zoek eerst met grep) |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app en offline gebruik. Nieuw script in `js/`? Zet het ook in `SCHIL` in `sw.js` | Alleen bij werk daaraan |
 | `data/plaatsen.js` | 1.401 woonplaatsen: `naam,breedte,lengte,grootte` per regel | Nee. Zoek met grep als je één plaats nodig hebt |
 | `data/offers.json` | De acties (circa 200 KB), elke ochtend door de Action bijgewerkt | Nee. Formaat staat in `README.md`; filter met `python3 -c` of `grep` |
+| `data/prijzen.json`, `data/filialen.json` | Prijsverloop en filialen, door Actions bijgewerkt | Nee |
 | `fonts/` | Lettertype Archivo, lokaal (AVG) | Nee |
 | `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
 | `scripts/aanbiedingen/<winkel>.py` | Eén ophaler per winkel | Alleen de winkel waar het om gaat |
+| `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties | Draai hem, lees hem niet |
+| `tests/` | Tests van de rekenlogica: `node --test tests/*.test.js` | Draai ze |
+| `supabase/` | Server voor accounts en pakketten: SQL en vijf functies (Deno, zonder pakketten) | Alleen bij werk aan accounts |
 
-In `js/app.js`: helpers bovenaan, dan categorieën (`CAT`, `KW`), winkels (`KNOWN`), filialen en parkeren (`build`, `park`), de status `S` met `localStorage`, en onderaan de event-handlers en het laden van `data/offers.json`.
+De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), en als laatste `app` (event-handlers en het laden van de gegevens).
 
 ## Werkwijze
 
-- Eén wijziging per gesprek. Lees alleen de bestanden die de wijziging raakt.
+- Eén wijziging per gesprek, tenzij de eigenaar om meer vraagt. Lees alleen de bestanden die de wijziging raakt.
 - Werk op een branch en open een pull request naar `main`. Vul de checklist in het sjabloon in.
-- Draai voor de pull request `python3 scripts/controle.py`; dezelfde controle draait in GitHub.
+- Draai voor de pull request `python3 scripts/controle.py` en `node --test tests/*.test.js`; dezelfde controle draait in GitHub.
 - Lokaal testen: `python3 -m http.server 8000` en open http://localhost:8000.
 - Verandert de structuur, werk dan deze tabel en `README.md` bij.
 
 ## Regels: licht
 
 - Geen bibliotheken, frameworks, npm of bouwstap.
-- Code- en opmaakbestanden blijven onder de 40 KB. Wordt `js/app.js` te groot, splits het dan in losse scripts per onderdeel.
+- Code- en opmaakbestanden blijven onder de 40 KB. Wordt een script te groot, splits het dan verder.
 - Data hoort in `data/`, niet in de code.
 
 ## Regels: AVG
 
-- Gegevens van gebruikers verlaten het toestel niet: geen server, database, accounts of formulieren die iets versturen.
-- Niets laden van andere domeinen: geen CDN, Google Fonts, kaarten, embeds of externe afbeeldingen.
+- Zonder account verlaten gegevens van gebruikers het toestel niet. De app werkt altijd volledig zonder account.
+- Accounts en betaalde pakketten zijn de enige uitzondering, besproken met de eigenaren (december 2026): inloggen via Supabase (EU, Frankfurt), betalen via Stripe. Op de server staat alleen het e-mailadres, de Stripe-klant, de functies uit het pakket en, alleen met de functie `lijst_sync` en als de gebruiker dat aanzet, het lijstje. Geen andere servers, databases of formulieren.
+- Niets laden van andere domeinen: geen CDN, Google Fonts, kaarten, embeds of externe afbeeldingen. Alleen het eigen Supabase-adres mag in `connect-src`.
 - Geen analytics, tracking, advertenties of cookies.
-- Opslag alleen in `localStorage` onder `aanbiedingenwijzer.*`. Voeg je een sleutel toe, zet hem dan ook in de knop "Wis mijn gegevens" (`wipe` in `js/app.js`).
+- Opslag op het toestel alleen in `localStorage` onder `aanbiedingenwijzer.*`. "Wis mijn gegevens" wist alles met dat voorvoegsel; gebruik `lees`/`bewaar` uit `js/status.js`.
+- Een gebruiker kan zijn account en alles op de server zelf verwijderen. Nieuwe gegevens op de server gaan ook mee bij het verwijderen en staan in de privacytekst.
 - Geen persoonsgegevens in code, data, commits of pull requests.
-- Een functie die toch gegevens deelt, wordt eerst met de eigenaar besproken, voordat er gebouwd wordt.
+- Een nieuwe functie die gegevens naar de server stuurt, wordt eerst met de eigenaar besproken, voordat er gebouwd wordt.

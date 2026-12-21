@@ -1,0 +1,15 @@
+# Instellingen voor de serverfuncties. Zie README, "Inloggen en pakketten aanzetten".
+[functions.pakketten]
+verify_jwt = false   # openbaar: de lijst met pakketten en prijzen
+
+[functions.stripe-webhook]
+verify_jwt = false   # Stripe logt niet in; de functie controleert de handtekening van Stripe zelf
+
+[functions.betaalpagina]
+verify_jwt = true
+
+[functions.klantportaal]
+verify_jwt = true
+
+[functions.account-verwijderen]
+verify_jwt = true
