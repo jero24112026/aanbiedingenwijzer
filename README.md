@@ -19,6 +19,8 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 
 `w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
+Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+
 ## Lokaal testen
 
 ```bash
