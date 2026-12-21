@@ -20,6 +20,11 @@ test("elk script in index.html bestaat en heeft geen syntaxfout", () => {
   }
 });
 
+test("geen twee scripts gebruiken dezelfde const, let of class", () => {
+  // De scripts delen één globale ruimte: een dubbele naam breekt de app in de browser.
+  assert.doesNotThrow(() => new vm.Script(scripts.map(lees).join("\n;\n")));
+});
+
 test("js/app.js laadt als laatste", () => {
   assert.equal(jsBestanden[jsBestanden.length - 1], "js/app.js");
 });

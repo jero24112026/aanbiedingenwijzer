@@ -15,6 +15,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/plan.js` | Welke winkels, looproute en slim wachten |
 | `js/scherm.js` | Het scherm tekenen |
 | `js/vakantie.js` | Vakantiestand: je lijstje vertaald, met vervangers en zelf maken |
+| `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel, en melden als een andere winkel goedkoper is |
 | `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
 | `js/winkelslijst.js` | Tab Winkels (vaste winkels kiezen) en de besparingsteller |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |

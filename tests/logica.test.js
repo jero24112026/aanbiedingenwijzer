@@ -140,7 +140,7 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
     kaartKnop: () => "",
     vakantiePlan: () => false,
   });
-  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "scherm", "extra", "winkelslijst"])
+  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "scherm", "alternatief", "extra", "winkelslijst"])
     vm.runInContext(fs.readFileSync(path.join(root, `js/${f}.js`), "utf8"), c2, { filename: `js/${f}.js` });
   vm.runInContext(tweeWinkels + "instellingenTonen(); all();", c2);
   assert.equal((els.plan.innerHTML.match(/<small>vaste winkel<\/small>/g) || []).length, 2);
