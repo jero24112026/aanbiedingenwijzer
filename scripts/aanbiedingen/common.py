@@ -50,14 +50,14 @@ def get(url: str, *, data: bytes | None = None, headers: dict | None = None,
 
 
 def get_json(url: str, **kw):
-    return json.loads(get(url, **kw))
+    text = get(url, **kw)
+    try:
+        return json.loads(text)
+    except ValueError:
+        raise ValueError(f"{url} gaf geen JSON terug: {text[:200]!r}") from None
 
 
 # ---------- Nuxt (__NUXT_DATA__) ----------
-
-_NUXT_WRAPPERS = {"Reactive", "ShallowReactive", "Ref", "ShallowRef", "EmptyRef",
-                  "NuxtError", "Set", "Map", "Object"}
-
 
 def nuxt_data(html: str):
     """Zet de 'devalue'-payload van een Nuxt-pagina om in gewone Python-objecten."""
@@ -74,8 +74,16 @@ def nuxt_data(html: str):
             return memo[i]
         v = arr[i]
         if isinstance(v, list):
-            if v and isinstance(v[0], str) and (v[0] in _NUXT_WRAPPERS or v[0] == "Date"):
-                out = v[1] if v[0] == "Date" else hyd(v[1])
+            if v and isinstance(v[0], str):  # speciale vorm: ["Reactive", i], ["Set", ...], ["Date", "..."]
+                kind, rest = v[0], v[1:]
+                if kind == "Set":
+                    out = [hyd(x) for x in rest]
+                elif kind in ("Map", "null"):
+                    out = {hyd(rest[j]): hyd(rest[j + 1]) for j in range(0, len(rest) - 1, 2)}
+                elif kind == "Date":
+                    out = rest[0] if rest else None
+                else:
+                    out = hyd(rest[0]) if rest else None
             else:
                 out = []
                 memo[i] = out

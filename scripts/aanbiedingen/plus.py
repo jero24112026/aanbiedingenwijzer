@@ -21,14 +21,18 @@ def _period(module_version: str, period_id: int):
         "screenData": {"variables": {"IsShowData": False, "StoreNumber": 0, "StoreChannel": "",
                                      "PromotionPeriodId": period_id}},
     }
-    res = json.loads(get(ENDPOINT, data=json.dumps(body).encode(), headers={
+    text = get(ENDPOINT, data=json.dumps(body).encode(), headers={
         "Content-Type": "application/json; charset=UTF-8",
         "Accept": "application/json",
         "X-CSRFToken": CSRF,
         "OutSystems-locale": "nl-NL",
         "Origin": BASE,
         "Referer": BASE + "/aanbiedingen",
-    }))
+    })
+    try:
+        res = json.loads(text)
+    except ValueError:
+        raise ValueError(f"plus.nl gaf geen JSON terug: {text[:200]!r}") from None
     if res.get("versionInfo", {}).get("hasApiVersionChanged"):
         print("  let op: plus.nl meldt een nieuwe API-versie; controleer API_VERSION in plus.py")
     return (res.get("data") or {}).get("PromotionOfferList", {}).get("List") or []
