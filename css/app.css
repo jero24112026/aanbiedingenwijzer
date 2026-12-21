@@ -1,14 +1,14 @@
-/* Archivo (SIL Open Font License, zie fonts/OFL.txt), lokaal zodat er geen verzoek naar Google gaat */
+/* Nunito (SIL Open Font License, zie fonts/OFL.txt), lokaal zodat er geen verzoek naar Google gaat */
 [hidden]{display:none!important}
-@font-face{font-family:Archivo;font-style:normal;font-weight:400 800;font-display:swap;src:url(../fonts/archivo.woff2) format('woff2')}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151110);--ink:light-dark(#1b1410,#f6efea);--mute:light-dark(#6b5f58,#b3a69e);--red:light-dark(#cf2e1c,#b8271a);--sun:#ffd23f;--card:light-dark(#f5f2f0,#221b18);--line:light-dark(#e4ddd8,#3a302b);--ok:light-dark(#0f7a43,#5fd49a)}
+@font-face{font-family:Nunito;font-style:normal;font-weight:400 900;font-display:swap;src:url(../fonts/nunito.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17191d);--ink:light-dark(#2b2d33,#f2f3f5);--mute:light-dark(#6b707a,#a4a9b3);--red:light-dark(#1a7f64,#7fd8bf);--mint:#7fd8be;--peach:#ffb8a3;--lav:#c7b8f5;--sun:#ffe38a;--tint:light-dark(#eefaf6,#1f2a27);--card:light-dark(#fafaf7,#22252b);--line:light-dark(#ecebe6,#33363d);--ok:light-dark(#1a7f64,#7fd8bf);--sh:0 4px 18px light-dark(#2b2d3314,#0006)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.05;margin:0;font-weight:800}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 .price{font-variant-numeric:tabular-nums;white-space:nowrap}
 .stk{display:inline-block;background:var(--sun);color:#1b1410;font-weight:800;font-size:13px;padding:2px 8px;border-radius:4px;transform:rotate(-2deg);white-space:nowrap}
@@ -178,3 +178,61 @@ body.vast{overflow:hidden}
 .gevaar{color:var(--red);border-color:var(--red)}
 .kop h1{font-size:clamp(24px,6.5vw,48px)}.acc{white-space:nowrap;font-size:14px}
 .dlg label{display:block;margin:10px 0}.dlg label select,.dlg label input{display:block;width:100%;margin-top:4px}.prof{margin:12px 0}.dlg .start{width:auto}
+
+/* Pakkel-stijl: wit, helder, pastel. Staat onderaan zodat het de basis overschrijft. */
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.wm{padding-bottom:0}
+h1,h2,h3{letter-spacing:-.01em}
+.logo{display:inline-flex;align-items:center;gap:4px;font-weight:900;letter-spacing:-.03em;text-transform:lowercase}
+.logo svg{flex:none;margin-top:4px}
+header{background:var(--tint);color:var(--ink);padding-bottom:24px;border-radius:0 0 28px 28px}
+.acc{background:var(--mint);color:#2b2d33;box-shadow:var(--sh)}
+.inst>summary{background:var(--bg);box-shadow:var(--sh);border-radius:16px}
+.inst .wijzig{background:var(--mint);color:#2b2d33;border-radius:99px}
+.ctl input,.ctl select{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.ctl input[type=range]{border:0;accent-color:var(--red)}
+.ctl .err{color:#b4472f}
+.demo{opacity:1;color:var(--mute)}
+/* Tabmenu onderin */
+nav{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:8;background:var(--bg);border:0;box-shadow:0 -6px 24px light-dark(#2b2d3312,#0006);padding-bottom:env(safe-area-inset-bottom);border-radius:20px 20px 0 0}
+nav .wrap{max-width:520px;padding:8px 12px}
+nav button{flex:1;border:0;border-radius:99px;min-height:48px;font-weight:800;transition:background .2s,color .2s,transform .1s}
+nav button[aria-selected=true]{background:var(--mint);color:#2b2d33}
+nav .n{background:var(--peach);color:#2b2d33}
+[role=tabpanel]:not([hidden]){animation:binnen .28s ease}
+@keyframes binnen{from{opacity:0;transform:translateY(8px)}}
+button:active{transform:scale(.97)}
+button{transition:transform .1s,background .2s}
+/* Kaarten en knoppen */
+.stk{background:var(--peach);color:#2b2d33;border-radius:99px;padding:2px 10px;transform:none}
+.best{background:var(--sun);color:#2b2d33;border-radius:24px;box-shadow:var(--sh);padding:22px}
+.best .w{background:#fff8;border-radius:14px}
+.store,.route,.pakket{border:0;border-radius:20px;box-shadow:var(--sh)}
+.store h3{background:var(--tint)}
+.add input{border:2px solid var(--mint);border-radius:16px}
+.qty,.cp,.fl input[type=search],.fl select{border-radius:12px}
+.chip{border-radius:99px;border-color:var(--line)}
+.chip[aria-pressed=true]{background:var(--mint);color:#2b2d33;border-color:var(--mint)}
+.grid{gap:14px}
+.off{background:var(--bg);border-radius:20px;padding:16px;box-shadow:var(--sh);gap:8px}
+.off .ch{align-items:center}
+.off .ch span:first-child{background:light-dark(hsl(var(--h,160) 70% 90%),hsl(var(--h,160) 25% 28%));color:var(--ink);border-radius:99px;padding:1px 10px;font-weight:800}
+.off .pr{font-size:30px;font-weight:900}
+.off button,.more{border:0;background:var(--mint);color:#2b2d33;border-radius:14px;font-weight:800}
+.off button:hover,.more:hover{background:var(--mint);color:#2b2d33;filter:brightness(.95)}
+.bars i{background:var(--mint);border-radius:8px}
+.wait{border-left-color:var(--sun);border-radius:0 16px 16px 0}
+.fav{color:#8f78e0}
+#toast{border-radius:16px;box-shadow:var(--sh)}#toast button{color:var(--mint)}
+.wmbar{background:var(--mint);color:#2b2d33}.wmbar button{background:var(--bg);color:var(--ink)}
+.welkom{background:var(--tint);color:var(--ink)}
+.welkom-in img{border-radius:28px;box-shadow:var(--sh)}
+.welkom h1{font-size:44px}
+.start{background:var(--mint);color:#2b2d33;border:0;border-radius:16px}
+#welkomLogin:not([hidden])~.start{background:none;color:var(--ink);border:2px solid var(--mint)}
+.sso{border-radius:16px}
+.ballon{border-radius:20px}.ballon .go{background:var(--mint);color:#2b2d33;border-radius:12px}
+.tour-gat{box-shadow:0 0 0 3px var(--mint),0 0 0 9999px #000a}
+.tip{background:var(--sun);border-radius:16px}
+.dlg{border-radius:24px}
+.gevaar{color:#b4472f;border-color:#b4472f}

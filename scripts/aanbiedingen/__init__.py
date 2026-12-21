@@ -1,1 +1,1 @@
-"""Ophalers voor de acties van de winkels in de Aanbiedingenwijzer."""
+"""Ophalers voor de acties van de winkels in de Pakkel."""
