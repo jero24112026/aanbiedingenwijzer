@@ -9,14 +9,22 @@ Gebruik:  python3 scripts/filialen.py [--dry-run]
 import datetime as dt
 import json
 import sys
+import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 UIT = ROOT / "data" / "filialen.json"
-OVERPASS = "https://overpass-api.de/api/interpreter"
+# Openbare Overpass-servers; als de eerste overbelast is (502, 504, 429) proberen we de volgende.
+OVERPASS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+]
+POGINGEN = 3
 
 # Merknaam in OpenStreetMap (kleine letters) -> winkel in de app (zoals norm() in js/basis.js).
 MERKEN = {
@@ -42,9 +50,18 @@ area["ISO3166-1"="NL"][admin_level=2]->.nl;
 nwr["shop"]["brand"~"^({merken})$",i](area.nl);
 out center tags;"""
     data = urllib.parse.urlencode({"data": query}).encode()
-    req = urllib.request.Request(OVERPASS, data=data, headers={"User-Agent": "aanbiedingenwijzer-filialen/1.0"})
-    with urllib.request.urlopen(req, timeout=360) as r:
-        return json.load(r)["elements"]
+    laatste = None
+    for ronde in range(POGINGEN):
+        for url in OVERPASS:
+            req = urllib.request.Request(url, data=data, headers={"User-Agent": "aanbiedingenwijzer-filialen/1.0"})
+            try:
+                with urllib.request.urlopen(req, timeout=360) as r:
+                    return json.load(r)["elements"]
+            except (urllib.error.URLError, TimeoutError, ValueError) as e:
+                laatste = e
+                print(f"{url}: {e}", file=sys.stderr)
+        time.sleep(30 * (ronde + 1))
+    raise SystemExit(f"Overpass niet bereikbaar: {laatste}")
 
 
 def main() -> int:
