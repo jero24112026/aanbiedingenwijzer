@@ -13,7 +13,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `data/plaatsen.js` | 1.401 woonplaatsen: `naam,breedte,lengte,grootte` per regel | Nee. Zoek met grep als je één plaats nodig hebt |
 | `data/offers.json` | De acties (circa 200 KB), elke ochtend door de Action bijgewerkt | Nee. Formaat staat in `README.md`; filter met `python3 -c` of `grep` |
 | `data/prijzen.json`, `data/filialen.json` | Prijsverloop en filialen, door Actions bijgewerkt | Nee |
-| `fonts/` | Lettertype Archivo, lokaal (AVG) | Nee |
+| `fonts/` | Lettertype Nunito, lokaal (AVG) | Nee |
 | `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
 | `scripts/aanbiedingen/<winkel>.py` | Eén ophaler per winkel | Alleen de winkel waar het om gaat |
 | `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |
@@ -21,7 +21,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `tests/` | Tests van de rekenlogica: `node --test tests/*.test.js`, en van de ophalers: `python3 -m unittest discover tests` | Draai ze |
 | `supabase/` | Server voor accounts en pakketten: SQL en vijf functies (Deno, zonder pakketten) | Alleen bij werk aan accounts |
 
-De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), en als laatste `app` (event-handlers en het laden van de gegevens).
+De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), `winkelslijst` (Winkels-tab, besparingsteller), `effecten` (tasje en confetti), en als laatste `app` (event-handlers en het laden van de gegevens).
 
 ## Werkwijze
 

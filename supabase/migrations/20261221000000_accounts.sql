@@ -1,4 +1,4 @@
--- Accounts en pakketten voor de Aanbiedingenwijzer.
+-- Accounts en pakketten voor de Pakkel.
 -- Alleen wat nodig is: welke Stripe-klant bij een gebruiker hoort, welke functies hij heeft,
 -- en (alleen met de functie lijst_sync en als de gebruiker dat aanzet) zijn lijstje.
 -- Verwijdert iemand zijn account, dan gaat alles mee (on delete cascade).

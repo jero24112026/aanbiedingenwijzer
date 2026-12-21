@@ -21,6 +21,7 @@ function renderPlan() {
   const el = $("plan");
   COPY.length = 0;
   ALT = [];
+  spaarZet(null);
   if (!OFF.length) {
     el.innerHTML = '<h2>Waar haal je wat</h2><p class="empty">Nog geen aanbiedingen geladen.</p>';
     return;
@@ -51,6 +52,7 @@ function renderPlan() {
       if (o.e.approx) apx = true;
     } else nod++;
   });
+  spaarZet(sv, apx);
   const pkT = car() ? r2(B.mem.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
   const wsave = r2(R.waits.reduce((a, w) => a + w.save, 0));
   const used = B.mem.filter(c => R.its.some((x, j) => (B.pick[j] ? B.pick[j].ch : S.vast) === c));
@@ -170,7 +172,7 @@ function renderAanb() {
     L.slice(0, shown)
       .map(
         o =>
-          `<div class="off"><div class="ch"><span>${esc(CHM[o.ch].n)}${N[o.ch] ? " · " + km1(N[o.ch].d) : ""}</span><span>${esc(CATN[o.c])}</span></div><h4>${esc(o.n)}</h4><div class="sz">${esc(o.f)}</div><div><span class="stk">${esc(o.d)}</span></div>${o.e.p ? `<div class="pr price">${eur(o.e.p)}</div>` : `<div class="np">Prijs verschilt per product${o.e.sav ? `<br><b class="price">≈ ${eur(o.e.sav)} voordeel p.st.</b>` : ""}</div>`}${o.e.o ? `<s class="price">${/elders/.test(o.d) ? "elders" : "normaal"} ${eur(o.e.o)}</s>` : ""}${prijsInfo(o) ? `<div class="pv">${prijsInfo(o).slice(3)}</div>` : ""}${HUIS.test(norm(o.n)) ? '<div class="vd">Huismerk</div>' : ""}<div class="vd">${isSoon(o) ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}</div><button data-add="${o.id}">+ Op mijn lijstje</button></div>`,
+          `<div class="off"><div class="ch"><span style="--h:${tint(o.ch)}">${esc(CHM[o.ch].n)}${N[o.ch] ? " · " + km1(N[o.ch].d) : ""}</span><span>${esc(CATN[o.c])}</span></div><h4>${esc(o.n)}</h4><div class="sz">${esc(o.f)}</div><div><span class="stk">${esc(o.d)}</span></div>${o.e.p ? `<div class="pr price">${eur(o.e.p)}</div>` : `<div class="np">Prijs verschilt per product${o.e.sav ? `<br><b class="price">≈ ${eur(o.e.sav)} voordeel p.st.</b>` : ""}</div>`}${o.e.o ? `<s class="price">${/elders/.test(o.d) ? "elders" : "normaal"} ${eur(o.e.o)}</s>` : ""}${prijsInfo(o) ? `<div class="pv">${prijsInfo(o).slice(3)}</div>` : ""}${HUIS.test(norm(o.n)) ? '<div class="vd">Huismerk</div>' : ""}<div class="vd">${isSoon(o) ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}</div><button data-add="${o.id}">+ Op mijn lijstje</button></div>`,
       )
       .join("") ||
     `<p class="empty">${S.when === "straks" && !nS ? "De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal in het weekend." : "Geen aanbiedingen gevonden met deze filters."}</p>`;
@@ -180,10 +182,12 @@ function renderAanb() {
 function tab(t) {
   S.tab = t;
   $("lijst").hidden = t !== "lijst";
-  $("aanb").hidden = t !== "aanb";
-  $("tabLijst").setAttribute("aria-selected", t === "lijst");
-  $("tabAanb").setAttribute("aria-selected", t === "aanb");
+  for (const [id, nm] of [["lijst", "Lijst"], ["aanb", "Aanb"], ["winkels", "Winkels"], ["profiel", "Profiel"]]) {
+    $(id).hidden = t !== id;
+    $("tab" + nm).setAttribute("aria-selected", t === id);
+  }
   if (t === "aanb") renderAanb();
+  if (t === "winkels") renderWinkels();
   save();
 }
 function all() {

@@ -1,8 +1,8 @@
-# Privacyverklaring Aanbiedingenwijzer (concept)
+# Privacyverklaring Pakkel (concept)
 
 *Concept voor als inloggen en pakketten aan gaan. Vul de punten tussen [haken] in en laat de tekst nakijken voordat hij online gaat.*
 
-**Wie zijn wij.** De Aanbiedingenwijzer is een dienst van [bedrijfsnaam], KvK [nummer], [adres]. Vragen over privacy: [e-mailadres].
+**Wie zijn wij.** Pakkel is een dienst van [bedrijfsnaam], KvK [nummer], [adres]. Vragen over privacy: [e-mailadres].
 
 ## Zonder account
 

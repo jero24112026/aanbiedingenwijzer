@@ -1,13 +1,13 @@
 {
-  "name": "Aanbiedingenwijzer",
-  "short_name": "Aanbiedingen",
+  "name": "Pakkel",
+  "short_name": "Pakkel",
   "description": "Je boodschappenlijstje langs alle folders, met de beste route.",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#cf2e1c",
-  "theme_color": "#cf2e1c",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {"src": "icons/icoon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icons/icoon-512.png", "sizes": "512x512", "type": "image/png"},
