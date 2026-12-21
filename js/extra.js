@@ -76,7 +76,11 @@ async function winkelmodus(c) {
     }
   } catch (e) {}
 }
-$("wmUit").onclick = () => winkelmodus(null);
+$("wmUit").onclick = () => {
+  const c = WM;
+  winkelmodus(null);
+  bijNaWinkel(c);
+};
 document.addEventListener("visibilitychange", () => {
   // Een wake lock vervalt als de app naar de achtergrond gaat; vraag hem opnieuw aan.
   if (WM && document.visibilityState === "visible" && navigator.wakeLock)

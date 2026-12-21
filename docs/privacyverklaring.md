@@ -6,7 +6,7 @@
 
 ## Zonder account
 
-Gebruik je de app zonder account, dan blijven je lijstje, woonplaats en instellingen op je eigen toestel, in de opslag van je browser. Wij ontvangen niets. Klantenkaarten die je toevoegt blijven altijd alleen op je toestel, ook met een account. De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.
+Gebruik je de app zonder account, dan blijven je lijstje, woonplaats en instellingen op je eigen toestel, in de opslag van je browser. Wij ontvangen niets. Klantenkaarten die je toevoegt blijven altijd alleen op je toestel, ook met een account. Laat je de app het lijstje openen van de winkel waar je bent, dan wordt je locatie alleen op je toestel gebruikt en niet bewaard. De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.
 
 ## Met een account
 

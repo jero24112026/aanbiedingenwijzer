@@ -23,6 +23,7 @@ const SCHIL = [
   "js/effecten.js",
   "js/klantenkaart.js",
   "js/bestellen.js",
+  "js/bijwinkel.js",
   "js/app.js",
   "icons/icoon-192.png",
 ];
