@@ -23,7 +23,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from aanbiedingen import action, ah, aldi, detailresult, hoogvliet, jumbo, kruidvat, lidl, plus, poiesz  # noqa: E402
+from aanbiedingen import (action, ah, aldi, da, detailresult, hoogvliet, jumbo, kruidvat, lidl,  # noqa: E402
+                          petsplace, plus, poiesz, vomar, welkoop)
 from aanbiedingen.common import TZ, today  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +44,10 @@ FETCHERS = [
     ("Action", ["Action"], action.fetch),
     ("Kruidvat", ["Kruidvat"], kruidvat.fetch),
     ("Trekpleister", ["Trekpleister"], lambda: kruidvat.fetch("Trekpleister")),
+    ("Vomar", ["Vomar"], vomar.fetch),
+    ("DA", ["DA"], da.fetch),
+    ("Pets Place", ["Pets Place"], petsplace.fetch),
+    ("Welkoop", ["Welkoop"], welkoop.fetch),
 ]
 
 MIN_OFFERS = 5          # minder acties dan dit van een winkel: wantrouwen

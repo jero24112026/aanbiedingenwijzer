@@ -237,3 +237,48 @@ def offer(w, n, f, d, a, b, c, p=None, o=None) -> dict:
         out["o"] = o
     out["c"] = c
     return out
+
+
+MAANDEN = {m: i for i, m in enumerate(["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus",
+                                       "september", "oktober", "november", "december"], 1)}
+_PERIODE = re.compile(r"(\d{1,2})(?:\s+([a-z]+))?(?:\s+(\d{4}))?\s+t/m\s+(?:[a-z]+dag\s+)?(\d{1,2})\s+([a-z]+)\s+(\d{4})")
+_PERIODE_NUM = re.compile(r"(\d{1,2})-(\d{1,2})-(\d{4})\s+t/m\s+(\d{1,2})-(\d{1,2})-(\d{4})")
+
+
+def period(text: str):
+    """Looptijd uit foldertekst: 'zondag 20 t/m zaterdag 26 december 2026', '30-11-2026 t/m 03-01-2027'.
+    Geeft (van, tot) als 'jjjj-mm-dd', of None als er geen looptijd in staat."""
+    t = (text or "").lower()
+    m = _PERIODE_NUM.search(t)
+    if m:
+        d1, m1, y1, d2, m2, y2 = map(int, m.groups())
+        return f"{y1}-{m1:02d}-{d1:02d}", f"{y2}-{m2:02d}-{d2:02d}"
+    for m in _PERIODE.finditer(t):
+        d1, mn1, y1, d2, mn2, y2 = m.groups()
+        if mn2 not in MAANDEN or (mn1 and mn1 not in MAANDEN):
+            continue
+        m2, y2 = MAANDEN[mn2], int(y2)
+        m1 = MAANDEN[mn1] if mn1 else m2
+        if not mn1 and int(d1) > int(d2):  # '28 t/m 3 januari': begint in de maand ervoor
+            m1 = m2 - 1 or 12
+        y1 = int(y1) if y1 else (y2 - 1 if m1 > m2 else y2)
+        return f"{y1}-{m1:02d}-{int(d1):02d}", f"{y2}-{m2:02d}-{int(d2):02d}"
+    return None
+
+
+def publitas(root: str):
+    """Bladerfolder op Publitas: het adres stuurt door naar de lopende folder. Geeft (adres, spreads)."""
+    with urllib.request.urlopen(urllib.request.Request(root, headers={"User-Agent": UA}), timeout=30) as r:
+        base = r.geturl().split("?")[0].rstrip("/") + "/"
+    return base, get_json(base + "spreads.json")
+
+
+def hotspots(base: str, spread: dict) -> list:
+    """De klikbare vlakken van één spread van een Publitas-folder."""
+    key = "-".join(str(p["number"]) for p in spread.get("pages") or [])
+    return get_json(f"{base}page/{key}/hotspots_data.json?page=1") or []
+
+
+def folder_text(spreads: list) -> str:
+    """Alle tekst van een Publitas-folder achter elkaar."""
+    return "\n".join(p.get("text") or "" for s in spreads for p in s.get("pages") or [])
