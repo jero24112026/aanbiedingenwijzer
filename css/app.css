@@ -300,7 +300,8 @@ body.wm .bij{display:none}
 .vak .items small,.vak .items .wt,.vak .favl small{display:none}
 .vaksub{display:block;color:var(--mute);font-size:13px}
 .vakzelf{padding:0 14px 8px;font-size:14px}.vakzelf summary{color:var(--red);min-height:40px;cursor:pointer}
-.vakwinkels{list-style:none;margin:0;padding:0}.vakwinkels li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.vakwinkels span{color:var(--mute);text-align:right}
+.vakwinkels{list-style:none;margin:0;padding:0}.vakwinkels li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.vakwinkels a{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;white-space:nowrap}
+.vakactie{color:var(--ink)}.vakactie s{color:var(--mute)}
 
 /* Niet aanwezig: alternatief en goedkopere winkel */
 .lbtn.weg{grid-column:1/-1;justify-self:start;min-height:40px;font-size:14px}.row.dn .weg,.row.dn .wegvak{display:none}
