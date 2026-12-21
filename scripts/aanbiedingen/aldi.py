@@ -21,12 +21,10 @@ NONFOOD_NAME = re.compile(r"lamp|pan\b|pannen\b|mixer|airfryer|friteuse|apparaat
                           r"broek|boxershort|sokken|cardigan|vest\b|troyer|trui|jas\b|badmat|inlegzolen|"
                           r"handdoek|dekbed|kussen|speelgoed|kaars")
 
-# Aanvullende woorden voor de categorie: Aldi-namen zijn kort ('Thee', 'Speciaalbier', 'Discreet').
+# Aanvullende woorden voor de categorie: Aldi-namen zijn kort ('Discreet', 'Servetten').
 EXTRA = [
     ("drogist", re.compile(r"creme|serum|lipolie|eye pad|badbruis|discreet|tea tree|muntolie|lavendel")),
     ("huishouden", re.compile(r"servet|geurhanger|vlekverwijder|luchtverfris|afwasmiddel")),
-    ("dranken", re.compile(r"bier|wijn|drink|\bthee\b|limonade|\brose\b|prosecco|champagne|limoncello|"
-                           r"amaretto|breezer|likeur|rioja|primitivo|sap\b|koffie")),
 ]
 
 
