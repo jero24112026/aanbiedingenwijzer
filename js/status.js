@@ -4,7 +4,7 @@ let S = {
   town: "Utrecht",
   km: 5,
   mode: "fiets",
-  vast: "albert heijn",
+  vast: ["albert heijn"],
   max: "1",
   stop: "1",
   tab: "lijst",
@@ -53,6 +53,12 @@ function wisAlles() {
 }
 S = Object.assign(S, lees("v2", {}));
 if (!TWM.has(norm(S.town))) S.town = "Utrecht";
+// De vaste winkels: altijd een lijst met minstens één bekende winkel. Vroeger was het één winkel als tekst.
+function vastLijst(v) {
+  const l = [...new Set([].concat(v || []))].filter(c => !CH.length || CHM[c]);
+  return l.length ? l : [norm(KNOWN[0][0])];
+}
+S.vast = vastLijst(S.vast);
 // Na elk opslaan; js/account.js gebruikt dit om het lijstje op andere toestellen bij te werken.
 let naOpslaan = () => {};
 const save = () => {
