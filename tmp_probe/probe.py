@@ -1,47 +1,36 @@
-import json, re, sys, html as H, urllib.request
+import json, re, sys, urllib.request
 sys.path.insert(0, "scripts")
 from aanbiedingen.common import get, get_json, UA
 def P(*a): print(*a, flush=True)
-# DA
-try:
-    t = get("https://www.da.nl/aanbiedingen")
-    d = json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', t, re.S).group(1))
-    pp = d["props"]["pageProps"]; P("DA keys", list(pp)[:40])
-    pr = pp["products"]; P("DA prodkeys", [k for k in pr if k != "items"], {k: pr[k] for k in pr if k != "items" and not isinstance(pr[k], list)})
-    it = pr["items"]; P("DA n", len(it)); P("DA itemkeys", list(it[0]))
-    from collections import Counter
-    P("DA combos", Counter((i.get("promotion_type"), i.get("label_qty"), i.get("label_price"), i.get("label_percent"), i.get("label_display")) for i in it).most_common(30))
-    for i in it[:40]: P("DAI", i["name"], i["price_range"]["minimum_price"]["regular_price"]["value"], i["price_range"]["minimum_price"]["final_price"]["value"], i.get("promotion_type"), i.get("label_qty"), i.get("label_price"), i.get("label_percent"), i.get("label_display"), i.get("promotion_id"), [ (k, i[k]) for k in i if re.search("label|promo|special|date|categor", k) and k not in ("label_qty","label_price","label_percent","label_display","promotion_type","promotion_id")])
-    s = json.dumps(d, ensure_ascii=False)
-    for k in ["promotion_label", "promotionName", "geldig", "t/m", "halve", "gratis", "special_to_date", "aggregations"]:
-        for m in list(re.finditer(re.escape(k), s))[:2]: P("DACTX", k, s[max(0, m.start()-250):m.start()+350])
-    for u in ["https://www.da.nl/aanbiedingen/page/2", "https://www.da.nl/over-da/folder"]:
-        tt = get(u); P("DAURL", u, len(tt), re.findall(r"(?:geldig|t/m|tot en met)[^<\"]{0,80}", tt)[:8])
-except Exception as e: P("DA ERR", repr(e))
-# Pets Place
-try:
-    t = get("https://www.petsplace.nl/acties")
-    blocks = t.split('class="item product product-item')
-    P("PETS blocks", len(blocks)-1)
-    for b in blocks[1:6]: P("PB", re.sub(r"\s+", " ", re.sub(r"<style.*?</style>|<script.*?</script>", "", b, flags=re.S))[:2500])
-    P("PETS geldig", re.findall(r"(?:geldig|t/m|tot en met|Actie)[^<\"]{0,100}", t)[:30])
-    P("PETS toolbar", re.findall(r"toolbar-amount[^<]*<[^>]*>[^<]*", t)[:3], re.findall(r'href="([^"]*acties[^"]*p=\d+[^"]*)"', t)[:5])
-except Exception as e: P("PETS ERR", repr(e))
-
-for chain, base in [("VOMAR", "https://view.folders.nl/vomar/vomar-week-52-2026")]:
+def final(u):
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30) as r: return r.geturl()
+def dump(tag, base, maxsp=60, full=True):
+    sp = get_json(base.rstrip("/") + "/spreads.json"); P(tag, "BASE", base, "spreads", len(sp))
+    from collections import Counter; types = Counter()
+    for s in sp[:maxsp]:
+        key = "-".join(str(p["number"]) for p in s.get("pages") or [])
+        try: hs = get_json(f"{base.rstrip('/')}/page/{key}/hotspots_data.json?page=1")
+        except Exception as e: P(tag, "HSERR", key, repr(e)); continue
+        for h in hs:
+            types[h.get("type")] += 1
+            if h.get("type") == "product":
+                for pr in h.get("products") or []:
+                    if full: P(tag, "PR", key, "|", pr.get("title"), "|", pr.get("description"), "|", pr.get("price"), "|", pr.get("discountedPrice"), "|", pr.get("brand"), "|", {k: v for k, v in pr.items() if k not in ("photoUrls","photoSharingUrl","title","description","price","discountedPrice","brand","id","hotspotId")})
+            elif types[h.get("type")] <= 3: P(tag, "OTHER", json.dumps(h, ensure_ascii=False)[:500])
+    P(tag, "TYPES", dict(types))
+try: dump("VOMAR", final("https://view.folders.nl/vomar/"))
+except Exception as e: P("VOMAR ERR", repr(e))
+for tag, page in [("DA", "https://www.da.nl/over-da/folder"), ("PETS", "https://www.petsplace.nl/folder"), ("WK", "https://www.welkoop.nl/onze-folder.html")]:
     try:
-        sp = get_json(base + "/spreads.json"); P(chain, "spreads", len(sp))
-        n = 0
-        for s in sp[:6]:
-            key = "-".join(str(p["number"]) for p in s.get("pages") or [])
-            try:
-                hs = get_json(f"{base}/page/{key}/hotspots_data.json?page=1")
-            except Exception as e:
-                P("HSERR", key, repr(e)); continue
-            P("HS", key, len(hs))
-            for h in hs[:6]: P("H", json.dumps(h, ensure_ascii=False)[:1200])
-    except Exception as e: P(chain, "ERR", repr(e))
-for u in ["https://view.folders.nl/vomar/", "https://view.folders.nl/da/", "https://view.folders.nl/pets-place/", "https://view.folders.nl/welkoop/"]:
-    try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=30) as r: P("FURL", u, r.geturl(), r.status)
-    except Exception as e: P("FURL ERR", u, repr(e))
+        t = get(page)
+        links = sorted(set(re.findall(r'https?://[a-z0-9.\-]*(?:publitas|folder)[a-z0-9.\-]*\.[a-z]+/[^"\'\s<>\\]*', t)))
+        P(tag, "LINKS", links[:20])
+    except Exception as e: P(tag, "PAGE ERR", repr(e)); links = []
+    cands = [l for l in links if "publitas" in l or "folder." in l]
+    for c in ["https://folder.welkoop.nl/", "https://folder.petsplace.nl/", "https://folder.da.nl/"]:
+        if tag.lower()[:2] in c.replace("welkoop", "wk").replace("petsplace", "pets"): cands.append(c)
+    for c in cands[:4]:
+        try:
+            f = final(c); P(tag, "FINAL", c, "->", f)
+            dump(tag, f, maxsp=40, full=True); break
+        except Exception as e: P(tag, "CAND ERR", c, repr(e))
