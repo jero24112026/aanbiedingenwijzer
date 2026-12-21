@@ -87,7 +87,7 @@ function renderPlan() {
           .join("\n"),
     );
     h +=
-      `<div class="store${WM === c ? " wm-actief" : ""}" data-c="${c}"><h3>${esc(ch.n)}${S.vast.includes(c) ? " <small>vaste winkel</small>" : ""} <small>${nb ? km1(nb.d) + " · " + mins(nb.d) + " · " : ""}${rows.length} ${rows.length === 1 ? "product" : "producten"}</small></h3><div class="pk ${car() ? "" : "off2"}">${nb ? (car() ? esc(pkTxt(nb.b.pk)) : S.mode === "fiets" ? "Fiets: gratis stallen" : "Te voet: geen parkeerkosten") : "Geen filiaal gevonden in de buurt"}<span class="knoppen"><button class="cp" data-wm="${c}">Winkelmodus</button><button class="cp" data-copy="${ix}">Kopieer lijst</button></span></div>` +
+      `<div class="store${WM === c ? " wm-actief" : ""}" data-c="${c}"><h3>${esc(ch.n)}${S.vast.includes(c) ? " <small>vaste winkel</small>" : ""} <small>${nb ? km1(nb.d) + " · " + mins(nb.d) + " · " : ""}${rows.length} ${rows.length === 1 ? "product" : "producten"}</small></h3><div class="pk ${car() ? "" : "off2"}">${nb ? (car() ? esc(pkTxt(nb.b.pk)) : S.mode === "fiets" ? "Fiets: gratis stallen" : "Te voet: geen parkeerkosten") : "Geen filiaal gevonden in de buurt"}<span class="knoppen">${kaartKnop(c)}<button class="cp" data-wm="${c}">Winkelmodus</button><button class="cp" data-copy="${ix}">Kopieer lijst</button></span></div>` +
       rows
         .map(({ x, o, a }, ri) => {
           const key = norm(x.it.t);

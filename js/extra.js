@@ -61,7 +61,11 @@ async function winkelmodus(c) {
   WM = c;
   document.body.classList.toggle("wm", !!c);
   $("wmBar").hidden = !c;
-  if (c) $("wmNaam").textContent = CHM[c] ? CHM[c].n : "";
+  if (c) {
+    $("wmNaam").textContent = CHM[c] ? CHM[c].n : "";
+    $("wmKaart").textContent = kaartNaam(c);
+    $("wmKaart").hidden = ZONDERKAART.includes(c);
+  }
   renderPlan();
   scrollTo(0, 0);
   try {
