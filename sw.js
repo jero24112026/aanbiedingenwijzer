@@ -1,0 +1,76 @@
+// Service worker: maakt de app installeerbaar en bruikbaar zonder internet.
+// Alleen bestanden van deze site zelf; er gaat niets naar andere domeinen.
+"use strict";
+const CACHE = "aanbiedingenwijzer-1";
+const SCHIL = [
+  "./",
+  "index.html",
+  "css/app.css",
+  "fonts/archivo.woff2",
+  "data/plaatsen.js",
+  "js/basis.js",
+  "js/winkels.js",
+  "js/status.js",
+  "js/zoeken.js",
+  "js/plan.js",
+  "js/scherm.js",
+  "js/welkom.js",
+  "js/rondleiding.js",
+  "js/extra.js",
+  "js/account.js",
+  "js/app.js",
+  "icons/icoon-192.png",
+];
+
+self.addEventListener("install", e => {
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then(c => c.addAll(SCHIL))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches
+      .keys()
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  // Gegevens (acties, prijzen, filialen): eerst het netwerk, zonder bereik de laatste versie.
+  if (url.pathname.includes("/data/") && url.pathname.endsWith(".json")) {
+    e.respondWith(
+      fetch(e.request)
+        .then(r => {
+          if (r.ok) {
+            const kopie = r.clone();
+            caches.open(CACHE).then(c => c.put(url.pathname, kopie));
+          }
+          return r;
+        })
+        .catch(() => caches.match(url.pathname)),
+    );
+    return;
+  }
+  // De app zelf: meteen uit de cache, en op de achtergrond bijwerken voor de volgende keer.
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then(oud => {
+      const nieuw = fetch(e.request)
+        .then(r => {
+          if (r.ok) {
+            const kopie = r.clone();
+            caches.open(CACHE).then(c => c.put(e.request, kopie));
+          }
+          return r;
+        })
+        .catch(() => oud);
+      return oud || nieuw;
+    }),
+  );
+});
