@@ -23,6 +23,7 @@ function renderPlan() {
   COPY.length = 0;
   ALT = [];
   spaarZet(null);
+  if (vakantiePlan(el)) return;
   if (!OFF.length) {
     el.innerHTML = '<h2>Waar haal je wat</h2><p class="empty">Nog geen aanbiedingen geladen.</p>';
     return;

@@ -135,7 +135,7 @@ document.addEventListener("change", e => {
   if (!e.target.matches(".store [data-k]") || !e.target.checked) return;
   const st = e.target.closest(".store"),
     c = st.dataset.c;
-  if (ZONDERKAART.includes(c)) return;
+  if (!c || ZONDERKAART.includes(c)) return; // zonder winkel: het vakantielijstje
   // Even wachten, zodat je het vinkje ziet en een vergissing kunt terugdraaien.
   setTimeout(() => {
     if (!st.isConnected || !allesAf([...st.querySelectorAll("[data-k]")]) || document.querySelector("dialog[open]")) return;
