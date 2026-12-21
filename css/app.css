@@ -268,6 +268,12 @@ nav button{font-size:15px;padding:0 4px}
 .kaartvlak b{display:block;margin-top:8px;font-size:18px;letter-spacing:.08em;overflow-wrap:anywhere}
 .kaartvlak img{display:block;max-width:100%;max-height:65vh;margin:0 auto}
 #kaartDlg .start{padding:0 24px}#kaartDlg label input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.kaartkies{display:flex;flex-direction:column;gap:10px;margin:14px 0}.kaartkies .start{width:100%}
+#kaartDlg .kaartkies label{position:relative;display:grid;place-items:center;min-height:50px;margin:0;font-weight:700;cursor:pointer}
+#kaartDlg .kaartkies input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.kaartkies label:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.kaartvideo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;border-radius:16px;margin:14px 0}
+.kaartmeld{background:var(--tint);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:15px}
 #kaartDlg .err{color:#b4472f;font-weight:600;margin:0}#kaartDlg .err:empty{display:none}
 .wmbar .knoppen{flex:none}
 

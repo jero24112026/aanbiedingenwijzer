@@ -44,11 +44,14 @@ function code128(s) {
   w.push(w.reduce((a, v, i) => a + v * (i || 1), 0) % 103);
   return w.map(v => C128[v]).join("") + "2331112";
 }
-function streepjes(nr) {
+const C128_LEES = [...C128, "233111"]; // met de stopcode, voor js/kaartscan.js
+const kaartNrGoed = nr => /^[!-~]{4,30}$/.test(nr);
+// `soort` is bekend als de kaart gescand is; bij een getypt nummer kiezen we zelf.
+function streepjes(nr, soort) {
   const rand = 10; // witte rand die een scanner nodig heeft
   let x = rand,
     pad = "";
-  [...(eanGeldig(nr) ? ean13(nr) : code128(nr))].forEach((b, i) => {
+  [...((soort ? soort === "ean" : eanGeldig(nr)) ? ean13(nr) : code128(nr))].forEach((b, i) => {
     if (i % 2 === 0) pad += `M${x} 0h${b}v50h-${b}z`;
     x += +b;
   });
@@ -58,7 +61,9 @@ function streepjes(nr) {
 // --- Het venster ---
 let kaartWinkel = null,
   kaartTwijfel = "";
-function kaartOpen(c, wijzig) {
+const KAART_OK = "Kaart overgenomen. Klopt het nummer met dat op je kaart?";
+function kaartOpen(c, wijzig, melding) {
+  cameraUit();
   const k = kaartLees(c),
     naam = esc(kaartNaam(c)),
     winkel = esc(CHM[c] ? CHM[c].n : c),
@@ -67,48 +72,68 @@ function kaartOpen(c, wijzig) {
   kaartTwijfel = "";
   $("kaartInhoud").innerHTML =
     k && !k.geen && !wijzig
-      ? `<h2>${naam}</h2><p class="hint">${winkel}: laat deze code scannen bij de kassa.</p>
-        <div class="kaartvlak">${k.foto ? `<img src="${esc(k.foto)}" alt="${naam}">` : `${streepjes(k.nr)}<b>${esc(k.nr)}</b>`}</div>
+      ? `<h2>${naam}</h2><p class="hint">${winkel}: laat deze code scannen bij de kassa.</p>${melding ? `<p class="kaartmeld" role="status">${esc(melding)}</p>` : ""}
+        <div class="kaartvlak">${k.foto ? `<img src="${esc(k.foto)}" alt="${naam}">` : `${streepjes(k.nr, k.soort)}<b>${esc(k.nr)}</b>`}</div>
         <p class="knoppen"><button class="start" data-kaartdoe="sluit">Klaar</button><button class="cp" data-kaartdoe="wijzig">Wijzigen</button><button class="cp gevaar" data-kaartdoe="weg">Verwijderen</button></p>`
-      : `<h2>${naam} toevoegen</h2><p class="hint">${winkel}: vul één keer het nummer onder de streepjescode in. Daarna staat je kaart klaar bij het afrekenen. Hij blijft alleen op dit toestel.</p>
-        <label>Kaartnummer<input id="kaartNr" inputmode="numeric" autocomplete="off" value="${esc((k && k.nr) || "")}"></label><p class="err" id="kaartFout" role="alert"></p>
-        <p class="knoppen"><button class="start" data-kaartdoe="bewaar">Bewaren</button>${k && !k.geen ? "" : '<button class="cp" data-kaartdoe="geen">Ik heb geen kaart</button>'}</p>
-        <label>Heeft je kaart een QR-code of werkt het nummer niet? Kies dan een foto of schermafbeelding van je kaart.<input id="kaartFoto" type="file" accept="image/*"></label>`;
+      : `<h2>${naam} toevoegen</h2><p class="hint">${winkel}: neem je kaart één keer over. Daarna staat hij klaar bij het afrekenen. Hij blijft alleen op dit toestel.</p>
+        <p class="kaartkies"><button class="start" data-kaartdoe="scan">Kaart scannen</button><label class="cp">Schermafdruk of foto kiezen<input id="kaartFoto" type="file" accept="image/*"></label></p>
+        <p class="err" id="kaartFout" role="alert"></p>
+        <p class="hint">Heb je je kaart in een app? Maak daar een schermafdruk van de kaart en kies die hier.</p>
+        <label>Of typ het kaartnummer<input id="kaartNr" inputmode="numeric" autocomplete="off" value="${esc((k && k.nr) || "")}"></label>
+        <p class="knoppen"><button class="cp" data-kaartdoe="bewaar">Bewaren</button>${k && !k.geen ? "" : '<button class="cp" data-kaartdoe="geen">Ik heb geen kaart</button>'}</p>`;
   if (!D.open) D.showModal();
 }
-function kaartOpslaan(k) {
-  if (kaartBewaar(kaartWinkel, k)) kaartOpen(kaartWinkel);
-  else $("kaartFout").textContent = "Bewaren lukt niet: de opslag van je browser is vol of staat uit.";
+function kaartOpslaan(k, melding) {
+  if (kaartBewaar(kaartWinkel, k)) return kaartOpen(kaartWinkel, false, melding);
+  if (!$("kaartFout")) kaartOpen(kaartWinkel, true);
+  $("kaartFout").textContent = "Bewaren lukt niet: de opslag van je browser is vol of staat uit.";
 }
 function kaartNummer() {
   const nr = $("kaartNr").value.replace(/\s/g, "");
-  if (!/^[!-~]{4,30}$/.test(nr)) $("kaartFout").textContent = "Vul het nummer van je kaart in.";
+  if (!kaartNrGoed(nr)) $("kaartFout").textContent = "Vul het nummer van je kaart in.";
   else if (/^\d{13}$/.test(nr) && !eanGeldig(nr) && kaartTwijfel !== nr) {
     kaartTwijfel = nr;
     $("kaartFout").textContent = "Dit nummer lijkt een tikfout te hebben. Klopt het toch, tik dan nog eens op Bewaren.";
   } else kaartOpslaan({ nr });
 }
+// Een foto of schermafdruk: lees de code uit. Lukt dat niet (zoals bij een QR-code), bewaar dan de afbeelding zelf.
 async function kaartFoto(bestand) {
-  const c = kaartWinkel;
+  const c = kaartWinkel,
+    nog = () => $("kaartDlg").open && kaartWinkel === c;
+  $("kaartFout").textContent = "Kaart uitlezen…";
   try {
-    const b = await createImageBitmap(bestand),
-      f = Math.min(1, 1600 / Math.max(b.width, b.height)),
-      v = document.createElement("canvas");
-    v.width = Math.round(b.width * f);
-    v.height = Math.round(b.height * f);
-    const g = v.getContext("2d");
-    g.fillStyle = "#fff";
-    g.fillRect(0, 0, v.width, v.height);
-    g.drawImage(b, 0, 0, v.width, v.height);
-    if ($("kaartDlg").open && kaartWinkel === c) kaartOpslaan({ foto: v.toDataURL("image/jpeg", 0.8) });
+    const b = await createImageBitmap(bestand);
+    // Laat het scherm eerst de melding tekenen.
+    await new Promise(r => setTimeout(r, 30));
+    const k = nog() && leesAfbeelding(b);
+    if (!nog()) return;
+    if (k) kaartOpslaan(k, KAART_OK);
+    else
+      kaartOpslaan(
+        { foto: naarCanvas(b, b.width, b.height, 1600).toDataURL("image/jpeg", 0.8) },
+        "Er is geen streepjescode gelezen, daarom zie je je afbeelding zelf. Bij een QR-code is dat goed. Staat er een streepjescode op, probeer dan een scherpere foto.",
+      );
   } catch (e) {
-    if ($("kaartFout")) $("kaartFout").textContent = "Deze afbeelding kan niet worden gelezen.";
+    if (nog() && $("kaartFout")) $("kaartFout").textContent = "Deze afbeelding kan niet worden gelezen.";
   }
+}
+function kaartScan() {
+  const c = kaartWinkel;
+  $("kaartInhoud").innerHTML = `<h2>${esc(kaartNaam(c))} scannen</h2><p class="hint">Houd de streepjescode recht en helemaal in beeld, op ongeveer 15 cm. De app neemt hem vanzelf over.</p>
+    <video id="kaartVideo" class="kaartvideo" playsinline muted></video>
+    <p class="knoppen"><button class="cp" data-kaartdoe="wijzig">Terug</button></p>`;
+  const start = navigator.mediaDevices ? cameraAan($("kaartVideo"), k => kaartOpslaan(k, KAART_OK)) : Promise.reject();
+  start.catch(() => {
+    if (!$("kaartDlg").open || kaartWinkel !== c || !$("kaartVideo")) return;
+    kaartOpen(c, true);
+    $("kaartFout").textContent = "De camera kan niet worden gebruikt. Geef toestemming, of kies een foto van je kaart.";
+  });
 }
 $("kaartDlg").addEventListener("click", e => {
   const b = e.target.closest("[data-kaartdoe]"),
     doe = b && b.dataset.kaartdoe;
   if (doe === "bewaar") kaartNummer();
+  else if (doe === "scan") kaartScan();
   else if (doe === "wijzig") kaartOpen(kaartWinkel, true);
   else if (doe) {
     if (doe === "weg") kaartBewaar(kaartWinkel, null);
@@ -122,6 +147,7 @@ $("kaartDlg").addEventListener("keydown", e => {
 $("kaartDlg").addEventListener("change", e => {
   if (e.target.id === "kaartFoto" && e.target.files[0]) kaartFoto(e.target.files[0]);
 });
+$("kaartDlg").addEventListener("close", cameraUit);
 $("kaartSluit").onclick = () => $("kaartDlg").close();
 $("wmKaart").onclick = () => kaartOpen(WM);
 document.addEventListener("click", e => {
