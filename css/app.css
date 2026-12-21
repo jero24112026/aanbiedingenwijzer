@@ -253,3 +253,10 @@ nav button.pakt{animation:pakt .45s ease}
 @keyframes pakt{40%{transform:scale(1.15)}}
 nav .n:empty{display:none}
 nav button{font-size:15px;padding:0 4px}
+
+/* Niet aanwezig: alternatief en goedkopere winkel */
+.lbtn.weg{grid-column:1/-1;justify-self:start;min-height:40px;font-size:14px}.row.dn .weg,.row.dn .wegvak{display:none}
+.wegvak{grid-column:1/-1;font-size:15px;margin-top:4px;outline:0}.wegvak p{margin:6px 0}
+.wegvak>div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}.wegvak .cp{flex:none}
+.wegvak .elders{background:var(--tint);border:0;border-radius:12px;padding:10px 12px;margin-top:6px}
+.wegvak.kort{display:flex;gap:10px;align-items:center}
