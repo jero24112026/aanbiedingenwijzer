@@ -6,13 +6,20 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 
 | Bestand | Wat het is |
 |---|---|
-| `index.html` | De hele app: opmaak, plaatsenlijst (1.401 woonplaatsen) en de rekenlogica |
-| `offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
-| `scripts/update_offers.py` | Haalt de acties op en werkt `offers.json` bij |
+| `index.html` | De HTML van de app |
+| `css/app.css` | De opmaak |
+| `js/app.js` | De rekenlogica en het scherm |
+| `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
+| `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
+| `fonts/` | Het lettertype Archivo, lokaal zodat er niets naar Google gaat |
+| `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website leest |
-| `.github/workflows/update-offers.yml` | GitHub Action die het script elke ochtend draait |
+| `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties |
+| `.github/workflows/update-offers.yml` | GitHub Action die het ophalen elke ochtend draait |
+| `.github/workflows/controle.yml` | GitHub Action die de controle bij elke pull request draait |
+| `CLAUDE.md` | Kaart van de app en de regels voor Claude |
 
-## Formaat van `offers.json`
+## Formaat van `data/offers.json`
 
 ```json
 {"updated":"2026-12-13T22:05","bron":"websites van de winkels zelf","offers":[
@@ -55,7 +62,7 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-`offers.json` wordt met `fetch` geladen, dus open de app via een server en niet als los bestand.
+`data/offers.json` wordt met `fetch` geladen, dus open de app via een server en niet als los bestand.
 
 ## Online
 
@@ -67,6 +74,12 @@ De app staat via GitHub Pages online op https://jero24112026.github.io/aanbiedin
 - Grotere wijziging: maak een eigen branch, en open een pull request naar `main` zodat de ander kan meekijken.
 - Met Claude: koppel GitHub aan Claude (claude.ai → Instellingen → Connectors → GitHub) en vraag Claude om de repository `jero24112026/aanbiedingenwijzer` aan te passen.
 - Bespreek ideeën en bugs onder Issues, zodat jullie zien wie waar mee bezig is.
+
+## Licht en AVG-proof
+
+Bij elke pull request draait de controle `scripts/controle.py` (ook lokaal te draaien). Die keurt af als een code- of opmaakbestand groter wordt dan 40 KB, als de app iets van een andere website noemt of laadt, als er tracking of cookies in staan, of als `data/offers.json` niet het juiste formaat heeft. Het sjabloon van de pull request heeft een korte checklist voor de rest. De regels staan in `CLAUDE.md`.
+
+De app bewaart het lijstje en de instellingen alleen in de browser (`localStorage`) en stuurt niets weg. Onderaan de app staan de privacytekst en de knop "Wis mijn gegevens".
 
 ## Let op
 

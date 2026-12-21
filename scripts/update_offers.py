@@ -27,7 +27,7 @@ from aanbiedingen import ah, detailresult, hoogvliet, jumbo, plus, poiesz  # noq
 from aanbiedingen.common import TZ, today  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OFFERS = ROOT / "offers.json"
+OFFERS = ROOT / "data" / "offers.json"
 
 # (naam in het overzicht, winkels die deze ophaler levert, functie)
 FETCHERS = [
