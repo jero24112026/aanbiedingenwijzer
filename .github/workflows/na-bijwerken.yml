@@ -1,7 +1,8 @@
 name: Na het bijwerken
 
-# Draait na elke run van "Acties bijwerken": werkt het prijsverloop bij en meldt
-# winkels waarvoor het ophalen niets meer oplevert, als issue.
+# Draait na elke run van "Acties bijwerken": werkt het prijsverloop bij, meldt winkels
+# waarvoor het ophalen niets meer oplevert als issue, en zoekt de productnummers op
+# voor "Online bestellen".
 on:
   workflow_run:
     workflows: ["Acties bijwerken"]
@@ -19,7 +20,7 @@ concurrency:
 jobs:
   na:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,3 +56,30 @@ jobs:
           fi
           body=$(printf 'Voor deze winkels staat vandaag geen enkele geldige actie in de app. Waarschijnlijk is hun website veranderd en moet de ophaler in `scripts/aanbiedingen/` worden aangepast.\n\n%s\n\nDeze melding wordt elke ochtend bijgewerkt en sluit vanzelf zodra alle winkels weer acties leveren.' "$(echo "$stuk" | sed 's/^/- /')")
           if [ -n "$nr" ]; then gh issue edit "$nr" --body "$body"; else gh issue create --title "$titel" --body "$body"; fi
+
+      - name: Producten voor online bestellen bijwerken
+        id: producten
+        run: python3 scripts/producten.py
+
+      - name: Producten opslaan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add data/producten.json
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen."
+            exit 0
+          fi
+          git commit -m "Producten bijgewerkt $(TZ=Europe/Amsterdam date +'%Y-%m-%d %H:%M')"
+          git pull --rebase --quiet
+          git push
+
+      - name: Melding maken als het ophalen van producten mislukt
+        if: failure() && steps.producten.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titel="Mislukt: Producten bijwerken"
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          nr=$(gh issue list --state open --search "in:title \"$titel\"" --json number --jq '.[0].number // empty')
+          if [ -n "$nr" ]; then gh issue comment "$nr" --body "Weer mislukt: $url"; else gh issue create --title "$titel" --body "Het ophalen van de productnummers voor 'Online bestellen' is mislukt: $url"; fi

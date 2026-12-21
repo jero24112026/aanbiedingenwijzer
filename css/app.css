@@ -253,3 +253,13 @@ nav button.pakt{animation:pakt .45s ease}
 @keyframes pakt{40%{transform:scale(1.15)}}
 nav .n:empty{display:none}
 nav button{font-size:15px;padding:0 4px}
+
+/* Online bestellen */
+.best-l{list-style:none;margin:12px 0;padding:0}
+.best-l li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.best-l small{display:block;color:var(--mute);margin-top:2px}
+.best-t{margin:12px 0}.best-t div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.best-t dd{margin:0;text-align:right}.best-t .tot{font-weight:900;font-size:1.1em}
+.best-min{background:var(--sun);color:#2b2d33;border-radius:12px;padding:8px 12px}
+.best-go{display:block;text-align:center;text-decoration:none;padding:14px;font-weight:800}
+.best-l .ck{display:flex;margin:0}.best-l .ck input{width:22px;margin:1px 0 0}

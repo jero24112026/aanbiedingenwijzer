@@ -59,6 +59,7 @@
    <details id="bulk"><summary>Plak een heel lijstje</summary><textarea id="bulkIn" rows="6" placeholder="Eén product per regel, bijv.&#10;2 melk&#10;koffiebonen&#10;wasmiddel x2&#10;kattenbrokken"></textarea><button class="cp" data-bulk="1">Alles toevoegen</button></details>
    <p class="hint">Een algemeen woord zoals ‘kaas’ vindt alle kaasacties. Kies je een product uit de suggesties, dan vergelijk je precies dat product.</p>
    <ul class="items" id="items"></ul>
+   <button class="more" id="bestelKnop" hidden>Online bestellen</button>
    <button class="lbtn" id="clear">Lijst leegmaken</button>
    <div id="favs" hidden><h3>Favorieten</h3><p class="hint">Producten die je vaak koopt. Tik op de ster bij een product om het toe te voegen.</p><ul class="favl" id="favLijst"></ul></div>
   </div>
@@ -130,13 +131,15 @@
 </div>
 
 <dialog id="profielDlg" class="dlg" aria-label="Profiel instellen"><h2>Welkom! Stel je profiel in</h2><p class="hint" id="wizStap">Stap 1 van 2</p><div id="wizVelden"></div><p class="knoppen"><button class="cp" id="wizTerug" hidden>Terug</button><button class="start" id="wizVerder">Volgende</button></p></dialog>
+<dialog id="bestelDlg" class="dlg" aria-label="Online bestellen"><button class="x" id="bestelSluit" aria-label="Sluiten">×</button><div id="bestelInhoud"></div></dialog>
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
 <footer><div class="wrap">
  <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
  <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
  <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
  <details class="priv"><summary>Privacy</summary>
-  <p>Je lijstje, woonplaats en instellingen worden alleen in deze browser op je eigen toestel bewaard. Ze worden nergens naartoe gestuurd.</p>
+  <p>Je lijstje, woonplaats en instellingen worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe.</p>
+  <p>Kies je voor Online bestellen en tik je op de knop, dan opent de website van Albert Heijn of Jumbo met de productnummers en aantallen uit je lijstje. Zoek je daar zelf een product, dan krijgt de winkel je zoekwoord. Vanaf dat moment gelden de privacyregels van die winkel.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
   <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, dat je met Google inlogde, je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
   <button class="lbtn" id="wipe">Wis mijn gegevens</button>
@@ -157,6 +160,7 @@
 <script src="js/profiel.js"></script>
 <script src="js/winkelslijst.js"></script>
 <script src="js/effecten.js"></script>
+<script src="js/bestellen.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
