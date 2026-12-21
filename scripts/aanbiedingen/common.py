@@ -197,10 +197,10 @@ def norm(s: str) -> str:
 
 KW = [
     ("baby", r"luier|pampers|\bbaby|billendoek|waterwipes|huggies|difrax|\bkids\b"),
-    ("dier", r"\bkat|katten|\bhond|honden|catisfaction|whiskas|felix|sheba|pedigree|brokken|vogelzaad|konijn|dierenvoer"),
+    ("dier", r"\bkat\b|katten|\bhond|honden|catisfaction|whiskas|felix|sheba|pedigree|brokken|vogelzaad|konijn|dierenvoer"),
     ("drogist", r"deo|shampoo|conditioner|douchegel|showergel|tandpasta|tandenborstel|scheer|verband|inlegkruis|tampon|vitamine|lucovitaal|melatonine|omega 3|dagcreme|bodylotion|handzeep|make up|haarkleur|tissues|zakdoek|andrelon|head&shoulders|odorex|rexona|\bdove\b|\baxe\b|nivea|sensodyne|oral b|always|paracetamol"),
     ("huishouden", r"wasmiddel|wasverzachter|wasparfum|wascapsule|vaatwas|afwas|toiletblok|\bwc\b|luchtverfris|ambi pur|febreze|swiffer|glorix|bleek|reinig|keukenpapier|keukenrol|toiletpapier|vuilniszak|biotex|glansspoel|handwas|vloerdoek"),
-    ("dranken", r"(?<![a-z])cola|fanta|sprite|\bbier\b|pils|wijn|cava|prosecco|\bsap\b|juice|ice tea|oasis|schweppes|tonic|\bwater\b|\bspa\b|frisdrank|taksi|fristi|punchy|soda|bubbly|electrolyte|heineken|grolsch|amstel"),
+    ("dranken", r"(?<![a-z])cola|fanta|sprite|bier\b|pils|wijn|cava|prosecco|champagne|sap\b|juice|chouffe|liefmans|leffe|\bkrat\b|chocomel|drink\b|limonade|likeur|limoncello|amaretto|breezer|\bthee\b|koffie|\brose\b|ice tea|oasis|schweppes|tonic|\bwater\b|\bspa\b|frisdrank|taksi|fristi|punchy|soda|bubbly|electrolyte|heineken|grolsch|amstel"),
 ]
 KW = [(c, re.compile(p)) for c, p in KW]
 
