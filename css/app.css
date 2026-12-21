@@ -253,3 +253,12 @@ nav button.pakt{animation:pakt .45s ease}
 @keyframes pakt{40%{transform:scale(1.15)}}
 nav .n:empty{display:none}
 nav button{font-size:15px;padding:0 4px}
+
+/* Klantenkaart: altijd zwart op wit, ook in het donkere thema, anders leest de scanner hem niet */
+.kaartvlak{background:#fff;color:#000;border-radius:16px;border:1px solid var(--line);padding:16px 8px;margin:14px 0;text-align:center}
+.kaartvlak svg{display:block;width:100%;height:130px}
+.kaartvlak b{display:block;margin-top:8px;font-size:18px;letter-spacing:.08em;overflow-wrap:anywhere}
+.kaartvlak img{display:block;max-width:100%;max-height:65vh;margin:0 auto}
+#kaartDlg .start{padding:0 24px}#kaartDlg label input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+#kaartDlg .err{color:#b4472f;font-weight:600;margin:0}#kaartDlg .err:empty{display:none}
+.wmbar .knoppen{flex:none}

@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div id="wmBar" class="wmbar" hidden><span>Winkelmodus: <b id="wmNaam"></b></span><button id="wmUit">Klaar</button></div>
+<div id="wmBar" class="wmbar" hidden><span>Winkelmodus: <b id="wmNaam"></b></span><span class="knoppen"><button id="wmKaart">Klantenkaart</button><button id="wmUit">Klaar</button></span></div>
 
 <header>
  <div class="wrap">
@@ -131,12 +131,13 @@
 
 <dialog id="profielDlg" class="dlg" aria-label="Profiel instellen"><h2>Welkom! Stel je profiel in</h2><p class="hint" id="wizStap">Stap 1 van 2</p><div id="wizVelden"></div><p class="knoppen"><button class="cp" id="wizTerug" hidden>Terug</button><button class="start" id="wizVerder">Volgende</button></p></dialog>
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
+<dialog id="kaartDlg" class="dlg" aria-label="Klantenkaart"><button class="x" id="kaartSluit" aria-label="Sluiten">×</button><div id="kaartInhoud"></div></dialog>
 <footer><div class="wrap">
  <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
  <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
  <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
  <details class="priv"><summary>Privacy</summary>
-  <p>Je lijstje, woonplaats en instellingen worden alleen in deze browser op je eigen toestel bewaard. Ze worden nergens naartoe gestuurd.</p>
+  <p>Je lijstje, woonplaats en instellingen worden alleen in deze browser op je eigen toestel bewaard. Ze worden nergens naartoe gestuurd. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
   <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, dat je met Google inlogde, je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
   <button class="lbtn" id="wipe">Wis mijn gegevens</button>
@@ -157,6 +158,7 @@
 <script src="js/profiel.js"></script>
 <script src="js/winkelslijst.js"></script>
 <script src="js/effecten.js"></script>
+<script src="js/klantenkaart.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
