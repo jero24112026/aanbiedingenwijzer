@@ -6,10 +6,6 @@ on:
     # op verschillende dagen, dus dagelijks draaien houdt alles actueel.
     - cron: "15 5 * * *"
   workflow_dispatch:
-  # Tijdelijk, om de ophalers op de werkbranch te testen:
-  push:
-    branches: ["claude/**"]
-    paths: ["scripts/**", ".github/workflows/update-offers.yml"]
 
 permissions:
   contents: write
@@ -33,13 +29,12 @@ jobs:
         run: pip install --quiet brotli
 
       - name: Acties ophalen
-        run: python3 scripts/update_offers.py 2>&1 | tee update-log.txt
+        run: python3 scripts/update_offers.py
 
       - name: Wijzigingen opslaan
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          if [ "${GITHUB_REF_NAME}" != "main" ]; then git add update-log.txt; else rm -f update-log.txt; fi
           git add offers.json
           if git diff --cached --quiet; then
             echo "Geen wijzigingen."

@@ -153,6 +153,7 @@ def nice_deal(text: str) -> str:
     if not t:
         return ""
     t = re.sub(r"(\d)\s*\+\s*(\d)", r"\1+\2", t)
+    t = re.sub(r"(\d)\s+%", r"\1%", t)
     t = t.lower()
     t = re.sub(r"(\d+)[.,](\d{2})\b", r"\1,\2", t)
     t = t.replace("€ ", "€")

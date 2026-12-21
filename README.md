@@ -7,7 +7,10 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | Bestand | Wat het is |
 |---|---|
 | `index.html` | De hele app: opmaak, plaatsenlijst (1.401 woonplaatsen) en de rekenlogica |
-| `offers.json` | De acties. Wordt een paar keer per week bijgewerkt |
+| `offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
+| `scripts/update_offers.py` | Haalt de acties op en werkt `offers.json` bij |
+| `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website leest |
+| `.github/workflows/update-offers.yml` | GitHub Action die het script elke ochtend draait |
 
 ## Formaat van `offers.json`
 
@@ -18,6 +21,30 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 ```
 
 `w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
+
+## Acties bijwerken
+
+Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt per winkel de acties van de eigen website, vervangt daarmee de oude acties van die winkel en haalt verlopen acties weg. Je kunt hem ook zelf starten: tabblad Actions → Acties bijwerken → Run workflow. In de samenvatting van elke run staat per winkel hoeveel acties er zijn opgehaald.
+
+| Winkel | Bron |
+|---|---|
+| Jumbo | jumbo.com/aanbiedingen/nu |
+| Dirk | dirk.nl (de acties van de komende acht dagen) |
+| Dekamarkt | dekamarkt.nl/aanbiedingen |
+| Plus | plus.nl/aanbiedingen (deze en volgende week) |
+| Hoogvliet | hoogvliet.nl/aanbiedingen |
+| Poiesz | webwinkel.poiesz-supermarkten.nl/aanbiedingen |
+| Albert Heijn en Etos | ah.nl/bonus (Etos staat daar ook op). ah.nl weigert de servers van GitHub, dus deze moet je voorlopig lokaal draaien: `python3 scripts/update_offers.py --only "Albert Heijn"` |
+
+Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
+
+Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`):
+
+```bash
+python3 scripts/update_offers.py             # alles
+python3 scripts/update_offers.py --only Plus # één winkel
+python3 scripts/update_offers.py --dry-run   # alleen kijken, niets wegschrijven
+```
 
 ## Lokaal testen
 
