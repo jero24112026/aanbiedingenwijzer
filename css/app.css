@@ -236,3 +236,20 @@ button{transition:transform .1s,background .2s}
 .tip{background:var(--sun);border-radius:16px}
 .dlg{border-radius:24px}
 .gevaar{color:#b4472f;border-color:#b4472f}
+
+/* Tabs Winkels en Profiel, besparingsteller en animaties */
+.spaar{display:inline-block;margin-top:12px;background:var(--sun);color:#2b2d33;border-radius:99px;padding:6px 16px;font-weight:700;box-shadow:var(--sh)}
+.spaar b{font-weight:900;font-size:1.15em}
+#winkels,#profiel{padding:20px 0 40px}
+.wk{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);border-radius:20px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:12px}
+.wk small{display:block;color:var(--mute);margin-top:2px}
+.wlabel{background:light-dark(hsl(var(--h,160) 70% 90%),hsl(var(--h,160) 25% 28%));border-radius:99px;padding:1px 12px;font-weight:800}
+.wk .cp.aan{background:var(--mint);color:#2b2d33;border-color:var(--mint);font-weight:800}
+#profiel .inst>summary{pointer-events:none}#profiel .inst .wijzig{display:none}
+.tasje{position:fixed;z-index:30;width:28px;height:28px;pointer-events:none;transition:transform .6s cubic-bezier(.5,-.3,.7,1),opacity .6s}
+.konf{position:fixed;z-index:30;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:konf .8s ease-out forwards}
+@keyframes konf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+nav button.pakt{animation:pakt .45s ease}
+@keyframes pakt{40%{transform:scale(1.15)}}
+nav .n:empty{display:none}
+nav button{font-size:15px;padding:0 4px}

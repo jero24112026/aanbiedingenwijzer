@@ -1,0 +1,32 @@
+// Winkels-tab (winkels in de buurt, vaste winkel kiezen) en de besparingsteller bovenaan.
+"use strict";
+function spaarZet(sv, apx) {
+  const el = $("spaar");
+  el.hidden = !(sv > 0);
+  if (sv > 0) $("spaarBedrag").textContent = (apx ? "≈ " : "") + eur(r2(sv));
+}
+function renderWinkels() {
+  const el = $("wlijst");
+  if (!OFF.length || !TWM.has(norm(S.town))) {
+    el.innerHTML = '<p class="empty">Kies eerst je woonplaats bij Profiel.</p>';
+    return;
+  }
+  const N = plan().N;
+  const ids = Object.keys(N).sort((a, b) => N[a].d - N[b].d);
+  el.innerHTML = ids
+    .map(c => {
+      const n = OFF.filter(o => o.ch === c && isNow(o)).length;
+      const vast = c === S.vast;
+      return `<div class="wk"><div><b class="wlabel" style="--h:${tint(c)}">${esc(CHM[c].n)}</b><small>${km1(N[c].d)} · ${n} acties nu</small></div><button class="cp${vast ? " aan" : ""}" data-vast="${esc(c)}" aria-pressed="${vast}">${vast ? "✓ Vaste winkel" : "Maak vast"}</button></div>`;
+    })
+    .join("") || '<p class="empty">Geen winkels binnen je reisafstand.</p>';
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-vast]");
+  if (!b) return;
+  S.vast = b.dataset.vast;
+  $("vast").value = S.vast;
+  save();
+  all();
+  renderWinkels();
+});
