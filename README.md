@@ -13,7 +13,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
 | `fonts/` | Het lettertype Archivo, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
-| `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website leest |
+| `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties |
 | `.github/workflows/update-offers.yml` | GitHub Action die het ophalen elke ochtend draait |
 | `.github/workflows/controle.yml` | GitHub Action die de controle bij elke pull request draait |
@@ -33,7 +33,7 @@ Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "P
 
 ## Acties bijwerken
 
-Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt per winkel de acties van de eigen website, vervangt daarmee de oude acties van die winkel en haalt verlopen acties weg. Je kunt hem ook zelf starten: tabblad Actions → Acties bijwerken → Run workflow. In de samenvatting van elke run staat per winkel hoeveel acties er zijn opgehaald.
+Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt per winkel de acties van de eigen website of app, vervangt daarmee de oude acties van die winkel en haalt verlopen acties weg. Je kunt hem ook zelf starten: tabblad Actions → Acties bijwerken → Run workflow. In de samenvatting van elke run staat per winkel hoeveel acties er zijn opgehaald.
 
 | Winkel | Bron |
 |---|---|
@@ -43,7 +43,8 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Plus | plus.nl/aanbiedingen (deze en volgende week) |
 | Hoogvliet | hoogvliet.nl/aanbiedingen |
 | Poiesz | webwinkel.poiesz-supermarkten.nl/aanbiedingen |
-| Albert Heijn en Etos | ah.nl/bonus (Etos staat daar ook op). ah.nl weigert de servers van GitHub, dus deze zijn voorlopig niet automatisch. Vanaf een thuisverbinding zou dit moeten werken (niet getest): `python3 scripts/update_offers.py --only "Albert Heijn"` |
+| Albert Heijn en Etos | De bonuspagina uit de API van de Appie-app (api.ah.nl), met een anoniem token zonder account. ah.nl zelf weigert de servers van GitHub, de app-API niet. Etos staat in dezelfde API |
+| Aldi | aldi.nl/aanbiedingen.html (en volgende week, zodra die er staat). Non-food (lampen, kleding, pannen) gaat eruit |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
 
@@ -83,6 +84,6 @@ De app bewaart het lijstje en de instellingen alleen in de browser (`localStorag
 
 ## Let op
 
-- Acties komen alleen van de eigen websites van de winkels. Vergelijkingssites zoals supermarktscanner.nl verbieden het overnemen van hun data.
+- Acties komen alleen van de eigen websites en apps van de winkels. Vergelijkingssites zoals supermarktscanner.nl verbieden het overnemen van hun data.
 - Filiaallocaties en parkeertarieven zijn schattingen per woonplaats, geen echte adressen.
 - Bedoeld voor eigen gebruik.
