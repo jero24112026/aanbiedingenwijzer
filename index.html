@@ -99,7 +99,6 @@
   <h1>Aanbiedingenwijzer</h1>
   <p>Je boodschappenlijstje langs alle folders, met de beste route.</p>
   <div id="welkomLogin" hidden>
-   <button class="sso sso-apple" data-login="apple"><img src="icons/apple.svg" alt=""> Doorgaan met Apple</button>
    <button class="sso sso-google" data-login="google"><img src="icons/google.svg" alt=""> Doorgaan met Google</button>
   </div>
   <button class="start" id="welkomStart">Beginnen</button>
@@ -117,6 +116,7 @@
  </div>
 </div>
 
+<dialog id="profielDlg" class="dlg" aria-label="Profiel instellen"><h2>Welkom! Stel je profiel in</h2><p class="hint" id="wizStap">Stap 1 van 2</p><div id="wizVelden"></div><p class="knoppen"><button class="cp" id="wizTerug" hidden>Terug</button><button class="start" id="wizVerder">Volgende</button></p></dialog>
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
 <footer><div class="wrap">
  <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
@@ -125,7 +125,7 @@
  <details class="priv"><summary>Privacy</summary>
   <p>Je lijstje, woonplaats en instellingen worden alleen in deze browser op je eigen toestel bewaard. Ze worden nergens naartoe gestuurd.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
-  <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, hoe je inlogde (Google of Apple), je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
+  <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, dat je met Google inlogde, je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
   <button class="lbtn" id="wipe">Wis mijn gegevens</button>
  </details>
 </div></footer>
@@ -141,6 +141,7 @@
 <script src="js/welkom.js"></script>
 <script src="js/rondleiding.js"></script>
 <script src="js/account.js"></script>
+<script src="js/profiel.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

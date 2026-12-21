@@ -75,3 +75,16 @@ test("gebruikersoverzicht en instellingen per gebruiker", () => {
   assert.match(js, /rest\/v1\/instellingen/);
   assert.match(js, /naOpslaan = \(\) =>/);
 });
+
+test("profiel: wizard bij eerste login, alleen Google", () => {
+  assert.ok(html.includes('id="profielDlg"'));
+  assert.ok(scripts.includes("js/profiel.js"));
+  assert.ok(lees("sw.js").includes('"js/profiel.js"'));
+  assert.ok(!html.includes('data-login="apple"') && !lees("js/account.js").includes('data-login="apple"'));
+  const acc = lees("js/account.js"),
+    prof = lees("js/profiel.js");
+  assert.match(acc, /if \(!S\.ingesteld\) profielWizard\(\)/);
+  assert.match(acc, /"ingesteld"/);
+  assert.match(prof, /profielVelden\(true\)/); // wizard: niets voorgekozen
+  assert.match(acc, /profielHtml\(\)/);
+});

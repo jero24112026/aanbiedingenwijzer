@@ -17,7 +17,8 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/extra.js` | Instellingen inklappen, thema, winkelmodus, favorieten, prijsverloop |
 | `js/welkom.js` | Welkomstscherm bij het eerste bezoek |
 | `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |
-| `js/account.js` | Inloggen met Apple of Google en betaalde pakketten (staat uit tot hij is ingesteld) |
+| `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
+| `js/profiel.js` | Profiel: wizard bij de eerste keer inloggen en standaardwaarden aanpassen in "Mijn account" |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
@@ -112,9 +113,9 @@ Zonder account bewaart de app het lijstje en de instellingen alleen in de browse
 De code is klaar, maar staat uit: zolang `ACCOUNT` in `js/account.js` leeg is, ziet niemand iets van accounts. Aanzetten gaat zo:
 
 1. **Voorwaarden.** Een KvK-nummer en contactgegevens op de site (Stripe eist dat voor iDEAL), een privacyverklaring (concept in `docs/privacyverklaring.md`) en verwerkersovereenkomsten met Supabase en Stripe (beide bieden een standaard DPA).
-2. **Supabase.** Maak een project in de regio Frankfurt (eu-central-1). Draai `supabase/migrations/20261221000000_accounts.sql` en daarna `20261221120000_gebruikers.sql` in de SQL-editor. Je ziet je gebruikers (e-mail, Google of Apple, aanmelddatum, laatst ingelogd, instellingen) in Supabase → Table Editor → view `gebruikers`; ook Authentication → Users toont ze. Zet onder Authentication → URL Configuration de site-URL en de redirect-URL op het adres van de app.
+2. **Supabase.** Maak een project in de regio Frankfurt (eu-central-1). Draai `supabase/migrations/20261221000000_accounts.sql` en daarna `20261221120000_gebruikers.sql` in de SQL-editor. Je ziet je gebruikers (e-mail, Google, aanmelddatum, laatst ingelogd, instellingen) in Supabase → Table Editor → view `gebruikers`; ook Authentication → Users toont ze. Zet onder Authentication → URL Configuration de site-URL en de redirect-URL op het adres van de app.
 3. **Google.** Maak in Google Cloud een OAuth-client (type Web) met als redirect-URL `<supabase-adres>/auth/v1/callback`. Vul client-ID en geheim in bij Supabase → Authentication → Providers → Google.
-4. **Apple.** Met een Apple Developer-lidmaatschap: een App ID met Sign in with Apple, een Services ID met dezelfde redirect-URL, en een sleutel (.p8). Vul ze in bij Supabase → Providers → Apple. **Het geheim moet elke 6 maanden vernieuwd worden**, zet een herinnering.
+4. **Apple.** Voorlopig niet: Sign in with Apple vraagt een Apple Developer-lidmaatschap (circa € 99 per jaar). Later toe te voegen met een knop en de provider in Supabase.
 5. **Stripe.** Zet iDEAL \| Wero, kaart, Apple Pay en Google Pay aan bij de betaalmethoden. Maak onder Productcatalogus → Features de functies (de eerste die de app kent is `lijst_sync`), maak een product per pakket met een maandprijs en hang de functies eraan. Zet het klantportaal aan (opzeggen en van pakket wisselen toestaan).
 6. **Serverfuncties.** Met de Supabase CLI: `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… APP_URL=<adres van de app>` en `supabase functions deploy` vanuit deze map.
 7. **Webhook.** In Stripe → Developers → Webhooks: het adres `<supabase-adres>/functions/v1/stripe-webhook`, met de gebeurtenissen `entitlements.active_entitlement_summary.updated` en `customer.deleted`. Het ondertekeningsgeheim is `STRIPE_WEBHOOK_SECRET`.
