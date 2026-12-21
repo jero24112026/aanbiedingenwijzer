@@ -61,3 +61,17 @@ test("de tabbladen in index.html verwijzen naar bestaande panelen", () => {
     assert.ok(html.includes(`id="${m[1]}"`), `paneel ${m[1]} ontbreekt`);
   }
 });
+
+test("gebruikersoverzicht en instellingen per gebruiker", () => {
+  const sql = lees("supabase/migrations/20261221120000_gebruikers.sql");
+  for (const t of ["profielen", "instellingen"]) {
+    assert.match(sql, new RegExp(`create table public\\.${t}[^;]*on delete cascade`));
+    assert.match(sql, new RegExp(`alter table public\\.${t} enable row level security`));
+  }
+  assert.match(sql, /create trigger nieuw_profiel after insert on auth\.users/);
+  assert.match(sql, /create view public\.gebruikers/);
+  assert.match(sql, /revoke all on public\.gebruikers, public\.profielen from anon, authenticated/);
+  const js = lees("js/account.js");
+  assert.match(js, /rest\/v1\/instellingen/);
+  assert.match(js, /naOpslaan = \(\) =>/);
+});

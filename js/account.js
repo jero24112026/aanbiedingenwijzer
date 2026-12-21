@@ -82,6 +82,7 @@ async function accountStart() {
     // Na betalen kan het even duren voordat Stripe de functies doorgeeft.
     if (q.has("betaald")) for (let i = 0; i < 5 && !FUNCTIES.size; i++) await new Promise(r => setTimeout(r, 2000)).then(functiesLaden);
     if (q.has("betaald") && FUNCTIES.size) toast("Bedankt! Je pakket staat klaar");
+    await instellingenOphalen();
     await syncOphalen();
   } catch (e) {
     toast(e.message);
@@ -215,4 +216,34 @@ function syncVersturen() {
     } catch (e) {}
   }, 1500);
 }
-naOpslaan = syncVersturen;
+// --- Instellingen per gebruiker: voor iedereen met een account, op al je toestellen ---
+const INST_VELDEN = ["town", "km", "mode", "vast", "max", "stop", "chain", "reach"];
+let instKlok = null;
+async function instellingenOphalen() {
+  if (!SESSIE) return;
+  const r = await api("/rest/v1/instellingen?select=data,bijgewerkt");
+  if (r.length && (!S.instTijd || r[0].bijgewerkt > S.instTijd)) {
+    for (const k of INST_VELDEN) if (k in r[0].data) S[k] = r[0].data[k];
+    S.instTijd = r[0].bijgewerkt;
+    bewaar("v2", S);
+    all();
+  } else instellingenVersturen();
+}
+function instellingenVersturen() {
+  clearTimeout(instKlok);
+  instKlok = setTimeout(async () => {
+    if (!SESSIE) return;
+    const bijgewerkt = new Date().toISOString(),
+      data = Object.fromEntries(INST_VELDEN.map(k => [k, S[k]]));
+    try {
+      await sessieVernieuwen();
+      await api("/rest/v1/instellingen", { methode: "POST", body: { user_id: SESSIE.id, data, bijgewerkt }, kop: { Prefer: "resolution=merge-duplicates" } });
+      S.instTijd = bijgewerkt;
+      bewaar("v2", S);
+    } catch (e) {}
+  }, 1500);
+}
+naOpslaan = () => {
+  syncVersturen();
+  instellingenVersturen();
+};

@@ -13,6 +13,8 @@ Gebruik je de app zonder account, dan blijven je lijstje, woonplaats en instelli
 | Gegeven | Waarvoor | Waar | Hoe lang |
 |---|---|---|---|
 | E-mailadres en een gebruikers-ID (van Apple of Google) | Inloggen | Supabase, datacentrum Frankfurt | Tot je je account verwijdert |
+| Hoe je inlogde (Google of Apple), aanmelddatum en laatste inlogmoment | Beheer van de dienst | Supabase, datacentrum Frankfurt | Tot je je account verwijdert |
+| Je instellingen (woonplaats, afstand, vervoer, vaste winkel, winkelkeuze) | Je instellingen op al je toestellen | Supabase, datacentrum Frankfurt | Tot je je account verwijdert |
 | Welk pakket en welke functies je hebt | Functies vrijgeven | Supabase en Stripe | Tot je je account verwijdert |
 | Betaalgegevens en facturen | Betalen | Stripe; wij zien geen bank- of kaartnummers | Zolang de wet dat eist (fiscale bewaarplicht, 7 jaar) |
 | Je lijstje, favorieten en looproute | Alleen als je "Mijn lijstje bewaren op al mijn toestellen" aanzet | Supabase, datacentrum Frankfurt | Tot je het uitzet, je pakket stopt of je je account verwijdert |
