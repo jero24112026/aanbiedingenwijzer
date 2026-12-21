@@ -147,7 +147,6 @@ body.vast{overflow:hidden}
 #welkomLogin[hidden]{display:none}
 .sso{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:10px;font-weight:600;font-size:17px;border:1px solid #747775}
 .sso img{width:20px;height:20px}
-.sso-apple{background:#000;color:#fff;border-color:#000}
 .sso-google{background:#fff;color:#1f1f1f}
 .start{width:100%;min-height:50px;border-radius:10px;border:2px solid #fff;background:var(--sun);color:#1b1410;font-weight:800;font-size:17px}
 #welkomLogin:not([hidden])~.start{background:none;color:#fff}
@@ -178,3 +177,4 @@ body.vast{overflow:hidden}
 .sync{display:flex;gap:8px;align-items:center;margin:10px 0}
 .gevaar{color:var(--red);border-color:var(--red)}
 .kop h1{font-size:clamp(24px,6.5vw,48px)}.acc{white-space:nowrap;font-size:14px}
+.dlg label{display:block;margin:10px 0}.dlg label select,.dlg label input{display:block;width:100%;margin-top:4px}.prof{margin:12px 0}.dlg .start{width:auto}

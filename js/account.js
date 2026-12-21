@@ -1,4 +1,4 @@
-// Account en pakketten: inloggen met Apple of Google (Supabase) en betaalde functies (Stripe).
+// Account en pakketten: inloggen met Google (Supabase) en betaalde functies (Stripe).
 // Staat uit zolang ACCOUNT hieronder leeg is. De app werkt dan volledig zonder account.
 // Aanzetten: zie README, "Inloggen en pakketten aanzetten".
 "use strict";
@@ -30,7 +30,7 @@ async function api(pad, { methode = "GET", body, sessie = true, kop = {} } = {})
   return data;
 }
 
-// Inloggen: doorsturen naar Apple of Google via Supabase, met PKCE (geen geheim in de app).
+// Inloggen: doorsturen naar Google via Supabase, met PKCE (geen geheim in de app).
 async function inloggen(provider) {
   if (!accountAan()) return;
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
@@ -101,6 +101,9 @@ async function uitloggen() {
   sessieZetten(null);
   FUNCTIES = new Set();
   bewaar("functies", []);
+  S.ingesteld = false; // de volgende die inlogt op dit toestel doorloopt de wizard
+  delete S.instTijd;
+  bewaar("v2", S);
   accountKnop();
 }
 
@@ -114,12 +117,11 @@ async function accountVenster() {
   if (!D.open) D.showModal();
   if (!SESSIE) {
     el.innerHTML = `<h2>Inloggen</h2><p>Met een account kies je een pakket met extra functies. Zonder account werkt de app gewoon, alleen op dit toestel.</p>
-      <button class="sso sso-apple" data-login="apple"><img src="icons/apple.svg" alt=""> Doorgaan met Apple</button>
       <button class="sso sso-google" data-login="google"><img src="icons/google.svg" alt=""> Doorgaan met Google</button>
       <p class="hint">We bewaren alleen je e-mailadres en welk pakket je hebt. Lees de privacytekst onderaan de app.</p>`;
     return;
   }
-  el.innerHTML = `<h2>Mijn account</h2><p>Ingelogd als <b>${esc(SESSIE.email || "")}</b>.</p><div id="pakketten"><p class="hint">Pakketten laden…</p></div>
+  el.innerHTML = `<h2>Mijn account</h2><p>Ingelogd als <b>${esc(SESSIE.email || "")}</b>.</p>${profielHtml()}<div id="pakketten"><p class="hint">Pakketten laden…</p></div>
     <label class="sync" ${heeft("lijst_sync") ? "" : "hidden"}><input type="checkbox" id="syncAan" ${S.sync ? "checked" : ""}> Mijn lijstje bewaren op al mijn toestellen</label>
     <p class="knoppen"><button class="cp" data-portaal="1" ${FUNCTIES.size ? "" : "hidden"}>Abonnement beheren</button><button class="cp" data-uit="1">Uitloggen</button></p>
     <details><summary>Account verwijderen</summary><p>Dit zegt je abonnement op en wist je account en alles wat op de server staat. Wat op dit toestel staat, blijft.</p><button class="cp gevaar" data-weg="1">Account definitief verwijderen</button></details>`;
@@ -217,7 +219,7 @@ function syncVersturen() {
   }, 1500);
 }
 // --- Instellingen per gebruiker: voor iedereen met een account, op al je toestellen ---
-const INST_VELDEN = ["town", "km", "mode", "vast", "max", "stop", "chain", "reach"];
+const INST_VELDEN = ["ingesteld", "town", "km", "mode", "vast", "max", "stop", "chain", "reach"];
 let instKlok = null;
 async function instellingenOphalen() {
   if (!SESSIE) return;
@@ -227,7 +229,9 @@ async function instellingenOphalen() {
     S.instTijd = r[0].bijgewerkt;
     bewaar("v2", S);
     all();
-  } else instellingenVersturen();
+  } else if (r.length || S.ingesteld) instellingenVersturen();
+  // Nieuwe gebruiker: nog geen standaardwaarden, de wizard vraagt ze en bewaart ze in het profiel.
+  if (!S.ingesteld) profielWizard();
 }
 function instellingenVersturen() {
   clearTimeout(instKlok);

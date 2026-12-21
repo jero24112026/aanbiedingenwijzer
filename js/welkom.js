@@ -1,5 +1,5 @@
-// Welkomstscherm bij het eerste bezoek, voorbereid op inloggen met Apple en Google.
-// De knoppen voor Apple en Google verschijnen pas als het inloggen aan staat (zie js/account.js).
+// Welkomstscherm bij het eerste bezoek, voorbereid op inloggen met Google.
+// De knop voor Google verschijnt pas als het inloggen aan staat (zie js/account.js).
 "use strict";
 function welkomTonen(klaar) {
   const W = $("welkom");
