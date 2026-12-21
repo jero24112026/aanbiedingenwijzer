@@ -80,10 +80,79 @@ test("plan kiest een winkel met de actie", () => {
     ].map((o, i) => ({ ...o, id: i, ch: norm(o.w), k: norm(o.w + " " + o.n + " " + o.f) }));
     OFF.forEach(o => (o.e = est(o)));
     build();
-    S.town = "Utrecht"; S.km = 25; S.vast = "albert heijn"; S.max = "1"; S.stop = "0";
+    S.town = "Utrecht"; S.km = 25; S.vast = ["albert heijn"]; S.max = "1"; S.stop = "0";
     S.list = [{ t: "melk", q: 2, w: false }];
   `);
   const p = run("plan()");
   assert.ok(p.best.mem.includes("jumbo"));
   assert.equal(p.best.pick[0].n, "Jumbo halfvolle melk");
+});
+
+test("vaste winkels: oude opslag met één winkel wordt een lijst, onbekende winkels vallen weg", () => {
+  run("OFF = []; build();");
+  assert.deepEqual([...run('vastLijst("lidl")')], ["lidl"]);
+  assert.deepEqual([...run('vastLijst(["lidl", "lidl", "bestaat niet", "albert heijn"])')], ["lidl", "albert heijn"]);
+  assert.deepEqual([...run("vastLijst([])")], ["albert heijn"]);
+  assert.deepEqual([...run("vastLijst(undefined)")], ["albert heijn"]);
+});
+
+const tweeWinkels = `
+  OFF = [
+    { w: "Albert Heijn", n: "AH halfvolle melk", p: 0.8, o: 1.2 },
+    { w: "Lidl", n: "Lidl koffie", p: 3, o: 5 },
+    { w: "Lidl", n: "Lidl shampoo", p: 1, o: 2 },
+    { w: "Jumbo", n: "Jumbo wasmiddel", p: 5, o: 6 },
+  ].map((o, i) => ({ ...o, f: "1 stuk", d: "Actieprijs", a: "2000-01-01", b: "2999-01-01", c: cls(o.n), id: i, ch: norm(o.w), k: norm(o.w + " " + o.n + " " + o.f) }));
+  OFF.forEach(o => (o.e = est(o)));
+  build();
+  S.town = "Utrecht"; S.km = 25; S.mode = "fiets"; S.vast = ["albert heijn", "lidl"]; S.max = "0"; S.stop = "5";
+  S.list = ["melk", "koffie", "shampoo", "wasmiddel"].map(t => ({ t, q: 1, w: false }));
+`;
+
+test("plan: alle vaste winkels gaan mee, ook zonder extra winkels en zonder drempel", () => {
+  run(tweeWinkels);
+  const p = run("plan()");
+  assert.deepEqual([...p.best.mem], ["albert heijn", "lidl"]);
+  assert.deepEqual([...p.best.pick].map(o => o && o.ch), ["albert heijn", "lidl", "lidl", null]);
+  assert.equal(p.best.basis, "lidl"); // zonder actie: waar je al het meeste haalt
+});
+
+test("plan: extra winkels komen bovenop de vaste winkels", () => {
+  run(tweeWinkels + 'S.max = "1"; S.stop = "0";');
+  assert.deepEqual([...run("plan()").best.mem], ["albert heijn", "lidl", "jumbo"]);
+});
+
+test("plan: zonder acties gaat alles naar de dichtstbijzijnde vaste winkel", () => {
+  run(tweeWinkels + 'S.list = [{ t: "kaarsen", q: 1, w: false }];');
+  const p = run("plan()");
+  const dichtst = p.N["albert heijn"].d <= p.N.lidl.d ? "albert heijn" : "lidl";
+  assert.equal(p.best.basis, dichtst);
+});
+
+test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aangevinkt", () => {
+  const els = {};
+  let klik;
+  const el = id => (els[id] = els[id] || { dataset: {}, classList: { toggle() {} } });
+  const c2 = vm.createContext({
+    ...ctx,
+    document: { getElementById: el, addEventListener: (_, f) => (klik = f), documentElement: { dataset: {} } },
+    tipsNaPlan() {},
+  });
+  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "scherm", "extra", "winkelslijst"])
+    vm.runInContext(fs.readFileSync(path.join(root, `js/${f}.js`), "utf8"), c2, { filename: `js/${f}.js` });
+  vm.runInContext(tweeWinkels + "instellingenTonen(); all();", c2);
+  assert.equal((els.plan.innerHTML.match(/<small>vaste winkel<\/small>/g) || []).length, 2);
+  assert.match(els.plan.innerHTML, /1 product heeft nu geen actie in de buurt: die haal je bij Lidl\./);
+  assert.match(els.vast.innerHTML, /<summary>Albert Heijn \+ Lidl<\/summary>/);
+  assert.equal((els.vast.innerHTML.match(/ checked/g) || []).length, 2);
+  assert.match(els.instSam.textContent, /Albert Heijn \+ Lidl/);
+  // Tab Winkels: aan- en uitzetten, maar er blijft minstens één vaste winkel over.
+  const tik = c => klik({ target: { closest: () => ({ dataset: { vast: c } }) } });
+  vm.runInContext("toast = () => {};", c2);
+  const vast = () => [...vm.runInContext("S.vast", c2)];
+  tik("jumbo");
+  assert.deepEqual(vast(), ["albert heijn", "lidl", "jumbo"]);
+  assert.equal((els.wlijst.innerHTML.match(/✓ Vaste winkel/g) || []).length, 3);
+  for (const c of ["jumbo", "lidl", "albert heijn"]) tik(c);
+  assert.deepEqual(vast(), ["albert heijn"]);
 });

@@ -1,6 +1,6 @@
 # Pakkel
 
-Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, dranken, drogist, baby, dierenverzorging, huishouden). Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkel, en de app laat per winkel zien wat je daar in de aanbieding haalt, met reistijd, verwachte parkeerkosten en advies om op de volgende folder te wachten.
+Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, dranken, drogist, baby, dierenverzorging, huishouden). Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkels, en de app laat per winkel zien wat je daar in de aanbieding haalt, met reistijd, verwachte parkeerkosten en advies om op de volgende folder te wachten.
 
 ## Bestanden
 
@@ -14,8 +14,8 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/zoeken.js` | Producten zoeken en het voordeel van een actie schatten |
 | `js/plan.js` | Welke winkels, looproute en slim wachten |
 | `js/scherm.js` | Het scherm tekenen |
-| `js/extra.js` | Instellingen inklappen, thema, winkelmodus, favorieten, prijsverloop |
-| `js/winkelslijst.js` | Tab Winkels (vaste winkel kiezen) en de besparingsteller |
+| `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
+| `js/winkelslijst.js` | Tab Winkels (vaste winkels kiezen) en de besparingsteller |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
 | `js/welkom.js` | Welkomstscherm bij het eerste bezoek |
 | `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |

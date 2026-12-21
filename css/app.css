@@ -253,3 +253,11 @@ nav button.pakt{animation:pakt .45s ease}
 @keyframes pakt{40%{transform:scale(1.15)}}
 nav .n:empty{display:none}
 nav button{font-size:15px;padding:0 4px}
+
+/* Vaste winkels: uitklaplijst met vinkjes */
+.veld{display:flex;flex-direction:column;gap:4px;scroll-margin-top:64px}.ctl .veld{font-size:13px;font-weight:600}.dlg .veld{margin:10px 0}
+.kies{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-size:16px;font-weight:400}
+.kies summary{cursor:pointer;min-height:44px;padding:10px 12px}
+.kies>div{max-height:264px;overflow:auto;border-top:1px solid var(--line);padding:4px 0}
+.kies label,.ctl .kies label,.dlg .kies label{display:flex;flex-direction:row;align-items:center;gap:10px;margin:0;min-height:44px;padding:0 12px;font-size:16px;font-weight:400;cursor:pointer}
+.kies input,.ctl .kies input,.dlg .kies label input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--red)}

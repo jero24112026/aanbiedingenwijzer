@@ -93,7 +93,7 @@ function plan() {
     ALL = near(true),
     vast = S.vast;
   const reach = Object.keys(N);
-  if (vast && !N[vast] && ALL[vast]) N[vast] = ALL[vast];
+  for (const c of vast) if (!N[c] && ALL[c]) N[c] = ALL[c];
   const nowP = OFF.filter(o => isNow(o) && o.ch in N),
     soonP = OFF.filter(o => isSoon(o) && o.ch in N);
   const its = S.list.map(it => {
@@ -103,12 +103,12 @@ function plan() {
     return { it, by, m, sm: matches(it.t, soonP) };
   });
   const cand = [...new Set(its.flatMap(x => Object.keys(x.by)))].filter(
-    c => c !== vast && reach.includes(c),
+    c => !vast.includes(c) && reach.includes(c),
   );
   const K = +S.max;
   let best = null;
   const evalC = sub => {
-    const mem = vast ? [vast, ...sub] : sub;
+    const mem = [...vast, ...sub];
     let sc = sub.length * +S.stop;
     const pick = [];
     for (const x of its) {
@@ -133,6 +133,10 @@ function plan() {
       }
   };
   rec(0, []);
+  // Wat nergens in de actie is, haal je bij de vaste winkel waar je toch al het meeste haalt; anders bij de dichtstbijzijnde.
+  const aantal = c => best.pick.filter(o => o && o.ch === c).length,
+    ver = c => (N[c] ? N[c].d : 1e9);
+  best.basis = [...vast].sort((a, b) => aantal(b) - aantal(a) || ver(a) - ver(b))[0];
   const waits = [];
   its.forEach((x, j) => {
     if (!x.it.w || !x.sm.length) return;

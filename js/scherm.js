@@ -53,16 +53,16 @@ function renderPlan() {
     } else nod++;
   });
   spaarZet(sv, apx);
-  const pkT = car() ? r2(B.mem.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
+  const used = B.mem.filter(c => R.its.some((x, j) => (B.pick[j] ? B.pick[j].ch : B.basis) === c));
+  const pkT = car() ? r2(used.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
   const wsave = r2(R.waits.reduce((a, w) => a + w.save, 0));
-  const used = B.mem.filter(c => R.its.some((x, j) => (B.pick[j] ? B.pick[j].ch : S.vast) === c));
-  let h = `<h2>Waar haal je wat</h2><div class="best"><div class="big price">${apx ? "≈ " : ""}${eur(r2(sv))}</div><p>besparing met acties bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` · actieprijzen samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} nu geen actie in de buurt: ${nod === 1 ? "die haal je" : "die haal je"} bij je vaste winkel.</p>` : ""}${wsave > 0 ? `<div class="w">Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</div>` : ""}</div>`;
+  let h = `<h2>Waar haal je wat</h2><div class="best"><div class="big price">${apx ? "≈ " : ""}${eur(r2(sv))}</div><p>besparing met acties bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` · actieprijzen samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} nu geen actie in de buurt: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 ? `<div class="w">Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</div>` : ""}</div>`;
   const RT = route();
   for (const c of B.mem) {
     const rows = R.its
       .map((x, j) => {
         const o = B.pick[j];
-        return (o ? o.ch : S.vast) === c ? { x, o, a: aisle(x, o) } : null;
+        return (o ? o.ch : B.basis) === c ? { x, o, a: aisle(x, o) } : null;
       })
       .filter(Boolean);
     if (!rows.length) continue;
@@ -87,7 +87,7 @@ function renderPlan() {
           .join("\n"),
     );
     h +=
-      `<div class="store${WM === c ? " wm-actief" : ""}" data-c="${c}"><h3>${esc(ch.n)}${c === S.vast ? " <small>vaste winkel</small>" : ""} <small>${nb ? km1(nb.d) + " · " + mins(nb.d) + " · " : ""}${rows.length} ${rows.length === 1 ? "product" : "producten"}</small></h3><div class="pk ${car() ? "" : "off2"}">${nb ? (car() ? esc(pkTxt(nb.b.pk)) : S.mode === "fiets" ? "Fiets: gratis stallen" : "Te voet: geen parkeerkosten") : "Geen filiaal gevonden in de buurt"}<span class="knoppen"><button class="cp" data-wm="${c}">Winkelmodus</button><button class="cp" data-copy="${ix}">Kopieer lijst</button></span></div>` +
+      `<div class="store${WM === c ? " wm-actief" : ""}" data-c="${c}"><h3>${esc(ch.n)}${S.vast.includes(c) ? " <small>vaste winkel</small>" : ""} <small>${nb ? km1(nb.d) + " · " + mins(nb.d) + " · " : ""}${rows.length} ${rows.length === 1 ? "product" : "producten"}</small></h3><div class="pk ${car() ? "" : "off2"}">${nb ? (car() ? esc(pkTxt(nb.b.pk)) : S.mode === "fiets" ? "Fiets: gratis stallen" : "Te voet: geen parkeerkosten") : "Geen filiaal gevonden in de buurt"}<span class="knoppen"><button class="cp" data-wm="${c}">Winkelmodus</button><button class="cp" data-copy="${ix}">Kopieer lijst</button></span></div>` +
       rows
         .map(({ x, o, a }, ri) => {
           const key = norm(x.it.t);

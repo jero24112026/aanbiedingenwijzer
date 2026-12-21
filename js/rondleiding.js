@@ -5,7 +5,7 @@
 const STAPPEN = [
   { doel: "#town", tab: "profiel", titel: "Je woonplaats", tekst: "Vul je woonplaats in. Daarmee zoekt de app winkels bij jou in de buurt." },
   { doel: "#km", tab: "profiel", titel: "Reisafstand en vervoer", tekst: "Hoe ver wil je reizen, en hoe? Met de auto tellen we de parkeerkosten mee." },
-  { doel: "#vast", tab: "profiel", titel: "Je vaste winkel", tekst: "Je vaste winkel komt altijd mee. Een extra winkel alleen als je daar genoeg bespaart." },
+  { doel: "#vast", tab: "profiel", titel: "Je vaste winkels", tekst: "Kies één of meer winkels waar je altijd komt, bijvoorbeeld Albert Heijn en Lidl. Een extra winkel alleen als je daar genoeg bespaart." },
   { doel: "#addIn", tab: "lijst", titel: "Zet iets op je lijstje", tekst: "Typ wat je nodig hebt. ‘Kaas’ vindt alle kaasacties; kies je een suggestie, dan vergelijk je precies dat product." },
   { doel: "#bulk", tab: "lijst", titel: "Plak een heel lijstje", tekst: "Heb je al een lijstje in je notities? Plak het hier in één keer." },
   { doel: "#plan", tab: "lijst", titel: "Waar haal je wat", tekst: "Per winkel zie je wat je daar in de aanbieding haalt, met reistijd en parkeren. Vink af terwijl je winkelt." },
