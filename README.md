@@ -34,7 +34,7 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Plus | plus.nl/aanbiedingen (deze en volgende week) |
 | Hoogvliet | hoogvliet.nl/aanbiedingen |
 | Poiesz | webwinkel.poiesz-supermarkten.nl/aanbiedingen |
-| Albert Heijn en Etos | ah.nl/bonus (Etos staat daar ook op). ah.nl weigert de servers van GitHub, dus deze moet je voorlopig lokaal draaien: `python3 scripts/update_offers.py --only "Albert Heijn"` |
+| Albert Heijn en Etos | ah.nl/bonus (Etos staat daar ook op). ah.nl weigert de servers van GitHub, dus deze zijn voorlopig niet automatisch. Vanaf een thuisverbinding zou dit moeten werken (niet getest): `python3 scripts/update_offers.py --only "Albert Heijn"` |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
 
