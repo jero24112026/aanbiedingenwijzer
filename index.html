@@ -8,15 +8,33 @@
 <meta name="referrer" content="no-referrer">
 <title>Aanbiedingenwijzer</title>
 <meta name="claude:search" content="Een app die actuele folderaanbiedingen van Nederlandse supermarkten en andere winkels bundelt per categorie: boodschappen, dranken, drogist, baby, dierenverzorging en huishouden. Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkel, en de app rekent uit bij welke winkels in de buurt je je acties haalt, met per winkel een afvinklijst op looproute en verwachte parkeerkosten. Hij laat ook zien welke acties binnenkort starten, zodat je slim kunt wachten. Lijkt op een folder-app of prijsvergelijker met rode banden en gele actiestickers.">
+<meta name="theme-color" content="#cf2e1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aanbiedingen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="icons/start-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/start-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/start-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/start-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/start-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/start-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/start-1640x2360.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/start-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<div id="wmBar" class="wmbar" hidden><span>Winkelmodus: <b id="wmNaam"></b></span><button id="wmUit">Klaar</button></div>
 
 <header>
  <div class="wrap">
-  <h1>Aanbiedingenwijzer</h1>
+  <div class="kop"><h1>Aanbiedingenwijzer</h1><button class="acc" id="accountKnop" hidden>Inloggen</button></div>
   <p>Zet je boodschappen op een lijstje. Je ziet per winkel wat je daar in de aanbieding haalt, met reistijd en verwachte parkeerkosten, en welke acties binnenkort beginnen.</p>
+  <details class="inst" id="inst"><summary><span id="instSam"></span><span class="wijzig">Instellingen</span></summary>
   <div class="ctl">
    <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
    <label>Max. reisafstand: <span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
@@ -24,19 +42,21 @@
    <label>Vaste winkel<select id="vast"></select></label>
    <label>Extra winkels<select id="max"><option value="0">Alleen vaste winkel</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
    <label>Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
+   <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
   </div>
+  </details>
   <div class="demo" id="src">Aanbiedingen laden…</div>
   <datalist id="towns"></datalist>
  </div>
 </header>
 
 <nav><div class="wrap" role="tablist">
- <button role="tab" id="tabLijst" data-t="lijst">Mijn lijstje <span class="n" id="cnt"></span></button>
- <button role="tab" id="tabAanb" data-t="aanb">Aanbiedingen</button>
+ <button role="tab" id="tabLijst" data-t="lijst" aria-controls="lijst">Mijn lijstje <span class="n" id="cnt"></span></button>
+ <button role="tab" id="tabAanb" data-t="aanb" aria-controls="aanb">Aanbiedingen</button>
 </div></nav>
 
 <main>
-<section id="lijst" class="wrap">
+<section id="lijst" class="wrap" role="tabpanel" aria-labelledby="tabLijst">
  <div class="cols">
   <div>
    <h2>Mijn lijstje</h2>
@@ -48,13 +68,14 @@
    <p class="hint">Een algemeen woord zoals ‘kaas’ vindt alle kaasacties. Kies je een product uit de suggesties, dan vergelijk je precies dat product.</p>
    <ul class="items" id="items"></ul>
    <button class="lbtn" id="clear">Lijst leegmaken</button>
+   <div id="favs" hidden><h3>Favorieten</h3><p class="hint">Producten die je vaak koopt. Tik op de ster bij een product om het toe te voegen.</p><ul class="favl" id="favLijst"></ul></div>
   </div>
   <div id="plan"></div>
  </div>
 </section>
 
 
-<section id="aanb" class="wrap" hidden>
+<section id="aanb" class="wrap" role="tabpanel" aria-labelledby="tabAanb" hidden>
  <h2>Aanbiedingen</h2>
  <div class="fl" id="weeks"></div>
  <div class="fl" id="cats"></div>
@@ -69,13 +90,42 @@
 </section>
 </main>
 
-<div id="toast" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+
+<div id="welkom" class="welkom" hidden>
+ <div class="welkom-in">
+  <img src="icons/icoon-192.png" alt="" width="96" height="96">
+  <h1>Aanbiedingenwijzer</h1>
+  <p>Je boodschappenlijstje langs alle folders, met de beste route.</p>
+  <div id="welkomLogin" hidden>
+   <button class="sso sso-apple" data-login="apple"><img src="icons/apple.svg" alt=""> Doorgaan met Apple</button>
+   <button class="sso sso-google" data-login="google"><img src="icons/google.svg" alt=""> Doorgaan met Google</button>
+  </div>
+  <button class="start" id="welkomStart">Beginnen</button>
+  <p class="klein">Zonder account blijft alles op je eigen toestel.</p>
+ </div>
+</div>
+
+<div id="tour" class="tour" hidden>
+ <div class="tour-gat" id="tourGat"></div>
+ <div class="ballon" id="tourBallon" role="dialog" aria-modal="true" aria-labelledby="tourTitel" aria-describedby="tourTekst">
+  <div class="teller" id="tourTeller"></div>
+  <h2 id="tourTitel"></h2>
+  <p id="tourTekst"></p>
+  <div class="knoppen"><button class="lbtn" id="tourSluit">Overslaan</button><span></span><button class="cp" id="tourVorige">Vorige</button><button class="go" id="tourVolgende">Volgende</button></div>
+ </div>
+</div>
+
+<dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
 <footer><div class="wrap">
  <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
- <p>Filiaallocaties, afstanden en parkeertarieven zijn schattingen per woonplaats. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
+ <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
+ <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
  <details class="priv"><summary>Privacy</summary>
   <p>Je lijstje, woonplaats en instellingen worden alleen in deze browser op je eigen toestel bewaard. Ze worden nergens naartoe gestuurd.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
+  <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
   <button class="lbtn" id="wipe">Wis mijn gegevens</button>
  </details>
 </div></footer>
@@ -87,6 +137,10 @@
 <script src="js/zoeken.js"></script>
 <script src="js/plan.js"></script>
 <script src="js/scherm.js"></script>
+<script src="js/extra.js"></script>
+<script src="js/welkom.js"></script>
+<script src="js/rondleiding.js"></script>
+<script src="js/account.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

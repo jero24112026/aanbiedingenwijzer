@@ -57,6 +57,23 @@ function dist(a, b, c, d) {
   return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25;
 }
 
+// Filialen uit OpenStreetMap, geladen in js/app.js. Leeg = alles geschat.
+let FIL = null;
+function dichtstePlaats(la, lo) {
+  let best = TW[0],
+    bd = Infinity;
+  const kx = Math.cos((la * Math.PI) / 180);
+  for (const t of TW) {
+    const d = (t.la - la) ** 2 + ((t.lo - lo) * kx) ** 2;
+    if (d < bd) {
+      bd = d;
+      best = t;
+    }
+  }
+  return best;
+}
+const echteFilialen = () => !!(FIL && FIL.winkels && Object.keys(FIL.winkels).length);
+
 function build() {
   const names = new Set(OFF.map(o => o.w));
   CH = KNOWN.map(([n, k, d, reg]) => ({ id: norm(n), n, k, d, reg }));
@@ -64,9 +81,17 @@ function build() {
     if (!CH.some(c => c.id === norm(n))) CH.push({ id: norm(n), n, k: "other", d: 0.3 });
   CHM = Object.fromEntries(CH.map(c => [c.id, c]));
   BR = [];
+  // Echte filialen uit OpenStreetMap (data/filialen.json) waar die er zijn; anders een schatting per woonplaats.
+  const echt = FIL && FIL.winkels ? FIL.winkels : {};
+  for (const c of CH)
+    for (const [la, lo] of echt[c.id] || []) {
+      const t = dichtstePlaats(la, lo),
+        k = c.id + la + "," + lo;
+      BR.push({ c: c.id, pk: park(t, dist(t.la, t.lo, la, lo), k), la, lo, echt: true });
+    }
   for (const t of TW)
     for (const c of CH) {
-      if (c.reg && !c.reg(t)) continue;
+      if (echt[c.id] || (c.reg && !c.reg(t))) continue;
       const n = Math.round(c.d * t.s * (0.6 + rnd(t.n + c.id) * 0.8));
       for (let i = 0; i < n; i++) {
         const k = t.n + c.id + i,

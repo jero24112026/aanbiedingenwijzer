@@ -53,7 +53,12 @@ function wisAlles() {
 }
 S = Object.assign(S, lees("v2", {}));
 if (!TWM.has(norm(S.town))) S.town = "Utrecht";
-const save = () => bewaar("v2", S);
+// Na elk opslaan; js/account.js gebruikt dit om het lijstje op andere toestellen bij te werken.
+let naOpslaan = () => {};
+const save = () => {
+  bewaar("v2", S);
+  naOpslaan();
+};
 const SPEED = { lopen: 5, fiets: 15, auto: 30 },
   VERB = { lopen: "lopen", fiets: "fietsen", auto: "rijden" };
 const mins = k => Math.max(1, Math.round((k / SPEED[S.mode]) * 60)) + " min " + VERB[S.mode];

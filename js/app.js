@@ -283,7 +283,7 @@ function start(data) {
   $("chainSel").value = S.chain;
   const nc = new Set(OFF.map(o => o.ch)).size;
   $("src").textContent = OFF.length
-    ? `${OFF.length} echte folderacties van ${nc} winkels, bijgewerkt ${META.updated ? new Date(META.updated).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "onbekend"}${META.bron ? " (bron: " + META.bron + ")" : ""}. Filiaallocaties en parkeertarieven zijn schattingen.`
+    ? `${OFF.length} echte folderacties van ${nc} winkels, bijgewerkt ${META.updated ? new Date(META.updated).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "onbekend"}${META.bron ? " (bron: " + META.bron + ")" : ""}. ${echteFilialen() ? "Filialen uit OpenStreetMap (© OpenStreetMap-bijdragers); parkeertarieven zijn schattingen." : "Filiaallocaties en parkeertarieven zijn schattingen."}`
     : "Er zijn op dit moment geen geldige acties geladen. De volgende update haalt de nieuwe folders op.";
   tab(S.tab);
   all();
@@ -295,17 +295,37 @@ $("wipe").addEventListener("click", e => {
     b.textContent = "Zeker weten? Klik nog een keer";
     return;
   }
-  wisAlles();
-  if (typeof accountWis === "function") accountWis();
-  location.reload();
+  accountWis().finally(() => {
+    wisAlles();
+    location.reload();
+  });
 });
-fetch("data/offers.json", { cache: "no-store" })
-  .then(r => {
+
+// Eerste bezoek: welkomstscherm, dan de rondleiding. Daarna alleen nog de melding over favorieten.
+function naStart() {
+  accountStart();
+  const verder = () => (RL.klaar ? favMelding() : rondleiding(0));
+  if (!lees("welkom", 0)) welkomTonen(verder);
+  else verder();
+}
+
+const json = (url, opt) =>
+  fetch(url, opt).then(r => {
     if (!r.ok) throw 0;
     return r.json();
-  })
-  .then(start)
-  .catch(() => {
-    $("src").textContent = "De aanbiedingen konden niet worden geladen.";
-    start({ offers: [] });
   });
+Promise.all([
+  json("data/offers.json", { cache: "no-store" }).catch(() => {
+    $("src").textContent = "De aanbiedingen konden niet worden geladen.";
+    return { offers: [] };
+  }),
+  json("data/filialen.json").catch(() => null),
+  prijzenLaden(),
+]).then(([data, fil]) => {
+  FIL = fil;
+  start(data);
+  naStart();
+});
+
+// Installeerbare app en offline gebruik.
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
