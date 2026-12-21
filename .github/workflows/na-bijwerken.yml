@@ -1,0 +1,57 @@
+name: Na het bijwerken
+
+# Draait na elke run van "Acties bijwerken": werkt het prijsverloop bij en meldt
+# winkels waarvoor het ophalen niets meer oplevert, als issue.
+on:
+  workflow_run:
+    workflows: ["Acties bijwerken"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: na-bijwerken
+  cancel-in-progress: false
+
+jobs:
+  na:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Prijsverloop bijwerken
+        run: python3 scripts/prijsverloop.py
+
+      - name: Prijsverloop opslaan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add data/prijzen.json
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen."
+            exit 0
+          fi
+          git commit -m "Prijsverloop bijgewerkt $(TZ=Europe/Amsterdam date +'%Y-%m-%d %H:%M')"
+          git pull --rebase --quiet
+          git push
+
+      - name: Winkels controleren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stuk=$(python3 scripts/winkelcheck.py)
+          titel="Ophalen levert niets op"
+          nr=$(gh issue list --state open --search "in:title \"$titel\"" --json number --jq '.[0].number // empty')
+          if [ -z "$stuk" ]; then
+            echo "Alle winkels leveren acties."
+            if [ -n "$nr" ]; then gh issue close "$nr" --comment "Alle winkels leveren weer acties."; fi
+            exit 0
+          fi
+          body=$(printf 'Voor deze winkels staat vandaag geen enkele geldige actie in de app. Waarschijnlijk is hun website veranderd en moet de ophaler in `scripts/aanbiedingen/` worden aangepast.\n\n%s\n\nDeze melding wordt elke ochtend bijgewerkt en sluit vanzelf zodra alle winkels weer acties leveren.' "$(echo "$stuk" | sed 's/^/- /')")
+          if [ -n "$nr" ]; then gh issue edit "$nr" --body "$body"; else gh issue create --title "$titel" --body "$body"; fi

@@ -1,0 +1,28 @@
+# Privacyverklaring Aanbiedingenwijzer (concept)
+
+*Concept voor als inloggen en pakketten aan gaan. Vul de punten tussen [haken] in en laat de tekst nakijken voordat hij online gaat.*
+
+**Wie zijn wij.** De Aanbiedingenwijzer is een dienst van [bedrijfsnaam], KvK [nummer], [adres]. Vragen over privacy: [e-mailadres].
+
+## Zonder account
+
+Gebruik je de app zonder account, dan blijven je lijstje, woonplaats en instellingen op je eigen toestel, in de opslag van je browser. Wij ontvangen niets. De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.
+
+## Met een account
+
+| Gegeven | Waarvoor | Waar | Hoe lang |
+|---|---|---|---|
+| E-mailadres en een gebruikers-ID (van Apple of Google) | Inloggen | Supabase, datacentrum Frankfurt | Tot je je account verwijdert |
+| Welk pakket en welke functies je hebt | Functies vrijgeven | Supabase en Stripe | Tot je je account verwijdert |
+| Betaalgegevens en facturen | Betalen | Stripe; wij zien geen bank- of kaartnummers | Zolang de wet dat eist (fiscale bewaarplicht, 7 jaar) |
+| Je lijstje, favorieten en looproute | Alleen als je "Mijn lijstje bewaren op al mijn toestellen" aanzet | Supabase, datacentrum Frankfurt | Tot je het uitzet, je pakket stopt of je je account verwijdert |
+
+**Grondslag.** Uitvoering van de overeenkomst (je account en je pakket) en een wettelijke plicht (de administratie van betalingen).
+
+**Verwerkers.** Supabase (opslag en inloggen) en Stripe (betalen). Met beide is een verwerkersovereenkomst gesloten. Stripe kan gegevens buiten de EU verwerken onder het EU-VS Data Privacy Framework en standaardcontractbepalingen. Inloggen met Apple of Google valt onder de privacyvoorwaarden van Apple of Google.
+
+**Jouw rechten.** Je kunt je gegevens inzien, laten verbeteren of verwijderen. Je account en alles op de server verwijder je zelf via Mijn account → Account verwijderen. Voor inzage of andere vragen: [e-mailadres]. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.
+
+**Beveiliging.** Verbindingen zijn versleuteld. In de database ziet elke gebruiker alleen zijn eigen gegevens. Wachtwoorden bestaan niet: je logt in via Apple of Google.
+
+*Laatst bijgewerkt: [datum]*

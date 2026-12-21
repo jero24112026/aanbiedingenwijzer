@@ -1,0 +1,81 @@
+// Tests voor de rekenlogica. Draaien zonder npm:  node --test tests/*.test.js*.test.js
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const ctx = {
+  console,
+  PLAATSEN: fs.readFileSync(path.join(root, "data/plaatsen.js"), "utf8").match(/`([\s\S]*)`/)[1],
+  localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  document: { getElementById: () => ({}) },
+};
+vm.createContext(ctx);
+for (const f of ["basis", "winkels", "status", "zoeken", "plan"])
+  vm.runInContext(fs.readFileSync(path.join(root, `js/${f}.js`), "utf8"), ctx, { filename: `js/${f}.js` });
+const run = code => vm.runInContext(code, ctx);
+
+test("norm haalt accenten en tekens weg", () => {
+  assert.equal(run('norm("Crème Fraîche, 200ml!")'), "creme fraiche 200ml");
+});
+
+test("cls deelt producten in een categorie in", () => {
+  assert.equal(run('cls("Ariel wasmiddel")'), "huishouden");
+  assert.equal(run('cls("Pampers luiers")'), "baby");
+  assert.equal(run('cls("Heineken pils")'), "dranken");
+  assert.equal(run('cls("Jonge kaas")'), "boodschappen");
+});
+
+test("est: actieprijs en normale prijs", () => {
+  const e = run('est({ d: "Actieprijs", p: 2, o: 3 })');
+  assert.equal(e.sav, 1);
+  assert.equal(e.approx, false);
+  assert.ok(Math.abs(e.pct - 1 / 3) < 1e-9);
+});
+
+test("est: 1+1 gratis is de helft", () => {
+  const e = run('est({ d: "1+1 gratis", p: null, o: null })');
+  assert.equal(e.pct, 0.5);
+  assert.equal(e.approx, true);
+});
+
+test("est: 2 voor 5,00 geeft de prijs per stuk", () => {
+  assert.equal(run('est({ d: "2 voor 5,00", p: null, o: null })').p, 2.5);
+});
+
+test("est: euro korting en procent korting", () => {
+  assert.equal(run('est({ d: "€1 korting", p: null, o: 3 })').sav, 1);
+  assert.equal(run('est({ d: "25% korting", p: null, o: 4 })').pct, 0.25);
+});
+
+test("matches vindt het woord, ook achteraan, maar niet een merk dat ermee begint", () => {
+  const r = run(`matches("melk", [
+    { k: norm("Jumbo halfvolle melk 1 l") },
+    { k: norm("AH koffiemelk 500 ml") },
+    { k: norm("Melkan yoghurt") },
+    { k: norm("Jumbo kaas") },
+  ]).map(o => o.k)`);
+  assert.deepEqual([...r], ["jumbo halfvolle melk 1 l", "ah koffiemelk 500 ml"]);
+});
+
+test("dichtstePlaats vindt de woonplaats bij een filiaal", () => {
+  assert.equal(run("dichtstePlaats(52.09, 5.12).n"), "Utrecht");
+});
+
+test("plan kiest een winkel met de actie", () => {
+  run(`
+    OFF = [
+      { w: "Jumbo", n: "Jumbo halfvolle melk", f: "1 l", d: "Actieprijs", p: 0.8, o: 1.2, a: "2000-01-01", b: "2999-01-01", c: "boodschappen" },
+    ].map((o, i) => ({ ...o, id: i, ch: norm(o.w), k: norm(o.w + " " + o.n + " " + o.f) }));
+    OFF.forEach(o => (o.e = est(o)));
+    build();
+    S.town = "Utrecht"; S.km = 25; S.vast = "albert heijn"; S.max = "1"; S.stop = "0";
+    S.list = [{ t: "melk", q: 2, w: false }];
+  `);
+  const p = run("plan()");
+  assert.ok(p.best.mem.includes("jumbo"));
+  assert.equal(p.best.pick[0].n, "Jumbo halfvolle melk");
+});

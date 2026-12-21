@@ -1,7 +1,59 @@
-# Werkafspraken voor Claude
+# Aanbiedingenwijzer
+
+Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt. Geen bouwstap, geen framework, geen server: gewone bestanden die de browser direct laadt.
+
+## Waar staat wat
+
+| Bestand | Inhoud | Lezen? |
+|---|---|---|
+| `index.html` | Alleen de HTML (kop, tabbladen, lijst, aanbiedingen, welkomstscherm, rondleiding, accountvenster, voettekst met privacytekst) | Ja, klein |
+| `css/app.css` | Alle opmaak, in dezelfde volgorde als de onderdelen in `index.html`; nieuwe onderdelen onderaan | Alleen bij opmaakwijzigingen |
+| `js/*.js` | De app, verdeeld in losse scripts (zie hieronder). Ze delen één globale ruimte en laden in de volgorde van `index.html` | Alleen het bestand dat je nodig hebt (zoek eerst met grep) |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app en offline gebruik. Nieuw script in `js/`? Zet het ook in `SCHIL` in `sw.js` | Alleen bij werk daaraan |
+| `data/plaatsen.js` | 1.401 woonplaatsen: `naam,breedte,lengte,grootte` per regel | Nee. Zoek met grep als je één plaats nodig hebt |
+| `data/offers.json` | De acties (circa 200 KB), elke ochtend door de Action bijgewerkt | Nee. Formaat staat in `README.md`; filter met `python3 -c` of `grep` |
+| `data/prijzen.json`, `data/filialen.json` | Prijsverloop en filialen, door Actions bijgewerkt | Nee |
+| `fonts/` | Lettertype Archivo, lokaal (AVG) | Nee |
+| `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
+| `scripts/aanbiedingen/<winkel>.py` | Eén ophaler per winkel | Alleen de winkel waar het om gaat |
+| `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |
+| `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties | Draai hem, lees hem niet |
+| `tests/` | Tests van de rekenlogica: `node --test tests/*.test.js` | Draai ze |
+| `supabase/` | Server voor accounts en pakketten: SQL en vijf functies (Deno, zonder pakketten) | Alleen bij werk aan accounts |
+
+De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), en als laatste `app` (event-handlers en het laden van de gegevens).
+
+## Werkwijze
+
+- Eén wijziging per gesprek, tenzij de eigenaar om meer vraagt. Lees alleen de bestanden die de wijziging raakt.
+- Werk op een branch en open een pull request naar `main`. Vul de checklist in het sjabloon in.
+- Draai voor de pull request `python3 scripts/controle.py` en `node --test tests/*.test.js`; dezelfde controle draait in GitHub.
+- Zuinig met tokens: test niet in een browser maar vertrouw op de tests in GitHub Actions (`tests/`, `scripts/controle.py`). Wacht niet op runs: een mislukte geplande run maakt zelf een issue. Houd antwoorden in de chat kort en lees geen grote databestanden.
+- Nieuw onderdeel of nieuw element in `index.html`? Voeg een test toe in `tests/`, zodat het niet met de hand hoeft te worden doorgeklikt. `tests/pagina.test.js` controleert al scripts, element-ids, `sw.js`, manifest en JSON.
+- Lokaal testen (alleen als de eigenaar erom vraagt): `python3 -m http.server 8000` en open http://localhost:8000.
+- Verandert de structuur, werk dan deze tabel en `README.md` bij.
+
+## Regels: licht
+
+- Geen bibliotheken, frameworks, npm of bouwstap.
+- Code- en opmaakbestanden blijven onder de 40 KB. Wordt een script te groot, splits het dan verder.
+- Data hoort in `data/`, niet in de code.
+
+## Regels: AVG
+
+- Zonder account verlaten gegevens van gebruikers het toestel niet. De app werkt altijd volledig zonder account.
+- Accounts en betaalde pakketten zijn de enige uitzondering, besproken met de eigenaren (december 2026): inloggen via Supabase (EU, Frankfurt), betalen via Stripe. Op de server staat alleen het e-mailadres, de Stripe-klant, de functies uit het pakket en, alleen met de functie `lijst_sync` en als de gebruiker dat aanzet, het lijstje. Geen andere servers, databases of formulieren.
+- Niets laden van andere domeinen: geen CDN, Google Fonts, kaarten, embeds of externe afbeeldingen. Alleen het eigen Supabase-adres mag in `connect-src`.
+- Geen analytics, tracking, advertenties of cookies.
+- Opslag op het toestel alleen in `localStorage` onder `aanbiedingenwijzer.*`. "Wis mijn gegevens" wist alles met dat voorvoegsel; gebruik `lees`/`bewaar` uit `js/status.js`.
+- Een gebruiker kan zijn account en alles op de server zelf verwijderen. Nieuwe gegevens op de server gaan ook mee bij het verwijderen en staan in de privacytekst.
+- Geen persoonsgegevens in code, data, commits of pull requests.
+- Een nieuwe functie die gegevens naar de server stuurt, wordt eerst met de eigenaar besproken, voordat er gebouwd wordt.
+
+## Takenbord
 
 Martijn en Jelle houden hun taken bij op het GitHub Projects-bord van deze repo. Elke taak is een issue.
 
-- Begin je aan werk dat bij een open issue hoort, noem dat issue dan in de pull request met `Closes #<nummer>` in de beschrijving. Bij de merge sluit GitHub het issue en schuift het bord het naar Klaar.
-- Vraagt iemand om een taak toe te voegen, maak dan een issue aan in deze repo (titel in het Nederlands, kort en concreet) en geef het een passend label: `winkels`, `acties-data` of `app`.
-- Werk dat nog geen issue heeft: maak eerst een issue en verwijs er in de pull request naar, zodat het op het bord terechtkomt.
+- Hoort je werk bij een open issue, zet dan `Closes #<nummer>` in de beschrijving van de pull request. Bij de merge sluit GitHub het issue en schuift het bord het naar Klaar.
+- Vraagt iemand om een taak toe te voegen, maak dan een issue aan in deze repo (titel in het Nederlands, kort en concreet) met een label: `winkels`, `acties-data` of `app`.
+- Heeft het werk nog geen issue, maak er dan eerst een en verwijs ernaar in de pull request.

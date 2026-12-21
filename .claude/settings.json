@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./data/offers.json)",
+      "Read(./data/plaatsen.js)",
+      "Read(./fonts/**)"
+    ]
+  }
+}

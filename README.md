@@ -6,10 +6,41 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 
 | Bestand | Wat het is |
 |---|---|
-| `index.html` | De hele app: opmaak, plaatsenlijst (1.401 woonplaatsen) en de rekenlogica |
-| `offers.json` | De acties. Wordt een paar keer per week bijgewerkt |
+| `index.html` | De HTML van de app, met welkomstscherm, rondleiding en accountvenster |
+| `css/app.css` | De opmaak |
+| `js/basis.js` | Hulpfuncties, datums en categorieën |
+| `js/winkels.js` | Winkels, woonplaatsen, filialen en parkeren |
+| `js/status.js` | Lijstje en instellingen, bewaard in `localStorage` |
+| `js/zoeken.js` | Producten zoeken en het voordeel van een actie schatten |
+| `js/plan.js` | Welke winkels, looproute en slim wachten |
+| `js/scherm.js` | Het scherm tekenen |
+| `js/extra.js` | Instellingen inklappen, thema, winkelmodus, favorieten, prijsverloop |
+| `js/welkom.js` | Welkomstscherm bij het eerste bezoek |
+| `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |
+| `js/account.js` | Inloggen met Apple of Google en betaalde pakketten (staat uit tot hij is ingesteld) |
+| `js/app.js` | Knoppen, invoer en het laden van de gegevens |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
+| `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
+| `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
+| `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
+| `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
+| `fonts/` | Het lettertype Archivo, lokaal zodat er niets naar Google gaat |
+| `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
+| `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
+| `scripts/prijsverloop.py` | Werkt `data/prijzen.json` bij |
+| `scripts/filialen.py` | Haalt de filialen uit OpenStreetMap |
+| `scripts/winkelcheck.py` | Meldt winkels waarvoor het ophalen niets meer oplevert |
+| `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties |
+| `tests/` | Tests voor de rekenlogica (`node --test tests/*.test.js`, zonder npm) |
+| `supabase/` | De server voor accounts en pakketten: database en vijf kleine functies |
+| `.github/workflows/update-offers.yml` | Haalt elke ochtend de acties op |
+| `.github/workflows/na-bijwerken.yml` | Daarna: prijsverloop bijwerken en een issue bij een winkel die niets oplevert |
+| `.github/workflows/filialen.yml` | Eens per maand de filialen uit OpenStreetMap |
+| `.github/workflows/controle.yml` | Controle en tests bij elke pull request |
+| `CLAUDE.md` | Kaart van de app en de regels voor Claude |
+| `docs/privacyverklaring.md` | Concept-privacyverklaring voor als inloggen aan gaat |
 
-## Formaat van `offers.json`
+## Formaat van `data/offers.json`
 
 ```json
 {"updated":"2026-12-13T22:05","bron":"websites van de winkels zelf","offers":[
@@ -19,6 +50,37 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 
 `w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
+Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+
+## Acties bijwerken
+
+Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt per winkel de acties van de eigen website of app, vervangt daarmee de oude acties van die winkel en haalt verlopen acties weg. Je kunt hem ook zelf starten: tabblad Actions → Acties bijwerken → Run workflow. In de samenvatting van elke run staat per winkel hoeveel acties er zijn opgehaald.
+
+| Winkel | Bron |
+|---|---|
+| Jumbo | jumbo.com/aanbiedingen/nu |
+| Dirk | dirk.nl (de acties van de komende acht dagen) |
+| Dekamarkt | dekamarkt.nl/aanbiedingen |
+| Plus | plus.nl/aanbiedingen (deze en volgende week) |
+| Hoogvliet | hoogvliet.nl/aanbiedingen |
+| Poiesz | webwinkel.poiesz-supermarkten.nl/aanbiedingen |
+| Albert Heijn en Etos | De bonuspagina uit de API van de Appie-app (api.ah.nl), met een anoniem token zonder account. ah.nl zelf weigert de servers van GitHub, de app-API niet. Etos staat in dezelfde API |
+| Aldi | aldi.nl/aanbiedingen.html (en volgende week, zodra die er staat). Non-food (lampen, kleding, pannen) gaat eruit |
+| Lidl | lidl.nl/c/aanbiedingen: de tegels in de HTML (de eerste 30 acties). Acties die alleen met Lidl Plus gelden staan erbij als "Met Lidl Plus" |
+| Action | action.com/nl-nl/weekactie (alle pagina's). Alleen boodschappen, drogist, huishouden en dier; de rest van de weekactie is non-food |
+| Kruidvat en Trekpleister | De folders op folder.kruidvat.nl en folder.trekpleister.nl (Publitas): de acties die naar een actiepagina linken, zonder prijs. kruidvat.nl en trekpleister.nl zelf weigeren GitHub |
+| Vomar | Nog niet automatisch: de acties staan alleen als losse tekst in de bladerfolder |
+
+Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
+
+Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`):
+
+```bash
+python3 scripts/update_offers.py             # alles
+python3 scripts/update_offers.py --only Plus # één winkel
+python3 scripts/update_offers.py --dry-run   # alleen kijken, niets wegschrijven
+```
+
 ## Lokaal testen
 
 ```bash
@@ -26,7 +88,7 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-`offers.json` wordt met `fetch` geladen, dus open de app via een server en niet als los bestand.
+`data/offers.json` wordt met `fetch` geladen, dus open de app via een server en niet als los bestand.
 
 ## Online
 
@@ -39,8 +101,29 @@ De app staat via GitHub Pages online op https://jero24112026.github.io/aanbiedin
 - Met Claude: koppel GitHub aan Claude (claude.ai → Instellingen → Connectors → GitHub) en vraag Claude om de repository `jero24112026/aanbiedingenwijzer` aan te passen.
 - Bespreek ideeën en bugs onder Issues, zodat jullie zien wie waar mee bezig is.
 
+## Licht en AVG-proof
+
+Bij elke pull request draaien de controle `scripts/controle.py` en de tests. De controle keurt af als een code- of opmaakbestand groter wordt dan 40 KB, als de app iets van een andere website noemt of laadt (alleen het eigen Supabase-adres mag), als er tracking of cookies in staan, of als `data/offers.json` niet het juiste formaat heeft. Daarnaast verbiedt een Content Security Policy in `index.html` de browser zelf om iets van een ander domein te laden. Het sjabloon van de pull request heeft een korte checklist voor de rest. De regels staan in `CLAUDE.md`.
+
+Zonder account bewaart de app het lijstje en de instellingen alleen in de browser (`localStorage`, onder `aanbiedingenwijzer.*`) en stuurt niets weg. Onderaan de app staan de privacytekst, de knop "Wis mijn gegevens" en "Rondleiding opnieuw".
+
+## Inloggen en pakketten aanzetten
+
+De code is klaar, maar staat uit: zolang `ACCOUNT` in `js/account.js` leeg is, ziet niemand iets van accounts. Aanzetten gaat zo:
+
+1. **Voorwaarden.** Een KvK-nummer en contactgegevens op de site (Stripe eist dat voor iDEAL), een privacyverklaring (concept in `docs/privacyverklaring.md`) en verwerkersovereenkomsten met Supabase en Stripe (beide bieden een standaard DPA).
+2. **Supabase.** Maak een project in de regio Frankfurt (eu-central-1). Draai `supabase/migrations/20261221000000_accounts.sql` in de SQL-editor. Zet onder Authentication → URL Configuration de site-URL en de redirect-URL op het adres van de app.
+3. **Google.** Maak in Google Cloud een OAuth-client (type Web) met als redirect-URL `<supabase-adres>/auth/v1/callback`. Vul client-ID en geheim in bij Supabase → Authentication → Providers → Google.
+4. **Apple.** Met een Apple Developer-lidmaatschap: een App ID met Sign in with Apple, een Services ID met dezelfde redirect-URL, en een sleutel (.p8). Vul ze in bij Supabase → Providers → Apple. **Het geheim moet elke 6 maanden vernieuwd worden**, zet een herinnering.
+5. **Stripe.** Zet iDEAL \| Wero, kaart, Apple Pay en Google Pay aan bij de betaalmethoden. Maak onder Productcatalogus → Features de functies (de eerste die de app kent is `lijst_sync`), maak een product per pakket met een maandprijs en hang de functies eraan. Zet het klantportaal aan (opzeggen en van pakket wisselen toestaan).
+6. **Serverfuncties.** Met de Supabase CLI: `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… APP_URL=<adres van de app>` en `supabase functions deploy` vanuit deze map.
+7. **Webhook.** In Stripe → Developers → Webhooks: het adres `<supabase-adres>/functions/v1/stripe-webhook`, met de gebeurtenissen `entitlements.active_entitlement_summary.updated` en `customer.deleted`. Het ondertekeningsgeheim is `STRIPE_WEBHOOK_SECRET`.
+8. **App.** Vul in `js/account.js` het Supabase-adres en de publieke anon-sleutel in, en zet het Supabase-adres achter `connect-src` in de Content Security Policy in `index.html`.
+
+Daarna bepaal je alles in Stripe: welke pakketten er zijn, wat ze kosten en welke functies erin zitten. De app toont de pakketten zoals ze in Stripe staan, en een functie is aan zodra Stripe hem doorgeeft. Een nieuwe betaalde functie in de app is één controle in de code: `heeft("naam_van_de_functie")`.
+
 ## Let op
 
-- Acties komen alleen van de eigen websites van de winkels. Vergelijkingssites zoals supermarktscanner.nl verbieden het overnemen van hun data.
-- Filiaallocaties en parkeertarieven zijn schattingen per woonplaats, geen echte adressen.
+- Acties komen alleen van de eigen websites en apps van de winkels. Vergelijkingssites zoals supermarktscanner.nl verbieden het overnemen van hun data.
+- Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) zodra **Filialen bijwerken** heeft gedraaid; tot die tijd, en voor winkels die daar ontbreken, zijn het schattingen per woonplaats. Parkeertarieven zijn altijd schattingen.
 - Bedoeld voor eigen gebruik.
