@@ -12,91 +12,22 @@ Traceback (most recent call last):
   File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/update_offers.py", line 84, in main
     got = [o for o in fn() if valid(o) and o["b"] >= day]
                       ^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/jumbo.py", line 12, in fetch
-    data = nuxt_data(get(URL))["data"]
-           ^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 93, in nuxt_data
-    return hyd(0)
-           ^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 78, in hyd
-    out = v[1] if v[0] == "Date" else hyd(v[1])
-                                      ^^^^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 87, in hyd
-    out[k] = hyd(x)
-             ^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 78, in hyd
-    out = v[1] if v[0] == "Date" else hyd(v[1])
-                                          ~^^^
-IndexError: list index out of range
-Traceback (most recent call last):
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/update_offers.py", line 84, in main
-    got = [o for o in fn() if valid(o) and o["b"] >= day]
-                      ^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/detailresult.py", line 70, in fetch_dekamarkt
-    data = nuxt_data(get("https://www.dekamarkt.nl/aanbiedingen"))["data"]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 93, in nuxt_data
-    return hyd(0)
-           ^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 78, in hyd
-    out = v[1] if v[0] == "Date" else hyd(v[1])
-                                      ^^^^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 87, in hyd
-    out[k] = hyd(x)
-             ^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 78, in hyd
-    out = v[1] if v[0] == "Date" else hyd(v[1])
-                                          ~^^^
-IndexError: list index out of range
-Traceback (most recent call last):
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/update_offers.py", line 84, in main
-    got = [o for o in fn() if valid(o) and o["b"] >= day]
-                      ^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/plus.py", line 62, in fetch
+  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/plus.py", line 66, in fetch
     for block in _period(mv, period):
                  ^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/plus.py", line 24, in _period
-    res = json.loads(get(ENDPOINT, data=json.dumps(body).encode(), headers={
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py", line 346, in loads
-    return _default_decoder.decode(s)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 338, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 356, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
-Traceback (most recent call last):
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/update_offers.py", line 84, in main
-    got = [o for o in fn() if valid(o) and o["b"] >= day]
-                      ^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/poiesz.py", line 19, in fetch
-    data = nuxt_data(get(URL))["data"]["offers"]["offers"]
-           ^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 93, in nuxt_data
-    return hyd(0)
-           ^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 78, in hyd
-    out = v[1] if v[0] == "Date" else hyd(v[1])
-                                      ^^^^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 87, in hyd
-    out[k] = hyd(x)
-             ^^^^^^
-  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/common.py", line 78, in hyd
-    out = v[1] if v[0] == "Date" else hyd(v[1])
-                                          ~^^^
-IndexError: list index out of range
+  File "/home/runner/work/aanbiedingenwijzer/aanbiedingenwijzer/scripts/aanbiedingen/plus.py", line 35, in _period
+    raise ValueError(f"plus.nl gaf geen JSON terug: {text[:200]!r}") from None
+ValueError: plus.nl gaf geen JSON terug: '��\x1f\x00������t�a����Rw7��%\\o\x11�\x11�Va\x11n\x19\x1e�U01\x01\x0e�fb�\x1a��j�*\x16\x11\x1e\x0e~���^�wտ���Q]��pW�XXX��X�ˌ��Ç\x1f��`\x1cg��\x06��`0\x18̡ΈT�F��N��\x04�r�\x07�h��\\��N�������{�ś�v\rUP���$�:^u��K�~��4k�\x13��[�ƻU]S�Md�\x13��_�@���}���v�\x02�\t�c\nN�\x17Ö�0N�31\x10W'
 
-Vandaag: 2026-12-21. Acties nu: 562, verlopen: 462, na bijwerken: 438
+Vandaag: 2026-12-21. Acties nu: 438, verlopen: 0, na bijwerken: 869
 
 Ophaler                 voor  nieuw  status
 Albert Heijn + Etos        0      -  mislukt: https://www.ah.nl/bonus: HTTP Error 403: Forbidden
-Jumbo                     22      -  mislukt: list index out of range
-Dirk                       0    159  ok
-Dekamarkt                 74      -  mislukt: list index out of range
-Plus                       4      -  mislukt: Expecting value: line 1 column 1 (char 0)
-Hoogvliet                  0    180  ok
-Poiesz                     0      -  mislukt: list index out of range
+Jumbo                     22    117  ok
+Dirk                     159    159  ok
+Dekamarkt                 74    212  ok
+Plus                       4      -  mislukt: plus.nl gaf geen JSON terug: '��\x1f\x00������t�a����Rw7��%\\o\x11�\x11�Va\x11n\x19\x1e�U01\x01\x0e�fb�\x1a��j�*\x16\x11\x1e\x0e~���^�wտ���Q]��pW�XXX��
+Hoogvliet                179    180  ok
+Poiesz                     0    200  ok
 
 offers.json bijgewerkt.
