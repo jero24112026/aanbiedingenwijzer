@@ -11,6 +11,7 @@ function renderList() {
         })
         .join("")
     : '<li class="empty">Je lijstje is leeg. Typ hierboven wat je nodig hebt, of plak een heel lijstje.</li>';
+  $("bestelKnop").hidden = !S.list.length;
   renderFav();
   renderPlan();
 }

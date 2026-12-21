@@ -15,7 +15,8 @@ APP = [ROOT / "index.html", ROOT / "sw.js", *sorted((ROOT / "css").glob("*.css")
 MAX_KB = 40
 
 # Domeinen die de app wel mag noemen (alleen als tekst of link, niet om iets te laden).
-TOEGESTAAN: set[str] = set()
+# AH en Jumbo: links van "Online bestellen", die pas openen als de gebruiker erop tikt.
+TOEGESTAAN: set[str] = {"www.ah.nl", "www.jumbo.com"}
 # Het eigen Supabase-project (inloggen en pakketten, zie js/account.js). Niets anders.
 TOEGESTAAN_ACHTER = (".supabase.co",)
 TRACKING = re.compile(r"gtag\(|google-analytics|googletagmanager|analytics\.js|fbq\(|hotjar|matomo|plausible|document\.cookie", re.I)

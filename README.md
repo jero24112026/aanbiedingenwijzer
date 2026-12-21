@@ -22,23 +22,26 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |
 | `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
 | `js/profiel.js` | Profiel: wizard bij de eerste keer inloggen en standaardwaarden aanpassen in "Mijn account" |
+| `js/bestellen.js` | Online bestellen: het lijstje als gevuld mandje bij AH of Jumbo, met geschat totaal |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
+| `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
 | `fonts/` | Het lettertype Nunito, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
 | `scripts/prijsverloop.py` | Werkt `data/prijzen.json` bij |
+| `scripts/producten.py`, `scripts/boodschappen.txt` | Kiest per actie en per gewone boodschap een product bij AH en Jumbo. Kiest hij het verkeerde, pas dan de regel in `boodschappen.txt` aan en draai `producten.py --woorden` |
 | `scripts/filialen.py` | Haalt de filialen uit OpenStreetMap |
 | `scripts/winkelcheck.py` | Meldt winkels waarvoor het ophalen niets meer oplevert |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties |
 | `tests/` | Tests voor de rekenlogica (`node --test tests/*.test.js`, zonder npm) |
 | `supabase/` | De server voor accounts en pakketten: database en vijf kleine functies |
 | `.github/workflows/update-offers.yml` | Haalt elke ochtend de acties op |
-| `.github/workflows/na-bijwerken.yml` | Daarna: prijsverloop bijwerken en een issue bij een winkel die niets oplevert |
+| `.github/workflows/na-bijwerken.yml` | Daarna: prijsverloop en producten bijwerken, en een issue bij een winkel die niets oplevert |
 | `.github/workflows/filialen.yml` | Eens per maand de filialen uit OpenStreetMap |
 | `.github/workflows/controle.yml` | Controle en tests bij elke pull request |
 | `CLAUDE.md` | Kaart van de app en de regels voor Claude |

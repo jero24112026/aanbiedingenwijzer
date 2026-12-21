@@ -1,14 +1,18 @@
 """Jumbo: jumbo.com/aanbiedingen/nu is een Nuxt-pagina; de afdelingen ('Per gangpad')
 bevatten alle promoties met start- en einddatum en de actietekst (tag)."""
 import re
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import quote
 
 from .common import classify, get, nice_deal, nuxt_data, offer, unit_price
 
 CHAINS = ["Jumbo"]
-URL = "https://www.jumbo.com/aanbiedingen/nu"
+SITE = "https://www.jumbo.com"
+URL = SITE + "/aanbiedingen/nu"
 
 
-def fetch():
+def fetch(bron=None):
+    """De acties. Met een lijst als `bron` komt daar per actie (actie, promotie) in, voor scripts/producten.py."""
     data = nuxt_data(get(URL))["data"]
     tab = data["nuTab"]["activeTab"]
     seen, out = set(), []
@@ -38,4 +42,39 @@ def fetch():
                     title = p.get("title") or ""
                     out.append(offer("Jumbo", title, p.get("subtitle") or "", d, a, b,
                                      classify(title, dept), pu))
+                    if bron is not None:
+                        bron.append((out[-1], p))
     return out
+
+
+def _product(p):
+    """Product van een pagina -> [id, naam, formaat, normale prijs, afdeling] of None als je het niet kunt bestellen."""
+    prijs = (p.get("price") or {}).get("price")
+    if not p.get("id") or not prijs or not (p.get("availability") or {}).get("isAvailable"):
+        return None
+    return [p["id"], p.get("title") or "", p.get("subtitle") or "", prijs / 100, p.get("category") or ""]
+
+
+def assortiment(paginas=16):
+    """De populairste producten per afdeling. Zoekpagina's mogen niet van robots.txt, afdelingen wel."""
+    html = get(SITE + "/producten/")
+    afd = [a for a in sorted(set(re.findall(r'href="(/producten/[a-z][^"?]*/)"', html))) if "," in a or "-en-" in a]
+
+    def pagina(plek):
+        a, offset = plek
+        data = nuxt_data(get(f"{SITE}{a}?offSet={offset}"))
+        return [r for p in (data["pinia"].get("productStore") or {}).get("products") or [] if (r := _product(p))]
+
+    uit = {}
+    with ThreadPoolExecutor(6) as ex:
+        for prods in ex.map(pagina, [(a, 24 * i) for a in afd for i in range(paginas)]):
+            for r in prods:
+                uit.setdefault(r[0], r)
+    return list(uit.values())
+
+
+def actieproduct(promo):
+    """Het eerste bestelbare product van een promotie."""
+    data = nuxt_data(get(SITE + quote(promo["url"])))["data"]
+    prods = (data.get(f'promotion-products:{promo["id"]}') or {}).get("products") or []
+    return next((r for p in prods if (r := _product(p))), None)
