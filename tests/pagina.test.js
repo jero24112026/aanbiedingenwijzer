@@ -51,7 +51,7 @@ test("manifest.webmanifest is geldige JSON met naam en pictogrammen", () => {
 });
 
 test("data/offers.json en de andere gegevensbestanden zijn geldige JSON", () => {
-  for (const f of ["data/offers.json", "data/prijzen.json", "data/filialen.json"]) {
+  for (const f of ["data/offers.json", "data/prijzen.json", "data/filialen.json", "data/vakantie.json"]) {
     assert.doesNotThrow(() => JSON.parse(lees(f)), `${f} is geen geldige JSON`);
   }
 });

@@ -14,6 +14,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/zoeken.js` | Producten zoeken en het voordeel van een actie schatten |
 | `js/plan.js` | Welke winkels, looproute en slim wachten |
 | `js/scherm.js` | Het scherm tekenen |
+| `js/vakantie.js` | Vakantiestand: je lijstje vertaald, met vervangers en zelf maken |
 | `js/extra.js` | Instellingen inklappen, thema, winkelmodus, favorieten, prijsverloop |
 | `js/winkelslijst.js` | Tab Winkels (vaste winkel kiezen) en de besparingsteller |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
@@ -27,6 +28,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
+| `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
 | `fonts/` | Het lettertype Nunito, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
@@ -54,6 +56,18 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 `w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
 Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+
+## Formaat van `data/vakantie.json`
+
+Eén product per regel, met de hand bijgehouden:
+
+```json
+{"s":["Kwark","magere kwark"],"g":"zuivel","n":{"de":"Magerquark","fr":"~Fromage blanc"},"t":{"fr":"Vaak iets dunner"}}
+```
+
+`s` Nederlandse namen (de eerste is de hoofdnaam) · `g` afdeling (zie `AIS` in `js/plan.js`) · `n` naam per land (`de`, `fr`, `es`, `it`, `be`; `bf` is Belgisch Frans) · `~` ervoor betekent "lijkt erop" · `t` tip per land, `*` voor alle landen · `d` onderdelen om het zelf te maken (`[Nederlandse naam, hoeveelheid, hoe]`), voor de hoeveelheid in `v`. Zonder naam in een land toont de app meteen de onderdelen. Voor België geldt de Nederlandse naam als er geen eigen naam staat.
+
+Onder `landen` staat per land het prijsniveau van de ketens, met bron.
 
 ## Acties bijwerken
 
