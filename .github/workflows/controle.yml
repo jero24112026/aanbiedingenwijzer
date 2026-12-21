@@ -18,3 +18,5 @@ jobs:
         run: python3 scripts/controle.py
       - name: Tests van de rekenlogica
         run: node --test tests/*.test.js
+      - name: Tests van de ophalers
+        run: python3 -m unittest discover tests

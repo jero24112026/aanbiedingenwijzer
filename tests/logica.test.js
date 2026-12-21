@@ -65,6 +65,14 @@ test("dichtstePlaats vindt de woonplaats bij een filiaal", () => {
   assert.equal(run("dichtstePlaats(52.09, 5.12).n"), "Utrecht");
 });
 
+test("Die Grenze staat alleen op echte filialen", () => {
+  run('OFF = []; FIL = null; build()');
+  assert.equal(run('BR.some(b => b.c === "die grenze")'), false);
+  run('FIL = { winkels: { "die grenze": [[52.695, 6.19]] } }; build()');
+  assert.equal(run('BR.filter(b => b.c === "die grenze").length'), 1);
+  run("FIL = null");
+});
+
 test("plan kiest een winkel met de actie", () => {
   run(`
     OFF = [

@@ -35,6 +35,8 @@ MERKEN = {
     "da": "da", "trekpleister": "trekpleister", "action": "action",
     "pets place": "pets place", "welkoop": "welkoop",
 }
+# Winkels die in OpenStreetMap vaak geen merk hebben: zoeken op het begin van de naam.
+NAMEN = {"die grenze": "die grenze"}
 MIN_TOTAAL = 2000  # minder filialen terug: wantrouwen en de oude lijst houden
 
 
@@ -45,9 +47,13 @@ def norm(s: str) -> str:
 
 def ophalen() -> list[dict]:
     merken = "|".join(sorted(MERKEN))
+    namen = "|".join(sorted(NAMEN))
     query = f"""[out:json][timeout:300];
 area["ISO3166-1"="NL"][admin_level=2]->.nl;
-nwr["shop"]["brand"~"^({merken})$",i](area.nl);
+(
+  nwr["shop"]["brand"~"^({merken})$",i](area.nl);
+  nwr["shop"]["name"~"^({namen})",i](area.nl);
+);
 out center tags;"""
     data = urllib.parse.urlencode({"data": query}).encode()
     laatste = None
@@ -68,7 +74,8 @@ def main() -> int:
     winkels: dict[str, set] = {}
     for el in ophalen():
         tags = el.get("tags", {})
-        c = MERKEN.get(norm(tags.get("brand", "")))
+        naam = norm(tags.get("name", ""))
+        c = MERKEN.get(norm(tags.get("brand", ""))) or next((w for n, w in NAMEN.items() if naam.startswith(n)), None)
         la = el.get("lat") or el.get("center", {}).get("lat")
         lo = el.get("lon") or el.get("center", {}).get("lon")
         if c and la and lo:
