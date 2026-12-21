@@ -9,6 +9,11 @@ import time
 import unicodedata
 import urllib.request
 import zlib
+
+try:
+    import brotli  # plus.nl stuurt altijd brotli terug
+except ImportError:  # pragma: no cover
+    brotli = None
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Amsterdam")
@@ -27,7 +32,7 @@ def get(url: str, *, data: bytes | None = None, headers: dict | None = None,
         "User-Agent": UA,
         "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
         "Accept-Language": "nl-NL,nl;q=0.9,en;q=0.5",
-        "Accept-Encoding": "gzip, deflate",
+        "Accept-Encoding": "gzip, deflate, br" if brotli else "gzip, deflate",
     }
     h.update(headers or {})
     last: Exception | None = None
@@ -40,6 +45,8 @@ def get(url: str, *, data: bytes | None = None, headers: dict | None = None,
                 enc = r.headers.get("Content-Encoding", "")
                 if enc == "gzip" or body[:2] == b"\x1f\x8b":
                     body = gzip.decompress(body)
+                elif enc == "br" and brotli:
+                    body = brotli.decompress(body)
                 elif enc == "deflate":
                     body = zlib.decompress(body)
                 return body.decode(r.headers.get_content_charset() or "utf-8", "replace")

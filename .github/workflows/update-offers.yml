@@ -29,6 +29,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Brotli installeren (plus.nl comprimeert daarmee)
+        run: pip install --quiet brotli
+
       - name: Acties ophalen
         run: python3 scripts/update_offers.py 2>&1 | tee update-log.txt
 

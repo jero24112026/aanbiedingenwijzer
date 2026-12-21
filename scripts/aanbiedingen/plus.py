@@ -28,7 +28,6 @@ def _period(module_version: str, period_id: int):
         "OutSystems-locale": "nl-NL",
         "Origin": BASE,
         "Referer": BASE + "/aanbiedingen",
-        "Accept-Encoding": "identity",
     })
     try:
         res = json.loads(text)
@@ -61,8 +60,7 @@ def _deal_and_price(o):
 
 
 def fetch():
-    mv = get_json(BASE + "/moduleservices/moduleversioninfo",
-                  headers={"Accept-Encoding": "identity"})["versionToken"]
+    mv = get_json(BASE + "/moduleservices/moduleversioninfo")["versionToken"]
     seen, out = set(), []
     for period in (1, 2):
         for block in _period(mv, period):
