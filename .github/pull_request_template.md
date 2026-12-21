@@ -6,6 +6,7 @@
 - [ ] Alleen de bestanden aangepast die nodig waren
 - [ ] Geen nieuwe bibliotheek, framework of bouwstap
 - [ ] Geen code- of opmaakbestand groter dan 40 KB
+- [ ] `python3 scripts/controle.py` en `node --test tests/*.test.js` slagen
 - [ ] `CLAUDE.md` en `README.md` bijgewerkt als de structuur veranderde
 
 ## AVG
