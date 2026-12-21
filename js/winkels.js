@@ -11,6 +11,7 @@ const KNOWN = [
   ["Hoogvliet", "super", 0.5, t => t.la > 51.75 && t.la < 52.35 && t.lo < 5.4],
   ["Dekamarkt", "super", 0.45, t => t.la > 52.25 && t.lo < 5.2],
   ["Poiesz", "super", 0.6, t => t.la > 52.7 && t.lo > 5.4],
+  ["Die Grenze", "super", 0, () => false], // alleen echte filialen uit OpenStreetMap, geen schatting
   ["Kruidvat", "drogist", 0.7],
   ["Etos", "drogist", 0.45],
   ["DA", "drogist", 0.25],

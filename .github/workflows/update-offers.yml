@@ -26,8 +26,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Brotli installeren (plus.nl comprimeert daarmee)
-        run: pip install --quiet brotli
+      - name: Pakketten installeren (brotli voor plus.nl, pdfplumber voor de folder van Die Grenze)
+        run: pip install --quiet brotli pdfplumber
 
       - name: Acties ophalen
         run: python3 scripts/update_offers.py
