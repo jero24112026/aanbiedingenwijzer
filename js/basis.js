@@ -71,6 +71,3 @@ const cls = n => {
   for (const [c, re] of KW) if (re.test(k)) return c;
   return "boodschappen";
 };
-
-// Vaste pastelkleur (tint 0-359) per winkel, voor het label op de kaart.
-const tint = id => [...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);

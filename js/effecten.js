@@ -1,9 +1,9 @@
-// Kleine animaties: een tasje dat naar je lijstje vliegt en pastelconfetti bij afstrepen.
+// Kleine animaties: een tasje dat naar je lijstje vliegt en confetti bij afstrepen.
 // Alleen DOM en CSS. Bij "minder beweging" gebeurt er niets.
 "use strict";
 const rustig = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const TASJE = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2z" fill="#7FD8BE" stroke="#2B2D33" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="#2B2D33" stroke-width="1.6" stroke-linecap="round"/></svg>';
-const KONF = ["#7fd8be", "#ffb8a3", "#c7b8f5", "#ffe38a"];
+const TASJE = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2z" fill="#FFD21E" stroke="#1D0B45" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="#1D0B45" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const KONF = ["#ffd21e", "#8b5cf6", "#4b22b8", "#ff6f91"];
 function midden(el) {
   const r = el.getBoundingClientRect();
   return [r.left + r.width / 2, r.top + r.height / 2];

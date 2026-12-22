@@ -20,7 +20,7 @@ function laad({ list = [], rustig = true, animaties = [] } = {}) {
     S: { list }, rustig: () => rustig, clearTimeout,
     setTimeout: (f, ms) => { const t = setTimeout(f, ms); if (ms > 5000) t.unref(); return t; },
   });
-  for (const f of ["js/basis.js", "js/mandje.js"]) vm.runInContext(lees(f), ctx);
+  for (const f of ["js/basis.js", "js/tekeningen.js", "js/mandje.js"]) vm.runInContext(lees(f), ctx);
   return { laden, klik, run: c => vm.runInContext(c, ctx) };
 }
 

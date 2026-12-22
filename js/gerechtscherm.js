@@ -50,7 +50,7 @@ function gerKaart(x) {
     M = gerechtMet(x.id, x.a, GERO.personen),
     fav = gerechtIsFav(x.id),
     n = g.vragen.length;
-  return `<div class="off ger"><div class="kopr"><h4>${esc(gerTab === "voor" ? g.naam : M.naam)}</h4><button class="fav" data-gfav="${esc(x.id)}" aria-pressed="${fav}" aria-label="Favoriet">${fav ? "★" : "☆"}</button></div><div class="sz">${gerFeiten(M)}</div>${g.bbq ? '<span class="stk">Bbq</span>' : g.feest ? '<span class="stk">Feestelijk</span>' : ""}${x.d ? `<div class="sz">${x.k ? "Gekozen" : "Voorgesteld"} op ${esc(fdate(x.d))}</div>` : ""}<button data-gopen="${esc(x.id)}">${n ? `Kiezen (${n} ${n === 1 ? "vraag" : "vragen"})` : "Bekijken"}</button></div>`;
+  return `<div class="off ger"><div class="kopr">${gerechtTeken(g.naam)}<h4>${esc(gerTab === "voor" ? g.naam : M.naam)}</h4><button class="fav" data-gfav="${esc(x.id)}" aria-pressed="${fav}" aria-label="Favoriet">${fav ? "★" : "☆"}</button></div><div class="sz">${gerFeiten(M)}</div>${g.bbq ? '<span class="stk">Bbq</span>' : g.feest ? '<span class="stk">Feestelijk</span>' : ""}${x.d ? `<div class="sz">${x.k ? "Gekozen" : "Voorgesteld"} op ${esc(fdate(x.d))}</div>` : ""}<button data-gopen="${esc(x.id)}">${n ? `Kiezen (${n} ${n === 1 ? "vraag" : "vragen"})` : "Bekijken"}</button></div>`;
 }
 
 // Stel gerechten voor. Bij "Andere gerechten" slaan we over wat je net zag.

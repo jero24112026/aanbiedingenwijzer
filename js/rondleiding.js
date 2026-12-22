@@ -8,8 +8,8 @@ const STAPPEN = [
   { doel: "#vast", tab: "profiel", titel: "Je vaste winkels", tekst: "Kies één of meer winkels waar je altijd komt, bijvoorbeeld Albert Heijn en Lidl. Een extra winkel alleen als je daar genoeg bespaart." },
   { doel: "#addIn", tab: "lijst", titel: "Zet iets op je lijstje", tekst: "Typ wat je nodig hebt. ‘Kaas’ vindt alle kaasacties; kies je een suggestie, dan vergelijk je precies dat product." },
   { doel: "#bulk", tab: "lijst", titel: "Lijstje of recept inlezen", tekst: "Kies een schermafdruk of plak de tekst. De app haalt de boodschappen eruit en vraagt wat je al in huis hebt." },
-  { doel: "#plan", tab: "lijst", titel: "Waar haal je wat", tekst: "Per winkel zie je wat je daar in de aanbieding haalt, met reistijd en parkeren. Vink af terwijl je winkelt." },
-  { doel: ".route", tab: "lijst", titel: "Je looproute", tekst: "Zet de afdelingen in de volgorde waarin jij door de winkel loopt. Je afvinklijst volgt die volgorde." },
+  { doel: "#plan", tab: "winkels", titel: "Waar haal je wat", tekst: "Per winkel zie je wat je daar in de aanbieding haalt, met reistijd en parkeren. Vink af terwijl je winkelt." },
+  { doel: ".route", tab: "winkels", titel: "Je looproute", tekst: "Zet de afdelingen in de volgorde waarin jij door de winkel loopt. Je afvinklijst volgt die volgorde." },
   { doel: "#tabEten", tab: "lijst", titel: "Wat eten we?", tekst: "Geef aan waar je zin in hebt en krijg gerechten voorgesteld. De boodschappen zet je in één keer op je lijstje." },
   { doel: "#tabAanb", tab: "lijst", titel: "Alle aanbiedingen", tekst: "Blader door alle acties, ook die van volgende week. Met één tik zet je iets op je lijstje." },
   { doel: ".priv", tab: "lijst", titel: "Jouw gegevens", tekst: "Je lijstje en instellingen blijven op dit toestel. Hier lees je meer en wis je alles." },
@@ -132,13 +132,13 @@ $("tourOpnieuw").onclick = () => rondleiding(0);
 const TIPS = [
   { id: "plan", doel: "#plan .best", tekst: "Dit is wat je bespaart met de acties van deze week. Daaronder staat per winkel je afvinklijst." },
   { id: "wachten", doel: "#plan .wait", tekst: "Volgende week wordt dit goedkoper. Haal je het nu, haal dan het vinkje ‘Mag wachten’ weg." },
-  { id: "alternatief", doel: "#plan .alt", tekst: "Hier staan andere acties voor hetzelfde product, vaak ook een huismerk." },
+  { id: "alternatief", doel: "#plan .store:not(.dicht) .alt", tekst: "Hier staan andere acties voor hetzelfde product, vaak ook een huismerk." },
 ];
 let tipNu = null;
 function tipsNaPlan() {
   // Is de tip door opnieuw tekenen verdwenen, dan zetten we hem terug.
   if (tipNu && !document.querySelector(".tip")) tipNu = null;
-  if (!RL.klaar || rlStap >= 0 || tipNu || !$("welkom").hidden || S.tab !== "lijst") return;
+  if (!RL.klaar || rlStap >= 0 || tipNu || !$("welkom").hidden || S.tab !== "winkels") return;
   const t = TIPS.find(t => !RL.tips[t.id] && document.querySelector(t.doel));
   if (!t) return;
   const el = document.querySelector(t.doel),

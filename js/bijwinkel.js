@@ -36,7 +36,7 @@ const bijBezet = () =>
 function bijOpen(c) {
   BIJ.bezig = { c, t: Date.now() };
   bijBewaar();
-  tab("lijst");
+  tab("winkels");
   winkelmodus(c);
 }
 // Opent de lijst, of vraagt welke eerst. `terug`: er is net een lijst afgesloten, dus altijd vragen.

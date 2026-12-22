@@ -144,15 +144,15 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
   const el = id => (els[id] = els[id] || { dataset: {}, classList: { toggle() {} } });
   const c2 = vm.createContext({
     ...ctx,
-    document: { getElementById: el, addEventListener: (_, f) => (klik = f), documentElement: { dataset: {} } },
+    document: { getElementById: el, addEventListener: (_, f) => (klik = f), querySelectorAll: () => [], documentElement: { dataset: {} } },
     tipsNaPlan() {},
     kaartKnop: () => "",
     vakantiePlan: () => false,
   });
-  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "scherm", "alternatief", "extra", "winkelslijst"])
+  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief", "extra", "winkelslijst"])
     vm.runInContext(fs.readFileSync(path.join(root, `js/${f}.js`), "utf8"), c2, { filename: `js/${f}.js` });
   vm.runInContext(tweeWinkels + "instellingenTonen(); all();", c2);
-  assert.equal((els.plan.innerHTML.match(/<small>vaste winkel<\/small>/g) || []).length, 2);
+  assert.equal((els.plan.innerHTML.match(/Vaste winkel/g) || []).length, 2);
   assert.match(els.plan.innerHTML, /1 product heeft nu geen actie in de buurt: die haal je bij Lidl\./);
   assert.match(els.vast.innerHTML, /<summary>Albert Heijn \+ Lidl<\/summary>/);
   assert.equal((els.vast.innerHTML.match(/ checked/g) || []).length, 2);

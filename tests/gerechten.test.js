@@ -16,7 +16,7 @@ const ctx = {
   document: { getElementById: id => (els[id] = els[id] || maak()) },
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "gerechten", "gerechtscherm"]) vm.runInContext(lees(`js/${f}.js`), ctx, { filename: f });
+for (const f of ["basis", "winkels", "status", "zoeken", "tekeningen", "gerechten", "gerechtscherm"]) vm.runInContext(lees(`js/${f}.js`), ctx, { filename: f });
 const run = c => vm.runInContext(c, ctx);
 const D = JSON.parse(lees("data/gerechten.json"));
 ctx.D = D;
