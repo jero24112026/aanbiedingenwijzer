@@ -64,6 +64,9 @@ function supermarktprijs(t) {
   }
   return best;
 }
+// Woorden die er een ander product van maken: aardbeienjam is geen aardbeien, een kaaskroket geen kaas.
+const ANDERS = /confitu|\bjam\b|siroop|saus|kroket|bitterbal|snack|chips|deeg|nougat|soep|mayo|\bdips?\b|puree|taart|broodje|croissant|koek|bonbon|praline|chocola|toast|stengel|tapenade|ragout|snoep|yoghurt|bouillon|poeder|topping|dessert|sticks|carpaccio|gerookt|gemarineerd|gegrild|fondue|crouton|pate\b|kruidenboter|smaakboter|spray|frites|fries|tosti|souflesse|burger|schnitzel|\bijs\b|noten|pinda|nootjes/g;
+const anderProduct = (t, n) => (norm(n).match(ANDERS) || []).some(w => !norm(t).includes(w));
 // De actie met het voordeel ten opzichte van de supermarkt, of null als hij niet goedkoper of niet te vergelijken is.
 // Met een onderneming telt de prijs zonder btw; anders de prijs die je afrekent.
 function groothandelActie(it, o) {
@@ -72,6 +75,7 @@ function groothandelActie(it, o) {
     pak = inhoudGroot(o.f),
     prijs = S.zaak && o.x ? o.x : o.e.p;
   if (!ref || !pak || !prijs || ref.u !== pak.u) return zelf;
+  if (anderProduct(it.t, o.n)) return zelf;
   if (soort(it.t) ? soort(o.n) !== soort(it.t) : mq(norm(it.t).split(" ").filter(Boolean), o) < 3) return zelf;
   if (!S.zaak && pak.v > 6 * ref.v * it.q) return zelf; // voor thuis: geen emmer van 10 liter
   const hier = prijs / pak.v,

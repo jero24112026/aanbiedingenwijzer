@@ -181,3 +181,12 @@ test("groothandels: inhoud van verpakkingen", async () => {
   for (const f of ["Pak 2 x 110-140 gram", "2 flacons à 110 scoops", "Bak", ""]) assert.equal(i(f), "null", f);
   a.klaar();
 });
+
+test("groothandels: een ander product met hetzelfde woord telt niet mee", async () => {
+  const a = await app();
+  assert.equal(a.run('anderProduct("aardbeien", "Bonne Maman Confituren Aardbeien")'), true);
+  assert.equal(a.run('anderProduct("kaas", "Te Voert Mini kroketten Kaas")'), true);
+  assert.equal(a.run('anderProduct("koffiebonen", "Cafe Riche Koffiebonen")'), false);
+  assert.equal(a.run('anderProduct("tomatensoep", "Knorr Tomatensoep")'), false);
+  a.klaar();
+});
