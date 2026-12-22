@@ -12,6 +12,7 @@
 
 ## Afspraken
 
+- Wat de ander heeft gewijzigd staat in [OVERZICHT.md](OVERZICHT.md). Dat bestand werkt zichzelf bij; de tekst komt uit de regel **In het kort** in elke pull request.
 - Een pull request blijft niet liggen: mergen zodra er "goed" is gezegd, of sluiten.
 - Eén thread per onderwerp. Twee threads werken niet tegelijk aan hetzelfde deel van `index.html`.
 - Werk gaat altijd als pull request naar GitHub, nooit als losse patch of kopie in de projectmap.
