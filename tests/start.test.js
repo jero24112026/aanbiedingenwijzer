@@ -10,6 +10,7 @@ const lees = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const html = lees("index.html");
 const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+ids.add("undo"); // maakt toast() zelf aan
 
 async function app(opslag = {}) {
   const els = {},
@@ -105,12 +106,44 @@ test("weekplanner: week voorstellen en op het lijstje zetten met de echte gerech
   assert.equal(a.run("WP.dagen.filter(d => d.id).length"), 7);
   assert.equal(a.run('WP.dagen.filter(d => d.wens === "vis").length'), 2);
   assert.match(a.els.weekplan.innerHTML, /Zet de week op mijn lijstje/);
-  a.run("var regels; inHuisVragen = (r, o) => { regels = r; o.klaar([]); }");
+  a.run('S.list = []; wpKnop("lijst")');
+  await a.wacht();
+  assert.equal(a.els.huisDlg.open, true);
+  a.els.huisSluit.onclick(); // annuleren: niets op het lijstje, de knop blijft
+  assert.match(a.els.weekplan.innerHTML, /Zet de week op mijn lijstje/);
   a.run('wpKnop("lijst")');
-  assert.ok(a.run("regels.length") > 20);
+  await a.wacht();
+  a.run("{ const l = IH.p; ihToevoegen(l); ihSluit(l); }");
+  assert.ok(a.run("S.list.length") > 15);
+  assert.equal(a.run("new Set(S.list.map(i => norm(i.t))).size === S.list.length"), true);
   assert.match(a.els.weekplan.innerHTML, /Deze week staat op je lijstje/);
   assert.ok(a.run("gerechtHistorie().length") >= 7);
   a.run('wpKnop("ander", 0)');
   assert.match(a.els.weekplan.innerHTML, /Zet 1 nieuwe dag op mijn lijstje/);
+  a.klaar();
+});
+
+test("receptregels: de pop-up vraagt wat er in huis is en de rest komt op het lijstje", async () => {
+  const a = await app(v2({ list: [{ t: "zout", q: 1, w: true }] }));
+  const klaar = a.run('inHuisVragen(["500 g gehakt", "1 el kaneel", "snufje zout", "3 kiwano"], { titel: "Test" })');
+  await a.wacht();
+  assert.equal(a.els.huisDlg.open, true);
+  assert.match(a.els.huisInhoud.innerHTML, /Voorraadkast[\s\S]*kaneelpoeder/);
+  a.run("IH.p[1].huis = true; { const l = IH.p.filter(p => !p.huis); ihToevoegen(l); ihSluit(l); }");
+  assert.equal((await klaar).length, 3);
+  assert.equal(a.run('S.list.map(i => i.t + i.q).join()'), "zout1,gehakt1,kiwano3");
+  const nee = a.run('inHuisVragen(["1 ui"])');
+  await a.wacht();
+  a.els.huisSluit.onclick();
+  assert.equal(await nee, false);
+  a.klaar();
+});
+
+test("een geplakt lijstje gaat via dezelfde pop-up", async () => {
+  const a = await app(v2({ list: [] }));
+  a.run('$("bulkIn").value = "2 bosui\\nkattenbrokken"');
+  a.els.receptLees.onclick();
+  await a.wacht();
+  assert.equal(a.run('IH.p.map(p => p.q + p.t).join()'), "1bosui,1kattenbrokken");
   a.klaar();
 });

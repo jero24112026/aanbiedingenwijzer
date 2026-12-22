@@ -254,7 +254,7 @@ function wpTekenen() {
       ? `<p><b>${koken.length} ${koken.length === 1 ? "dag" : "dagen"} koken, ongeveer ${eur(r2(som))}</b><br><small>Gemiddeld ${eur(r2(som / koken.length))} per dag. Prijzen zijn schattingen, zonder aanbiedingen.</small></p>` +
         (nieuw
           ? `<button class="start" data-wpa="lijst">Zet ${nieuw === koken.length ? "de week" : nieuw === 1 ? "1 nieuwe dag" : nieuw + " nieuwe dagen"} op mijn lijstje</button>`
-          : '<p class="kaartmeld">Deze week staat op je lijstje.</p>') +
+          : '<p class="kaartmeld">Deze week staat op je lijstje.</p><button class="lbtn" data-wpa="weer">Nog een keer op mijn lijstje zetten</button>') +
         '<p><button class="lbtn" data-wpa="wis">Week leegmaken</button></p>'
       : "");
   el.querySelector("#wpPers").value = WP.personen;
@@ -271,10 +271,15 @@ function wpVoorstel(welke) {
 }
 const wpVrij = () => WP.dagen.map((d, i) => i).filter(i => !WP.dagen[i].vast && WP.dagen[i].d >= TODAY);
 function wpOpLijst() {
-  const dagen = wpTeDoen(),
-    gs = dagen.flatMap(wpGerechten);
+  const dagen = wpTeDoen();
+  // Brood bij de soep vooraf hoeft niet als het hoofdgerecht die dag ook brood heeft.
+  const brood = r => /stokbrood/.test(r);
+  const regels = dagen.flatMap(d => {
+    const [een, twee] = wpGerechten(d).map(g => g.ingredienten);
+    return !twee ? een : [...(twee.some(brood) ? een.filter(r => !brood(r)) : een), ...twee];
+  });
   inHuisVragen(
-    gs.flatMap(g => g.ingredienten),
+    regels,
     {
       titel: "Boodschappen voor je week",
       klaar: () => {
@@ -297,6 +302,13 @@ function wpKnop(actie, i) {
     return wpVoorstel([i]);
   }
   if (actie === "lijst") return wpOpLijst();
+  if (actie === "weer") {
+    // Bijvoorbeeld na het leegmaken van het lijstje.
+    for (const x of WP.dagen) delete x.op;
+    wpBewaar();
+    wpTekenen();
+    return wpOpLijst();
+  }
   if (actie === "vast") d.vast = !d.vast;
   if (actie === "soepweg") {
     delete d.soep;

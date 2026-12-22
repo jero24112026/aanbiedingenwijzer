@@ -15,6 +15,8 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `data/prijzen.json`, `data/filialen.json`, `data/producten.json` | Prijsverloop, filialen en producten van AH en Jumbo, door Actions bijgewerkt | Nee |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand, één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten voor de tab Eten, één gerecht per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
+| `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct, één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
+| `ocr/` | Leesprogramma voor schermafdrukken (Tesseract), zie `ocr/LEESMIJ.md` | Nee |
 | `data/acties-fr.json` | Acties van Aldi Frankrijk voor de vakantiestand, elke ochtend bijgewerkt door `scripts/update_vakantie.py` | Nee |
 | `fonts/` | Lettertype Nunito, lokaal (AVG) | Nee |
 | `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
@@ -25,7 +27,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `tests/` | Tests van de rekenlogica: `node --test tests/*.test.js`, en van de ophalers: `python3 -m unittest discover tests` | Draai ze |
 | `supabase/` | Server voor accounts en pakketten: SQL en vijf functies (Deno, zonder pakketten) | Alleen bij werk aan accounts |
 
-De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `vakantie` (lijstje vertalen in het buitenland), `alternatief` ("Niet aanwezig": `SOORT`, `alternatieven`, `S.weg`), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), `winkelslijst` (Winkels-tab, besparingsteller), `effecten` (tasje en confetti), `kaartscan` (streepjescode lezen uit camera of foto), `klantenkaart` (kaart per winkel tonen bij het afrekenen), `bestellen` (mandje bij AH of Jumbo, `WEBWINKELS`), `bijwinkel` (lijstje openen op basis van locatie), `gerechten` (gerechten zoeken en omrekenen, `GERECHTEN`, `gerechtenZoeken`, `gerechtMet`), `gerechtscherm` (tab Eten), `weekplan` (weekplanner in de tab Eten), en als laatste `app` (event-handlers en het laden van de gegevens).
+De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `vakantie` (lijstje vertalen in het buitenland), `alternatief` ("Niet aanwezig": `SOORT`, `alternatieven`, `S.weg`), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), `winkelslijst` (Winkels-tab, besparingsteller), `effecten` (tasje en confetti), `kaartscan` (streepjescode lezen uit camera of foto), `klantenkaart` (kaart per winkel tonen bij het afrekenen), `bestellen` (mandje bij AH of Jumbo, `WEBWINKELS`), `bijwinkel` (lijstje openen op basis van locatie), `gerechten` (gerechten zoeken en omrekenen, `GERECHTEN`, `gerechtenZoeken`, `gerechtMet`), `gerechtscherm` (tab Eten), `weekplan` (weekplanner in de tab Eten), `ingredienten` (receptregels naar winkelproducten: `ingredientenNaarProducten`, `leesRecept`), `inhuis` (pop-up "Wat heb je al in huis?": `inHuisVragen`), `recept` (lijstje of recept inlezen uit tekst of foto), en als laatste `app` (event-handlers en het laden van de gegevens).
 
 ## Werkwijze
 
@@ -39,7 +41,7 @@ De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filiale
 
 ## Regels: licht
 
-- Geen bibliotheken, frameworks, npm of bouwstap.
+- Geen bibliotheken, frameworks, npm of bouwstap. Enige uitzondering, goedgekeurd door de eigenaar (december 2026): het leesprogramma in `ocr/`, dat pas laadt als iemand een foto kiest.
 - Code- en opmaakbestanden blijven onder de 40 KB. Wordt een script te groot, splits het dan verder.
 - Data hoort in `data/`, niet in de code.
 
