@@ -118,7 +118,7 @@ async function accountVenster() {
   if (!SESSIE) {
     el.innerHTML = `<h2>Inloggen</h2><p>Met een account kies je een pakket met extra functies. Zonder account werkt de app gewoon, alleen op dit toestel.</p>
       <button class="sso sso-google" data-login="google"><img src="icons/google.svg" alt=""> Doorgaan met Google</button>
-      <p class="hint">We bewaren alleen je e-mailadres en welk pakket je hebt. Lees de privacytekst bij Instellingen.</p>`;
+      <p class="hint">We bewaren alleen je e-mailadres en welk pakket je hebt. Lees de privacytekst onderaan de app.</p>`;
     return;
   }
   el.innerHTML = `<h2>Mijn account</h2><p>Ingelogd als <b>${esc(SESSIE.email || "")}</b>.</p>${profielHtml()}<div id="pakketten"><p class="hint">Pakketten laden…</p></div>

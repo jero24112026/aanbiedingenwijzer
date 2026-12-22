@@ -26,17 +26,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Brotli installeren (plus.nl comprimeert daarmee)
-        run: pip install --quiet brotli
+      - name: Pakketten installeren (brotli voor plus.nl, pdfplumber voor de folder van Die Grenze)
+        run: pip install --quiet brotli pdfplumber
 
       - name: Acties ophalen
         run: python3 scripts/update_offers.py
+
+      - name: Acties in het buitenland ophalen (vakantiestand)
+        run: python3 scripts/update_vakantie.py
 
       - name: Wijzigingen opslaan
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          git add data/offers.json
+          git add data/offers.json data/acties-*.json
           if git diff --cached --quiet; then
             echo "Geen wijzigingen."
             exit 0

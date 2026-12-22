@@ -65,6 +65,23 @@ test("dichtstePlaats vindt de woonplaats bij een filiaal", () => {
   assert.equal(run("dichtstePlaats(52.09, 5.12).n"), "Utrecht");
 });
 
+test("Nettorama staat alleen op echte filialen", () => {
+  run('OFF = []; FIL = null; build()');
+  assert.equal(run('CHM.nettorama.n + "," + CHM.nettorama.k'), "Nettorama,super");
+  assert.equal(run('BR.filter(b => b.c === "nettorama").length'), 0);
+  run('FIL = { winkels: { nettorama: [[52.0907, 5.1214]] } }; build()');
+  assert.equal(run('BR.filter(b => b.c === "nettorama" && b.echt).length'), 1);
+  run("FIL = null");
+});
+
+test("Die Grenze staat alleen op echte filialen", () => {
+  run('OFF = []; FIL = null; build()');
+  assert.equal(run('BR.some(b => b.c === "die grenze")'), false);
+  run('FIL = { winkels: { "die grenze": [[52.695, 6.19]] } }; build()');
+  assert.equal(run('BR.filter(b => b.c === "die grenze").length'), 1);
+  run("FIL = null");
+});
+
 test("plan kiest een winkel met de actie", () => {
   run(`
     OFF = [
@@ -123,23 +140,30 @@ test("plan: zonder acties gaat alles naar de dichtstbijzijnde vaste winkel", () 
 
 test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aangevinkt", () => {
   const els = {};
+  let klik;
   const el = id => (els[id] = els[id] || { dataset: {}, classList: { toggle() {} } });
   const c2 = vm.createContext({
     ...ctx,
-    document: { getElementById: el, addEventListener() {}, documentElement: { dataset: {} } },
+    document: { getElementById: el, addEventListener: (_, f) => (klik = f), documentElement: { dataset: {} } },
     tipsNaPlan() {},
+    kaartKnop: () => "",
+    vakantiePlan: () => false,
   });
-  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "scherm", "extra"])
+  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "scherm", "alternatief", "extra", "winkelslijst"])
     vm.runInContext(fs.readFileSync(path.join(root, `js/${f}.js`), "utf8"), c2, { filename: `js/${f}.js` });
   vm.runInContext(tweeWinkels + "instellingenTonen(); all();", c2);
   assert.equal((els.plan.innerHTML.match(/<small>vaste winkel<\/small>/g) || []).length, 2);
   assert.match(els.plan.innerHTML, /1 product heeft nu geen actie in de buurt: die haal je bij Lidl\./);
-  assert.match(els.planTabs.innerHTML, /data-wkies="albert heijn" aria-pressed="true"/);
-  assert.equal((els.plan.innerHTML.match(/class="store"/g) || []).length, 2);
-  assert.equal((els.plan.innerHTML.match(/ hidden><div class="winkelkop"/g) || []).length, 1); // één winkel tegelijk in beeld
-  assert.match(els.items.innerHTML, /<b>koffie<\/b><small>Lidl, Lidl koffie<\/small>/); // beste actie staat al op het lijstje
-  assert.match(els.items.innerHTML, /Lidl, nu geen actie/);
-  assert.match(els.bespTitel.textContent, /^Je bespaart/);
+  assert.match(els.vast.innerHTML, /<summary>Albert Heijn \+ Lidl<\/summary>/);
   assert.equal((els.vast.innerHTML.match(/ checked/g) || []).length, 2);
   assert.match(els.instSam.textContent, /Albert Heijn \+ Lidl/);
+  // Tab Winkels: aan- en uitzetten, maar er blijft minstens één vaste winkel over.
+  const tik = c => klik({ target: { closest: () => ({ dataset: { vast: c } }) } });
+  vm.runInContext("toast = () => {};", c2);
+  const vast = () => [...vm.runInContext("S.vast", c2)];
+  tik("jumbo");
+  assert.deepEqual(vast(), ["albert heijn", "lidl", "jumbo"]);
+  assert.equal((els.wlijst.innerHTML.match(/✓ Vaste winkel/g) || []).length, 3);
+  for (const c of ["jumbo", "lidl", "albert heijn"]) tik(c);
+  assert.deepEqual(vast(), ["albert heijn"]);
 });

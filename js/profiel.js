@@ -44,7 +44,7 @@ function profielLezen(root, stap) {
   return uit;
 }
 
-// Zet de waarden in S, op het scherm Instellingen en bewaar ze (en dus ook op de server).
+// Zet de waarden in S, in de instellingen bovenaan de app en bewaar ze (en dus ook op de server).
 function profielToepassen(w) {
   Object.assign(S, w, { ingesteld: true });
   instellingenTonen();

@@ -3,16 +3,16 @@
 // Wat iemand gezien heeft, staat in localStorage onder aanbiedingenwijzer.rondleiding.
 "use strict";
 const STAPPEN = [
-  { doel: "#town", tab: "inst", titel: "Je woonplaats", tekst: "Vul je woonplaats in. Daarmee zoekt de app winkels bij jou in de buurt." },
-  { doel: "#km", tab: "inst", titel: "Hoe ver wil je reizen?", tekst: "Kies ook je vervoer. Met de auto tellen we de parkeerkosten mee." },
-  { doel: "#vast", tab: "inst", titel: "Je vaste winkels", tekst: "Kies één of meer winkels waar je altijd komt, bijvoorbeeld Albert Heijn en Lidl. Een extra winkel komt er alleen bij als je daar genoeg bespaart." },
+  { doel: "#town", tab: "profiel", titel: "Je woonplaats", tekst: "Vul je woonplaats in. Daarmee zoekt de app winkels bij jou in de buurt." },
+  { doel: "#km", tab: "profiel", titel: "Reisafstand en vervoer", tekst: "Hoe ver wil je reizen, en hoe? Met de auto tellen we de parkeerkosten mee." },
+  { doel: "#vast", tab: "profiel", titel: "Je vaste winkels", tekst: "Kies één of meer winkels waar je altijd komt, bijvoorbeeld Albert Heijn en Lidl. Een extra winkel alleen als je daar genoeg bespaart." },
   { doel: "#addIn", tab: "lijst", titel: "Zet iets op je lijstje", tekst: "Typ wat je nodig hebt. ‘Kaas’ vindt alle kaasacties; kies je een suggestie, dan vergelijk je precies dat product." },
-  { doel: "#items", tab: "lijst", titel: "Meteen de beste actie", tekst: "Bij elk product zie je waar het nu het voordeligst is. Tik erop om het aantal te wijzigen of het te verwijderen." },
-  { doel: "#bulk", tab: "lijst", titel: "Plak een heel lijstje", tekst: "Heb je al een lijstje in je notities? Plak het hier in één keer." },
-  { doel: "#planTabs", tab: "winkels", titel: "Waar haal je wat", tekst: "Kies een winkel en vink af terwijl je loopt. Met ‘Start met winkelen’ zie je alleen die lijst, lekker groot." },
-  { doel: ".route", tab: "winkels", titel: "Je looproute", tekst: "Zet de afdelingen in de volgorde waarin jij door de winkel loopt. Je afvinklijst volgt die volgorde." },
-  { doel: "#q", tab: "aanb", titel: "Alle aanbiedingen", tekst: "Zoek of blader door alle acties, ook die van volgende week. Met de plus zet je iets op je lijstje." },
-  { doel: ".priv", tab: "inst", titel: "Jouw gegevens", tekst: "Je lijstje en instellingen blijven op dit toestel. Hier lees je meer en wis je alles." },
+  { doel: "#bulk", tab: "lijst", titel: "Lijstje of recept inlezen", tekst: "Kies een schermafdruk of plak de tekst. De app haalt de boodschappen eruit en vraagt wat je al in huis hebt." },
+  { doel: "#plan", tab: "lijst", titel: "Waar haal je wat", tekst: "Per winkel zie je wat je daar in de aanbieding haalt, met reistijd en parkeren. Vink af terwijl je winkelt." },
+  { doel: ".route", tab: "lijst", titel: "Je looproute", tekst: "Zet de afdelingen in de volgorde waarin jij door de winkel loopt. Je afvinklijst volgt die volgorde." },
+  { doel: "#tabEten", tab: "lijst", titel: "Wat eten we?", tekst: "Geef aan waar je zin in hebt en krijg gerechten voorgesteld. De boodschappen zet je in één keer op je lijstje." },
+  { doel: "#tabAanb", tab: "lijst", titel: "Alle aanbiedingen", tekst: "Blader door alle acties, ook die van volgende week. Met één tik zet je iets op je lijstje." },
+  { doel: ".priv", tab: "lijst", titel: "Jouw gegevens", tekst: "Je lijstje en instellingen blijven op dit toestel. Hier lees je meer en wis je alles." },
 ];
 
 const RL = Object.assign({ klaar: false, tips: {} }, lees("rondleiding", {}));
@@ -40,6 +40,7 @@ function rlNaar(i, richting) {
   while (i >= 0 && i < STAPPEN.length) {
     const s = STAPPEN[i];
     if (s.tab && S.tab !== s.tab) tab(s.tab);
+    if (typeof instellingenOpen === "function" && s.doel.match(/town|km|vast/)) instellingenOpen(true);
     if (rlDoel(s)) break;
     i += richting;
   }
@@ -106,7 +107,6 @@ function rlStop() {
   removeEventListener("scroll", rlPlaats);
   RL.klaar = true;
   rlBewaar();
-  tab("lijst");
   if (rlTerug && rlTerug.focus) rlTerug.focus({ preventScroll: true });
 }
 
@@ -130,15 +130,15 @@ $("tourOpnieuw").onclick = () => rondleiding(0);
 
 // Losse tips: één keer, alleen na de rondleiding, en nooit twee tegelijk.
 const TIPS = [
-  { id: "plan", doel: "#plan .store:not([hidden])", tekst: "Dit is je afvinklijst per winkel. Bovenin wissel je van winkel." },
-  { id: "wachten", doel: "#plan .wait", tekst: "Volgende week wordt dit goedkoper. Haal je het nu, tik dan op het product in je lijstje en haal het vinkje ‘Mag wachten’ weg." },
-  { id: "alternatief", doel: "#plan .store:not([hidden]) .alt", tekst: "Hier staan andere acties voor hetzelfde product, vaak ook een huismerk." },
+  { id: "plan", doel: "#plan .best", tekst: "Dit is wat je bespaart met de acties van deze week. Daaronder staat per winkel je afvinklijst." },
+  { id: "wachten", doel: "#plan .wait", tekst: "Volgende week wordt dit goedkoper. Haal je het nu, haal dan het vinkje ‘Mag wachten’ weg." },
+  { id: "alternatief", doel: "#plan .alt", tekst: "Hier staan andere acties voor hetzelfde product, vaak ook een huismerk." },
 ];
 let tipNu = null;
 function tipsNaPlan() {
   // Is de tip door opnieuw tekenen verdwenen, dan zetten we hem terug.
   if (tipNu && !document.querySelector(".tip")) tipNu = null;
-  if (!RL.klaar || rlStap >= 0 || tipNu || !$("welkom").hidden || S.tab !== "winkels") return;
+  if (!RL.klaar || rlStap >= 0 || tipNu || !$("welkom").hidden || S.tab !== "lijst") return;
   const t = TIPS.find(t => !RL.tips[t.id] && document.querySelector(t.doel));
   if (!t) return;
   const el = document.querySelector(t.doel),

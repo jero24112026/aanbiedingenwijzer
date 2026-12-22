@@ -29,7 +29,7 @@ document.addEventListener("click", e => {
   } else if (d.w) {
     S.list[+d.w].w = b.checked;
     save();
-    renderList();
+    renderPlan();
   } else if (d.k) {
     S.done = S.done || {};
     S.done[d.k] = b.checked;
@@ -95,31 +95,6 @@ document.addEventListener("click", e => {
         renderList();
       });
     }
-  } else if (d.bulk) {
-    const v = $("bulkIn").value;
-    let n = 0;
-    for (let line of v.split(/\n|;|,(?!\d)/)) {
-      line = line.replace(/^[\s•*\-–]+|\s+$/g, "");
-      if (!line) continue;
-      let q = 1,
-        m;
-      if ((m = line.match(/^(\d+)\s*(?:x|×|stuks?)?\s+(.+)$/i))) {
-        q = +m[1];
-        line = m[2];
-      } else if ((m = line.match(/^(.+?)\s*(?:x|×)\s*(\d+)$/i))) {
-        line = m[1];
-        q = +m[2];
-      }
-      const e = S.list.find(i => norm(i.t) === norm(line));
-      if (e) e.q += q;
-      else S.list.push({ t: line, q, w: true });
-      n++;
-    }
-    save();
-    $("bulkIn").value = "";
-    $("bulk").open = false;
-    all();
-    toast(n + " producten toegevoegd");
   } else if (d.s != null) {
     addT(sug[+d.s]);
     $("addIn").value = "";
@@ -127,15 +102,6 @@ document.addEventListener("click", e => {
     $("addIn").focus();
   }
 });
-// Onthoud welke producten zijn opengeklapt, want het lijstje wordt vaak opnieuw getekend.
-document.addEventListener(
-  "toggle",
-  e => {
-    const k = e.target.dataset && e.target.dataset.it;
-    if (k) OPEN[e.target.open ? "add" : "delete"](k);
-  },
-  true,
-);
 $("clear").onclick = () => {
   const old = S.list;
   S.list = [];
@@ -187,7 +153,7 @@ function showSug() {
   box.innerHTML = sug
     .map((s, i) => {
       const o = best[i];
-      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(s) : "“" + esc(s) + "”"}${i === 0 && o ? " <em>beste match</em>" : ""}</span><small>${o ? esc(CHM[o.ch].n) + ": " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
+      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(s) : "“" + esc(s) + "”"}${i === 0 && o ? " <em>beste match</em>" : ""}</span><small>${o ? esc(CHM[o.ch].n) + " · " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
     })
     .join("");
   box.hidden = false;
@@ -290,9 +256,6 @@ function start(data) {
   $("src").textContent = OFF.length
     ? `${OFF.length} echte folderacties van ${nc} winkels, bijgewerkt ${META.updated ? new Date(META.updated).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "onbekend"}${META.bron ? " (bron: " + META.bron + ")" : ""}. ${echteFilialen() ? "Filialen uit OpenStreetMap (© OpenStreetMap-bijdragers); parkeertarieven zijn schattingen." : "Filiaallocaties en parkeertarieven zijn schattingen."}`
     : "Er zijn op dit moment geen geldige acties geladen. De volgende update haalt de nieuwe folders op.";
-  $("aanbSub").textContent = OFF.length
-    ? `${OFF.length.toLocaleString("nl-NL")} acties van ${nc} winkels${META.updated ? ", bijgewerkt " + fdate(META.updated.slice(0, 10)) : ""}`
-    : "Er zijn nu geen acties geladen";
   tab(S.tab);
   all();
 }
@@ -312,7 +275,11 @@ $("wipe").addEventListener("click", e => {
 // Eerste bezoek: welkomstscherm, dan de rondleiding. Daarna alleen nog de melding over favorieten.
 function naStart() {
   accountStart();
-  const verder = () => (RL.klaar ? favMelding() : rondleiding(0));
+  const verder = () => {
+    if (!RL.klaar) return rondleiding(0);
+    favMelding();
+    bijAuto();
+  };
   if (!lees("welkom", 0)) welkomTonen(verder);
   else verder();
 }
@@ -322,6 +289,7 @@ const json = (url, opt) =>
     if (!r.ok) throw 0;
     return r.json();
   });
+mandjeStart("Aanbiedingen laden…");
 Promise.all([
   json("data/offers.json", { cache: "no-store" }).catch(() => {
     $("src").textContent = "De aanbiedingen konden niet worden geladen.";
@@ -331,8 +299,12 @@ Promise.all([
   prijzenLaden(),
 ]).then(([data, fil]) => {
   FIL = fil;
-  start(data);
-  naStart();
+  try {
+    start(data);
+  } finally {
+    // Pas daarna het welkomstscherm of de rondleiding, anders lopen ze door het mandje heen.
+    mandjeKlaar().then(naStart);
+  }
 });
 
 // Installeerbare app en offline gebruik.

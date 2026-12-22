@@ -1,96 +1,47 @@
 // Het scherm tekenen: lijstje, plan en aanbiedingen.
 "use strict";
-const ICP = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-const ICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>';
-const komma = (...d) => d.filter(Boolean).join(", ");
-const aantal = n => n + (n === 1 ? " product" : " producten");
-const OPEN = new Set(); // opengeklapte producten op het lijstje
-
-// Eén product op het lijstje: de beste actie, en uitgeklapt het aantal, wachten, favoriet en verwijderen.
-function itemHtml(it, i, R) {
-  const o = R && R.best.pick[i],
-    w = R && R.waits.find(w => w.x.it === it);
-  const sub = o
-    ? komma(esc(CHM[o.ch].n), esc(o.n))
-    : R
-      ? `${esc(CHM[R.best.basis].n)}, nu geen actie`
-      : "";
-  return `<li><details data-it="${esc(norm(it.t))}"${OPEN.has(norm(it.t)) ? " open" : ""}><summary><span class="tx"><b>${esc(it.t)}${it.q > 1 ? " × " + it.q : ""}</b><small>${sub}</small>${w ? `<small class="later">Vanaf ${esc(fdate(w.s.a))} goedkoper bij ${esc(CHM[w.s.ch].n)}</small>` : ""}</span><span class="pr price">${o ? priceHtml(o, it.q) : R ? "Normale prijs" : ""}</span></summary><div class="meer"><div class="qty"><button data-d="${i}" aria-label="Minder">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer">+</button></div><button class="cp" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button><button class="cp" data-x="${i}">Verwijder</button><label class="vink"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label></div></details></li>`;
-}
 function renderList() {
-  const R = OFF.length && S.list.length && TWM.has(norm(S.town)) ? plan() : null;
-  $("cnt").textContent = S.list.length ? aantal(S.list.length) : "Je lijstje is leeg";
+  $("cnt").textContent = S.list.length;
+  const nowP = OFF.filter(isNow);
   $("items").innerHTML = S.list.length
-    ? S.list.map((it, i) => itemHtml(it, i, R)).join("")
-    : '<li class="leeg">Typ hierboven wat je nodig hebt, of plak hieronder een heel lijstje.</li>';
-  $("clear").hidden = !S.list.length;
+    ? S.list
+        .map((it, i) => {
+          const n = matches(it.t, nowP).length;
+          return `<li><div><div class="nm"><button class="fav" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}" aria-label="Favoriet">${isFav(it.t) ? "★" : "☆"}</button>${esc(it.t)}</div><small>${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label></div><div class="qty"><button data-d="${i}" aria-label="Minder">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer">+</button></div><button class="x" data-x="${i}" aria-label="Verwijder">×</button></li>`;
+        })
+        .join("")
+    : '<li class="empty">Je lijstje is leeg. Typ hierboven wat je nodig hebt, of plak een heel lijstje.</li>';
+  $("bestelKnop").hidden = !S.list.length;
   renderFav();
-  renderPlan(R);
+  renderPlan();
 }
 const COPY = [];
 let WM = null; // de winkel in winkelmodus
-let WK = null; // de winkel die op het scherm Winkels open staat
 let ALT = [];
-function planLeeg(tekst) {
-  $("besp").hidden = true;
-  $("planTitel").textContent = "Winkels";
-  $("planSub").textContent = "Waar haal je wat";
-  $("planTabs").innerHTML = "";
-  $("plan").innerHTML = `<p class="leeg">${tekst}</p>`;
-}
-// Laat één winkel zien; de andere staan verborgen klaar.
-function winkelKies(c) {
-  WK = c;
-  for (const el of document.querySelectorAll("#plan .store")) el.hidden = el.dataset.c !== c;
-  for (const el of document.querySelectorAll("#planTabs [data-wkies]")) el.setAttribute("aria-pressed", el.dataset.wkies === c);
-}
-function rijHtml({ x, o }, R) {
-  const key = norm(x.it.t),
-    af = (S.done || {})[key],
-    al = alts(x, o, R.nowP),
-    ai = ALT.length;
-  ALT.push(al);
-  const huis = a => HUIS.test(norm(a.n));
-  const info = o
-    ? `<small>${komma(esc(o.n), esc(o.f), "t/m " + esc(fdate(o.b)), huis(o) && "huismerk", prijsInfo(o))}</small><span class="lab">${esc(o.d)}</span>`
-    : "<small>Geen actie</small>";
-  const alt = al.length
-    ? `<details class="alt"><summary>${al.length} ${al.length === 1 ? "alternatief" : "alternatieven"}${al.some(huis) ? ", ook huismerk" : ""}</summary>${al.map((a, k) => `<div><span><b>${esc(CHM[a.ch].n)}</b>, ${esc(a.n)} ${esc(a.f)}${huis(a) ? " <em>huismerk</em>" : ""}<br><span class="lab">${esc(a.d)}</span> ${a.e.p ? eur(a.e.p) + " p.st." : ""}</span><button class="cp" data-use="${ai}-${k}">Kies</button></div>`).join("")}</details>`
-    : "";
-  return `<div class="row ${af ? "dn" : ""}"><label class="ck"><input type="checkbox" data-k="${esc(key)}" ${af ? "checked" : ""}><span class="tx"><b>${esc(x.it.t)}${x.it.q > 1 ? " × " + x.it.q : ""}</b>${info}</span></label><div class="pr price">${o ? priceHtml(o, x.it.q) : "Normale prijs"}</div>${alt}</div>`;
-}
-function winkelHtml(c, rows, R) {
-  const nb = R.N[c],
-    ch = CHM[c],
-    ix = COPY.length;
-  const kop = i => i === 0 || rows[i - 1].a !== rows[i].a;
-  COPY.push(
-    ch.n +
-      (nb ? " (" + km1(nb.d) + ")" : "") +
-      "\n" +
-      rows
-        .map(
-          (r, i) =>
-            (kop(i) ? "\n" + AIS[r.a] + "\n" : "") +
-            "- " +
-            r.x.it.t +
-            " × " +
-            r.x.it.q +
-            (r.o ? ": " + r.o.n + " " + r.o.f + " [" + r.o.d + "]" : ""),
-        )
-        .join("\n"),
-  );
-  const reis = nb ? komma(km1(nb.d), mins(nb.d), car() && pkTxt(nb.b.pk)) : "Geen filiaal gevonden in de buurt";
-  return `<div class="store${WM === c ? " wm-actief" : ""}" data-c="${c}"${WK === c ? "" : " hidden"}><div class="winkelkop"><h2>${esc(ch.n)}</h2>${S.vast.includes(c) ? "<small>vaste winkel</small>" : ""}</div><p class="hint">${esc(reis)}</p><div class="kaart">${rows.map((r, i) => (kop(i) ? `<div class="aisle">${AIS[r.a]}</div>` : "") + rijHtml(r, R)).join("")}</div><div class="knoppen"><button class="go" data-wm="${c}">Start met winkelen</button><button class="cp" data-copy="${ix}">Kopieer lijst</button></div></div>`;
-}
-function renderPlan(R) {
+function renderPlan() {
+  const el = $("plan");
   COPY.length = 0;
   ALT = [];
-  if (!OFF.length) return planLeeg("Er zijn nog geen aanbiedingen geladen. Controleer je internetverbinding en open de app opnieuw.");
-  if (!TWM.has(norm(S.town))) return planLeeg("Kies eerst je woonplaats bij Instellingen.");
-  if (!S.list.length) return planLeeg("Zet producten op je lijstje. Hier zie je dan per winkel wat je waar haalt.");
-  R = R || plan();
-  const B = R.best;
+  KEUS = [];
+  spaarZet(null);
+  if (vakantiePlan(el)) return;
+  if (!OFF.length) {
+    el.innerHTML = '<h2>Waar haal je wat</h2><p class="empty">Nog geen aanbiedingen geladen.</p>';
+    return;
+  }
+  if (!TWM.has(norm(S.town))) {
+    el.innerHTML = '<h2>Waar haal je wat</h2><p class="empty">Kies eerst je woonplaats bovenaan.</p>';
+    return;
+  }
+  if (!S.list.length) {
+    el.innerHTML =
+      '<h2>Waar haal je wat</h2><p class="empty">Zet producten op je lijstje om je route te zien.</p>';
+    return;
+  }
+  const R = plan(),
+    B = R.best,
+    dn = S.done || {};
+  wegToepassen(R);
   let sv = 0,
     known = 0,
     unk = 0,
@@ -103,65 +54,95 @@ function renderPlan(R) {
       if (o.e.p) known += o.e.p * x.it.q;
       else unk++;
       if (o.e.approx) apx = true;
-    } else nod++;
+    } else if (!B.weg[j]) nod++;
   });
-  const used = B.mem.filter(c => R.its.some((x, j) => (B.pick[j] ? B.pick[j].ch : B.basis) === c));
+  spaarZet(sv, apx);
+  const used = B.mem.filter(c => B.waar.includes(c));
   const pkT = car() ? r2(used.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
   const wsave = r2(R.waits.reduce((a, w) => a + w.save, 0));
-  const bedrag = (apx ? "≈ " : "") + eur(r2(sv)),
-    namen = used.map(c => CHM[c].n).join(" + ");
-  $("besp").hidden = false;
-  $("bespTitel").textContent = sv > 0 ? `Je bespaart ${bedrag}` : "Bekijk waar je wat haalt";
-  $("bespSub").textContent = "Bij " + namen;
-  $("planTitel").textContent = sv > 0 ? `${bedrag} voordeel` : "Winkels";
-  $("planSub").textContent = `${aantal(R.its.length)} bij ${used.length} ${used.length === 1 ? "winkel" : "winkels"}`;
-  if (!used.includes(WK)) WK = used[0];
-  $("planTabs").innerHTML = used
-    .map(c => `<button class="chip" data-wkies="${c}" aria-pressed="${c === WK}">${esc(CHM[c].n)}</button>`)
-    .join("");
-
+  let h = `<h2>Waar haal je wat</h2><div class="best"><div class="big price">${apx ? "≈ " : ""}${eur(r2(sv))}</div><p>besparing met acties bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` · actieprijzen samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} nu geen actie in de buurt: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 ? `<div class="w">Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</div>` : ""}</div>`;
   const RT = route();
-  let h = "";
-  for (const c of used) {
+  for (const c of B.mem) {
     const rows = R.its
       .map((x, j) => {
         const o = B.pick[j];
-        return (o ? o.ch : B.basis) === c ? { x, o, a: aisle(x, o) } : null;
+        return B.waar[j] === c ? { x, o, a: aisle(x, o || B.was[j]), w: B.weg[j], was: B.was[j] } : null;
       })
-      .filter(Boolean)
-      .sort((p, q) => RT.indexOf(p.a) - RT.indexOf(q.a));
-    h += winkelHtml(c, rows, R);
+      .filter(Boolean);
+    if (!rows.length) continue;
+    rows.sort((p, q) => RT.indexOf(p.a) - RT.indexOf(q.a));
+    const nb = R.N[c],
+      ix = COPY.length,
+      ch = CHM[c];
+    COPY.push(
+      ch.n +
+        (nb ? " (" + km1(nb.d) + ")" : "") +
+        "\n" +
+        rows
+          .map(
+            (r, i) =>
+              (i === 0 || rows[i - 1].a !== r.a ? "\n" + AIS[r.a] + "\n" : "") +
+              "- " +
+              r.x.it.t +
+              " × " +
+              r.x.it.q +
+              (r.w && r.w.k === "open" ? " (niet aanwezig)" : "") +
+              (r.o ? ": " + r.o.n + " " + r.o.f + " [" + r.o.d + "]" : ""),
+          )
+          .join("\n"),
+    );
+    h +=
+      `<div class="store${WM === c ? " wm-actief" : ""}" data-c="${c}"><h3>${esc(ch.n)}${S.vast.includes(c) ? " <small>vaste winkel</small>" : ""} <small>${nb ? km1(nb.d) + " · " + mins(nb.d) + " · " : ""}${rows.length} ${rows.length === 1 ? "product" : "producten"}</small></h3><div class="pk ${car() ? "" : "off2"}">${nb ? (car() ? esc(pkTxt(nb.b.pk)) : S.mode === "fiets" ? "Fiets: gratis stallen" : "Te voet: geen parkeerkosten") : "Geen filiaal gevonden in de buurt"}<span class="knoppen">${kaartKnop(c)}<button class="cp" data-wm="${c}">Winkelmodus</button><button class="cp" data-copy="${ix}">Kopieer lijst</button></span></div>` +
+      rows
+        .map(({ x, o, a, w, was }, ri) => {
+          const key = norm(x.it.t);
+          const hd =
+            ri === 0 || rows[ri - 1].a !== a
+              ? `<div class="aisle">${ri + 1 > 0 ? "" : ""}${AIS[a]}</div>`
+              : "";
+          const open = w && w.k === "open";
+          const al = w ? [] : alts(x, o, R.nowP);
+          const ai = ALT.length;
+          ALT.push(al);
+          return (
+            hd +
+            `<div class="row ${dn[key] ? "dn" : ""}" data-actie="${o ? esc(actieKey(o)) : ""}"><label class="ck"><input type="checkbox" data-k="${esc(key)}" ${dn[key] ? "checked" : ""} ${open ? "disabled" : ""}><span><b>${esc(x.it.t)} × ${x.it.q}</b>${o ? `<small>${esc(o.n)} · ${esc(o.f)} · t/m ${esc(fdate(o.b))}${HUIS.test(norm(o.n)) ? " · huismerk" : ""}${prijsInfo(o)}</small>` : `<small>${open ? "Niet aanwezig bij " + esc(ch.n) : "Geen actie: normale prijs"}</small>`}${w && w.k === "neem" ? "<small>Alternatief, want je product was er niet</small>" : w && w.k === "elders" ? "<small>Niet aanwezig in de vorige winkel</small>" : ""}</span></label><div class="price">${o ? `<span class="stk">${esc(o.d)}</span><br>${priceHtml(o, x.it.q)}` : ""}</div>${al.length ? `<details class="alt"><summary>${al.length} ${al.length === 1 ? "alternatief" : "alternatieven"}${al.some(a => HUIS.test(norm(a.n))) ? ", ook huismerk" : ""}</summary>${al.map((a, k) => `<div><span><b>${esc(CHM[a.ch].n)}</b> · ${esc(a.n)} ${esc(a.f)}${HUIS.test(norm(a.n)) ? " · <em>huismerk</em>" : ""}<br><span class="stk">${esc(a.d)}</span> ${a.e.p ? eur(a.e.p) + " p.st." : ""}</span><button class="cp" data-use="${ai}-${k}">Kies</button></div>`).join("")}</details>` : ""}${w ? wegHtml(x, was, c, w, R) : wegKnop(key)}</div>`
+          );
+        })
+        .join("") +
+      "</div>";
   }
-  h += "<div><h2>Slim wachten</h2>";
+  h +=
+    wegOverHtml(R) +
+    routeHtml() +
+    `<button class="lbtn" data-reset="1">Alle vinkjes weghalen</button><div class="sec"><h3>Slim wachten</h3>`;
   h += R.waits.length
-    ? R.waits
+    ? "<p>Voor deze producten start binnenkort een betere actie binnen je reisafstand.</p>" +
+      R.waits
         .map(
           w =>
-            `<div class="meld wait">${ICK}<div><b>Wacht met ${esc(w.x.it.t)}, scheelt ${w.s.e.approx ? "≈ " : ""}${eur(w.save)}</b><p>Vanaf ${esc(fdate(w.s.a))} bij ${esc(CHM[w.s.ch].n)}: ${komma(esc(w.s.n), esc(w.s.f), esc(w.s.d))}${w.s.e.p ? " (" + eur(w.s.e.p) + " p.st.)" : ""}</p></div></div>`,
+            `<div class="wait"><div><b>${esc(w.x.it.t)}</b> × ${w.x.it.q}</div><div class="s price">${w.s.e.approx ? "≈ " : ""}−${eur(w.save)}</div><small>${esc(w.s.n)} ${esc(w.s.f)} bij ${esc(CHM[w.s.ch].n)}: ${esc(w.s.d)}${w.s.e.p ? " (" + eur(w.s.e.p) + " p.st.)" : ""}, vanaf ${esc(fdate(w.s.a))}</small></div>`,
         )
         .join("")
-    : `<p class="hint">${OFF.some(isSoon) ? "Geen van je producten wordt binnenkort goedkoper. Gewoon nu halen." : "De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal zondag of maandag."}</p>`;
-  const feit = (a, b) => `<div><dt>${a}</dt><dd class="price">${b}</dd></div>`;
-  h += `</div><div><h2>Overzicht</h2><dl class="kaart feiten">${feit("Voordeel met acties", bedrag)}${known ? feit("Actieprijzen samen", eur(r2(known))) : ""}${wsave > 0 ? feit("Extra als je wacht", (apx ? "≈ " : "") + eur(wsave)) : ""}${car() ? feit("Parkeren", pkT ? "ca. " + eur(pkT) : "Gratis") : ""}</dl>`;
-  h += `<p class="hint">${[
-    nod && `${nod} ${nod === 1 ? "product heeft" : "producten hebben"} nu geen actie in de buurt: die haal je bij ${esc(CHM[B.basis].n)}.`,
-    unk && `Van ${aantal(unk)} is de actieprijs niet bekend.`,
-    apx && "≈ Bij acties zonder vermelde normale prijs, zoals 1+1 gratis, is de besparing geschat.",
-  ]
-    .filter(Boolean)
-    .join(" ")}</p></div>`;
+    : `<p>${OFF.some(isSoon) ? "Geen van je producten wordt binnenkort goedkoper. Gewoon nu halen." : "De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal zondag of maandag."}</p>`;
+  h += "</div>";
   if (R.per.length) {
     const mx = Math.max(...R.per.map(p => p.sv), 0.01);
-    h += `<div><h2>Wie heeft de meeste acties voor jou</h2><div class="kaart bars">${R.per
-      .slice(0, 8)
-      .map(
-        p =>
-          `<div><span>${esc(CHM[p.c].n)}</span><i style="width:${Math.max(4, (p.sv / mx) * 100)}%"></i><span class="price">${eur(p.sv)} <small>${p.n} van ${R.its.length}</small></span></div>`,
-      )
-      .join("")}</div></div>`;
+    h +=
+      `<div class="sec"><h3>Wie heeft de meeste acties voor jou</h3><p>Producten van je lijstje in de aanbieding, en de geschatte besparing.</p><div class="bars">` +
+      R.per
+        .slice(0, 8)
+        .map(
+          p =>
+            `<div><span>${esc(CHM[p.c].n)}</span><i style="width:${Math.max(4, (p.sv / mx) * 100)}%"></i><span class="price">${eur(p.sv)} <small>${p.n} van ${R.its.length}</small></span></div>`,
+        )
+        .join("") +
+      "</div></div>";
   }
-  h += `<div>${routeHtml()}<button class="lbtn" data-reset="1">Alle vinkjes weghalen</button></div>`;
-  $("plan").innerHTML = h;
+  if (apx)
+    h +=
+      '<p class="hint">≈ Bij acties zonder vermelde normale prijs, zoals 1+1 gratis, is de besparing geschat.</p>';
+  el.innerHTML = h;
   tipsNaPlan();
 }
 
@@ -170,10 +151,10 @@ function renderAanb() {
   const nN = OFF.filter(isNow).length,
     nS = OFF.filter(isSoon).length;
   $("weeks").innerHTML = [
-    ["nu", "Nu geldig"],
+    ["nu", `Nu geldig (${nN})`],
     ["straks", `Binnenkort (${nS})`],
   ]
-    .map(([w, t]) => `<button data-wk="${w}" aria-pressed="${S.when === w}">${t}</button>`)
+    .map(([w, t]) => `<button class="chip" data-wk="${w}" aria-pressed="${S.when === w}">${t}</button>`)
     .join("");
   $("cats").innerHTML = [["alle", "Alles"], ...CAT]
     .map(
@@ -193,30 +174,28 @@ function renderAanb() {
   if (q) L = matches(q, L);
   L.sort((a, b) => (b.e.pct || 0) - (a.e.pct || 0));
   $("meta").textContent =
-    `${L.length.toLocaleString("nl-NL")} aanbiedingen${S.reach ? " binnen " + S.km + " km van " + S.town : ""}, hoogste korting eerst`;
+    `${L.length} aanbiedingen${S.reach ? " binnen " + S.km + " km van " + S.town : ""}, hoogste korting eerst.`;
   $("grid").innerHTML =
     L.slice(0, shown)
       .map(
         o =>
-          `<div class="off"><div class="tx"><b>${esc(o.n)}</b><small>${komma(esc(CHM[o.ch].n), N[o.ch] && km1(N[o.ch].d), (isSoon(o) ? "vanaf " + esc(fdate(o.a)) + " " : "") + "t/m " + esc(fdate(o.b)))}</small>${o.f || HUIS.test(norm(o.n)) ? `<small>${komma(esc(o.f), HUIS.test(norm(o.n)) && "huismerk")}</small>` : ""}${prijsInfo(o) ? `<small>${prijsInfo(o)}</small>` : ""}<span class="lab">${esc(o.d)}</span></div><div class="pr price">${priceHtml(o, 1)}</div><button data-add="${o.id}" aria-label="${esc(o.n)} op mijn lijstje">${ICP}</button></div>`,
+          `<div class="off"><div class="ch"><span style="--h:${tint(o.ch)}">${esc(CHM[o.ch].n)}${N[o.ch] ? " · " + km1(N[o.ch].d) : ""}</span><span>${esc(CATN[o.c])}</span></div><h4>${esc(o.n)}</h4><div class="sz">${esc(o.f)}</div><div><span class="stk">${esc(o.d)}</span></div>${o.e.p ? `<div class="pr price">${eur(o.e.p)}</div>` : `<div class="np">Prijs verschilt per product${o.e.sav ? `<br><b class="price">≈ ${eur(o.e.sav)} voordeel p.st.</b>` : ""}</div>`}${o.e.o ? `<s class="price">${/elders/.test(o.d) ? "elders" : "normaal"} ${eur(o.e.o)}</s>` : ""}${prijsInfo(o) ? `<div class="pv">${prijsInfo(o).slice(3)}</div>` : ""}${HUIS.test(norm(o.n)) ? '<div class="vd">Huismerk</div>' : ""}<div class="vd">${isSoon(o) ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}</div><button data-add="${o.id}">+ Op mijn lijstje</button></div>`,
       )
       .join("") ||
-    `<p class="leeg">${S.when === "straks" && !nS ? "De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal in het weekend." : "Geen aanbiedingen gevonden met deze filters."}</p>`;
+    `<p class="empty">${S.when === "straks" && !nS ? "De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal in het weekend." : "Geen aanbiedingen gevonden met deze filters."}</p>`;
   $("more").hidden = L.length <= shown;
 }
 
-const TABS = { lijst: "tabLijst", winkels: "tabWinkels", aanb: "tabAanb", inst: "tabInst" };
 function tab(t) {
-  if (!TABS[t]) t = "lijst";
-  const anders = S.tab !== t;
   S.tab = t;
-  for (const [id, knop] of Object.entries(TABS)) {
-    $(id).hidden = id !== t;
-    $(knop).setAttribute("aria-selected", id === t);
+  $("lijst").hidden = t !== "lijst";
+  for (const [id, nm] of [["lijst", "Lijst"], ["eten", "Eten"], ["aanb", "Aanb"], ["winkels", "Winkels"], ["profiel", "Profiel"]]) {
+    $(id).hidden = t !== id;
+    $("tab" + nm).setAttribute("aria-selected", t === id);
   }
   if (t === "aanb") renderAanb();
-  if (t === "winkels") tipsNaPlan();
-  if (anders) scrollTo(0, 0);
+  if (t === "winkels") renderWinkels();
+  if (t === "eten") etenOpen();
   save();
 }
 function all() {

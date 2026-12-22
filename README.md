@@ -1,4 +1,4 @@
-# Aanbiedingenwijzer
+# Pakkel
 
 Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, dranken, drogist, baby, dierenverzorging, huishouden). Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkels, en de app laat per winkel zien wat je daar in de aanbieding haalt, met reistijd, verwachte parkeerkosten en advies om op de volgende folder te wachten.
 
@@ -14,28 +14,53 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/zoeken.js` | Producten zoeken en het voordeel van een actie schatten |
 | `js/plan.js` | Welke winkels, looproute en slim wachten |
 | `js/scherm.js` | Het scherm tekenen |
-| `js/extra.js` | Vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
+| `js/vakantie.js` | Vakantiestand: je lijstje vertaald, met vervangers en zelf maken |
+| `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel (naar keuze huismerk of A-merk), en melden als een andere winkel goedkoper is |
+| `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
+| `js/winkelslijst.js` | Tab Winkels (vaste winkels kiezen) en de besparingsteller |
+| `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
+| `js/mandje.js` | Laadanimatie: een winkelmandje dat zich vult met producten van je lijstje |
+| `js/kaartscan.js` | Streepjescode van een klantenkaart lezen met de camera of uit een foto of schermafdruk, zonder bibliotheek |
+| `js/klantenkaart.js` | Klantenkaart per winkel (zoals de Bonuskaart) tonen, ook vanzelf als alles is afgevinkt. Blijft alleen op het toestel |
+| `js/bijwinkel.js` | Opent het lijstje van de winkel waar je bent, met een keuze bij meer winkels naast elkaar. De locatie blijft op het toestel |
 | `js/welkom.js` | Welkomstscherm bij het eerste bezoek |
 | `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |
 | `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
 | `js/profiel.js` | Profiel: wizard bij de eerste keer inloggen en standaardwaarden aanpassen in "Mijn account" |
+| `js/bestellen.js` | Online bestellen: het lijstje als gevuld mandje bij AH of Jumbo, met geschat totaal |
+| `js/gerechten.js` | Gerechten zoeken op wens, varianten, hoeveelheden, historie en favorieten (zonder scherm) |
+| `js/gerechtscherm.js` | Tab Eten: gerechten voorstellen met vervolgvragen |
+| `js/weekplan.js` | Tab Eten: weekplanner op wens, tijd en budget, met zon- en feestdagen |
+| `js/ingredienten.js` | Receptregels omzetten naar winkelproducten ("1 el kaneel" wordt een potje kaneelpoeder) |
+| `js/inhuis.js` | Pop-up "Wat heb je al in huis?", voor elk onderdeel dat ingrediënten toevoegt |
+| `js/recept.js` | Lijstje of recept inlezen uit geplakte tekst, een schermafdruk of een foto |
+| `js/handschrift.js` | Handgeschreven briefje laten lezen door AI bij Cloudflare, na een melding (staat uit tot het adres is ingevuld) |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
+| `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
-| `fonts/` | Het lettertype Figtree, lokaal zodat er niets naar Google gaat |
+| `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
+| `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
+| `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct |
+| `ocr/` | Leesprogramma voor schermafdrukken (Tesseract, circa 7 MB), draait op het toestel en laadt pas bij de eerste foto |
+| `cloudflare/handschrift/` | Het programma bij Cloudflare dat briefjes leest, met uitleg om het aan te zetten |
+| `data/acties-fr.json` | Acties van Aldi Frankrijk voor de vakantiestand, zelfde formaat als `offers.json` |
+| `fonts/` | Het lettertype Nunito, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
+| `scripts/update_vakantie.py` | Haalt de acties van buitenlandse winkels op voor de vakantiestand |
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
 | `scripts/prijsverloop.py` | Werkt `data/prijzen.json` bij |
+| `scripts/producten.py`, `scripts/boodschappen.txt` | Kiest per actie en per gewone boodschap een product bij AH en Jumbo. Kiest hij het verkeerde, pas dan de regel in `boodschappen.txt` aan en draai `producten.py --woorden` |
 | `scripts/filialen.py` | Haalt de filialen uit OpenStreetMap |
 | `scripts/winkelcheck.py` | Meldt winkels waarvoor het ophalen niets meer oplevert |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties |
 | `tests/` | Tests voor de rekenlogica (`node --test tests/*.test.js`, zonder npm) |
 | `supabase/` | De server voor accounts en pakketten: database en vijf kleine functies |
 | `.github/workflows/update-offers.yml` | Haalt elke ochtend de acties op |
-| `.github/workflows/na-bijwerken.yml` | Daarna: prijsverloop bijwerken en een issue bij een winkel die niets oplevert |
+| `.github/workflows/na-bijwerken.yml` | Daarna: prijsverloop en producten bijwerken, en een issue bij een winkel die niets oplevert |
 | `.github/workflows/filialen.yml` | Eens per maand de filialen uit OpenStreetMap |
 | `.github/workflows/controle.yml` | Controle en tests bij elke pull request |
 | `CLAUDE.md` | Kaart van de app en de regels voor Claude |
@@ -52,6 +77,42 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 `w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
 Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+
+## Formaat van `data/gerechten.json`
+
+Eén gerecht per regel, met ingrediënten voor 4 personen:
+
+```json
+{"i":"chili","n":"Chili con carne","z":"zoekwoorden","g":["vlees","rijst"],"v":["gehakt"],"x":["500 g {gehakt}"],"p":2.7,"m":25,"t":45,"s":["Bak het {gehakt} rul."]}
+```
+
+`i` id (niet meer wijzigen: staat in historie en favorieten) · `n` naam · `z` extra zoekwoorden · `g` tags (`vlees`, `vis`, `bbq`, `soep`, `stoof`, `bijzonder` voor zondag, `feest`) · `v` vervolgvragen · `x` ingrediënten · `p` geschatte prijs per persoon · `m` minuten werk · `t` minuten in totaal · `sz` eerste en laatste maand van het seizoen · `s` stappen. `{gehakt}` wordt het gekozen product, `{#gehakt}` de stap die bij de keuze hoort.
+
+`vragen` bevat per vraag de tekst (`v`) en de opties (`o`): `n` naam, `w` product, `x` extra ingrediënten, `p` meerprijs, `m` en `r` extra minuten werk en wachten, `s` stap; de eerste optie is de standaard. `hoofd`, `groenten` en `basis` worden met elkaar gecombineerd tot complete maaltijden (`k` is de kooktijd, `w` de bereidingen die bij die groente passen). Prijzen zijn schattingen.
+
+## Formaat van `data/vakantie.json`
+
+Eén product per regel, met de hand bijgehouden:
+
+```json
+{"s":["Kwark","magere kwark"],"g":"zuivel","n":{"de":"Magerquark","fr":"~Fromage blanc"},"t":{"fr":"Vaak iets dunner"}}
+```
+
+`s` Nederlandse namen (de eerste is de hoofdnaam) · `g` afdeling (zie `AIS` in `js/plan.js`) · `n` naam per land (`de`, `fr`, `es`, `it`, `be`; `bf` is Belgisch Frans) · `~` ervoor betekent "lijkt erop" · `t` tip per land, `*` voor alle landen · `d` onderdelen om het zelf te maken (`[Nederlandse naam, hoeveelheid, hoe]`), voor de hoeveelheid in `v`. Zonder naam in een land toont de app meteen de onderdelen. Voor België geldt de Nederlandse naam als er geen eigen naam staat.
+
+`z` extra zoeknamen per land, om acties bij het product te vinden.
+
+Onder `landen` staat per land het prijsniveau van de ketens met bron, en per winkel een link naar de acties op de eigen website (`[naam, prijsniveau, link]`). `acties` noemt de winkels waarvan we zelf acties ophalen; `niet` zijn acties die op een product lijken maar iets anders zijn. Lidl Frankrijk halen we niet op: hun voorwaarden verbieden dat zonder toestemming.
+
+## Formaat van `data/ingredienten.json`
+
+Eén product per regel, met de hand bijgehouden:
+
+```json
+{"t":"bosui","s":["bosuitje","lente ui"],"g":100,"st":6}
+```
+
+`t` naam op het lijstje · `s` andere namen in recepten (kleine letters) · `g` gram of milliliter per verpakking · `st` stuks per verpakking · `k` ligt vaak al in de voorraadkast · `x` niet kopen (kraanwater) · `e` eenheden die als stuk tellen, zoals een zakje bakpoeder. Staat een woord er niet in, dan komt het met de eigen naam op het lijstje.
 
 ## Acties bijwerken
 
@@ -70,11 +131,13 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Lidl | lidl.nl/c/aanbiedingen: de tegels in de HTML (de eerste 30 acties). Acties die alleen met Lidl Plus gelden staan erbij als "Met Lidl Plus" |
 | Action | action.com/nl-nl/weekactie (alle pagina's). Alleen boodschappen, drogist, huishouden en dier; de rest van de weekactie is non-food |
 | Kruidvat en Trekpleister | De folders op folder.kruidvat.nl en folder.trekpleister.nl (Publitas): de acties die naar een actiepagina linken, zonder prijs. kruidvat.nl en trekpleister.nl zelf weigeren GitHub |
+| Die Grenze | De folder in pdf op diegrenze.nl/folder. De doorgestreepte prijs is de prijs "elders" uit de folder, niet de eigen normale prijs; bij "5 voor 1,00" gedeeld door het aantal. Gebruiksvoorwerpen gaan eruit |
 | Vomar | Nog niet automatisch: de acties staan alleen als losse tekst in de bladerfolder |
+| Nettorama | Nog niet automatisch: nettorama.nl/actiefolder toont een Publitas-folder zonder klikbare acties of pdf. De tekst van een pagina staat los van de plek, dus prijzen zijn niet betrouwbaar aan producten te koppelen. Hun voorwaarden vragen bovendien toestemming voor het overnemen van informatie |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
 
-Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`):
+Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`, voor Die Grenze `pip install pdfplumber`):
 
 ```bash
 python3 scripts/update_offers.py             # alles
@@ -104,9 +167,9 @@ De app staat via GitHub Pages online op https://jero24112026.github.io/aanbiedin
 
 ## Licht en AVG-proof
 
-Bij elke pull request draaien de controle `scripts/controle.py` en de tests. De controle keurt af als een code- of opmaakbestand groter wordt dan 40 KB, als de app iets van een andere website noemt of laadt (alleen het eigen Supabase-adres mag), als er tracking of cookies in staan, of als `data/offers.json` niet het juiste formaat heeft. Daarnaast verbiedt een Content Security Policy in `index.html` de browser zelf om iets van een ander domein te laden. Het sjabloon van de pull request heeft een korte checklist voor de rest. De regels staan in `CLAUDE.md`.
+Bij elke pull request draaien de controle `scripts/controle.py` en de tests. De controle keurt af als een code- of opmaakbestand groter wordt dan 40 KB, als de app iets van een andere website noemt of laadt (alleen het eigen Supabase-adres en het eigen Cloudflare-adres mogen), als er tracking of cookies in staan, of als `data/offers.json` niet het juiste formaat heeft. Daarnaast verbiedt een Content Security Policy in `index.html` de browser zelf om iets van een ander domein te laden. Het sjabloon van de pull request heeft een korte checklist voor de rest. De regels staan in `CLAUDE.md`.
 
-Zonder account bewaart de app het lijstje en de instellingen alleen in de browser (`localStorage`, onder `aanbiedingenwijzer.*`) en stuurt niets weg. Op het scherm Instellingen staan de privacytekst, de knop "Wis mijn gegevens" en "Rondleiding opnieuw".
+Zonder account bewaart de app het lijstje en de instellingen alleen in de browser (`localStorage`, onder `aanbiedingenwijzer.*`) en stuurt niets weg. Onderaan de app staan de privacytekst, de knop "Wis mijn gegevens" en "Rondleiding opnieuw".
 
 ## Inloggen en pakketten aanzetten
 

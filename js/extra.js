@@ -1,18 +1,21 @@
-// Vaste winkels, thema, winkelmodus, favorieten en prijsverloop.
+// Instellingen inklappen, thema, winkelmodus, favorieten en prijsverloop.
 "use strict";
 
-// --- De regel onder "Mijn lijstje": tikken opent de instellingen ---
+// --- Instellingen: na de eerste keer ingeklapt tot één regel ---
 function instSamenvatting() {
   $("instSam").textContent = [S.town, S.km + " km", { lopen: "lopen", fiets: "fiets", auto: "auto" }[S.mode], vastNamen(S.vast)]
     .filter(Boolean)
-    .join(", ");
+    .join(" · ");
 }
+function instellingenOpen(open) {
+  $("inst").open = open;
+}
+$("inst").open = !lees("welkom", 0);
 
-// --- Vaste winkels: knoppen die je aan en uit zet, in de instellingen en in het profiel ---
+// --- Vaste winkels: een uitklaplijst met vinkjes, in de instellingen en in het profiel ---
 const vastNamen = l => (l.length > 3 ? l.length + " vaste winkels" : l.map(c => (CHM[c] ? CHM[c].n : c)).join(" + "));
-// De eerste zes winkels en alles wat al gekozen is staan er meteen; de rest na "Alle winkels".
 const vastHtml = l =>
-  `<div class="kies">${CH.map((c, i) => `<label${i > 5 && !l.includes(c.id) ? ' class="extra"' : ""}><input type="checkbox" value="${esc(c.id)}"${l.includes(c.id) ? " checked" : ""}><span>${esc(c.n)}</span></label>`).join("")}<button type="button" class="lbtn" data-allewinkels="1">Alle ${CH.length} winkels</button></div>`;
+  `<details class="kies"><summary>${esc(vastNamen(l) || "Kies…")}</summary><div>${CH.map(c => `<label><input type="checkbox" value="${esc(c.id)}"${l.includes(c.id) ? " checked" : ""}> ${esc(c.n)}</label>`).join("")}</div></details>`;
 const vastGekozen = el => [...el.querySelectorAll(".kies input:checked")].map(i => i.value);
 document.addEventListener("change", e => {
   const kies = e.target.closest(".kies");
@@ -23,12 +26,13 @@ document.addEventListener("change", e => {
     toast("Kies minstens één vaste winkel");
   }
   const l = vastGekozen(kies.parentNode);
+  kies.querySelector("summary").textContent = vastNamen(l) || "Kies…";
   if (!app) return; // in het profiel pas bij opslaan
   S.vast = l;
   save();
   all();
 });
-// Zet de bewaarde instellingen in de velden op het scherm Instellingen.
+// Zet de bewaarde instellingen in de velden bovenaan de app.
 function instellingenTonen() {
   S.vast = vastLijst(S.vast);
   $("vast").innerHTML = vastHtml(S.vast);
@@ -55,10 +59,13 @@ thema();
 let wakker = null;
 async function winkelmodus(c) {
   WM = c;
-  if (c) WK = c;
   document.body.classList.toggle("wm", !!c);
   $("wmBar").hidden = !c;
-  if (c) $("wmNaam").textContent = CHM[c] ? CHM[c].n : "";
+  if (c) {
+    $("wmNaam").textContent = CHM[c] ? CHM[c].n : "";
+    $("wmKaart").textContent = kaartNaam(c);
+    $("wmKaart").hidden = ZONDERKAART.includes(c);
+  }
   renderPlan();
   scrollTo(0, 0);
   try {
@@ -69,7 +76,11 @@ async function winkelmodus(c) {
     }
   } catch (e) {}
 }
-$("wmUit").onclick = () => winkelmodus(null);
+$("wmUit").onclick = () => {
+  const c = WM;
+  winkelmodus(null);
+  bijNaWinkel(c);
+};
 document.addEventListener("visibilitychange", () => {
   // Een wake lock vervalt als de app naar de achtergrond gaat; vraag hem opnieuw aan.
   if (WM && document.visibilityState === "visible" && navigator.wakeLock)
@@ -86,7 +97,7 @@ function renderFav() {
   $("favLijst").innerHTML = los
     .map(f => {
       const n = matches(f, nowP).length;
-      return `<li><span class="tx"><b>${esc(f)}</b><small>${n ? n + (n === 1 ? " actie" : " acties") + " deze week" : "Nu geen actie"}</small></span><button class="cp" data-favadd="${esc(f)}">Zet op lijstje</button><button class="x" data-fav="${esc(f)}" aria-label="${esc(f)} geen favoriet meer">×</button></li>`;
+      return `<li><span><b>${esc(f)}</b><small>${n ? n + (n === 1 ? " actie" : " acties") + " deze week" : "Nu geen actie"}</small></span><button class="cp" data-favadd="${esc(f)}">+ Op lijstje</button><button class="x" data-fav="${esc(f)}" aria-label="${esc(f)} geen favoriet meer">×</button></li>`;
     })
     .join("");
 }
@@ -112,8 +123,6 @@ document.addEventListener("click", e => {
     renderList();
     toast(i >= 0 ? d.fav + " is geen favoriet meer" : d.fav + " is een favoriet");
   } else if (d.favadd != null) addT(d.favadd);
-  else if (d.allewinkels) b.closest(".kies").classList.add("alles");
-  else if (d.wkies) winkelKies(d.wkies);
   else if (d.wm) winkelmodus(d.wm);
 });
 
@@ -128,8 +137,8 @@ function prijsInfo(o) {
   if (!eerder.length) return "";
   const min = Math.min(...eerder.map(x => x[1])),
     [y, m] = eerder[0][0].split("-").map(Number);
-  if (o.p <= min) return `<span class="pv-goed">Laagste actieprijs sinds ${MAAND[m - 1]} ${y}</span>`;
-  return `eerder al voor ${eur(min)}`;
+  if (o.p <= min) return ` · <span class="pv-goed">Laagste actieprijs sinds ${MAAND[m - 1]} ${y}</span>`;
+  return ` · Eerder al voor ${eur(min)}`;
 }
 function prijzenLaden() {
   return fetch("data/prijzen.json")

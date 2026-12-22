@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from aanbiedingen import action, ah, aldi, detailresult, hoogvliet, jumbo, kruidvat, lidl, plus, poiesz  # noqa: E402
+from aanbiedingen import action, ah, aldi, detailresult, diegrenze, hoogvliet, jumbo, kruidvat, lidl, plus, poiesz  # noqa: E402
 from aanbiedingen.common import TZ, today  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,6 +41,7 @@ FETCHERS = [
     ("Aldi", ["Aldi"], aldi.fetch),
     ("Lidl", ["Lidl"], lidl.fetch),
     ("Action", ["Action"], action.fetch),
+    ("Die Grenze", ["Die Grenze"], diegrenze.fetch),
     ("Kruidvat", ["Kruidvat"], kruidvat.fetch),
     ("Trekpleister", ["Trekpleister"], lambda: kruidvat.fetch("Trekpleister")),
 ]

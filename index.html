@@ -6,13 +6,13 @@
 <!-- Beveiligingsregel: de browser laadt alleen bestanden van deze site zelf (AVG). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Aanbiedingenwijzer</title>
-<meta name="claude:search" content="Een app die actuele folderaanbiedingen van Nederlandse supermarkten en andere winkels bundelt per categorie: boodschappen, dranken, drogist, baby, dierenverzorging en huishouden. Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkels, en de app rekent uit bij welke winkels in de buurt je je acties haalt, met per winkel een afvinklijst op looproute en verwachte parkeerkosten. Hij laat ook zien welke acties binnenkort starten, zodat je slim kunt wachten. Lijkt op een folder-app of prijsvergelijker, met een donkergroene kop, witte vlakken en onderin een menu met Lijstje, Winkels, Aanbiedingen en Instellingen.">
-<meta name="theme-color" content="#0c4938">
+<title>Pakkel</title>
+<meta name="claude:search" content="Een app die actuele folderaanbiedingen van Nederlandse supermarkten en andere winkels bundelt per categorie: boodschappen, dranken, drogist, baby, dierenverzorging en huishouden. Je maakt een boodschappenlijstje, kiest je woonplaats, reisafstand en vaste winkels, en de app rekent uit bij welke winkels in de buurt je je acties haalt, met per winkel een afvinklijst op looproute en verwachte parkeerkosten. Hij laat ook zien welke acties binnenkort starten, zodat je slim kunt wachten. Lijkt op een folder-app of prijsvergelijker met rode banden en gele actiestickers.">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Aanbiedingen">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pakkel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -24,116 +24,124 @@
 <link rel="apple-touch-startup-image" href="icons/start-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="icons/start-1640x2360.png" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="icons/start-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div id="wmBar" class="wmbar" hidden><span>Winkelmodus: <b id="wmNaam"></b></span><button id="wmUit">Klaar</button></div>
+<div id="wmBar" class="wmbar" hidden><span>Winkelmodus: <b id="wmNaam"></b></span><span class="knoppen"><button id="wmKaart">Klantenkaart</button><button id="wmUit">Klaar</button></span></div>
 
-<nav class="menu"><div class="wrap" role="tablist" aria-label="Hoofdmenu">
- <span class="merk">Aanbiedingenwijzer</span>
- <button role="tab" id="tabLijst" data-t="lijst" aria-controls="lijst"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span>Lijstje</span></button>
- <button role="tab" id="tabWinkels" data-t="winkels" aria-controls="winkels"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 9l2-5h14l2 5c0 1.7-1.3 3-3 3s-3-1.3-3-3c0 1.7-1.3 3-3 3s-3-1.3-3-3c0 1.7-1.3 3-3 3s-3-1.3-3-3z"/><path d="M10 20v-5h4v5"/></svg><span>Winkels</span></button>
- <button role="tab" id="tabAanb" data-t="aanb" aria-controls="aanb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5l-7 7a1.5 1.5 0 0 1-2 0L3 12V3h9l8.5 8.5a1.5 1.5 0 0 1 0 2z"/><circle cx="7.8" cy="7.8" r="1.3"/></svg><span>Aanbiedingen</span></button>
- <button role="tab" id="tabInst" data-t="inst" aria-controls="inst"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Instellingen</span></button>
+<header>
+ <div class="wrap">
+  <div class="kop"><h1><span class="logo" aria-label="pakkel">pakkel<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2z" fill="#7FD8BE" stroke="#2B2D33" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="#2B2D33" stroke-width="1.6" stroke-linecap="round"/></svg></span></h1><button class="acc" id="accountKnop" hidden>Inloggen</button></div>
+  <p>Zet je boodschappen op een lijstje. Je ziet per winkel wat je daar in de aanbieding haalt, met reistijd en verwachte parkeerkosten, en welke acties binnenkort beginnen.</p>
+  <div class="spaar" id="spaar" hidden>Deze week bespaar je <b id="spaarBedrag"></b></div>
+  <div class="demo" id="src">Aanbiedingen laden…</div>
+  <datalist id="towns"></datalist>
+ </div>
+</header>
+
+<nav><div class="wrap" role="tablist">
+ <button role="tab" id="tabLijst" data-t="lijst" aria-controls="lijst">Lijstje <span class="n" id="cnt"></span></button>
+ <button role="tab" id="tabEten" data-t="eten" aria-controls="eten">Eten</button>
+ <button role="tab" id="tabAanb" data-t="aanb" aria-controls="aanb">Acties</button>
+ <button role="tab" id="tabWinkels" data-t="winkels" aria-controls="winkels">Winkels</button>
+ <button role="tab" id="tabProfiel" data-t="profiel" aria-controls="profiel">Profiel</button>
 </div></nav>
 
 <main>
-<section id="lijst" role="tabpanel" aria-labelledby="tabLijst">
- <header class="top"><div class="wrap">
-  <h1>Mijn lijstje</h1>
-  <button class="sub" id="instSam" data-t="inst"></button>
-  <div class="add">
-   <label class="zoekveld"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="addIn" placeholder="Voeg een product toe" autocomplete="off" aria-label="Product toevoegen"></label>
-   <div class="sug" id="sug" hidden></div>
-  </div>
- </div></header>
- <div class="wrap inhoud">
-  <button class="besp" id="besp" data-t="winkels" hidden><span><b id="bespTitel"></b><small id="bespSub"></small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-  <div><h2 id="cnt"></h2><ul class="kaart items" id="items"></ul></div>
-  <div id="favs" hidden><h2>Favorieten</h2><ul class="kaart favl" id="favLijst"></ul></div>
+<section id="lijst" class="wrap" role="tabpanel" aria-labelledby="tabLijst">
+ <div class="bij"><button class="cp" id="bijKnop">Ik ben bij de winkel</button><label><input type="checkbox" id="bijAan"> Lijstje vanzelf openen als ik bij een winkel ben</label></div>
+ <div class="cols">
   <div>
-   <details class="kaart los" id="bulk"><summary>Plak een heel lijstje</summary><textarea id="bulkIn" rows="6" aria-label="Je lijstje, één product per regel" placeholder="Eén product per regel, bijv.&#10;2 melk&#10;koffiebonen&#10;wasmiddel x2&#10;kattenbrokken"></textarea><button class="go" data-bulk="1">Alles toevoegen</button></details>
-   <p class="hint">Een algemeen woord zoals ‘kaas’ vindt alle kaasacties. Kies je een product uit de suggesties, dan vergelijk je precies dat product.</p>
-   <button class="lbtn" id="clear">Lijst leegmaken</button>
-  </div>
- </div>
-</section>
-
-<section id="winkels" role="tabpanel" aria-labelledby="tabWinkels" hidden>
- <header class="top"><div class="wrap">
-  <h1 id="planTitel">Winkels</h1>
-  <p class="sub" id="planSub"></p>
-  <div class="rol" id="planTabs"></div>
- </div></header>
- <div class="wrap inhoud" id="plan"></div>
-</section>
-
-<section id="aanb" role="tabpanel" aria-labelledby="tabAanb" hidden>
- <header class="top"><div class="wrap breed">
-  <h1>Aanbiedingen</h1>
-  <p class="sub" id="aanbSub">Aanbiedingen laden…</p>
-  <label class="zoekveld"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Zoek product of merk" aria-label="Zoek in aanbiedingen"></label>
- </div></header>
- <div class="wrap breed inhoud">
-  <div class="rol" id="cats"></div>
-  <div class="fl">
-   <div class="keuze" id="weeks"></div>
-   <select id="chainSel" aria-label="Winkel"></select>
-   <label class="vink"><input type="checkbox" id="reach"> Alleen binnen mijn reisafstand</label>
-  </div>
-  <div><p class="hint" id="meta"></p>
-  <div class="grid" id="grid"></div></div>
-  <button class="cp" id="more" hidden>Toon meer</button>
- </div>
-</section>
-
-<section id="inst" role="tabpanel" aria-labelledby="tabInst" hidden>
- <header class="top"><div class="wrap">
-  <h1>Instellingen</h1>
-  <p class="sub">Je winkels, je reis en je gegevens</p>
- </div></header>
- <div class="wrap inhoud">
-  <div role="group" aria-label="Vaste winkels"><h2>Vaste winkels</h2><p class="hint">Hier kom je toch al. Kies er zoveel je wilt.</p><div class="kaart los" id="vast"></div></div>
-  <div><h2>Extra winkels</h2><div class="kaart velden">
-   <label>Hoeveel erbij<select id="max"><option value="0">Geen</option><option value="1">1 winkel</option><option value="2">2 winkels</option><option value="3">3 winkels</option></select></label>
-   <label>Alleen als het scheelt<select id="stop"><option value="0">Maakt niet uit</option><option value="1">€ 1 of meer</option><option value="1.5">€ 1,50 of meer</option><option value="3">€ 3 of meer</option><option value="5">€ 5 of meer</option></select></label>
-  </div></div>
-  <div><h2>Reizen</h2><div class="kaart velden">
-   <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
-   <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
-   <label>Maximale afstand<span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
-  </div></div>
-  <div><h2>App</h2><div class="kaart velden">
-   <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
-   <button id="accountKnop" hidden>Inloggen</button>
-   <button id="tourOpnieuw">Rondleiding opnieuw bekijken</button>
-  </div></div>
-  <div><h2>Gegevens en privacy</h2><div class="kaart los">
-   <details><summary>Over de acties</summary>
-    <p id="src">Aanbiedingen laden…</p>
-    <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
-    <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
+   <h2>Mijn lijstje</h2>
+   <label class="vakland">Ik doe boodschappen in <select id="land"><option value="">Nederland</option><option value="be">België</option><option value="de">Duitsland</option><option value="fr">Frankrijk</option><option value="it">Italië</option><option value="es">Spanje</option></select></label>
+   <div class="add">
+    <input id="addIn" placeholder="Typ wat je nodig hebt, bijv. koffie, wasmiddel" autocomplete="off" aria-label="Product toevoegen">
+    <div class="sug" id="sug" hidden></div>
+   </div>
+   <details id="bulk"><summary>Lijstje of recept inlezen</summary>
+    <p class="hint">Kies een schermafdruk van een lijstje of recept, of plak de tekst. De app haalt de boodschappen eruit en vraagt wat je al in huis hebt.</p>
+    <p class="hint fotolet">Let op: je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen onnodige of persoonlijke informatie in beeld is, want de app leest alles wat zichtbaar is.</p>
+    <label class="cp fotokies">Schermafdruk of foto kiezen<input type="file" id="receptFoto" accept="image/*" multiple></label>
+    <label class="cp fotokies" id="handKnop" hidden>Handgeschreven briefje fotograferen<input type="file" id="handFoto" accept="image/*"></label>
+    <textarea id="bulkIn" rows="6" aria-label="Tekst van je lijstje of recept" placeholder="Of plak hier, bijv.&#10;500 g rundergehakt&#10;2 bosui&#10;1 el kaneelpoeder&#10;snufje grof zout"></textarea>
+    <button class="cp" id="receptLees">Haal de boodschappen eruit</button>
+    <p class="kaartmeld" id="receptMeld" role="status" hidden></p>
    </details>
- <details class="priv"><summary>Privacy</summary>
-  <p>Je lijstje, woonplaats en instellingen worden alleen in deze browser op je eigen toestel bewaard. Ze worden nergens naartoe gestuurd.</p>
-  <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
-  <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, dat je met Google inlogde, je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
-  <button class="lbtn" id="wipe">Wis mijn gegevens</button>
- </details>
-  </div></div>
+   <p class="hint">Een algemeen woord zoals ‘kaas’ vindt alle kaasacties. Kies je een product uit de suggesties, dan vergelijk je precies dat product.</p>
+   <ul class="items" id="items"></ul>
+   <button class="more" id="bestelKnop" hidden>Online bestellen</button>
+   <button class="lbtn" id="clear">Lijst leegmaken</button>
+   <div id="favs" hidden><h3>Favorieten</h3><p class="hint">Producten die je vaak koopt. Tik op de ster bij een product om het toe te voegen.</p><ul class="favl" id="favLijst"></ul></div>
+  </div>
+  <div id="plan"></div>
  </div>
- <datalist id="towns"></datalist>
+</section>
+
+
+<section id="eten" class="wrap" role="tabpanel" aria-labelledby="tabEten" hidden>
+ <div id="weekplan"></div>
+ <h2>Wat eten we?</h2>
+ <p class="hint">Tik aan of typ waar je zin in hebt. ‘Geen vis’ mag ook.</p>
+ <input type="search" id="gerWens" class="gerwens" placeholder="Bijv. groente, vlees en iets met aardappelen" autocomplete="off" aria-label="Waar heb je zin in">
+ <div class="fl" id="gerChips"></div>
+ <div class="ctl">
+  <label>Personen<select id="gerPers"></select></label>
+  <label>Tijd om te koken<select id="gerTijd"><option value="">Maakt niet uit</option><option value="20">Weinig: tot 20 minuten</option><option value="30">Tot 30 minuten</option><option value="45">Tot 45 minuten</option></select></label>
+  <label>Budget per persoon<select id="gerPrijs"><option value="">Maakt niet uit</option><option value="2">Tot € 2</option><option value="3">Tot € 3</option><option value="4.5">Tot € 4,50</option><option value="7">Tot € 7</option></select></label>
+  <label>Voor<select id="gerDag"><option value="">Een gewone dag</option><option value="zondag">Een zondag</option><option value="feest">Een feestdag</option></select></label>
+ </div>
+ <button class="start" id="gerStel">Stel gerechten voor</button>
+ <div class="fl" id="gerTabs"></div>
+ <p class="meta" id="gerMeta" role="status"></p>
+ <div class="grid" id="gerLijst"></div>
+ <button class="more" id="gerMeer" hidden>Andere gerechten</button>
+</section>
+
+<section id="aanb" class="wrap" role="tabpanel" aria-labelledby="tabAanb" hidden>
+ <h2>Aanbiedingen</h2>
+ <div class="fl" id="weeks"></div>
+ <div class="fl" id="cats"></div>
+ <div class="fl">
+  <input type="search" id="q" placeholder="Zoek product of merk" aria-label="Zoek in aanbiedingen">
+  <select id="chainSel" aria-label="Winkel"></select>
+  <label><input type="checkbox" id="reach"> Alleen binnen mijn reisafstand</label>
+ </div>
+ <div class="meta" id="meta"></div>
+ <div class="grid" id="grid"></div>
+ <button class="more" id="more" hidden>Toon meer</button>
+</section>
+
+<section id="winkels" class="wrap" role="tabpanel" aria-labelledby="tabWinkels" hidden>
+ <h2>Winkels bij jou</h2>
+ <p class="hint">Winkels binnen je reisafstand. Kies één of meer vaste winkels; die komen altijd mee in je plan.</p>
+ <div class="wlijst" id="wlijst"></div>
+</section>
+
+<section id="profiel" class="wrap" role="tabpanel" aria-labelledby="tabProfiel" hidden>
+ <h2>Profiel</h2>
+  <details class="inst" id="inst"><summary><span id="instSam"></span><span class="wijzig">Instellingen</span></summary>
+  <div class="ctl">
+   <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
+   <label>Max. reisafstand: <span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
+   <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
+   <div class="veld" role="group" aria-label="Vaste winkels"><span>Vaste winkels</span><div id="vast"></div></div>
+   <label>Extra winkels<select id="max"><option value="0">Alleen vaste winkels</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
+   <label>Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
+   <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
+  </div>
+  </details>
 </section>
 </main>
 
+<div id="laden" class="laden" role="status" hidden></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 
 <div id="welkom" class="welkom" hidden>
  <div class="welkom-in">
   <img src="icons/icoon-192.png" alt="" width="96" height="96">
-  <h1>Aanbiedingenwijzer</h1>
+  <h1><span class="logo" aria-label="pakkel">pakkel<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2z" fill="#7FD8BE" stroke="#2B2D33" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="#2B2D33" stroke-width="1.6" stroke-linecap="round"/></svg></span></h1>
   <p>Je boodschappenlijstje langs alle folders, met de beste route.</p>
   <div id="welkomLogin" hidden>
    <button class="sso sso-google" data-login="google"><img src="icons/google.svg" alt=""> Doorgaan met Google</button>
@@ -153,8 +161,32 @@
  </div>
 </div>
 
-<dialog id="profielDlg" class="dlg" aria-label="Profiel instellen"><h2>Welkom! Stel je profiel in</h2><p class="hint" id="wizStap">Stap 1 van 2</p><div id="wizVelden"></div><p class="knoppen"><button class="cp" id="wizTerug" hidden>Terug</button><button class="go" id="wizVerder">Volgende</button></p></dialog>
+<dialog id="profielDlg" class="dlg" aria-label="Profiel instellen"><h2>Welkom! Stel je profiel in</h2><p class="hint" id="wizStap">Stap 1 van 2</p><div id="wizVelden"></div><p class="knoppen"><button class="cp" id="wizTerug" hidden>Terug</button><button class="start" id="wizVerder">Volgende</button></p></dialog>
+<dialog id="bestelDlg" class="dlg" aria-label="Online bestellen"><button class="x" id="bestelSluit" aria-label="Sluiten">×</button><div id="bestelInhoud"></div></dialog>
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
+<dialog id="kaartDlg" class="dlg" aria-label="Klantenkaart"><button class="x" id="kaartSluit" aria-label="Sluiten">×</button><div id="kaartInhoud"></div></dialog>
+<dialog id="gerechtDlg" class="dlg" aria-label="Gerecht"><button class="x" id="gerechtSluit" aria-label="Sluiten">×</button><div id="gerechtInhoud"></div></dialog>
+<dialog id="huisDlg" class="dlg" aria-label="Wat heb je al in huis?"><button class="x" id="huisSluit" aria-label="Sluiten">×</button><div id="huisInhoud"></div></dialog>
+<dialog id="handDlg" class="dlg" aria-labelledby="handTitel"><h2 id="handTitel">Foto versturen?</h2>
+ <p>Handschrift lezen lukt niet op je toestel zelf. Deze foto gaat daarom naar een AI-dienst van Cloudflare. Die leest de tekst en bewaart de foto niet.</p>
+ <p>Je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen namen, adressen of andere persoonlijke informatie in beeld is.</p>
+ <label class="sync"><input type="checkbox" id="handNiet"> Deze melding niet meer tonen</label>
+ <p class="knoppen"><button class="cp" id="handNee">Annuleren</button><button class="start" id="handJa">Versturen</button></p></dialog>
+<dialog id="bijDlg" class="dlg" aria-labelledby="bijTitel"><h2 id="bijTitel"></h2><div id="bijKeuze"></div><button class="lbtn" id="bijNiet">Nu niet</button></dialog>
+<footer><div class="wrap">
+ <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
+ <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
+ <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
+ <details class="priv"><summary>Privacy</summary>
+  <p>Je lijstje, woonplaats, instellingen en de gerechten die je kreeg voorgesteld, als favoriet koos of in je weekplanner zette, worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard. Ook een schermafdruk of foto van een lijstje of recept wordt op je toestel zelf gelezen; de foto wordt niet bewaard en nergens naartoe gestuurd.</p>
+  <p>Kies je voor Online bestellen en tik je op de knop, dan opent de website van Albert Heijn of Jumbo met de productnummers en aantallen uit je lijstje. Zoek je daar zelf een product, dan krijgt de winkel je zoekwoord. Vanaf dat moment gelden de privacyregels van die winkel.</p>
+  <p>Laat je de app het lijstje openen van de winkel waar je bent, dan vergelijkt je toestel je locatie met de lijst van filialen in de app. Je locatie wordt niet bewaard en nergens naartoe gestuurd.</p>
+  <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
+  <p id="privHand" hidden>Kies je voor een foto van een handgeschreven briefje, dan gaat die foto via een beveiligde verbinding naar Cloudflare, waar een AI-model de tekst leest. De app haalt er eerst verborgen gegevens uit, zoals de plaats waar je de foto maakte. Wij en Cloudflare bewaren de foto en de tekst daarna niet, en Cloudflare traint er geen AI mee. Cloudflare verwerkt daarbij je IP-adres, ook om misbruik tegen te gaan. Dit kan buiten de EU gebeuren. Je bent zelf verantwoordelijk voor wat er op je foto staat; fotografeer geen persoonlijke informatie. AI kan zich vergissen, dus controleer het lijstje. Wil je dit niet, typ het briefje dan over.</p>
+  <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, dat je met Google inlogde, je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
+  <button class="lbtn" id="wipe">Wis mijn gegevens</button>
+ </details>
+</div></footer>
 
 <script src="data/plaatsen.js"></script>
 <script src="js/basis.js"></script>
@@ -163,11 +195,27 @@
 <script src="js/zoeken.js"></script>
 <script src="js/plan.js"></script>
 <script src="js/scherm.js"></script>
+<script src="js/vakantie.js"></script>
+<script src="js/alternatief.js"></script>
 <script src="js/extra.js"></script>
 <script src="js/welkom.js"></script>
 <script src="js/rondleiding.js"></script>
 <script src="js/account.js"></script>
 <script src="js/profiel.js"></script>
+<script src="js/winkelslijst.js"></script>
+<script src="js/effecten.js"></script>
+<script src="js/mandje.js"></script>
+<script src="js/kaartscan.js"></script>
+<script src="js/klantenkaart.js"></script>
+<script src="js/bestellen.js"></script>
+<script src="js/bijwinkel.js"></script>
+<script src="js/gerechten.js"></script>
+<script src="js/gerechtscherm.js"></script>
+<script src="js/weekplan.js"></script>
+<script src="js/ingredienten.js"></script>
+<script src="js/inhuis.js"></script>
+<script src="js/recept.js"></script>
+<script src="js/handschrift.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

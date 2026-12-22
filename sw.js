@@ -1,12 +1,12 @@
 // Service worker: maakt de app installeerbaar en bruikbaar zonder internet.
 // Alleen bestanden van deze site zelf; er gaat niets naar andere domeinen.
 "use strict";
-const CACHE = "aanbiedingenwijzer-2";
+const CACHE = "pakkel-3";
 const SCHIL = [
   "./",
   "index.html",
   "css/app.css",
-  "fonts/figtree.woff2",
+  "fonts/nunito.woff2",
   "data/plaatsen.js",
   "js/basis.js",
   "js/winkels.js",
@@ -14,11 +14,27 @@ const SCHIL = [
   "js/zoeken.js",
   "js/plan.js",
   "js/scherm.js",
+  "js/vakantie.js",
+  "js/alternatief.js",
   "js/welkom.js",
   "js/rondleiding.js",
   "js/extra.js",
   "js/account.js",
   "js/profiel.js",
+  "js/winkelslijst.js",
+  "js/effecten.js",
+  "js/mandje.js",
+  "js/kaartscan.js",
+  "js/klantenkaart.js",
+  "js/bestellen.js",
+  "js/bijwinkel.js",
+  "js/gerechten.js",
+  "js/gerechtscherm.js",
+  "js/weekplan.js",
+  "js/ingredienten.js",
+  "js/inhuis.js",
+  "js/recept.js",
+  "js/handschrift.js",
   "js/app.js",
   "icons/icoon-192.png",
 ];

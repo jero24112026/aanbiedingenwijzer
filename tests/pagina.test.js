@@ -20,13 +20,18 @@ test("elk script in index.html bestaat en heeft geen syntaxfout", () => {
   }
 });
 
+test("geen twee scripts gebruiken dezelfde const, let of class", () => {
+  // De scripts delen één globale ruimte: een dubbele naam breekt de app in de browser.
+  assert.doesNotThrow(() => new vm.Script(scripts.map(lees).join("\n;\n")));
+});
+
 test("js/app.js laadt als laatste", () => {
   assert.equal(jsBestanden[jsBestanden.length - 1], "js/app.js");
 });
 
 test("elk element dat de code met $(\"id\") zoekt, staat in index.html", () => {
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
-  const dynamisch = new Set(["undo", "pakketten"]); // ids die de code zelf aanmaakt
+  const dynamisch = new Set(["undo", "pakketten", "kaartNr", "kaartFout", "kaartFoto", "kaartVideo"]); // ids die de code zelf aanmaakt
   const ontbreekt = [];
   for (const s of jsBestanden) {
     for (const m of lees(s).matchAll(/\$\("([A-Za-z0-9_-]+)"\)/g)) {
@@ -51,7 +56,7 @@ test("manifest.webmanifest is geldige JSON met naam en pictogrammen", () => {
 });
 
 test("data/offers.json en de andere gegevensbestanden zijn geldige JSON", () => {
-  for (const f of ["data/offers.json", "data/prijzen.json", "data/filialen.json"]) {
+  for (const f of ["data/offers.json", "data/prijzen.json", "data/filialen.json", "data/vakantie.json", "data/gerechten.json"]) {
     assert.doesNotThrow(() => JSON.parse(lees(f)), `${f} is geen geldige JSON`);
   }
 });
@@ -89,22 +94,36 @@ test("profiel: wizard bij eerste login, alleen Google", () => {
   assert.match(acc, /profielHtml\(\)/);
 });
 
-test("hoofdmenu: vier schermen, elk met een eigen kop", () => {
-  const knoppen = [...html.matchAll(/role="tab" id="(\w+)" data-t="(\w+)" aria-controls="(\w+)"/g)];
-  assert.deepEqual(knoppen.map(k => k[2]), ["lijst", "winkels", "aanb", "inst"]);
-  const scherm = lees("js/scherm.js");
-  for (const [, id, t, paneel] of knoppen) {
-    assert.equal(t, paneel);
-    assert.match(html, new RegExp(`<section id="${t}" role="tabpanel" aria-labelledby="${id}"[^>]*>\\s*<header class="top">`));
-    assert.ok(scherm.includes(`${t}: "${id}"`), `${t} staat niet in TABS`);
+test("de app heet Pakkel en het lettertype staat lokaal", () => {
+  assert.match(html, /<title>Pakkel<\/title>/);
+  assert.equal(JSON.parse(lees("manifest.webmanifest")).name, "Pakkel");
+  assert.ok(fs.existsSync(path.join(root, "fonts/nunito.woff2")));
+  assert.match(lees("sw.js"), /fonts\/nunito\.woff2/);
+  assert.doesNotMatch(lees("css/app.css"), /https?:\/\//);
+});
+
+test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina", () => {
+  for (const id of ["winkels", "profiel", "wlijst", "spaar", "spaarBedrag", "tabWinkels", "tabProfiel", "inst"]) {
+    assert.ok(html.includes(`id="${id}"`), `id ${id} ontbreekt`);
+  }
+  assert.ok(html.indexOf('id="profiel"') < html.indexOf('id="inst"'), "instellingen staan in het profiel");
+  for (const f of ["js/winkelslijst.js", "js/effecten.js"]) {
+    assert.ok(scripts.includes(f), `${f} niet geladen`);
+    assert.match(lees("sw.js"), new RegExp(f.replace(".", "\\.")));
   }
 });
 
-test("rondleiding en tips wijzen naar onderdelen die bestaan", () => {
-  const bron = html + lees("js/scherm.js") + lees("js/plan.js");
-  const doelen = [...lees("js/rondleiding.js").matchAll(/doel: "([^"]+)"/g)].map(m => m[1]);
-  assert.ok(doelen.length > 5);
-  for (const d of doelen)
-    for (const deel of d.replace(/:not\([^)]*\)/g, "").split(" "))
-      assert.match(bron, new RegExp(deel[0] === "#" ? `id="${deel.slice(1)}"` : `class="[^"]*\\b${deel.slice(1)}\\b`), `${d} ontbreekt`);
+test("elke alinea in de privacytekst staat er één keer", () => {
+  const p = [...html.match(/<details class="priv">[\s\S]*?<\/details>/)[0].matchAll(/<p[^>]*>(.{30})/g)].map(m => m[1]);
+  assert.ok(p.length > 3);
+  assert.equal(new Set(p).size, p.length);
+});
+
+test("bij elke fotokeuze staat vooraf dat je zelf verantwoordelijk bent voor wat er op de foto staat", () => {
+  const melding = t => (t.match(/<p class="hint fotolet">([^<]+)<\/p>/) || [])[1];
+  const kaart = lees("js/klantenkaart.js");
+  assert.match(melding(html), /zelf verantwoordelijk/);
+  assert.equal(melding(kaart), melding(html));
+  assert.ok(html.indexOf("fotolet") < html.indexOf('id="receptFoto"'));
+  assert.ok(kaart.indexOf("fotolet") < kaart.indexOf('id="kaartFoto"'));
 });

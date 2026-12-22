@@ -6,22 +6,29 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 
 | Bestand | Inhoud | Lezen? |
 |---|---|---|
-| `index.html` | Alleen de HTML (hoofdmenu, de schermen Lijstje, Winkels, Aanbiedingen en Instellingen met privacytekst, welkomstscherm, rondleiding, accountvenster) | Ja, klein |
-| `css/app.css` | Alle opmaak, in dezelfde volgorde als de onderdelen in `index.html`; nieuwe onderdelen onderaan. Kleuren staan als variabelen bovenaan (licht en donker); gebruik die | Alleen bij opmaakwijzigingen |
+| `index.html` | Alleen de HTML (kop, tabbladen, lijst, aanbiedingen, welkomstscherm, rondleiding, accountvenster, voettekst met privacytekst) | Ja, klein |
+| `css/app.css` | Alle opmaak, in dezelfde volgorde als de onderdelen in `index.html`; nieuwe onderdelen onderaan | Alleen bij opmaakwijzigingen |
 | `js/*.js` | De app, verdeeld in losse scripts (zie hieronder). Ze delen één globale ruimte en laden in de volgorde van `index.html` | Alleen het bestand dat je nodig hebt (zoek eerst met grep) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app en offline gebruik. Nieuw script in `js/`? Zet het ook in `SCHIL` in `sw.js` | Alleen bij werk daaraan |
 | `data/plaatsen.js` | 1.401 woonplaatsen: `naam,breedte,lengte,grootte` per regel | Nee. Zoek met grep als je één plaats nodig hebt |
 | `data/offers.json` | De acties (circa 200 KB), elke ochtend door de Action bijgewerkt | Nee. Formaat staat in `README.md`; filter met `python3 -c` of `grep` |
-| `data/prijzen.json`, `data/filialen.json` | Prijsverloop en filialen, door Actions bijgewerkt | Nee |
-| `fonts/` | Lettertype Figtree, lokaal (AVG) | Nee |
+| `data/prijzen.json`, `data/filialen.json`, `data/producten.json` | Prijsverloop, filialen en producten van AH en Jumbo, door Actions bijgewerkt | Nee |
+| `data/vakantie.json` | Woordenlijst voor de vakantiestand, één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
+| `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten voor de tab Eten, één gerecht per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
+| `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct, één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
+| `ocr/` | Leesprogramma voor schermafdrukken (Tesseract), zie `ocr/LEESMIJ.md` | Nee |
+| `cloudflare/handschrift/` | Programma bij Cloudflare dat een foto van een handgeschreven briefje leest, zie `LEESMIJ.md` daar | Alleen bij werk daaraan |
+| `data/acties-fr.json` | Acties van Aldi Frankrijk voor de vakantiestand, elke ochtend bijgewerkt door `scripts/update_vakantie.py` | Nee |
+| `fonts/` | Lettertype Nunito, lokaal (AVG) | Nee |
 | `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
 | `scripts/aanbiedingen/<winkel>.py` | Eén ophaler per winkel | Alleen de winkel waar het om gaat |
 | `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |
+| `scripts/producten.py`, `scripts/boodschappen.txt` | Productnummers voor Online bestellen: welke zoekterm hoort bij welke boodschap | Alleen bij werk daaraan |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties | Draai hem, lees hem niet |
-| `tests/` | Tests van de rekenlogica: `node --test tests/*.test.js` | Draai ze |
+| `tests/` | Tests van de rekenlogica: `node --test tests/*.test.js`, en van de ophalers: `python3 -m unittest discover tests` | Draai ze |
 | `supabase/` | Server voor accounts en pakketten: SQL en vijf functies (Deno, zonder pakketten) | Alleen bij werk aan accounts |
 
-De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), en als laatste `app` (event-handlers en het laden van de gegevens).
+De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `vakantie` (lijstje vertalen in het buitenland), `alternatief` ("Niet aanwezig": `SOORT`, `alternatieven`, `S.weg`), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), `winkelslijst` (Winkels-tab, besparingsteller), `effecten` (tasje en confetti), `mandje` (laadanimatie: `mandjeStart`, `mandjeKlaar`, `mandjeHtml`), `kaartscan` (streepjescode lezen uit camera of foto), `klantenkaart` (kaart per winkel tonen bij het afrekenen), `bestellen` (mandje bij AH of Jumbo, `WEBWINKELS`), `bijwinkel` (lijstje openen op basis van locatie), `gerechten` (gerechten zoeken en omrekenen, `GERECHTEN`, `gerechtenZoeken`, `gerechtMet`), `gerechtscherm` (tab Eten), `weekplan` (weekplanner in de tab Eten), `ingredienten` (receptregels naar winkelproducten: `ingredientenNaarProducten`, `leesRecept`), `inhuis` (pop-up "Wat heb je al in huis?": `inHuisVragen`), `recept` (lijstje of recept inlezen uit tekst of foto), `handschrift` (foto van een briefje na akkoord naar Cloudflare, `HANDSCHRIFT`), en als laatste `app` (event-handlers en het laden van de gegevens).
 
 ## Werkwijze
 
@@ -35,7 +42,7 @@ De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filiale
 
 ## Regels: licht
 
-- Geen bibliotheken, frameworks, npm of bouwstap.
+- Geen bibliotheken, frameworks, npm of bouwstap. Enige uitzondering, goedgekeurd door de eigenaar (december 2026): het leesprogramma in `ocr/`, dat pas laadt als iemand een foto kiest.
 - Code- en opmaakbestanden blijven onder de 40 KB. Wordt een script te groot, splits het dan verder.
 - Data hoort in `data/`, niet in de code.
 
@@ -43,7 +50,8 @@ De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filiale
 
 - Zonder account verlaten gegevens van gebruikers het toestel niet. De app werkt altijd volledig zonder account.
 - Accounts en betaalde pakketten zijn de enige uitzondering, besproken met de eigenaren (december 2026): inloggen via Supabase (EU, Frankfurt), betalen via Stripe. Op de server staat alleen het e-mailadres, de Stripe-klant, de functies uit het pakket en, alleen met de functie `lijst_sync` en als de gebruiker dat aanzet, het lijstje. Geen andere servers, databases of formulieren.
-- Niets laden van andere domeinen: geen CDN, Google Fonts, kaarten, embeds of externe afbeeldingen. Alleen het eigen Supabase-adres mag in `connect-src`.
+- Tweede uitzondering, goedgekeurd door de eigenaar (22 december 2026): een foto van een handgeschreven briefje mag naar het eigen programma bij Cloudflare, pas na een melding en een tik op Versturen. Er wordt daar niets bewaard of gelogd. Schermafdrukken en andere foto's blijven op het toestel.
+- Niets laden van andere domeinen: geen CDN, Google Fonts, kaarten, embeds of externe afbeeldingen. Alleen het eigen Supabase-adres en het eigen adres bij Cloudflare (`HANDSCHRIFT`) mogen in `connect-src`. Links naar ah.nl en jumbo.com (Online bestellen) openen pas als de gebruiker erop tikt.
 - Geen analytics, tracking, advertenties of cookies.
 - Opslag op het toestel alleen in `localStorage` onder `aanbiedingenwijzer.*`. "Wis mijn gegevens" wist alles met dat voorvoegsel; gebruik `lees`/`bewaar` uit `js/status.js`.
 - Een gebruiker kan zijn account en alles op de server zelf verwijderen. Nieuwe gegevens op de server gaan ook mee bij het verwijderen en staan in de privacytekst.
