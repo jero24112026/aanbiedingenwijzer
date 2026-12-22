@@ -31,7 +31,7 @@ MERKEN = {
     "albert heijn": "albert heijn", "ah to go": "albert heijn",
     "jumbo": "jumbo", "lidl": "lidl", "aldi": "aldi", "plus": "plus",
     "dirk": "dirk", "dirk van den broek": "dirk", "vomar": "vomar", "hoogvliet": "hoogvliet",
-    "dekamarkt": "dekamarkt", "poiesz": "poiesz", "kruidvat": "kruidvat", "etos": "etos",
+    "dekamarkt": "dekamarkt", "poiesz": "poiesz", "nettorama": "nettorama", "kruidvat": "kruidvat", "etos": "etos",
     "da": "da", "trekpleister": "trekpleister", "action": "action",
     "pets place": "pets place", "welkoop": "welkoop",
 }
