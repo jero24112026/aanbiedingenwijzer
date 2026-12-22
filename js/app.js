@@ -314,6 +314,7 @@ const json = (url, opt) =>
     if (!r.ok) throw 0;
     return r.json();
   });
+mandjeStart("Aanbiedingen laden…");
 Promise.all([
   json("data/offers.json", { cache: "no-store" }).catch(() => {
     $("src").textContent = "De aanbiedingen konden niet worden geladen.";
@@ -323,8 +324,12 @@ Promise.all([
   prijzenLaden(),
 ]).then(([data, fil]) => {
   FIL = fil;
-  start(data);
-  naStart();
+  try {
+    start(data);
+  } finally {
+    // Pas daarna het welkomstscherm of de rondleiding, anders lopen ze door het mandje heen.
+    mandjeKlaar().then(naStart);
+  }
 });
 
 // Installeerbare app en offline gebruik.
