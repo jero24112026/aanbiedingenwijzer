@@ -63,7 +63,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 ]}
 ```
 
-`w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
+`w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `x` prijs zonder btw, alleen bij groothandels (`p` en `o` zijn altijd met btw) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
 Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
 
@@ -100,12 +100,13 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Kruidvat en Trekpleister | De folders op folder.kruidvat.nl en folder.trekpleister.nl (Publitas): de acties die naar een actiepagina linken, zonder prijs. kruidvat.nl en trekpleister.nl zelf weigeren GitHub |
 | Die Grenze | De folder in pdf op diegrenze.nl/folder. De doorgestreepte prijs is de prijs "elders" uit de folder, niet de eigen normale prijs; bij "5 voor 1,00" gedeeld door het aantal. Gebruiksvoorwerpen gaan eruit |
 | Vomar | Nog niet automatisch: de acties staan alleen als losse tekst in de bladerfolder |
-| Sligro en Hanos | Nog niet automatisch: de website toont prijzen alleen na inloggen als klant. De openbare folder van Hanos (folders.hanos.nl) noemt prijzen zonder btw en zonder normale prijs, dus er is geen besparing uit te rekenen |
+| Hanos | De Courant op folders.hanos.nl (pdf met tekst). Prijzen zonder btw; de ophaler rekent 9% of 21% erbij. Wijn en gedistilleerd hebben een andere opmaak en vallen af |
+| Sligro | De folder "foodvers" op folder.sligro.nl (pdf met tekst, ruim 100 MB), met oude en nieuwe prijs zonder btw. Is het btw-tarief of de prijs niet zeker, dan valt het artikel af |
 | Makro | Nog niet automatisch: makro.nl weigert automatische bezoekers |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
 
-Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`, voor Die Grenze `pip install pdfplumber`):
+Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`, voor Die Grenze, Hanos en Sligro `pip install pdfplumber`):
 
 ```bash
 python3 scripts/update_offers.py             # alles

@@ -274,6 +274,7 @@ function start(data) {
       f: String(o.f || ""),
       o: +o.o || null,
       p: +o.p || null,
+      x: +o.x || null, // groothandel: prijs zonder btw
       d: String(o.d || "Actie"),
       a: String(o.a),
       b: String(o.b),
@@ -289,6 +290,7 @@ function start(data) {
     : "Er zijn op dit moment geen geldige acties geladen. De volgende update haalt de nieuwe folders op.";
   tab(S.tab);
   all();
+  groothandelLaden();
 }
 $("wipe").addEventListener("click", e => {
   const b = e.currentTarget;

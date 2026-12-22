@@ -132,16 +132,18 @@ function renderBestel() {
     `<p class="hint">Je gaat naar de website van ${naam}. Die krijgt alleen de productnummers en aantallen. Controleer daar je mandje, kies een bezorgmoment en betaal. Acties en prijzen kunnen op je bezorgdag anders zijn.</p>`;
 }
 
+async function prodLaden() {
+  if (PROD) return;
+  const r = await fetch("data/producten.json");
+  if (!r.ok) throw 0;
+  PROD = await r.json();
+}
 async function bestelOpen() {
-  if (!PROD) {
-    try {
-      const r = await fetch("data/producten.json");
-      if (!r.ok) throw 0;
-      PROD = await r.json();
-    } catch (e) {
-      toast("De producten konden niet worden geladen");
-      return;
-    }
+  try {
+    await prodLaden();
+  } catch (e) {
+    toast("De producten konden niet worden geladen");
+    return;
   }
   BUIT.clear();
   if (!WEBWINKELS[BW]) BW = S.vast.find(c => WEBWINKELS[c]) || "albert heijn";
