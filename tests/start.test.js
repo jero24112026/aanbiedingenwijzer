@@ -26,7 +26,7 @@ async function app(opslag = {}) {
   });
   const ctx = {
     console, URL, URLSearchParams, Event, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0,
-    requestAnimationFrame() {}, scrollTo() {}, innerWidth: 390, innerHeight: 844, addEventListener() {},
+    requestAnimationFrame() {}, scrollTo() {}, innerWidth: 390, innerHeight: 844, addEventListener() {}, removeEventListener() {},
     matchMedia: () => ({ matches: true, addEventListener() {} }),
     location: { protocol: "http:", hash: "", search: "", pathname: "/", origin: "http://localhost", reload() {} },
     history: { replaceState() {} },
