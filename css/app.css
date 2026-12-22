@@ -321,3 +321,17 @@ body.wm .bij{display:none}
 .wpkop{display:flex;flex-direction:column;gap:8px}.wpkop b{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .wpger b{display:block;font-size:18px;line-height:1.25}.wpger small{display:block;color:var(--mute);font-size:13px}
 .wpdag .cp[aria-pressed=true]{background:var(--mint);color:#2b2d33;border-color:var(--mint);font-weight:800}
+
+/* Eten: gerechten voorstellen (js/gerechtscherm.js) */
+#eten{padding:20px 0 40px}#eten .ctl{margin:4px 0 14px}#eten .fl{margin-top:12px}
+.gerwens{width:100%;min-height:48px;border:2px solid var(--mint);border-radius:16px;padding:0 14px;background:var(--bg);color:var(--ink);margin-top:10px}
+.ger .kopr{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ger .fav,.off.ger .fav{border:0;background:none;margin:0;min-height:44px;min-width:44px;padding:0;font-size:24px}.off.ger .fav:hover{background:none}
+.ger .stk{align-self:flex-start}
+.gvraag{border:0;margin:14px 0 0;padding:0}.gvraag legend{font-weight:800;padding:0;margin-bottom:6px}
+.gvraag div{display:flex;flex-wrap:wrap;gap:8px}.gvraag .chip{font-size:15px}
+#gerechtDlg h3{font-size:18px;margin:18px 0 6px}#gerechtDlg ul,#gerechtDlg ol{margin:0;padding-left:22px}#gerechtDlg li{margin:4px 0}
+#gerechtDlg .start{width:100%;margin-top:16px}
+.gercheck{background:var(--sun);color:#2b2d33;border-radius:16px;padding:10px 12px;margin:14px 0 0}
+/* Vijf tabs: de teller zweeft boven de tab, zodat alles op een smal scherm past */
+nav button{position:relative;font-size:14px}nav .n{position:absolute;top:0;right:2px;margin:0;font-size:12px;line-height:18px;padding:0 6px}

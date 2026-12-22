@@ -23,6 +23,7 @@ const zoek = v =>
       (!v.maxMin || g.min <= v.maxMin) &&
       (!v.maxPrijs || g.prijs <= v.maxPrijs) &&
       (!v.soort || g.tags.includes(v.soort)) &&
+      (!g.bbq || v.wens) && // zoals gerechtenZoeken buiten het seizoen
       (!v.dag || g.zondag) &&
       !v.niet.includes(g.id),
   ).slice(0, v.aantal);
@@ -73,7 +74,6 @@ test("elke dag een ander gerecht, en niet twee dagen achter elkaar hetzelfde soo
   const { dagen } = plan(laad());
   assert.equal(new Set(dagen.map(d => d.id)).size, 7);
   for (let i = 1; i < 7; i++) assert.deepEqual(van(dagen[i]).tags.filter(t => van(dagen[i - 1]).tags.includes(t)), []);
-  assert.ok(!dagen.some(d => d.id === "bbq"), "bbq alleen op verzoek");
 });
 
 test("weinig tijd geeft geen gerechten die lang garen", () => {

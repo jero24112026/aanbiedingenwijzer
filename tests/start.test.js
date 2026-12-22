@@ -77,7 +77,7 @@ test("een bestaande gebruiker houdt lijstje en vaste winkel", async () => {
 
 test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen na elkaar", async () => {
   const a = await app(v2({ vast: ["jumbo", "lidl"] }));
-  for (const t of ["aanb", "winkels", "profiel", "lijst"]) a.run(`tab("${t}")`);
+  for (const t of ["eten", "aanb", "winkels", "profiel", "lijst"]) a.run(`tab("${t}")`);
   assert.equal((a.els.wlijst.innerHTML.match(/✓ Vaste winkel/g) || []).length, 2);
   assert.match(a.els.plan.innerHTML, /data-kaart="jumbo"/);
   assert.match(a.els.plan.innerHTML, /data-weg="/);
@@ -93,5 +93,24 @@ test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen 
   assert.match(a.els.plan.innerHTML, /Je lijstje in Frankrijk/);
   a.run('landKiezen("")');
   assert.match(a.els.plan.innerHTML, /Waar haal je wat/);
+  a.klaar();
+});
+
+test("weekplanner: week voorstellen en op het lijstje zetten met de echte gerechten", async () => {
+  const a = await app(v2({}));
+  a.run('tab("eten")');
+  await a.wacht();
+  assert.match(a.els.weekplan.innerHTML, /Stel mijn week voor/);
+  a.run('Object.assign(WP, { wens: "2x vis, pasta", dagen: wpDagen(TODAY) }); wpKnop("maak")');
+  assert.equal(a.run("WP.dagen.filter(d => d.id).length"), 7);
+  assert.equal(a.run('WP.dagen.filter(d => d.wens === "vis").length'), 2);
+  assert.match(a.els.weekplan.innerHTML, /Zet de week op mijn lijstje/);
+  a.run("var regels; inHuisVragen = (r, o) => { regels = r; o.klaar([]); }");
+  a.run('wpKnop("lijst")');
+  assert.ok(a.run("regels.length") > 20);
+  assert.match(a.els.weekplan.innerHTML, /Deze week staat op je lijstje/);
+  assert.ok(a.run("gerechtHistorie().length") >= 7);
+  a.run('wpKnop("ander", 0)');
+  assert.match(a.els.weekplan.innerHTML, /Zet 1 nieuwe dag op mijn lijstje/);
   a.klaar();
 });
