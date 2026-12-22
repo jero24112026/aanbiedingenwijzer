@@ -42,6 +42,7 @@
 
 <nav><div class="wrap" role="tablist">
  <button role="tab" id="tabLijst" data-t="lijst" aria-controls="lijst">Lijstje <span class="n" id="cnt"></span></button>
+ <button role="tab" id="tabEten" data-t="eten" aria-controls="eten">Eten</button>
  <button role="tab" id="tabAanb" data-t="aanb" aria-controls="aanb">Acties</button>
  <button role="tab" id="tabWinkels" data-t="winkels" aria-controls="winkels">Winkels</button>
  <button role="tab" id="tabProfiel" data-t="profiel" aria-controls="profiel">Profiel</button>
@@ -58,7 +59,15 @@
     <input id="addIn" placeholder="Typ wat je nodig hebt, bijv. koffie, wasmiddel" autocomplete="off" aria-label="Product toevoegen">
     <div class="sug" id="sug" hidden></div>
    </div>
-   <details id="bulk"><summary>Plak een heel lijstje</summary><textarea id="bulkIn" rows="6" placeholder="Eén product per regel, bijv.&#10;2 melk&#10;koffiebonen&#10;wasmiddel x2&#10;kattenbrokken"></textarea><button class="cp" data-bulk="1">Alles toevoegen</button></details>
+   <details id="bulk"><summary>Lijstje of recept inlezen</summary>
+    <p class="hint">Kies een schermafdruk van een lijstje of recept, of plak de tekst. De app haalt de boodschappen eruit en vraagt wat je al in huis hebt.</p>
+    <p class="hint fotolet">Let op: je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen onnodige of persoonlijke informatie in beeld is, want de app leest alles wat zichtbaar is.</p>
+    <label class="cp fotokies">Schermafdruk of foto kiezen<input type="file" id="receptFoto" accept="image/*" multiple></label>
+    <label class="cp fotokies" id="handKnop" hidden>Handgeschreven briefje fotograferen<input type="file" id="handFoto" accept="image/*"></label>
+    <textarea id="bulkIn" rows="6" aria-label="Tekst van je lijstje of recept" placeholder="Of plak hier, bijv.&#10;500 g rundergehakt&#10;2 bosui&#10;1 el kaneelpoeder&#10;snufje grof zout"></textarea>
+    <button class="cp" id="receptLees">Haal de boodschappen eruit</button>
+    <p class="kaartmeld" id="receptMeld" role="status" hidden></p>
+   </details>
    <p class="hint">Een algemeen woord zoals ‘kaas’ vindt alle kaasacties. Kies je een product uit de suggesties, dan vergelijk je precies dat product.</p>
    <ul class="items" id="items"></ul>
    <button class="more" id="bestelKnop" hidden>Online bestellen</button>
@@ -69,6 +78,25 @@
  </div>
 </section>
 
+
+<section id="eten" class="wrap" role="tabpanel" aria-labelledby="tabEten" hidden>
+ <div id="weekplan"></div>
+ <h2>Wat eten we?</h2>
+ <p class="hint">Tik aan of typ waar je zin in hebt. ‘Geen vis’ mag ook.</p>
+ <input type="search" id="gerWens" class="gerwens" placeholder="Bijv. groente, vlees en iets met aardappelen" autocomplete="off" aria-label="Waar heb je zin in">
+ <div class="fl" id="gerChips"></div>
+ <div class="ctl">
+  <label>Personen<select id="gerPers"></select></label>
+  <label>Tijd om te koken<select id="gerTijd"><option value="">Maakt niet uit</option><option value="20">Weinig: tot 20 minuten</option><option value="30">Tot 30 minuten</option><option value="45">Tot 45 minuten</option></select></label>
+  <label>Budget per persoon<select id="gerPrijs"><option value="">Maakt niet uit</option><option value="2">Tot € 2</option><option value="3">Tot € 3</option><option value="4.5">Tot € 4,50</option><option value="7">Tot € 7</option></select></label>
+  <label>Voor<select id="gerDag"><option value="">Een gewone dag</option><option value="zondag">Een zondag</option><option value="feest">Een feestdag</option></select></label>
+ </div>
+ <button class="start" id="gerStel">Stel gerechten voor</button>
+ <div class="fl" id="gerTabs"></div>
+ <p class="meta" id="gerMeta" role="status"></p>
+ <div class="grid" id="gerLijst"></div>
+ <button class="more" id="gerMeer" hidden>Andere gerechten</button>
+</section>
 
 <section id="aanb" class="wrap" role="tabpanel" aria-labelledby="tabAanb" hidden>
  <h2>Aanbiedingen</h2>
@@ -137,16 +165,24 @@
 <dialog id="bestelDlg" class="dlg" aria-label="Online bestellen"><button class="x" id="bestelSluit" aria-label="Sluiten">×</button><div id="bestelInhoud"></div></dialog>
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
 <dialog id="kaartDlg" class="dlg" aria-label="Klantenkaart"><button class="x" id="kaartSluit" aria-label="Sluiten">×</button><div id="kaartInhoud"></div></dialog>
+<dialog id="gerechtDlg" class="dlg" aria-label="Gerecht"><button class="x" id="gerechtSluit" aria-label="Sluiten">×</button><div id="gerechtInhoud"></div></dialog>
+<dialog id="huisDlg" class="dlg" aria-label="Wat heb je al in huis?"><button class="x" id="huisSluit" aria-label="Sluiten">×</button><div id="huisInhoud"></div></dialog>
+<dialog id="handDlg" class="dlg" aria-labelledby="handTitel"><h2 id="handTitel">Foto versturen?</h2>
+ <p>Handschrift lezen lukt niet op je toestel zelf. Deze foto gaat daarom naar een AI-dienst van Cloudflare. Die leest de tekst en bewaart de foto niet.</p>
+ <p>Je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen namen, adressen of andere persoonlijke informatie in beeld is.</p>
+ <label class="sync"><input type="checkbox" id="handNiet"> Deze melding niet meer tonen</label>
+ <p class="knoppen"><button class="cp" id="handNee">Annuleren</button><button class="start" id="handJa">Versturen</button></p></dialog>
 <dialog id="bijDlg" class="dlg" aria-labelledby="bijTitel"><h2 id="bijTitel"></h2><div id="bijKeuze"></div><button class="lbtn" id="bijNiet">Nu niet</button></dialog>
 <footer><div class="wrap">
  <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
  <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
  <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
  <details class="priv"><summary>Privacy</summary>
-  <p>Je lijstje, woonplaats en instellingen worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard.</p>
+  <p>Je lijstje, woonplaats, instellingen en de gerechten die je kreeg voorgesteld, als favoriet koos of in je weekplanner zette, worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard. Ook een schermafdruk of foto van een lijstje of recept wordt op je toestel zelf gelezen; de foto wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>Kies je voor Online bestellen en tik je op de knop, dan opent de website van Albert Heijn of Jumbo met de productnummers en aantallen uit je lijstje. Zoek je daar zelf een product, dan krijgt de winkel je zoekwoord. Vanaf dat moment gelden de privacyregels van die winkel.</p>
   <p>Laat je de app het lijstje openen van de winkel waar je bent, dan vergelijkt je toestel je locatie met de lijst van filialen in de app. Je locatie wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
+  <p id="privHand" hidden>Kies je voor een foto van een handgeschreven briefje, dan gaat die foto via een beveiligde verbinding naar Cloudflare, waar een AI-model de tekst leest. De app haalt er eerst verborgen gegevens uit, zoals de plaats waar je de foto maakte. Wij en Cloudflare bewaren de foto en de tekst daarna niet, en Cloudflare traint er geen AI mee. Cloudflare verwerkt daarbij je IP-adres, ook om misbruik tegen te gaan. Dit kan buiten de EU gebeuren. Je bent zelf verantwoordelijk voor wat er op je foto staat; fotografeer geen persoonlijke informatie. AI kan zich vergissen, dus controleer het lijstje. Wil je dit niet, typ het briefje dan over.</p>
   <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, dat je met Google inlogde, je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
   <button class="lbtn" id="wipe">Wis mijn gegevens</button>
  </details>
@@ -173,6 +209,13 @@
 <script src="js/klantenkaart.js"></script>
 <script src="js/bestellen.js"></script>
 <script src="js/bijwinkel.js"></script>
+<script src="js/gerechten.js"></script>
+<script src="js/gerechtscherm.js"></script>
+<script src="js/weekplan.js"></script>
+<script src="js/ingredienten.js"></script>
+<script src="js/inhuis.js"></script>
+<script src="js/recept.js"></script>
+<script src="js/handschrift.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

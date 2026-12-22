@@ -76,6 +76,7 @@ function kaartOpen(c, wijzig, melding) {
         <div class="kaartvlak">${k.foto ? `<img src="${esc(k.foto)}" alt="${naam}">` : `${streepjes(k.nr, k.soort)}<b>${esc(k.nr)}</b>`}</div>
         <p class="knoppen"><button class="start" data-kaartdoe="sluit">Klaar</button><button class="cp" data-kaartdoe="wijzig">Wijzigen</button><button class="cp gevaar" data-kaartdoe="weg">Verwijderen</button></p>`
       : `<h2>${naam} toevoegen</h2><p class="hint">${winkel}: neem je kaart één keer over. Daarna staat hij klaar bij het afrekenen. Hij blijft alleen op dit toestel.</p>
+        <p class="hint fotolet">Let op: je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen onnodige of persoonlijke informatie in beeld is, want de app leest alles wat zichtbaar is.</p>
         <p class="kaartkies"><button class="start" data-kaartdoe="scan">Kaart scannen</button><label class="cp">Schermafdruk of foto kiezen<input id="kaartFoto" type="file" accept="image/*"></label></p>
         <p class="err" id="kaartFout" role="alert"></p>
         <p class="hint">Heb je je kaart in een app? Maak daar een schermafdruk van de kaart en kies die hier.</p>

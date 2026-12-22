@@ -28,6 +28,13 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
 | `js/profiel.js` | Profiel: wizard bij de eerste keer inloggen en standaardwaarden aanpassen in "Mijn account" |
 | `js/bestellen.js` | Online bestellen: het lijstje als gevuld mandje bij AH of Jumbo, met geschat totaal |
+| `js/gerechten.js` | Gerechten zoeken op wens, varianten, hoeveelheden, historie en favorieten (zonder scherm) |
+| `js/gerechtscherm.js` | Tab Eten: gerechten voorstellen met vervolgvragen |
+| `js/weekplan.js` | Tab Eten: weekplanner op wens, tijd en budget, met zon- en feestdagen |
+| `js/ingredienten.js` | Receptregels omzetten naar winkelproducten ("1 el kaneel" wordt een potje kaneelpoeder) |
+| `js/inhuis.js` | Pop-up "Wat heb je al in huis?", voor elk onderdeel dat ingrediënten toevoegt |
+| `js/recept.js` | Lijstje of recept inlezen uit geplakte tekst, een schermafdruk of een foto |
+| `js/handschrift.js` | Handgeschreven briefje laten lezen door AI bij Cloudflare, na een melding (staat uit tot het adres is ingevuld) |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
@@ -35,7 +42,11 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
+| `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
+| `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct |
+| `ocr/` | Leesprogramma voor schermafdrukken (Tesseract, circa 7 MB), draait op het toestel en laadt pas bij de eerste foto |
+| `cloudflare/handschrift/` | Het programma bij Cloudflare dat briefjes leest, met uitleg om het aan te zetten |
 | `data/acties-fr.json` | Acties van Aldi Frankrijk voor de vakantiestand, zelfde formaat als `offers.json` |
 | `fonts/` | Het lettertype Nunito, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
@@ -67,6 +78,18 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 
 Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
 
+## Formaat van `data/gerechten.json`
+
+Eén gerecht per regel, met ingrediënten voor 4 personen:
+
+```json
+{"i":"chili","n":"Chili con carne","z":"zoekwoorden","g":["vlees","rijst"],"v":["gehakt"],"x":["500 g {gehakt}"],"p":2.7,"m":25,"t":45,"s":["Bak het {gehakt} rul."]}
+```
+
+`i` id (niet meer wijzigen: staat in historie en favorieten) · `n` naam · `z` extra zoekwoorden · `g` tags (`vlees`, `vis`, `bbq`, `soep`, `stoof`, `bijzonder` voor zondag, `feest`) · `v` vervolgvragen · `x` ingrediënten · `p` geschatte prijs per persoon · `m` minuten werk · `t` minuten in totaal · `sz` eerste en laatste maand van het seizoen · `s` stappen. `{gehakt}` wordt het gekozen product, `{#gehakt}` de stap die bij de keuze hoort.
+
+`vragen` bevat per vraag de tekst (`v`) en de opties (`o`): `n` naam, `w` product, `x` extra ingrediënten, `p` meerprijs, `m` en `r` extra minuten werk en wachten, `s` stap; de eerste optie is de standaard. `hoofd`, `groenten` en `basis` worden met elkaar gecombineerd tot complete maaltijden (`k` is de kooktijd, `w` de bereidingen die bij die groente passen). Prijzen zijn schattingen.
+
 ## Formaat van `data/vakantie.json`
 
 Eén product per regel, met de hand bijgehouden:
@@ -80,6 +103,16 @@ Eén product per regel, met de hand bijgehouden:
 `z` extra zoeknamen per land, om acties bij het product te vinden.
 
 Onder `landen` staat per land het prijsniveau van de ketens met bron, en per winkel een link naar de acties op de eigen website (`[naam, prijsniveau, link]`). `acties` noemt de winkels waarvan we zelf acties ophalen; `niet` zijn acties die op een product lijken maar iets anders zijn. Lidl Frankrijk halen we niet op: hun voorwaarden verbieden dat zonder toestemming.
+
+## Formaat van `data/ingredienten.json`
+
+Eén product per regel, met de hand bijgehouden:
+
+```json
+{"t":"bosui","s":["bosuitje","lente ui"],"g":100,"st":6}
+```
+
+`t` naam op het lijstje · `s` andere namen in recepten (kleine letters) · `g` gram of milliliter per verpakking · `st` stuks per verpakking · `k` ligt vaak al in de voorraadkast · `x` niet kopen (kraanwater) · `e` eenheden die als stuk tellen, zoals een zakje bakpoeder. Staat een woord er niet in, dan komt het met de eigen naam op het lijstje.
 
 ## Acties bijwerken
 
@@ -134,7 +167,7 @@ De app staat via GitHub Pages online op https://jero24112026.github.io/aanbiedin
 
 ## Licht en AVG-proof
 
-Bij elke pull request draaien de controle `scripts/controle.py` en de tests. De controle keurt af als een code- of opmaakbestand groter wordt dan 40 KB, als de app iets van een andere website noemt of laadt (alleen het eigen Supabase-adres mag), als er tracking of cookies in staan, of als `data/offers.json` niet het juiste formaat heeft. Daarnaast verbiedt een Content Security Policy in `index.html` de browser zelf om iets van een ander domein te laden. Het sjabloon van de pull request heeft een korte checklist voor de rest. De regels staan in `CLAUDE.md`.
+Bij elke pull request draaien de controle `scripts/controle.py` en de tests. De controle keurt af als een code- of opmaakbestand groter wordt dan 40 KB, als de app iets van een andere website noemt of laadt (alleen het eigen Supabase-adres en het eigen Cloudflare-adres mogen), als er tracking of cookies in staan, of als `data/offers.json` niet het juiste formaat heeft. Daarnaast verbiedt een Content Security Policy in `index.html` de browser zelf om iets van een ander domein te laden. Het sjabloon van de pull request heeft een korte checklist voor de rest. De regels staan in `CLAUDE.md`.
 
 Zonder account bewaart de app het lijstje en de instellingen alleen in de browser (`localStorage`, onder `aanbiedingenwijzer.*`) en stuurt niets weg. Onderaan de app staan de privacytekst, de knop "Wis mijn gegevens" en "Rondleiding opnieuw".
 

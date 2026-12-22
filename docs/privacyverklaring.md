@@ -6,7 +6,7 @@
 
 ## Zonder account
 
-Gebruik je de app zonder account, dan blijven je lijstje, woonplaats en instellingen op je eigen toestel, in de opslag van je browser. Wij ontvangen niets. Klantenkaarten die je toevoegt blijven altijd alleen op je toestel, ook met een account. Laat je de app het lijstje openen van de winkel waar je bent, dan wordt je locatie alleen op je toestel gebruikt en niet bewaard. De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.
+Gebruik je de app zonder account, dan blijven je lijstje, woonplaats en instellingen op je eigen toestel, in de opslag van je browser. Wij ontvangen niets. Klantenkaarten die je toevoegt blijven altijd alleen op je toestel, ook met een account. Schermafdrukken en foto's van een lijstje of recept leest de app op je toestel zelf. Alleen als je kiest voor een handgeschreven briefje en op Versturen tikt, gaat die foto naar Cloudflare (Workers AI), waar een AI-model de tekst leest. Cloudflare bewaart de foto en de tekst daarna niet en traint er geen AI mee, maar verwerkt wel je IP-adres. Dit kan buiten de EU gebeuren. Je bent zelf verantwoordelijk voor wat er op je foto staat. Laat je de app het lijstje openen van de winkel waar je bent, dan wordt je locatie alleen op je toestel gebruikt en niet bewaard. De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.
 
 ## Met een account
 
@@ -21,7 +21,7 @@ Gebruik je de app zonder account, dan blijven je lijstje, woonplaats en instelli
 
 **Grondslag.** Uitvoering van de overeenkomst (je account en je pakket) en een wettelijke plicht (de administratie van betalingen).
 
-**Verwerkers.** Supabase (opslag en inloggen) en Stripe (betalen). Met beide is een verwerkersovereenkomst gesloten. Stripe kan gegevens buiten de EU verwerken onder het EU-VS Data Privacy Framework en standaardcontractbepalingen. Inloggen met Apple of Google valt onder de privacyvoorwaarden van Apple of Google.
+**Verwerkers.** Supabase (opslag en inloggen), Stripe (betalen) en Cloudflare (handgeschreven briefjes lezen). Met alle drie is een verwerkersovereenkomst gesloten. Stripe kan gegevens buiten de EU verwerken onder het EU-VS Data Privacy Framework en standaardcontractbepalingen. Inloggen met Apple of Google valt onder de privacyvoorwaarden van Apple of Google.
 
 **Jouw rechten.** Je kunt je gegevens inzien, laten verbeteren of verwijderen. Je account en alles op de server verwijder je zelf via Mijn account → Account verwijderen. Voor inzage of andere vragen: [e-mailadres]. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.
 
