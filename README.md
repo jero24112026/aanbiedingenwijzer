@@ -100,7 +100,7 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Kruidvat en Trekpleister | De folders op folder.kruidvat.nl en folder.trekpleister.nl (Publitas): de acties die naar een actiepagina linken, zonder prijs. kruidvat.nl en trekpleister.nl zelf weigeren GitHub |
 | Die Grenze | De folder in pdf op diegrenze.nl/folder. De doorgestreepte prijs is de prijs "elders" uit de folder, niet de eigen normale prijs; bij "5 voor 1,00" gedeeld door het aantal. Gebruiksvoorwerpen gaan eruit |
 | Vomar | Nog niet automatisch: de acties staan alleen als losse tekst in de bladerfolder |
-| Sligro en Hanos | Nog niet automatisch: de website toont prijzen alleen na inloggen als klant; de folders zijn wel openbaar |
+| Sligro en Hanos | Nog niet automatisch: de website toont prijzen alleen na inloggen als klant. De openbare folder van Hanos (folders.hanos.nl) noemt prijzen zonder btw en zonder normale prijs, dus er is geen besparing uit te rekenen |
 | Makro | Nog niet automatisch: makro.nl weigert automatische bezoekers |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
