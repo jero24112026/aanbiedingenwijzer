@@ -1,3 +1,6 @@
+<!-- Eén zin in gewone taal, op dezelfde regel. Komt in OVERZICHT.md. -->
+**In het kort:** 
+
 ## Wat en waarom
 
 
