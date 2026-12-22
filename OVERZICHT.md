@@ -1,0 +1,57 @@
+# Wat is er gewijzigd?
+
+Overzicht voor Jelle en Martijn. Wordt na elke wijziging vanzelf bijgewerkt; niet met de hand aanpassen.
+
+## Voor Martijn: nieuw van Jelle
+
+Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
+
+- Laadanimatie met een winkelmandje dat zich vult. ([#35](https://github.com/jero24112026/aanbiedingenwijzer/pull/35))
+- Bij "Niet aanwezig" kies je of je liever een huismerk of een A-merk wilt. ([#34](https://github.com/jero24112026/aanbiedingenwijzer/pull/34))
+- Weekplanner voor maaltijden, met personen, budget en tijd per dag. ([#31](https://github.com/jero24112026/aanbiedingenwijzer/pull/31))
+- Nieuwe tab Eten, die gerechten voorstelt op basis van waar je zin in hebt. ([#30](https://github.com/jero24112026/aanbiedingenwijzer/pull/30))
+- Boodschappen halen uit een recept, geplakt lijstje of schermafdruk, met de vraag wat je al in huis hebt. Handgeschreven briefjes lezen is voorbereid, maar staat nog uit. ([#32](https://github.com/jero24112026/aanbiedingenwijzer/pull/32))
+- Nettorama toegevoegd als winkel, met filialen maar zonder acties. ([#33](https://github.com/jero24112026/aanbiedingenwijzer/pull/33))
+- Vakantiestand: acties van Aldi Frankrijk, en knoppen naar 25 buitenlandse winkels. ([#27](https://github.com/jero24112026/aanbiedingenwijzer/pull/27))
+- Je klantenkaart scannen met de camera of uit een schermafdruk. ([#28](https://github.com/jero24112026/aanbiedingenwijzer/pull/28))
+- Knop "Niet aanwezig": de app noemt een alternatief, of een winkel waar het goedkoper is. ([#25](https://github.com/jero24112026/aanbiedingenwijzer/pull/25))
+- Vakantiestand: je lijstje vertaald voor België, Duitsland, Frankrijk, Italië en Spanje, met vervangers. ([#24](https://github.com/jero24112026/aanbiedingenwijzer/pull/24))
+- De app kan het lijstje openen van de winkel waar je bent. ([#23](https://github.com/jero24112026/aanbiedingenwijzer/pull/23))
+- Online bestellen: je lijstje opent als gevuld mandje bij AH of Jumbo. ([#22](https://github.com/jero24112026/aanbiedingenwijzer/pull/22))
+- Je klantenkaart, zoals de Bonuskaart, komt in beeld als je gaat afrekenen. ([#21](https://github.com/jero24112026/aanbiedingenwijzer/pull/21))
+- Je kunt meerdere vaste winkels kiezen, bijvoorbeeld AH en Lidl. ([#16](https://github.com/jero24112026/aanbiedingenwijzer/pull/16))
+- Die Grenze toegevoegd, met acties en echte filialen. ([#17](https://github.com/jero24112026/aanbiedingenwijzer/pull/17))
+
+## Voor Jelle: nieuw van Martijn
+
+Sinds jouw laatste upload (22 dec 2026 15:13) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+
+## Nog niet live
+
+- Een gedeeld overzicht op GitHub van wat Jelle en Martijn om en om wijzigen, dat zichzelf bijwerkt. ([#36](https://github.com/jero24112026/aanbiedingenwijzer/pull/36)), van Jelle
+- Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
+- Nieuwe vormgeving: paars licht ([#18](https://github.com/jero24112026/aanbiedingenwijzer/pull/18)), van Jelle
+- Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn
+
+## Eerder, om en om
+
+### Martijn, 21 dec 2026 17:28 tot 21 dec 2026 23:31
+
+- Aparte tabs voor Winkels en Profiel, een teller met je besparing, en animaties met een tasje en confetti. ([#20](https://github.com/jero24112026/aanbiedingenwijzer/pull/20))
+- De app heet nu Pakkel en heeft een nieuwe stijl in pastelkleuren. ([#19](https://github.com/jero24112026/aanbiedingenwijzer/pull/19))
+- Profiel met een korte vragenlijst bij de eerste keer inloggen. Inloggen gaat alleen met Google; Apple is voorlopig weg. ([#15](https://github.com/jero24112026/aanbiedingenwijzer/pull/15))
+- Voorbereid voor accounts: een overzicht van wie zich registreert, en instellingen die per gebruiker worden bewaard. ([#13](https://github.com/jero24112026/aanbiedingenwijzer/pull/13))
+- Werkregels en automatische tests, zodat Claude minder tokens gebruikt. ([#12](https://github.com/jero24112026/aanbiedingenwijzer/pull/12))
+- Het ophalen van de winkelfilialen probeert het opnieuw als de kaartserver niet reageert. ([#11](https://github.com/jero24112026/aanbiedingenwijzer/pull/11))
+- Welkomstscherm, rondleiding, installeerbare app die ook offline werkt, winkelmodus, favorieten en prijsverloop. Accounts en betaalde pakketten zijn voorbereid, maar staan uit. ([#10](https://github.com/jero24112026/aanbiedingenwijzer/pull/10))
+- Lidl, Action, Kruidvat en Trekpleister worden automatisch opgehaald. Vomar gaat nog met de hand. ([#9](https://github.com/jero24112026/aanbiedingenwijzer/pull/9))
+- Albert Heijn, Etos en Aldi worden automatisch opgehaald. ([#8](https://github.com/jero24112026/aanbiedingenwijzer/pull/8))
+- App opgesplitst en lichter gemaakt. Er wordt niets meer van andere websites geladen, en er zijn een privacytekst en een knop "Wis mijn gegevens". ([#7](https://github.com/jero24112026/aanbiedingenwijzer/pull/7))
+- Afspraken over samenwerken vastgelegd. ([#6](https://github.com/jero24112026/aanbiedingenwijzer/pull/6))
+- De acties worden elke ochtend automatisch opgehaald. ([#3](https://github.com/jero24112026/aanbiedingenwijzer/pull/3))
+- Acties van Lidl, Aldi, Vomar, Kruidvat en Action toegevoegd. ([#2](https://github.com/jero24112026/aanbiedingenwijzer/pull/2))
+- Acties zonder prijs staan netjes in beeld, en het voordeel wordt beter geschat. ([#1](https://github.com/jero24112026/aanbiedingenwijzer/pull/1))
+
+### Jelle, 16 dec 2026
+
+- Eerste versie van de app, met de boodschappen per winkel op looproute.

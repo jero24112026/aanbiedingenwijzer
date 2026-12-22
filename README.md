@@ -56,6 +56,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `scripts/producten.py`, `scripts/boodschappen.txt` | Kiest per actie en per gewone boodschap een product bij AH en Jumbo. Kiest hij het verkeerde, pas dan de regel in `boodschappen.txt` aan en draai `producten.py --woorden` |
 | `scripts/filialen.py` | Haalt de filialen uit OpenStreetMap |
 | `scripts/winkelcheck.py` | Meldt winkels waarvoor het ophalen niets meer oplevert |
+| `OVERZICHT.md`, `scripts/overzicht.py`, `data/overzicht.json` | Overzicht van wat Jelle en Martijn hebben gewijzigd, na elke merge bijgewerkt door **Overzicht bijwerken** |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties |
 | `tests/` | Tests voor de rekenlogica (`node --test tests/*.test.js`, zonder npm) |
 | `supabase/` | De server voor accounts en pakketten: database en vijf kleine functies |
