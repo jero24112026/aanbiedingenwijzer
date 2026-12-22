@@ -98,6 +98,7 @@
    <label>Max. reisafstand: <span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
    <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
    <div class="veld" role="group" aria-label="Vaste winkels"><span>Vaste winkels</span><div id="vast"></div></div>
+   <div class="veld" role="group" aria-label="Pas van een groothandel"><span>Ik heb een pas van</span><div id="pas" class="pasl"></div></div>
    <label>Extra winkels<select id="max"><option value="0">Alleen vaste winkels</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
    <label>Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
    <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
@@ -133,6 +134,7 @@
 </div>
 
 <dialog id="profielDlg" class="dlg" aria-label="Profiel instellen"><h2>Welkom! Stel je profiel in</h2><p class="hint" id="wizStap">Stap 1 van 2</p><div id="wizVelden"></div><p class="knoppen"><button class="cp" id="wizTerug" hidden>Terug</button><button class="start" id="wizVerder">Volgende</button></p></dialog>
+<dialog id="pasDlg" class="dlg" aria-labelledby="pasTitel"><h2 id="pasTitel">Heb je een pas van een groothandel?</h2><p>Bij deze winkels kom je alleen binnen met een eigen pas. Vink aan welke pas je hebt. Winkels zonder pas laten we niet zien.</p><div id="pasKeuze" class="pasl"></div><p class="hint">Je kunt dit later altijd wijzigen bij Profiel, onder Instellingen.</p><button class="start" id="pasKlaar">Ik heb geen pas</button></dialog>
 <dialog id="bestelDlg" class="dlg" aria-label="Online bestellen"><button class="x" id="bestelSluit" aria-label="Sluiten">×</button><div id="bestelInhoud"></div></dialog>
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
 <dialog id="kaartDlg" class="dlg" aria-label="Klantenkaart"><button class="x" id="kaartSluit" aria-label="Sluiten">×</button><div id="kaartInhoud"></div></dialog>
@@ -161,6 +163,7 @@
 <script src="js/vakantie.js"></script>
 <script src="js/alternatief.js"></script>
 <script src="js/extra.js"></script>
+<script src="js/groothandel.js"></script>
 <script src="js/welkom.js"></script>
 <script src="js/rondleiding.js"></script>
 <script src="js/account.js"></script>

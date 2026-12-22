@@ -309,3 +309,7 @@ body.wm .bij{display:none}
 .wegvak>div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}.wegvak .cp{flex:none}
 .wegvak .elders{background:var(--tint);border:0;border-radius:12px;padding:10px 12px;margin-top:6px}
 .wegvak.kort{display:flex;gap:10px;align-items:center}
+
+/* Groothandels: vinkjes voor de passen (vraag bij het eerste gebruik en in de instellingen) */
+.pasl label,.ctl .pasl label,.dlg .pasl label{display:flex;flex-direction:row;align-items:center;gap:10px;margin:0;min-height:44px;font-size:16px;font-weight:400;cursor:pointer}
+.pasl input,.ctl .pasl input,.dlg .pasl label input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--red)}

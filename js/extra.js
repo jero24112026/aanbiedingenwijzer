@@ -35,6 +35,8 @@ document.addEventListener("change", e => {
 // Zet de bewaarde instellingen in de velden bovenaan de app.
 function instellingenTonen() {
   S.vast = vastLijst(S.vast);
+  if (CH.length && !CHM[S.chain]) S.chain = "";
+  $("pas").innerHTML = pasHtml();
   $("vast").innerHTML = vastHtml(S.vast);
   for (const k of ["town", "km", "mode", "max", "stop"]) $(k).value = S[k];
   $("chainSel").value = S.chain;

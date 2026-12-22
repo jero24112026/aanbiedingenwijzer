@@ -10,6 +10,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `css/app.css` | De opmaak |
 | `js/basis.js` | Hulpfuncties, datums en categorieën |
 | `js/winkels.js` | Winkels, woonplaatsen, filialen en parkeren |
+| `js/groothandel.js` | Vraagt van welke groothandels je een pas hebt; zonder pas doen die niet mee |
 | `js/status.js` | Lijstje en instellingen, bewaard in `localStorage` |
 | `js/zoeken.js` | Producten zoeken en het voordeel van een actie schatten |
 | `js/plan.js` | Welke winkels, looproute en slim wachten |

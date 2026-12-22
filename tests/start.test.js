@@ -37,7 +37,7 @@ async function app(opslag = {}) {
     document: {
       visibilityState: "visible", body: maak("body"), documentElement: maak("html"), createElement: () => maak(),
       getElementById: id => (ids.has(id) ? (els[id] = els[id] || maak(id)) : null),
-      addEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
+      addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
     },
     fetch: async url => ({ ok: true, json: async () => JSON.parse(lees(url)) }),
   };
@@ -93,5 +93,48 @@ test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen 
   assert.match(a.els.plan.innerHTML, /Je lijstje in Frankrijk/);
   a.run('landKiezen("")');
   assert.match(a.els.plan.innerHTML, /Waar haal je wat/);
+  a.klaar();
+});
+
+test("groothandels: de pasvraag komt na het welkomstscherm en is later te wijzigen", async () => {
+  const a = await app();
+  assert.ok(!a.els.pasDlg || !a.els.pasDlg.open);
+  a.els.welkomStart.onclick();
+  assert.equal(a.els.pasDlg.open, true);
+  assert.match(a.els.pasKeuze.innerHTML, /Makro[\s\S]*Sligro[\s\S]*Hanos/);
+  a.els.pasKlaar.onclick(); // niets aangevinkt
+  assert.equal(a.els.pasDlg.open, false);
+  assert.deepEqual([...a.run("S.pas")], []);
+  assert.equal(a.run('METPAS.some(c => CHM[c])'), false);
+  a.run('pasZet(["makro"])');
+  assert.equal(a.run('!!CHM.makro && !CHM.sligro'), true);
+  assert.match(a.els.pas.innerHTML, /value="makro" checked/);
+  assert.equal(JSON.parse(a.opslag["aanbiedingenwijzer.v2"]).pas[0], "makro");
+  a.klaar();
+});
+
+test("groothandels: acties en vaste winkel tellen alleen mee met pas", async () => {
+  const a = await app(v2({ town: "Utrecht", km: 25, pas: ["makro"], vast: ["makro", "jumbo"], chain: "makro" }));
+  assert.ok(!a.els.pasDlg || !a.els.pasDlg.open); // al beantwoord
+  a.run(`
+    FIL = { winkels: { ...FIL.winkels, makro: [[52.09, 5.12]], sligro: [[52.09, 5.12]] } };
+    for (const w of ["Makro", "Sligro"])
+      ALLES.push({ w, n: "Koffie", f: "1 kg", d: "Actieprijs", p: 5, o: 9, a: "2000-01-01", b: "2999-01-01", c: "dranken", ch: norm(w), k: norm(w + " koffie") });
+    pasZet(["makro"]);
+  `);
+  assert.deepEqual([...a.run("S.vast")], ["makro", "jumbo"]);
+  assert.equal(a.run('OFF.some(o => o.ch === "makro") && !OFF.some(o => o.ch === "sligro")'), true);
+  assert.equal(a.run('"makro" in near(false) && !("sligro" in near(true))'), true);
+  assert.equal(a.run("OFF.every((o, i) => o.id === i)"), true);
+  a.run("pasZet([])");
+  assert.deepEqual([...a.run("S.vast")], ["jumbo"]);
+  assert.equal(a.run("S.chain"), "");
+  assert.equal(a.run('OFF.some(o => o.ch === "makro") || "makro" in near(true)'), false);
+  a.klaar();
+});
+
+test("groothandels: de passen gaan niet naar de server", async () => {
+  const a = await app();
+  assert.equal(a.run('INST_VELDEN.includes("pas")'), false);
   a.klaar();
 });
