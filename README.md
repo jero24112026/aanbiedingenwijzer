@@ -27,6 +27,8 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
 | `js/profiel.js` | Profiel: wizard bij de eerste keer inloggen en standaardwaarden aanpassen in "Mijn account" |
 | `js/bestellen.js` | Online bestellen: het lijstje als gevuld mandje bij AH of Jumbo, met geschat totaal |
+| `js/gerechten.js` | Gerechten zoeken op wens, varianten, hoeveelheden, historie en favorieten (zonder scherm) |
+| `js/gerechtscherm.js` | Tab Eten: gerechten voorstellen met vervolgvragen |
 | `js/ingredienten.js` | Receptregels omzetten naar winkelproducten ("1 el kaneel" wordt een potje kaneelpoeder) |
 | `js/inhuis.js` | Pop-up "Wat heb je al in huis?", voor elk onderdeel dat ingrediënten toevoegt |
 | `js/recept.js` | Lijstje of recept inlezen uit geplakte tekst, een schermafdruk of een foto |
@@ -38,6 +40,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
+| `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
 | `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct |
 | `ocr/` | Leesprogramma voor schermafdrukken (Tesseract, circa 7 MB), draait op het toestel en laadt pas bij de eerste foto |
@@ -72,6 +75,18 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 `w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
 Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+
+## Formaat van `data/gerechten.json`
+
+Eén gerecht per regel, met ingrediënten voor 4 personen:
+
+```json
+{"i":"chili","n":"Chili con carne","z":"zoekwoorden","g":["vlees","rijst"],"v":["gehakt"],"x":["500 g {gehakt}"],"p":2.7,"m":25,"t":45,"s":["Bak het {gehakt} rul."]}
+```
+
+`i` id (niet meer wijzigen: staat in historie en favorieten) · `n` naam · `z` extra zoekwoorden · `g` tags (`vlees`, `vis`, `bbq`, `soep`, `stoof`, `bijzonder` voor zondag, `feest`) · `v` vervolgvragen · `x` ingrediënten · `p` geschatte prijs per persoon · `m` minuten werk · `t` minuten in totaal · `sz` eerste en laatste maand van het seizoen · `s` stappen. `{gehakt}` wordt het gekozen product, `{#gehakt}` de stap die bij de keuze hoort.
+
+`vragen` bevat per vraag de tekst (`v`) en de opties (`o`): `n` naam, `w` product, `x` extra ingrediënten, `p` meerprijs, `m` en `r` extra minuten werk en wachten, `s` stap; de eerste optie is de standaard. `hoofd`, `groenten` en `basis` worden met elkaar gecombineerd tot complete maaltijden (`k` is de kooktijd, `w` de bereidingen die bij die groente passen). Prijzen zijn schattingen.
 
 ## Formaat van `data/vakantie.json`
 

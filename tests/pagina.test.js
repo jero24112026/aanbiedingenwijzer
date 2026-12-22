@@ -56,7 +56,7 @@ test("manifest.webmanifest is geldige JSON met naam en pictogrammen", () => {
 });
 
 test("data/offers.json en de andere gegevensbestanden zijn geldige JSON", () => {
-  for (const f of ["data/offers.json", "data/prijzen.json", "data/filialen.json", "data/vakantie.json"]) {
+  for (const f of ["data/offers.json", "data/prijzen.json", "data/filialen.json", "data/vakantie.json", "data/gerechten.json"]) {
     assert.doesNotThrow(() => JSON.parse(lees(f)), `${f} is geen geldige JSON`);
   }
 });
@@ -111,6 +111,12 @@ test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina",
     assert.ok(scripts.includes(f), `${f} niet geladen`);
     assert.match(lees("sw.js"), new RegExp(f.replace(".", "\\.")));
   }
+});
+
+test("elke alinea in de privacytekst staat er één keer", () => {
+  const p = [...html.match(/<details class="priv">[\s\S]*?<\/details>/)[0].matchAll(/<p[^>]*>(.{30})/g)].map(m => m[1]);
+  assert.ok(p.length > 3);
+  assert.equal(new Set(p).size, p.length);
 });
 
 test("bij elke fotokeuze staat vooraf dat je zelf verantwoordelijk bent voor wat er op de foto staat", () => {

@@ -78,7 +78,7 @@ test("een bestaande gebruiker houdt lijstje en vaste winkel", async () => {
 
 test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen na elkaar", async () => {
   const a = await app(v2({ vast: ["jumbo", "lidl"] }));
-  for (const t of ["aanb", "winkels", "profiel", "lijst"]) a.run(`tab("${t}")`);
+  for (const t of ["eten", "aanb", "winkels", "profiel", "lijst"]) a.run(`tab("${t}")`);
   assert.equal((a.els.wlijst.innerHTML.match(/✓ Vaste winkel/g) || []).length, 2);
   assert.match(a.els.plan.innerHTML, /data-kaart="jumbo"/);
   assert.match(a.els.plan.innerHTML, /data-weg="/);
@@ -119,6 +119,21 @@ test("een geplakt lijstje gaat via dezelfde pop-up", async () => {
   a.els.receptLees.onclick();
   await a.wacht();
   assert.equal(a.run('IH.p.map(p => p.q + p.t).join()'), "1bosui,1kattenbrokken");
+  a.klaar();
+});
+
+test("een gerecht komt via \"Wat heb je al in huis?\" op het lijstje en in de historie", async () => {
+  const a = await app(v2({ list: [] }));
+  a.run('tab("eten")');
+  await a.wacht();
+  assert.match(a.els.gerChips.innerHTML, /data-gchip="Bbq"/);
+  a.run('gerOpen = { id: "bbqpizza", a: {} }; gerOpLijst()');
+  await a.wacht();
+  assert.match(a.els.huisInhoud.innerHTML, /houtskool/i);
+  a.run("{ const l = IH.p.filter(p => !/houtskool/i.test(p.t)); ihToevoegen(l); ihSluit(l); }");
+  await a.wacht();
+  assert.ok(a.run("S.list.some(i => /mozzarella/i.test(i.t)) && !S.list.some(i => /houtskool/i.test(i.t))"));
+  assert.equal(a.run("gerechtHistorie()[0].id + gerechtHistorie()[0].k"), "bbqpizzatrue");
   a.klaar();
 });
 
