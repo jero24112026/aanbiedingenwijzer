@@ -6,6 +6,7 @@ Overzicht voor Jelle en Martijn. Wordt na elke wijziging vanzelf bijgewerkt; nie
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- De app heeft een nieuw uiterlijk: wit met paars en geel, winkels in hun eigen kleur en een zwevende balk onderin. Het plan per winkel staat nu op de tab Winkels. ([#18](https://github.com/jero24112026/aanbiedingenwijzer/pull/18))
 - Een gedeeld overzicht op GitHub van wat Jelle en Martijn om en om wijzigen, dat zichzelf bijwerkt. ([#36](https://github.com/jero24112026/aanbiedingenwijzer/pull/36))
 - Laadanimatie met een winkelmandje dat zich vult. ([#35](https://github.com/jero24112026/aanbiedingenwijzer/pull/35))
 - Bij "Niet aanwezig" kies je of je liever een huismerk of een A-merk wilt. ([#34](https://github.com/jero24112026/aanbiedingenwijzer/pull/34))
@@ -25,12 +26,11 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (22 dec 2026 15:21) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (22 dec 2026 22:15) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
-- Nieuwe vormgeving: paars licht ([#18](https://github.com/jero24112026/aanbiedingenwijzer/pull/18)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn
 
 ## Eerder, om en om
