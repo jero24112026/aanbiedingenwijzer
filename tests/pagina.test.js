@@ -113,6 +113,12 @@ test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina",
   }
 });
 
+test("elke alinea in de privacytekst staat er één keer", () => {
+  const p = [...html.match(/<details class="priv">[\s\S]*?<\/details>/)[0].matchAll(/<p[^>]*>(.{30})/g)].map(m => m[1]);
+  assert.ok(p.length > 3);
+  assert.equal(new Set(p).size, p.length);
+});
+
 test("bij elke fotokeuze staat vooraf dat je zelf verantwoordelijk bent voor wat er op de foto staat", () => {
   const melding = t => (t.match(/<p class="hint fotolet">([^<]+)<\/p>/) || [])[1];
   const kaart = lees("js/klantenkaart.js");
@@ -120,10 +126,4 @@ test("bij elke fotokeuze staat vooraf dat je zelf verantwoordelijk bent voor wat
   assert.equal(melding(kaart), melding(html));
   assert.ok(html.indexOf("fotolet") < html.indexOf('id="receptFoto"'));
   assert.ok(kaart.indexOf("fotolet") < kaart.indexOf('id="kaartFoto"'));
-});
-
-test("elke alinea in de privacytekst staat er één keer", () => {
-  const p = [...html.match(/<details class="priv">[\s\S]*?<\/details>/)[0].matchAll(/<p[^>]*>(.{30})/g)].map(m => m[1]);
-  assert.ok(p.length > 3);
-  assert.equal(new Set(p).size, p.length);
 });
