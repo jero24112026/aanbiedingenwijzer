@@ -147,3 +147,18 @@ test("een geplakt lijstje gaat via dezelfde pop-up", async () => {
   assert.equal(a.run('IH.p.map(p => p.q + p.t).join()'), "1bosui,1kattenbrokken");
   a.klaar();
 });
+
+test("een gerecht komt via \"Wat heb je al in huis?\" op het lijstje en in de historie", async () => {
+  const a = await app(v2({ list: [] }));
+  a.run('tab("eten")');
+  await a.wacht();
+  assert.match(a.els.gerChips.innerHTML, /data-gchip="Bbq"/);
+  a.run('gerOpen = { id: "bbqpizza", a: {} }; gerOpLijst()');
+  await a.wacht();
+  assert.match(a.els.huisInhoud.innerHTML, /houtskool/i);
+  a.run("{ const l = IH.p.filter(p => !/houtskool/i.test(p.t)); ihToevoegen(l); ihSluit(l); }");
+  await a.wacht();
+  assert.ok(a.run("S.list.some(i => /mozzarella/i.test(i.t)) && !S.list.some(i => /houtskool/i.test(i.t))"));
+  assert.equal(a.run("gerechtHistorie()[0].id + gerechtHistorie()[0].k"), "bbqpizzatrue");
+  a.klaar();
+});
