@@ -27,6 +27,8 @@ const ctx = {
   tipsNaPlan() {},
   prijsInfo: () => "",
   winkelmodus() {},
+  PROD: null,
+  fetch: async () => ({ ok: false }),
   vakantiePlan: () => false,
   kaartKnop: () => "",
 };
@@ -44,7 +46,7 @@ function begin(acties, lijst = '[{ t: "kaas", q: 2, w: false }]') {
     OFF.forEach(o => (o.e = est(o)));
     build();
     S.town = "Utrecht"; S.km = 25; S.mode = "fiets"; S.vast = ["jumbo"]; S.max = "0"; S.stop = "1";
-    S.done = {}; S.weg = {}; S.list = ${lijst};
+    S.done = {}; S.weg = {}; S.merk = ""; S.list = ${lijst};
     renderPlan();
   `);
 }
@@ -128,7 +130,7 @@ test("neem dit: het alternatief blijft in dezelfde winkel en is af te vinken", (
 test("haal daar: het product verhuist naar de andere winkel", () => {
   begin(KAAS.filter(a => a[0] !== "Jumbo" || a[1].includes("pinda")));
   nietAanwezig("kaas");
-  assert.match(scherm(), /Geen vergelijkbare actie gevonden bij Jumbo/);
+  assert.match(scherm(), /Geen vergelijkbaar product gevonden bij Jumbo/);
   kies("elders", "jumbo");
   assert.match(scherm(), /data-c="dirk"/);
   assert.doesNotMatch(scherm(), /data-c="jumbo"/);
@@ -157,6 +159,60 @@ test("de winkel telt pas als klaar als het ontbrekende product is opgelost", () 
   assert.deepEqual(gemeld, ["change"]);
 });
 
+test("merk: huismerk hoort bij de eigen winkel, onbekend blijft onbekend", () => {
+  const m = (w, n) => run(`merk({ ch: norm(${JSON.stringify(w)}), n: ${JSON.stringify(n)} })`);
+  assert.equal(m("Albert Heijn", "Alle AH Goudse kaas"), "huis");
+  assert.equal(m("Plus", "Feestelijk PLUS Feeststol"), "huis");
+  assert.equal(m("Poiesz", "g'woon roomijs"), "huis");
+  assert.equal(m("Dirk", "Dreft Platinum Plus"), "a");
+  assert.equal(m("Dirk", "Lay's Sensations"), "a");
+  assert.equal(m("Aldi", "Geraspte kaas"), null);
+});
+
+const MERKKAAS = [
+  ["Jumbo", "Jumbo belegen kaas", "Stuk 500 gram", 4],
+  ["Jumbo", "Milner kaas", "Stuk 500 gram", 5],
+];
+const open = () => run('S.weg = { kaas: { d: TODAY, c: "jumbo", k: "open", mis: [], bij: ["jumbo"] } }; renderPlan()');
+
+test("voorkeur voor huismerk of A-merk bepaalt welk alternatief je ziet", () => {
+  begin(MERKKAAS);
+  open();
+  knop({ merk: "huis" });
+  let h = scherm().split('class="wegvak"')[1];
+  assert.match(h, /Jumbo belegen kaas[^<]* <em>huismerk/);
+  assert.doesNotMatch(h, /Milner/);
+  knop({ merk: "a" });
+  h = scherm().split('class="wegvak"')[1];
+  assert.match(h, /Milner kaas[^<]* <em>A-merk/);
+  assert.doesNotMatch(h, /Jumbo belegen/);
+  assert.match(h, /data-merk="a" aria-pressed="true"/);
+});
+
+test("is het gewenste merk er niet, dan zegt de app dat en toont de rest", () => {
+  begin([MERKKAAS[1], ["Plus", "PLUS kaas", "Stuk 500 gram", 3]]);
+  open();
+  knop({ merk: "huis" });
+  const h = scherm();
+  assert.match(h, /Geen huismerk gevonden bij Jumbo\. Dit is er wel/);
+  assert.match(h, /Milner kaas/);
+  assert.match(h, /In de actie bij Plus/);
+});
+
+test("AH en Jumbo: ook een gewoon product uit het schap, te kiezen en opnieuw te melden", () => {
+  begin([["Dirk", "Dirk iets", "", 1]], '[{ t: "melk", q: 1, w: false }]');
+  ctx.PROD = { woorden: { jumbo: { melk: [1, "Jumbo Halfvolle Melk 1 L", "1 L", 1.29], "volle melk": [2, "Jumbo Volle Melk 1 L", "1 L", 1.39] } } };
+  nietAanwezig("melk");
+  assert.match(scherm(), /Halfvolle Melk 1 L[^<]* <em>huismerk<\/em><br>gewone prijs, ongeveer €\s1,29/);
+  kies("neem", "jumbo");
+  assert.match(scherm(), /Neem: <b>Jumbo Halfvolle Melk 1 L/);
+  nietAanwezig("melk");
+  const h = scherm();
+  ctx.PROD = null;
+  assert.doesNotMatch(h, /Halfvolle/);
+  assert.match(h, /Jumbo Volle Melk/);
+});
+
 test("de keuzes blijven op het toestel", () => {
-  assert.doesNotMatch(lees("js/account.js"), /S\.weg|"weg"/);
+  assert.doesNotMatch(lees("js/account.js"), /S\.(weg|merk)|"(weg|merk)"/);
 });

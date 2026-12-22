@@ -1,6 +1,8 @@
 // "Niet aanwezig" in de boodschappenlijst: een alternatief in de winkel waar je staat, en een seintje als
 // een andere winkel goedkoper is. De keuze geldt voor vandaag en staat in S.weg, alleen op dit toestel:
-//   S.weg[product] = { d: datum, c: winkel, k: "open"|"neem"|"elders"|"over", o: gekozen actie, mis: acties die er niet waren, bij: winkels waar het er niet was }
+//   S.weg[product] = { d: datum, c: winkel, k: "open"|"neem"|"elders"|"over", o: gekozen actie, mis: acties die er niet waren, bij: winkels waar het er niet was,
+//                      s: gekozen product tegen de gewone prijs }
+// S.merk = "" | "huis" | "a": liever een huismerk of een A-merk als alternatief.
 "use strict";
 // Soort product, van specifiek naar algemeen: de eerste die past telt. Zo is pindakaas geen alternatief voor kaas.
 const SOORT = [
@@ -60,7 +62,7 @@ const SOORT = [
   ["geraspte kaas", /geraspte/],
   ["kaas", /kaas(?!land)|kaasjes|\bbrie\b|mozzarella|camembert/],
   ["boter", /^(?!.*(koek|krakeling|deeg|zoutjes)).*(roomboter|\bboter\b|margarine|halvarine|becel)/],
-  ["melk", /melk(?!unie|an\b|meisje|choco)/],
+  ["melk", /^(?!.*(choco|\breep\b)).*melk(?!unie|an\b|meisje)/],
   ["eieren", /\bei\b|eieren/],
   ["gehakt", /gehakt(?!schnitzel|bal)/],
   ["hamburger", /hamburger|\bburgers?\b/],
@@ -156,14 +158,67 @@ function scheelt(a, b) {
   return b.e.p < a.e.p * 0.5 ? null : { sav: r2(a.e.p - b.e.p), zeker: false };
 }
 
+// Huismerk van de winkel zelf, bekend A-merk, of null als de folder geen (bekend) merk noemt.
+const HUISMERK = {
+  "albert heijn": /\bah\b|\bperla\b|zaanse hoeve/,
+  jumbo: /\bjumbo( s)?\b/,
+  plus: /\bplus\b/,
+  dirk: /1 de beste|van t huijs/,
+  dekamarkt: /\bdeka(markt|vers| s)?\b/,
+  hoogvliet: /\bhoogvliet\b|g woon/,
+  poiesz: /\bpoiesz\b|noordertrots|g woon/,
+  vomar: /\bvomar\b|g woon/,
+  nettorama: /g woon/,
+  lidl: /milbona|vita d or|floralys|kordaat|\bdeluxe\b|formil|\bw5\b|\bcien\b/,
+  kruidvat: /\bkruidvat\b/,
+  etos: /\betos\b/,
+};
+const AMERK =
+  /\b(alpro|almhof|amstel|andrelon|appelsientje|aquafresh|ariel|arla|autodrop|aviko|axe|bar le duc|bavaria|becel|beemster|bertolli|blue band|bolletje|bonduelle|bonne maman|boursin|brand|brinta|calve|campina|celebrations|chio|chiquita|chocomel|cif|clipper|coca cola|conimex|cote d or|croky|croma|danerolles|danio|de cecco|de ruijter|del monte|delifrance|doritos|douwe egberts|dove|dr oetker|dreft|dubbelfris+|duyvis|edet|elephant|fanta|felix|ferrero|finish|fristi|galbani|glorix|go tan|grand italia|grolsch|haribo|hak|head&shoulders|heineken|heinz|hellmann s|hero|hertog|hertog jan|honig|huggies|illy|innocent|johma|jupiler|karvan cevitam|kellogg s|knorr|koopmans|l or|lassie|lavazza|lay s|leffe|lenor|libresse|lindt|lipton|lu|maggi|magnum|maretti|melkunie|merci|milka|milner|mora|mutti|nalys|nespresso|nivea|ola|old amsterdam|optimel|oral b|oreo|page|palmolive|pampers|pedigree|pepsi|philadelphia|pickwick|president|pringles|prodent|remia|rivella|robijn|royal club|sanicur|santa maria|senseo|sheba|silvo|spa|sprite|starbucks|sun|taksi|toblerone|tony s|twinings|tyrrells|uniekaas|unox|venz|verkade|vergeer|verstegen|vifit|wagner|warsteiner|wasa|whiskas|zendium|zonnatura|zwitsal)\b/;
+function merk(a) {
+  const k = norm(a.n);
+  if (HUISMERK[a.ch] && HUISMERK[a.ch].test(k)) return "huis";
+  return AMERK.test(k) ? "a" : null;
+}
+
+// Gewone producten uit het schap (data/producten.json, alleen AH en Jumbo), in de vorm van een actie.
+function schap(c, t) {
+  const w = PROD && PROD.woorden && PROD.woorden[c];
+  if (!w) return [];
+  const k = norm(t),
+    zelf = w[k] || w[k.split(" ").map(stem).join(" ")];
+  return [...new Map(Object.values(w).filter(Boolean).map(p => [p[0], p])).values()].map(([id, n, f, p]) => {
+    const s = { n, f: norm(n).endsWith(norm(f)) ? "" : f, p };
+    return { ...s, f, w: CHM[c].n, ch: c, d: "", k: norm(n), e: { p, sav: 0 }, s, zelf: !!zelf && zelf[0] === id };
+  });
+}
+let schapGevraagd = false;
+async function schapLaden() {
+  if (PROD || schapGevraagd) return;
+  schapGevraagd = true;
+  try {
+    const r = await fetch("data/producten.json");
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    PROD = PROD || d;
+    renderPlan();
+  } catch (e) {
+    schapGevraagd = false; // geen bereik: bij de volgende keer opnieuw
+  }
+}
+
 // Alternatieven in winkel c, en de beste andere winkel als die goedkoper is (of als er hier niets is).
 function alternatieven(x, was, c, w, R) {
-  const kand = R.nowP
+  const alles = [...R.nowP, ...schap(c, x.it.t)]
     .filter(a => !w.mis.includes(actieKey(a)))
-    .map(a => ({ a, s: lijktOp(x.it.t, was, a) }))
+    .map(a => ({ a, s: lijktOp(x.it.t, was, a) + (a.zelf ? 1 : 0) }))
     .filter(k => k.s);
   const prijs = k => (k.a.e.p ? k.a.e.p : 1e9);
-  const hier = kand
+  // Voorkeur voor een merk: alleen als die hier niet is, tonen we ook de rest.
+  const past = S.merk ? alles.filter(k => merk(k.a) === S.merk) : alles;
+  const anders = !past.some(k => k.a.ch === c) && alles.some(k => k.a.ch === c);
+  const kand = past;
+  const hier = (anders ? alles : past)
     .filter(k => k.a.ch === c)
     .sort((p, q) => q.s - p.s || prijs(p) - prijs(q))
     .slice(0, 3)
@@ -177,7 +232,7 @@ function alternatieven(x, was, c, w, R) {
     const extra = opRoute ? 0 : +S.stop + (car() ? pkCost(R.N[a.ch].b.pk) : 0);
     let v = null,
       score;
-    if (hier.length && hier[0].e.p) {
+    if (!anders && hier.length && hier[0].e.p) {
       const alle = hier.map(h => scheelt(h, a));
       v = alle[0];
       if (!v || alle.some(z => z && z.sav <= 0)) continue;
@@ -188,7 +243,7 @@ function alternatieven(x, was, c, w, R) {
     const i = elders ? score.findIndex((z, j) => z !== elders.score[j]) : 0;
     if (i >= 0 && (!elders || score[i] > elders.score[i])) elders = { a, v, opRoute, score };
   }
-  return { hier, elders };
+  return { hier, elders, anders };
 }
 
 // --- Keuzes van vandaag verwerken in het plan ---
@@ -217,20 +272,28 @@ function wegToepassen(R) {
 // --- Tekenen ---
 let KEUS = [];
 const keusKnop = (k, tekst) => `<button class="cp" data-keus="${KEUS.push(k) - 1}">${tekst}</button>`;
+const MERKEN = { "": "Maakt niet uit", huis: "Huismerk", a: "A-merk" };
+const merkTxt = a => (merk(a) ? ` <em>${MERKEN[merk(a)].replace("H", "h")}</em>` : "");
+const merkKeuze = () =>
+  `<p class="merk" role="group" aria-label="Welk merk wil je liever"><span>Liever een:</span>${Object.entries(MERKEN).map(([k, n]) => `<button class="chip" data-merk="${k}" aria-pressed="${(S.merk || "") === k}">${n}</button>`).join("")}</p>`;
 const actieRegel = a =>
-  `${esc(a.n)} ${esc(a.f)}<br><span class="stk">${esc(a.d)}</span> ${a.e.p ? eur(a.e.p) + " p.st." : "prijs verschilt per product"}`;
+  a.s
+    ? `${esc(a.n)} ${esc(a.s.f)}${merkTxt(a)}<br>gewone prijs, ongeveer ${eur(a.e.p)}`
+    : `${esc(a.n)} ${esc(a.f)}${merkTxt(a)}<br><span class="stk">${esc(a.d)}</span> ${a.e.p ? eur(a.e.p) + " p.st." : "prijs verschilt per product"}`;
 const wegKnop = key => `<button class="lbtn weg" data-weg="${esc(key)}">Niet aanwezig</button>`;
 function wegHtml(x, was, c, w, R) {
   const key = norm(x.it.t);
   const terug = keusKnop({ key, k: null }, "Toch gevonden");
-  if (w.k === "neem") return `<div class="wegvak kort">${wegKnop(key)}${terug}</div>`;
+  if (w.k === "neem") return `<div class="wegvak kort">${w.s ? `<span>Neem: <b>${esc(w.s.n)}</b> ${esc(w.s.f)}, ongeveer ${eur(w.s.p)}</span>` : ""}${wegKnop(key)}${terug}</div>`;
   if (w.k === "elders") return `<div class="wegvak kort">${wegKnop(key)}${keusKnop({ key, k: null }, "Terugzetten")}</div>`;
-  const { hier, elders } = alternatieven(x, was, c, w, R);
+  const { hier, elders, anders } = alternatieven(x, was, c, w, R);
   const winkel = esc(CHM[c].n);
-  let h = hier.length
+  let h = merkKeuze();
+  if (anders) h += `<p>Geen ${S.merk === "huis" ? "huismerk" : "A-merk"} gevonden bij ${winkel}. Dit is er wel:</p>`;
+  h += hier.length
     ? `<p><b>${hier.length === 1 ? "Alternatief" : "Alternatieven"} bij ${winkel}</b></p>` +
-      hier.map(a => `<div><span>${actieRegel(a)}</span>${keusKnop({ key, k: "neem", c, o: actieKey(a) }, "Neem dit")}</div>`).join("")
-    : `<p>Geen vergelijkbare actie gevonden bij ${winkel}. Kijk in het schap of er een ander merk of huismerk staat; gewone schapprijzen kent de app niet.</p>`;
+      hier.map(a => `<div><span>${actieRegel(a)}</span>${keusKnop({ key, k: "neem", c, o: actieKey(a), s: a.s }, "Neem dit")}</div>`).join("")
+    : `<p>Geen vergelijkbaar product gevonden bij ${winkel}. Kijk in het schap of er een ${S.merk === "huis" ? "huismerk" : S.merk === "a" ? "ander A-merk" : "ander merk of huismerk"} staat; de app kent hier niet alle producten.</p>`;
   if (elders) {
     const { a, v, opRoute } = elders,
       n = R.N[a.ch];
@@ -265,14 +328,21 @@ function wegZet(key, w) {
   };
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-weg],[data-keus]");
+  const b = e.target.closest("[data-weg],[data-keus],[data-merk]");
   if (!b) return;
+  if (b.dataset.merk != null) {
+    S.merk = b.dataset.merk;
+    save();
+    renderPlan();
+    return;
+  }
   if (b.dataset.weg != null) {
     const key = b.dataset.weg,
       c = b.closest(".store").dataset.c,
       oud = wegVan(key) || { mis: [], bij: [] },
-      o = b.closest(".row").dataset.actie;
+      o = b.closest(".row").dataset.actie || oud.o;
     wegZet(key, { d: TODAY, c, k: "open", mis: o ? [...oud.mis, o] : oud.mis, bij: [...oud.bij, c] });
+    schapLaden();
     const vak = document.querySelector(".store .wegvak[tabindex]");
     if (vak) vak.focus({ preventScroll: true });
     return;
@@ -281,7 +351,7 @@ document.addEventListener("click", e => {
     st = b.closest(".store"),
     oud = wegVan(k.key);
   if (!oud) return;
-  const undo = wegZet(k.key, k.k ? { ...oud, k: k.k, c: k.c, o: k.o } : null);
+  const undo = wegZet(k.key, k.k ? { ...oud, k: k.k, c: k.c, o: k.o, s: k.s } : null);
   if (k.k === "elders") toast("Verplaatst naar " + CHM[k.c].n, undo);
   if (k.k === "over") toast("Overgeslagen voor vandaag", undo);
   if (!st || (k.k !== "elders" && k.k !== "over")) return;
