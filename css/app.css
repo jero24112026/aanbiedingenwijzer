@@ -287,6 +287,17 @@ nav button{font-size:15px;padding:0 4px}
 .best-go{display:block;text-align:center;text-decoration:none;padding:14px;font-weight:800}
 .best-l .ck{display:flex;margin:0}.best-l .ck input{width:22px;margin:1px 0 0}
 
+/* Laadanimatie (js/mandje.js): de kleuren van het mandje staan hier bij elkaar */
+.mandje{--mand:var(--mint);--mand-rand:#1a7f64;--mand-binnen:light-dark(#d5f1e8,#24443b);--tijd:.24s;text-align:center;padding:12px 0}
+.mandje svg{width:min(240px,64vw);overflow:visible}.mandje p{margin:14px 0 0;font-weight:700}
+.m-voor{fill:var(--mand)}.m-rand{fill:var(--mand-rand)}.m-binnen{fill:var(--mand-binnen)}.m-schaduw{fill:#0002}
+.m-hengsel{fill:none;stroke:var(--mand-rand);stroke-width:9;stroke-linecap:round}
+.valt{animation:mandval .46s calc(var(--i)*var(--tijd)) both}
+.veert{transform-origin:120px 204px;animation:mandveer var(--tijd) .3s 12}
+@keyframes mandval{0%{transform:translateY(-330px) rotate(-14deg);opacity:0;animation-timing-function:cubic-bezier(.5,0,.9,.6)}20%{opacity:1}65%{transform:none;animation-timing-function:ease-out}82%{transform:translateY(-14px)}100%{transform:none;opacity:1}}
+@keyframes mandveer{0%,100%{transform:none}35%{transform:scale(1.025,.965)}}
+.laden{position:fixed;inset:0;z-index:18;display:grid;place-items:center;background:var(--bg);transition:opacity .2s}.laden.uit{opacity:0}
+
 /* Bij de winkel: lijstje openen op basis van locatie */
 .bij{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px;font-size:14px}
 .bij label{display:flex;align-items:center;gap:8px;min-height:44px}
