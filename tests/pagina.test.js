@@ -112,3 +112,12 @@ test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina",
     assert.match(lees("sw.js"), new RegExp(f.replace(".", "\\.")));
   }
 });
+
+test("bij elke fotokeuze staat vooraf dat je zelf verantwoordelijk bent voor wat er op de foto staat", () => {
+  const melding = t => (t.match(/<p class="hint fotolet">([^<]+)<\/p>/) || [])[1];
+  const kaart = lees("js/klantenkaart.js");
+  assert.match(melding(html), /zelf verantwoordelijk/);
+  assert.equal(melding(kaart), melding(html));
+  assert.ok(html.indexOf("fotolet") < html.indexOf('id="receptFoto"'));
+  assert.ok(kaart.indexOf("fotolet") < kaart.indexOf('id="kaartFoto"'));
+});

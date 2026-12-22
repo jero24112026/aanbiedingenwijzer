@@ -1,0 +1,11 @@
+{
+  "name": "handschrift",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "ai": { "binding": "AI" },
+  // Hooguit 5 briefjes per minuut per bezoeker, zodat één iemand de gratis daglimiet niet opmaakt.
+  "ratelimits": [{ "name": "GRENS", "namespace_id": "2201", "simple": { "limit": 5, "period": 60 } }],
+  // Geen logboek: er blijft niets van een verzoek bewaard.
+  "observability": { "enabled": false }
+}

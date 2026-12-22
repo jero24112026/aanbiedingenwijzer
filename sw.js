@@ -33,6 +33,7 @@ const SCHIL = [
   "js/ingredienten.js",
   "js/inhuis.js",
   "js/recept.js",
+  "js/handschrift.js",
   "js/app.js",
   "icons/icoon-192.png",
 ];

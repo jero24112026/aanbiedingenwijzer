@@ -344,3 +344,5 @@ nav button{position:relative;font-size:14px}nav .n{position:absolute;top:0;right
 #huisDlg .ck{flex:1}#huisDlg .cp,#huisDlg .qty{flex:none}
 .ih-huis b{text-decoration:line-through;color:var(--mute)}.ih-huis .qty{visibility:hidden}
 #huisDlg .ih-klaar{position:sticky;bottom:0;width:100%;padding:0 16px}
+#handDlg .sync{display:flex;min-height:44px}#handDlg .start{padding:0 24px}
+#handDlg .sync input{display:inline-block;width:22px;height:22px;margin:0;flex:none;accent-color:var(--red)}
