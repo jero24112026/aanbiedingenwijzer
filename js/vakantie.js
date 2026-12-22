@@ -130,7 +130,7 @@ function vakantiePlan(el) {
   if (!S.land) return false;
   const mist = VAK && VAK.landen[S.land] && VAK.landen[S.land].acties && !VAKACT[S.land];
   if (!VAK || mist) {
-    el.innerHTML = `<h2>Vakantielijstje</h2><p class="empty">${vakFout ? "De woordenlijst kon niet worden geladen. Kies het land opnieuw als je internet hebt." : "Woordenlijst laden…"}</p>`;
+    el.innerHTML = `<h2>Vakantielijstje</h2>${vakFout ? '<p class="empty">De woordenlijst kon niet worden geladen. Kies het land opnieuw als je internet hebt.</p>' : mandjeHtml("Woordenlijst laden…")}`;
     if (!vakFout) vakLaden();
     return true;
   }

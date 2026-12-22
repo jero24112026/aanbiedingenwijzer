@@ -134,11 +134,14 @@ function renderBestel() {
 
 async function bestelOpen() {
   if (!PROD) {
+    mandjeStart("Producten ophalen…");
     try {
       const r = await fetch("data/producten.json");
       if (!r.ok) throw 0;
       PROD = await r.json();
+      await mandjeKlaar();
     } catch (e) {
+      mandjeWeg();
       toast("De producten konden niet worden geladen");
       return;
     }
