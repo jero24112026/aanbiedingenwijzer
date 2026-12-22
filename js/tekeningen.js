@@ -64,17 +64,19 @@ const GERTEKEN = [
   ["pasta", /pasta|spaghetti|penne|macaroni|lasagne|gnocchi|bolognese|carbonara|arrabbiata/],
   ["stamp", /stamp|hutspot|boerenkool|zuurkool|andijvie/],
   ["vis", /\bvis|zalm|mosselen|tonijn|kabeljauw|lekkerbek/],
-  ["maaltijd", /soep|stoof|goulash|hachee|chili|curry|kerrie|\bdal\b|ramen/],
+  ["maaltijd", /soep|stoof|goulash|bourguignon|moussaka|witlof|shepherd|hachee|chili|curry|kerrie|\bdal\b|ramen/],
   ["kip", /\bkip|sate/],
   ["ei", /omelet|quiche|shakshuka|pannenkoek/],
   ["nasi", /nasi|rijst|risotto|paella|bami|noedel|wok/],
-  ["brood", /burger|shoarma|falafel|pizza|flammkuchen|wrap|fajita|brood/],
+  ["brood", /burger|shoarma|falafel|pizza|flammkuchen|wrap|fajita|enchilada|brood/],
+  ["kaas", /kaas/],
+  ["vlees", /biefstuk|rollade|speklap|karbonade|schnitzel|slavink|worst|gehaktbal|varkenshaas|ribs|brisket|wellington|\blam|\bwild|\beend|tomahawk|pork/],
   ["agf", /salade|paprika|groente|gado|aardappel/],
 ];
 function gerechtTeken(naam) {
   const k = norm(naam),
     m = GERTEKEN.find(([, re]) => re.test(k));
-  return `<span class="tegel">${tekenSvg(m ? m[0] : "vlees")}</span>`;
+  return `<span class="tegel">${tekenSvg(m ? m[0] : "maaltijd")}</span>`;
 }
 
 // Achtergrond en letterkleur per winkel. Naar het oog gekozen, met genoeg contrast (zie tests/ontwerp.test.js).

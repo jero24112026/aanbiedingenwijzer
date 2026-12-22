@@ -373,7 +373,7 @@ nav button{position:relative;font-size:13px;line-height:1.3;padding:0 2px}nav .n
 .off.ger .fav,.off.ger .fav:hover{color:var(--acc)}
 
 /* Lijstje, Acties en Winkels: rijen met een tekening, de winkel in zijn eigen kleur (js/tekeningen.js) */
-#lijst,#eten,#aanb,#winkels,#profiel{padding-top:16px;max-width:760px}#aanb,#eten{max-width:1240px}
+#lijst,#eten,#aanb,#winkels,#profiel{padding-top:16px}#lijst>*,#winkels>*,#profiel>*{max-width:760px}
 h2{font-size:28px;letter-spacing:-.03em}
 .tek{width:100%;height:100%;display:block}
 .tegel{display:block;width:52px;height:52px;padding:6px;border-radius:15px;background:var(--tint);flex:none}
@@ -381,7 +381,7 @@ h2{font-size:28px;letter-spacing:-.03em}
 .items li{grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;align-items:center}
 .items li.empty{display:block}.items .nm{font-size:17px;line-height:1.3;overflow-wrap:anywhere}.items .nm+small{margin-top:4px}
 .items .prs{text-align:right;line-height:1.3}.items .prs b{display:block;font-size:18px;font-weight:700}.items .prs s,.items .prs small{font-size:13px;color:var(--mute)}
-.items .regel{grid-column:2/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}.items .wt{margin:0}
+.items .regel{grid-column:2/-1;display:flex;align-items:center;justify-content:space-between;gap:4px}.items .wt input{flex:none}.items .wt{margin:0;flex:1;white-space:nowrap}
 .items .fav{float:right;margin-top:-4px;padding:0}
 .qty{border:0;background:var(--tint)}.qty button{width:36px;height:38px}
 .add input,.gerwens{border:1px solid var(--line);background:var(--tint)}
@@ -395,7 +395,10 @@ h2{font-size:28px;letter-spacing:-.03em}
 .store .pk,.store .aisle,.store .row{padding-left:0;padding-right:0}.store .pk,.store .aisle{border-top:0}.pk{color:var(--mute);font-size:15px}
 .aisle{padding-top:14px}.aisle+.row{border-top:0}
 .ck{align-items:center}.ck b{font-weight:600;font-size:17px}.store .row{font-size:16px}body.wm .ck b{font-size:19px}.row .tegel{width:48px;height:48px}
-.row.dn .tegel{opacity:.45}.row .price b{font-size:18px}
+.row.dn .tegel{opacity:.45}.row .price{text-align:right;max-width:124px;white-space:normal}.row .price b,.row .price s{display:block;margin:0}.row .price b{font-size:18px}.row .price br{display:none}
+body.wm .store .row{padding:14px 0}.alt,.lbtn.weg{margin-top:0}
+#plan>h2{font-size:20px;margin:0}#plan>.best{margin-top:18px}.bij{margin:18px 0 0}.more{background:var(--tint);color:var(--acc)}.more:hover{background:var(--tint);color:var(--acc)}
+.actie .stk,.actie .wchip{vertical-align:middle;margin-bottom:3px}
 .store>.start{margin-top:16px}.store+.lbtn{margin-top:8px}
 .wait{border:0;border-radius:20px;background:var(--zon);color:#1d0b45}.wait .s,.wait small{color:#1d0b45}
 .bars i{background:var(--wk)}
@@ -406,9 +409,9 @@ h2{font-size:28px;letter-spacing:-.03em}
 .actie>div{flex:1}.actie h4{margin:0 0 4px;font-size:16px;line-height:1.25;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .actie .ap{flex:none;max-width:104px;text-align:right;line-height:1.35}.actie .ap b{display:block;font-size:18px;font-weight:700;color:var(--ink)}
 .plus{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:var(--tint);color:var(--acc);display:grid;place-items:center;padding:0}
-.actie.top{grid-column:1/-1;position:relative;display:block;min-height:180px;background:var(--wk);color:var(--wf);border:0;border-radius:26px;padding:18px;margin-bottom:6px}
+.actie.top{grid-column:1/-1;position:relative;display:block;min-height:212px;background:var(--wk);color:var(--wf);border:0;border-radius:26px;padding:18px;margin-bottom:6px}
 .actie.top h4{font-size:20px;color:inherit;margin:6px 0 0;max-width:62%}.actie.top .ap{max-width:62%;text-align:left}.actie.top .ap b{font-size:38px;letter-spacing:-.04em;line-height:1.15;color:inherit}
-.actie.top .tegel{position:absolute;right:14px;top:44px;width:min(34%,150px);height:auto;background:none;padding:0}.actie.top .stk{position:absolute;right:16px;top:16px;font-size:15px}
+.actie.top .tegel{position:absolute;right:14px;top:50px;width:98px;height:auto;background:none;padding:0}.actie.top .stk{position:absolute;right:16px;top:16px;font-size:15px}
 .actie.top .plus{position:absolute;right:16px;bottom:16px;background:#fff;color:#1d0b45}.actie.top small{font-size:14px;max-width:62%;display:block}
 
 /* Eten: de week als strook, vandaag uitgelicht */
@@ -418,6 +421,9 @@ h2{font-size:28px;letter-spacing:-.03em}
 .wpdagen{gap:0 28px;margin:10px 0 18px}.wpdag{box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:16px 0;scroll-margin-top:16px}
 .wpdag.nu{background:light-dark(var(--zon),#44278f);border:0;border-radius:26px;padding:16px;margin:8px 0}.wpdag.nu small,.wpdag.nu .hint,.wpdag.nu summary{color:inherit}.wpdag.nu .cp,.wpdag.nu select{background:light-dark(#fff,#1d0b45);color:var(--ink);border-color:transparent}
 .wpdag.nu .cp[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.wpkop{flex-direction:row;align-items:center;justify-content:space-between}.wpkop b{flex:1 1 auto}.wpdag .wpkop select{width:auto;max-width:60%;min-height:40px;font-size:14px;padding:0 8px;border-color:transparent;background:var(--tint)}
 .wpger{display:flex;align-items:center;gap:12px}.wpger>div{flex:1}.wpdag.nu .wpger b{font-size:20px}.wpdag.nu .tegel{order:2;width:92px;height:92px;background:none;padding:0}
 .wpinst>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--acc)}
 .ger .tegel{width:64px;height:64px}.ger h4{flex:1;align-self:center}
+.actie .ap span{white-space:normal}
+@media(max-width:360px){.items .regel{grid-column:1/-1}.actie{flex-wrap:wrap}.actie>div:not(.ap){flex:1 1 60%}.actie:not(.top) .ap{margin-left:auto}nav button{font-size:12px}}
