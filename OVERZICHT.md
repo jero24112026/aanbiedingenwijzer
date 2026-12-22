@@ -6,6 +6,7 @@ Overzicht voor Jelle en Martijn. Wordt na elke wijziging vanzelf bijgewerkt; nie
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Laadanimatie met een winkelmandje dat zich vult. ([#35](https://github.com/jero24112026/aanbiedingenwijzer/pull/35))
 - Bij "Niet aanwezig" kies je of je liever een huismerk of een A-merk wilt. ([#34](https://github.com/jero24112026/aanbiedingenwijzer/pull/34))
 - Weekplanner voor maaltijden, met personen, budget en tijd per dag. ([#31](https://github.com/jero24112026/aanbiedingenwijzer/pull/31))
 - Nieuwe tab Eten, die gerechten voorstelt op basis van waar je zin in hebt. ([#30](https://github.com/jero24112026/aanbiedingenwijzer/pull/30))
@@ -23,13 +24,13 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (22 dec 2026 15:12) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (22 dec 2026 15:13) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- Laadanimatie met een winkelmandje dat zich vult. ([#35](https://github.com/jero24112026/aanbiedingenwijzer/pull/35)), van Jelle
+- Een gedeeld overzicht op GitHub van wat Jelle en Martijn om en om wijzigen, dat zichzelf bijwerkt. ([#36](https://github.com/jero24112026/aanbiedingenwijzer/pull/36)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
-- Eerder ontwerp met vier schermen en een groen thema. ([#18](https://github.com/jero24112026/aanbiedingenwijzer/pull/18)), van Jelle
+- Nieuwe vormgeving: paars licht ([#18](https://github.com/jero24112026/aanbiedingenwijzer/pull/18)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn
 
 ## Eerder, om en om
