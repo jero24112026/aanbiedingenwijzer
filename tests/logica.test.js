@@ -65,6 +65,15 @@ test("dichtstePlaats vindt de woonplaats bij een filiaal", () => {
   assert.equal(run("dichtstePlaats(52.09, 5.12).n"), "Utrecht");
 });
 
+test("Nettorama staat alleen op echte filialen", () => {
+  run('OFF = []; FIL = null; build()');
+  assert.equal(run('CHM.nettorama.n + "," + CHM.nettorama.k'), "Nettorama,super");
+  assert.equal(run('BR.filter(b => b.c === "nettorama").length'), 0);
+  run('FIL = { winkels: { nettorama: [[52.0907, 5.1214]] } }; build()');
+  assert.equal(run('BR.filter(b => b.c === "nettorama" && b.echt).length'), 1);
+  run("FIL = null");
+});
+
 test("Die Grenze staat alleen op echte filialen", () => {
   run('OFF = []; FIL = null; build()');
   assert.equal(run('BR.some(b => b.c === "die grenze")'), false);
