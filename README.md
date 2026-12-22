@@ -99,6 +99,7 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Kruidvat en Trekpleister | De folders op folder.kruidvat.nl en folder.trekpleister.nl (Publitas): de acties die naar een actiepagina linken, zonder prijs. kruidvat.nl en trekpleister.nl zelf weigeren GitHub |
 | Die Grenze | De folder in pdf op diegrenze.nl/folder. De doorgestreepte prijs is de prijs "elders" uit de folder, niet de eigen normale prijs; bij "5 voor 1,00" gedeeld door het aantal. Gebruiksvoorwerpen gaan eruit |
 | Vomar | Nog niet automatisch: de acties staan alleen als losse tekst in de bladerfolder |
+| Nettorama | Nog niet automatisch: nettorama.nl/actiefolder toont een Publitas-folder zonder klikbare acties of pdf. De tekst van een pagina staat los van de plek, dus prijzen zijn niet betrouwbaar aan producten te koppelen. Hun voorwaarden vragen bovendien toestemming voor het overnemen van informatie |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
 
