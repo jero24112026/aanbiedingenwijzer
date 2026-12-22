@@ -103,6 +103,7 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Hanos | De Courant op folders.hanos.nl (pdf met tekst). Prijzen zonder btw; de ophaler rekent 9% of 21% erbij. Wijn en gedistilleerd hebben een andere opmaak en vallen af |
 | Sligro | De folder "foodvers" op folder.sligro.nl (pdf met tekst, ruim 100 MB), met oude en nieuwe prijs zonder btw. Is het btw-tarief of de prijs niet zeker, dan valt het artikel af |
 | Makro | Nog niet automatisch: makro.nl weigert automatische bezoekers |
+| Nettorama | Nog niet automatisch: nettorama.nl/actiefolder toont een Publitas-folder zonder klikbare acties of pdf. De tekst van een pagina staat los van de plek, dus prijzen zijn niet betrouwbaar aan producten te koppelen. Hun voorwaarden vragen bovendien toestemming voor het overnemen van informatie |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
 
