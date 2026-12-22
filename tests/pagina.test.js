@@ -97,8 +97,8 @@ test("profiel: wizard bij eerste login, alleen Google", () => {
 test("de app heet Pakkel en het lettertype staat lokaal", () => {
   assert.match(html, /<title>Pakkel<\/title>/);
   assert.equal(JSON.parse(lees("manifest.webmanifest")).name, "Pakkel");
-  assert.ok(fs.existsSync(path.join(root, "fonts/nunito.woff2")));
-  assert.match(lees("sw.js"), /fonts\/nunito\.woff2/);
+  assert.ok(fs.existsSync(path.join(root, "fonts/sora.woff2")));
+  assert.match(lees("sw.js"), /fonts\/sora\.woff2/);
   assert.doesNotMatch(lees("css/app.css"), /https?:\/\//);
 });
 

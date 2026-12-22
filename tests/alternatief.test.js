@@ -17,7 +17,7 @@ const ctx = {
     getElementById: id => (elementen[id] = elementen[id] || {}),
     addEventListener: (soort, f) => soort === "click" && luister.push(f),
     querySelector: () => null,
-    querySelectorAll: () => vakjes,
+    querySelectorAll: s => (s.includes("data-k") ? vakjes : []),
   },
   Event: class { constructor(type) { this.type = type; } },
   setTimeout() {},
@@ -33,7 +33,7 @@ const ctx = {
   kaartKnop: () => "",
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "plan", "scherm", "alternatief"])
+for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief"])
   vm.runInContext(lees(`js/${f}.js`), ctx, { filename: `js/${f}.js` });
 const run = code => vm.runInContext(code, ctx);
 const scherm = () => elementen.plan.innerHTML;

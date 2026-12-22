@@ -1,9 +1,14 @@
 // Winkels-tab (winkels in de buurt, vaste winkels kiezen) en de besparingsteller bovenaan.
 "use strict";
-function spaarZet(sv, apx) {
+// per: besparing per winkel, bijvoorbeeld { lidl: 1.6 }
+function spaarZet(sv, apx, per = {}) {
   const el = $("spaar");
   el.hidden = !(sv > 0);
-  if (sv > 0) $("spaarBedrag").textContent = (apx ? "≈ " : "") + eur(r2(sv));
+  if (!(sv > 0)) return;
+  $("spaarBedrag").textContent = (apx ? "≈ " : "") + eur(r2(sv));
+  const L = Object.entries(per).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  $("spaarBalk").innerHTML = L.map(([c, v]) => `<i style="${wstijl(c)};flex:${r2(v)}"></i>`).join("");
+  $("spaarLeg").innerHTML = L.map(([c, v]) => `<span style="${wstijl(c)}">${esc(CHM[c].n)} <b class="price">${eur(r2(v))}</b></span>`).join("");
 }
 function renderWinkels() {
   const el = $("wlijst");
@@ -17,7 +22,7 @@ function renderWinkels() {
     .map(c => {
       const n = OFF.filter(o => o.ch === c && isNow(o)).length;
       const vast = S.vast.includes(c);
-      return `<div class="wk"><div><b class="wlabel" style="--h:${tint(c)}">${esc(CHM[c].n)}</b><small>${km1(N[c].d)} · ${n} acties nu</small></div><button class="cp${vast ? " aan" : ""}" data-vast="${esc(c)}" aria-pressed="${vast}">${vast ? "✓ Vaste winkel" : "Maak vast"}</button></div>`;
+      return `<div class="wk"><div><b class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</b><small>${km1(N[c].d)}, ${n} acties nu</small></div><button class="cp${vast ? " aan" : ""}" data-vast="${esc(c)}" aria-pressed="${vast}">${vast ? "✓ Vaste winkel" : "Maak vast"}</button></div>`;
     })
     .join("") || '<p class="empty">Geen winkels binnen je reisafstand.</p>';
 }

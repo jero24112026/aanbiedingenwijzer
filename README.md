@@ -13,11 +13,12 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/status.js` | Lijstje en instellingen, bewaard in `localStorage` |
 | `js/zoeken.js` | Producten zoeken en het voordeel van een actie schatten |
 | `js/plan.js` | Welke winkels, looproute en slim wachten |
+| `js/tekeningen.js` | Eigen tekeningen van producten en gerechten, en de kleur per winkel |
 | `js/scherm.js` | Het scherm tekenen |
 | `js/vakantie.js` | Vakantiestand: je lijstje vertaald, met vervangers en zelf maken |
 | `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel (naar keuze huismerk of A-merk), en melden als een andere winkel goedkoper is |
 | `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
-| `js/winkelslijst.js` | Tab Winkels (vaste winkels kiezen) en de besparingsteller |
+| `js/winkelslijst.js` | Tab Winkels: vaste winkels kiezen; en de besparing per winkel bovenaan het lijstje |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
 | `js/mandje.js` | Laadanimatie: een winkelmandje dat zich vult met producten van je lijstje |
 | `js/kaartscan.js` | Streepjescode van een klantenkaart lezen met de camera of uit een foto of schermafdruk, zonder bibliotheek |
@@ -48,7 +49,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `ocr/` | Leesprogramma voor schermafdrukken (Tesseract, circa 7 MB), draait op het toestel en laadt pas bij de eerste foto |
 | `cloudflare/handschrift/` | Het programma bij Cloudflare dat briefjes leest, met uitleg om het aan te zetten |
 | `data/acties-fr.json` | Acties van Aldi Frankrijk voor de vakantiestand, zelfde formaat als `offers.json` |
-| `fonts/` | Het lettertype Nunito, lokaal zodat er niets naar Google gaat |
+| `fonts/` | Het lettertype Sora, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
 | `scripts/update_vakantie.py` | Haalt de acties van buitenlandse winkels op voor de vakantiestand |
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
