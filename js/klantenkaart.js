@@ -2,7 +2,7 @@
 // De kaarten staan alleen op dit toestel, onder aanbiedingenwijzer.kaarten. Ze zitten bewust niet in S,
 // zodat ze ook met een account nooit naar de server gaan.
 "use strict";
-const KAARTNAAM = { "albert heijn": "Bonuskaart", jumbo: "Extra's-pas" };
+const KAARTNAAM = { "albert heijn": "Bonuskaart", jumbo: "Extra's-pas", makro: "Makro-pas", sligro: "Sligro-pas", hanos: "Hanos-pas" };
 // Aldi heeft geen klantenkaart; Lidl Plus gebruikt een wisselende code die alleen de eigen app kan tonen.
 const ZONDERKAART = ["aldi", "lidl"];
 const kaartNaam = c => KAARTNAAM[c] || "Klantenkaart";

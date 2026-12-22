@@ -88,6 +88,12 @@ function routeHtml() {
   return `<details class="route"><summary>Looproute aanpassen</summary><p class="hint">Zet de afdelingen in de volgorde waarin jij door je winkel loopt. De volgorde geldt voor alle winkels.</p><ol>${r.map((a, i) => `<li><span>${AIS[a]}</span><button class="cp" data-mv="${i}:-1" aria-label="${AIS[a]} omhoog" ${i ? "" : "disabled"}>↑</button><button class="cp" data-mv="${i}:1" aria-label="${AIS[a]} omlaag" ${i < r.length - 1 ? "" : "disabled"}>↓</button></li>`).join("")}</ol><button class="lbtn" data-rr="1">Standaardroute herstellen</button></details>`;
 }
 
+// Acties die bij een regel van het lijstje passen. Een groothandel telt alleen mee als hij per kilo, liter of stuk
+// goedkoper is dan de supermarkt (js/groothandel.js): grote verpakkingen zijn anders niet te vergelijken.
+const passend = (it, pool) =>
+  matches(it.t, pool)
+    .map(o => (METPAS.includes(o.ch) ? groothandelActie(it, o) : o))
+    .filter(Boolean);
 function plan() {
   const N = near(false),
     ALL = near(true),
@@ -97,10 +103,10 @@ function plan() {
   const nowP = OFF.filter(o => isNow(o) && o.ch in N),
     soonP = OFF.filter(o => isSoon(o) && o.ch in N);
   const its = S.list.map(it => {
-    const m = matches(it.t, nowP);
+    const m = passend(it, nowP);
     const by = {};
     for (const o of m) if (!by[o.ch] || o.e.sav > by[o.ch].e.sav) by[o.ch] = o;
-    return { it, by, m, sm: matches(it.t, soonP) };
+    return { it, by, m, sm: passend(it, soonP) };
   });
   const cand = [...new Set(its.flatMap(x => Object.keys(x.by)))].filter(
     c => !vast.includes(c) && reach.includes(c),
@@ -172,6 +178,7 @@ function alts(x, o, pool) {
     .filter(
       a =>
         a !== o &&
+        !METPAS.includes(a.ch) &&
         (!cat || a.c === cat) &&
         tk.some(t => wq(t, a.ws || (a.ws = a.k.split(" "))) >= 2) &&
         (!o || a.e.sav >= o.e.sav * 0.6 || HUIS.test(norm(a.n))),
@@ -179,7 +186,10 @@ function alts(x, o, pool) {
     .sort((a, b) => HUIS.test(norm(b.n)) - HUIS.test(norm(a.n)) || b.e.sav - a.e.sav)
     .slice(0, 4);
 }
+// Hoeveel verpakkingen je afrekent: bij de groothandel dekt één verpakking vaak meer dan één stuk van je lijstje.
+const stuks = (o, q) => (o.gh ? Math.max(1, Math.ceil((q * o.gh.ref) / o.gh.pak - 0.01)) : q);
+const exBtw = (o, q = 1) => (o.x ? `<small class="exbtw">${eur(r2(o.x * q))} excl. btw</small>` : "");
 const priceHtml = (o, q) =>
   o.e.p
-    ? `${o.e.o ? `<s>${eur(r2(o.e.o * q))}</s>` : ""}<b>${eur(r2(o.e.p * q))}</b>`
+    ? `${o.e.o ? `<s>${eur(r2(o.e.o * stuks(o, q)))}</s>` : ""}<b>${eur(r2(o.e.p * stuks(o, q)))}</b>${exBtw(o, stuks(o, q))}`
     : `<small>prijs verschilt per product${o.e.sav ? "<br>≈ " + eur(r2(o.e.sav * q)) + " korting" : ""}</small>`;

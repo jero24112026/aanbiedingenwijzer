@@ -36,7 +36,7 @@ MERKEN = {
     "pets place": "pets place", "welkoop": "welkoop",
 }
 # Winkels die in OpenStreetMap vaak geen merk hebben: zoeken op het begin van de naam.
-NAMEN = {"die grenze": "die grenze"}
+NAMEN = {"die grenze": "die grenze", "makro": "makro", "sligro": "sligro", "hanos": "hanos"}
 MIN_TOTAAL = 2000  # minder filialen terug: wantrouwen en de oude lijst houden
 
 

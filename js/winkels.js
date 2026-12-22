@@ -20,7 +20,14 @@ const KNOWN = [
   ["Action", "nonfood", 0.5],
   ["Pets Place", "dier", 0.3],
   ["Welkoop", "dier", 0.3],
+  // Groothandels: alleen met een eigen pas naar binnen (zie js/groothandel.js) en alleen op echte filialen.
+  ["Makro", "groot", 0, () => false],
+  ["Sligro", "groot", 0, () => false],
+  ["Hanos", "groot", 0, () => false],
 ];
+const METPAS = KNOWN.filter(k => k[1] === "groot").map(k => norm(k[0]));
+// Mag je hier naar binnen? Een groothandel telt alleen mee als de gebruiker er een pas van heeft.
+const magIn = c => !METPAS.includes(c) || (S.pas || []).includes(c);
 let CH = [],
   CHM = {},
   BR = [],
@@ -77,8 +84,8 @@ function dichtstePlaats(la, lo) {
 const echteFilialen = () => !!(FIL && FIL.winkels && Object.keys(FIL.winkels).length);
 
 function build() {
-  const names = new Set(OFF.map(o => o.w));
-  CH = KNOWN.map(([n, k, d, reg]) => ({ id: norm(n), n, k, d, reg }));
+  const names = new Set(OFF.map(o => o.w).filter(n => magIn(norm(n))));
+  CH = KNOWN.map(([n, k, d, reg]) => ({ id: norm(n), n, k, d, reg })).filter(c => magIn(c.id));
   for (const n of names)
     if (!CH.some(c => c.id === norm(n))) CH.push({ id: norm(n), n, k: "other", d: 0.3 });
   CHM = Object.fromEntries(CH.map(c => [c.id, c]));

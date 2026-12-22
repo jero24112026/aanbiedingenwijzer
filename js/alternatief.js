@@ -159,7 +159,7 @@ function scheelt(a, b) {
 // Alternatieven in winkel c, en de beste andere winkel als die goedkoper is (of als er hier niets is).
 function alternatieven(x, was, c, w, R) {
   const kand = R.nowP
-    .filter(a => !w.mis.includes(actieKey(a)))
+    .filter(a => !w.mis.includes(actieKey(a)) && (a.ch === c || !METPAS.includes(a.ch)))
     .map(a => ({ a, s: lijktOp(x.it.t, was, a) }))
     .filter(k => k.s);
   const prijs = k => (k.a.e.p ? k.a.e.p : 1e9);

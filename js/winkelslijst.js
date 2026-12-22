@@ -20,6 +20,11 @@ function renderWinkels() {
       return `<div class="wk"><div><b class="wlabel" style="--h:${tint(c)}">${esc(CHM[c].n)}</b><small>${km1(N[c].d)} · ${n} acties nu</small></div><button class="cp${vast ? " aan" : ""}" data-vast="${esc(c)}" aria-pressed="${vast}">${vast ? "✓ Vaste winkel" : "Maak vast"}</button></div>`;
     })
     .join("") || '<p class="empty">Geen winkels binnen je reisafstand.</p>';
+  // Een groothandel is vaak verder weg: laat wie een pas heeft zien hoe ver.
+  const alle = near(true);
+  el.innerHTML += METPAS.filter(c => CHM[c] && !N[c] && alle[c])
+    .map(c => `<div class="wk"><div><b class="wlabel" style="--h:${tint(c)}">${esc(CHM[c].n)}</b><small>${km1(alle[c].d)} · verder dan je reisafstand van ${S.km} km, dus niet in je plan</small></div></div>`)
+    .join("");
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-vast]");

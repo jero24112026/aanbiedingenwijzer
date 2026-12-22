@@ -26,7 +26,7 @@ async function app(opslag = {}) {
   });
   const ctx = {
     console, URL, URLSearchParams, Event, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0,
-    requestAnimationFrame() {}, scrollTo() {}, innerWidth: 390, innerHeight: 844, addEventListener() {},
+    requestAnimationFrame() {}, scrollTo() {}, innerWidth: 390, innerHeight: 844, addEventListener() {}, removeEventListener() {},
     matchMedia: () => ({ matches: true, addEventListener() {} }),
     location: { protocol: "http:", hash: "", search: "", pathname: "/", origin: "http://localhost", reload() {} },
     history: { replaceState() {} },
@@ -37,7 +37,7 @@ async function app(opslag = {}) {
     document: {
       visibilityState: "visible", body: maak("body"), documentElement: maak("html"), createElement: () => maak(),
       getElementById: id => (ids.has(id) ? (els[id] = els[id] || maak(id)) : null),
-      addEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
+      addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
     },
     fetch: async url => ({ ok: true, json: async () => JSON.parse(lees(url)) }),
   };
@@ -93,5 +93,100 @@ test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen 
   assert.match(a.els.plan.innerHTML, /Je lijstje in Frankrijk/);
   a.run('landKiezen("")');
   assert.match(a.els.plan.innerHTML, /Waar haal je wat/);
+  a.klaar();
+});
+
+test("groothandels: de pasvraag komt na het welkomstscherm en is later te wijzigen", async () => {
+  const a = await app();
+  assert.ok(!a.els.pasDlg || !a.els.pasDlg.open);
+  a.els.welkomStart.onclick();
+  assert.equal(a.els.pasDlg.open, true);
+  assert.match(a.els.pasKeuze.innerHTML, /Makro[\s\S]*Sligro[\s\S]*Hanos/);
+  a.els.pasKlaar.onclick(); // niets aangevinkt
+  assert.equal(a.els.pasDlg.open, false);
+  assert.deepEqual([...a.run("S.pas")], []);
+  assert.equal(a.run('METPAS.some(c => CHM[c])'), false);
+  a.run('pasZet(["makro"])');
+  assert.equal(a.run('!!CHM.makro && !CHM.sligro'), true);
+  assert.match(a.els.pas.innerHTML, /value="makro" checked/);
+  assert.equal(JSON.parse(a.opslag["aanbiedingenwijzer.v2"]).pas[0], "makro");
+  a.klaar();
+});
+
+test("groothandels: acties en vaste winkel tellen alleen mee met pas", async () => {
+  const a = await app(v2({ town: "Utrecht", km: 25, pas: ["makro"], vast: ["makro", "jumbo"], chain: "makro" }));
+  assert.ok(!a.els.pasDlg || !a.els.pasDlg.open); // al beantwoord
+  a.run(`
+    FIL = { winkels: { ...FIL.winkels, makro: [[52.09, 5.12]], sligro: [[52.09, 5.12]] } };
+    for (const w of ["Makro", "Sligro"])
+      ALLES.push({ w, n: "Koffie", f: "1 kg", d: "Actieprijs", p: 5, o: 9, a: "2000-01-01", b: "2999-01-01", c: "dranken", ch: norm(w), k: norm(w + " koffie") });
+    pasZet(["makro"]);
+  `);
+  assert.deepEqual([...a.run("S.vast")], ["makro", "jumbo"]);
+  assert.equal(a.run('OFF.some(o => o.ch === "makro") && !OFF.some(o => o.ch === "sligro")'), true);
+  assert.equal(a.run('"makro" in near(false) && !("sligro" in near(true))'), true);
+  assert.equal(a.run("OFF.every((o, i) => o.id === i)"), true);
+  a.run("pasZet([])");
+  assert.deepEqual([...a.run("S.vast")], ["jumbo"]);
+  assert.equal(a.run("S.chain"), "");
+  assert.equal(a.run('OFF.some(o => o.ch === "makro") || "makro" in near(true)'), false);
+  a.klaar();
+});
+
+test("groothandels: de passen gaan niet naar de server", async () => {
+  const a = await app();
+  assert.equal(a.run('INST_VELDEN.includes("pas")'), false);
+  a.klaar();
+});
+
+test("groothandels: prijs met btw groot, zonder btw klein, en eerlijk vergeleken per kilo", async () => {
+  const a = await app(v2({ town: "Utrecht", km: 25, pas: ["hanos"], vast: ["albert heijn"], max: "1", stop: "0", list: [{ t: "kaas", q: 1, w: false }] }));
+  a.run(`
+    PROD = { woorden: { "albert heijn": { kaas: [1, "AH Kaas", "500 g", 5] } }, acties: {} };
+    FIL = { winkels: { ...FIL.winkels, hanos: [[52.09, 5.12]] } };
+    const maakGh = (n, f, p, x) => ({ w: "Hanos", n, f, d: "Folderprijs", p, x, a: "2000-01-01", b: "2999-01-01", c: "boodschappen", ch: "hanos", k: norm("Hanos " + n) });
+    ALLES = [maakGh("Goudse kaas", "Stuk 1 kilo", 10.9, 10)];
+    pasZet(["hanos"]);
+  `);
+  // 10,90 per kilo met btw is duurder dan 10,00 bij de supermarkt: geen reden om te gaan.
+  assert.equal(a.run('plan().best.mem.includes("hanos")'), false);
+  assert.match(a.run("exBtw(OFF[0])"), /10,00 excl\. btw/);
+  a.run('ALLES[0].x = 8; ALLES[0].p = 8.72; pasZet(["hanos"])');
+  assert.equal(a.run('plan().best.mem.includes("hanos")'), true);
+  assert.equal(a.run("plan().best.pick[0].e.sav"), 0.64); // (10 - 8,72) per kilo, over 500 gram
+  assert.match(a.els.plan.innerHTML, /<b>€\s8,72<\/b><small class="exbtw">€\s8,00 excl\. btw/);
+  // Met een onderneming telt de prijs zonder btw, maar 8,72 blijft het bedrag dat je afrekent.
+  a.run('ALLES[0].x = 9.5; ALLES[0].p = 10.36; pasZet(["hanos"])');
+  assert.equal(a.run('plan().best.mem.includes("hanos")'), false);
+  a.run('pasZet(["hanos", "zaak"])');
+  assert.equal(a.run("S.zaak && plan().best.pick[0].e.sav"), 0.25);
+  assert.match(a.els.plan.innerHTML, /<b>€\s10,36<\/b>/);
+  // Te ver weg: niet in het plan, wel de afstand bij Winkels.
+  a.run('FIL.winkels.hanos = [[53.2, 6.56]]; pasZet(["hanos", "zaak"]); tab("winkels")');
+  assert.equal(a.run('plan().best.mem.includes("hanos")'), false);
+  assert.match(a.els.wlijst.innerHTML, /Hanos<\/b><small>[^<]*verder dan je reisafstand/);
+  assert.equal(a.run('INST_VELDEN.includes("zaak")'), false);
+  a.klaar();
+});
+
+test("groothandels: inhoud van verpakkingen", async () => {
+  const a = await app();
+  const i = f => JSON.stringify(a.run(`(x => x && [+x.v.toFixed(3), x.u])(inhoudGroot(${JSON.stringify(f)}))`));
+  assert.equal(i("Doos 12 zakken - 120 gram"), '[1.44,"kg"]');
+  assert.equal(i("2 trays van 6 x 1 liter"), '[12,"liter"]');
+  assert.equal(i("Tray 24 PET flesjes - 50 cl"), '[12,"liter"]');
+  assert.equal(i("per kilo (Circa 1800 gram)"), '[1,"kg"]');
+  assert.equal(i("pot 1.700 ml"), '[1.7,"liter"]');
+  assert.equal(i("Pak 24 rollen"), '[24,"stuk"]');
+  for (const f of ["Pak 2 x 110-140 gram", "2 flacons à 110 scoops", "Bak", ""]) assert.equal(i(f), "null", f);
+  a.klaar();
+});
+
+test("groothandels: een ander product met hetzelfde woord telt niet mee", async () => {
+  const a = await app();
+  assert.equal(a.run('anderProduct("aardbeien", "Bonne Maman Confituren Aardbeien")'), true);
+  assert.equal(a.run('anderProduct("kaas", "Te Voert Mini kroketten Kaas")'), true);
+  assert.equal(a.run('anderProduct("koffiebonen", "Cafe Riche Koffiebonen")'), false);
+  assert.equal(a.run('anderProduct("tomatensoep", "Knorr Tomatensoep")'), false);
   a.klaar();
 });

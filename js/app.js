@@ -249,25 +249,11 @@ $("max").value = S.max;
 $("stop").value = S.stop;
 $("reach").checked = S.reach;
 $("q").value = S.q;
-function start(data) {
-  META = data || {};
-  OFF = (META.offers || [])
-    .filter(o => o && o.w && o.n && o.a && o.b)
-    .map((o, i) => ({
-      w: String(o.w),
-      n: String(o.n),
-      f: String(o.f || ""),
-      o: +o.o || null,
-      p: +o.p || null,
-      d: String(o.d || "Actie"),
-      a: String(o.a),
-      b: String(o.b),
-      c: CATN[o.c] ? o.c : cls(o.n),
-      id: i,
-      ch: norm(o.w),
-      k: norm(o.w + " " + o.n + " " + (o.f || "")),
-    }))
-    .filter(o => o.b >= TODAY);
+// Alle geladen acties; OFF bevat alleen die van winkels waar je naar binnen mag (zie js/groothandel.js).
+let ALLES = [];
+function winkelsKiezen() {
+  OFF = ALLES.filter(o => magIn(o.ch));
+  OFF.forEach((o, i) => (o.id = i));
   OFF.forEach(o => (o.e = est(o)));
   fillBase(OFF);
   build();
@@ -277,12 +263,34 @@ function start(data) {
       .map(c => `<option value="${c.id}">${esc(c.n)}</option>`)
       .join("");
   instellingenTonen();
+}
+function start(data) {
+  META = data || {};
+  ALLES = (META.offers || [])
+    .filter(o => o && o.w && o.n && o.a && o.b)
+    .map(o => ({
+      w: String(o.w),
+      n: String(o.n),
+      f: String(o.f || ""),
+      o: +o.o || null,
+      p: +o.p || null,
+      x: +o.x || null, // groothandel: prijs zonder btw
+      d: String(o.d || "Actie"),
+      a: String(o.a),
+      b: String(o.b),
+      c: CATN[o.c] ? o.c : cls(o.n),
+      ch: norm(o.w),
+      k: norm(o.w + " " + o.n + " " + (o.f || "")),
+    }))
+    .filter(o => o.b >= TODAY);
+  winkelsKiezen();
   const nc = new Set(OFF.map(o => o.ch)).size;
   $("src").textContent = OFF.length
     ? `${OFF.length} echte folderacties van ${nc} winkels, bijgewerkt ${META.updated ? new Date(META.updated).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "onbekend"}${META.bron ? " (bron: " + META.bron + ")" : ""}. ${echteFilialen() ? "Filialen uit OpenStreetMap (© OpenStreetMap-bijdragers); parkeertarieven zijn schattingen." : "Filiaallocaties en parkeertarieven zijn schattingen."}`
     : "Er zijn op dit moment geen geldige acties geladen. De volgende update haalt de nieuwe folders op.";
   tab(S.tab);
   all();
+  groothandelLaden();
 }
 $("wipe").addEventListener("click", e => {
   const b = e.currentTarget;
@@ -297,7 +305,7 @@ $("wipe").addEventListener("click", e => {
   });
 });
 
-// Eerste bezoek: welkomstscherm, dan de rondleiding. Daarna alleen nog de melding over favorieten.
+// Eerste bezoek: welkomstscherm, de vraag naar groothandelpassen, dan de rondleiding. Daarna alleen nog de melding over favorieten.
 function naStart() {
   accountStart();
   const verder = () => {
@@ -305,8 +313,9 @@ function naStart() {
     favMelding();
     bijAuto();
   };
-  if (!lees("welkom", 0)) welkomTonen(verder);
-  else verder();
+  const pas = () => pasVragen(verder);
+  if (!lees("welkom", 0)) welkomTonen(pas);
+  else pas();
 }
 
 const json = (url, opt) =>

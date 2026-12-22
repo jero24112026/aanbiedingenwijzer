@@ -21,7 +21,7 @@ TOEGESTAAN: set[str] = {"www.ah.nl", "www.jumbo.com"}
 TOEGESTAAN_ACHTER = (".supabase.co",)
 TRACKING = re.compile(r"gtag\(|google-analytics|googletagmanager|analytics\.js|fbq\(|hotjar|matomo|plausible|document\.cookie", re.I)
 URL = re.compile(r"https?://([a-z0-9.-]+)", re.I)
-VELDEN = {"w", "n", "f", "d", "p", "o", "a", "b", "c"}
+VELDEN = {"w", "n", "f", "d", "p", "o", "x", "a", "b", "c"}
 CATEGORIEEN = {"boodschappen", "dranken", "drogist", "baby", "dier", "huishouden"}
 
 fouten = []

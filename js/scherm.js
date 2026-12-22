@@ -51,7 +51,7 @@ function renderPlan() {
     const o = B.pick[j];
     if (o) {
       sv += o.e.sav * x.it.q;
-      if (o.e.p) known += o.e.p * x.it.q;
+      if (o.e.p) known += o.e.p * stuks(o, x.it.q);
       else unk++;
       if (o.e.approx) apx = true;
     } else if (!B.weg[j]) nod++;
@@ -106,7 +106,7 @@ function renderPlan() {
           ALT.push(al);
           return (
             hd +
-            `<div class="row ${dn[key] ? "dn" : ""}" data-actie="${o ? esc(actieKey(o)) : ""}"><label class="ck"><input type="checkbox" data-k="${esc(key)}" ${dn[key] ? "checked" : ""} ${open ? "disabled" : ""}><span><b>${esc(x.it.t)} × ${x.it.q}</b>${o ? `<small>${esc(o.n)} · ${esc(o.f)} · t/m ${esc(fdate(o.b))}${HUIS.test(norm(o.n)) ? " · huismerk" : ""}${prijsInfo(o)}</small>` : `<small>${open ? "Niet aanwezig bij " + esc(ch.n) : "Geen actie: normale prijs"}</small>`}${w && w.k === "neem" ? "<small>Alternatief, want je product was er niet</small>" : w && w.k === "elders" ? "<small>Niet aanwezig in de vorige winkel</small>" : ""}</span></label><div class="price">${o ? `<span class="stk">${esc(o.d)}</span><br>${priceHtml(o, x.it.q)}` : ""}</div>${al.length ? `<details class="alt"><summary>${al.length} ${al.length === 1 ? "alternatief" : "alternatieven"}${al.some(a => HUIS.test(norm(a.n))) ? ", ook huismerk" : ""}</summary>${al.map((a, k) => `<div><span><b>${esc(CHM[a.ch].n)}</b> · ${esc(a.n)} ${esc(a.f)}${HUIS.test(norm(a.n)) ? " · <em>huismerk</em>" : ""}<br><span class="stk">${esc(a.d)}</span> ${a.e.p ? eur(a.e.p) + " p.st." : ""}</span><button class="cp" data-use="${ai}-${k}">Kies</button></div>`).join("")}</details>` : ""}${w ? wegHtml(x, was, c, w, R) : wegKnop(key)}</div>`
+            `<div class="row ${dn[key] ? "dn" : ""}" data-actie="${o ? esc(actieKey(o)) : ""}"><label class="ck"><input type="checkbox" data-k="${esc(key)}" ${dn[key] ? "checked" : ""} ${open ? "disabled" : ""}><span><b>${esc(x.it.t)} × ${x.it.q}</b>${o ? `<small>${esc(o.n)} · ${esc(o.f)} · t/m ${esc(fdate(o.b))}${HUIS.test(norm(o.n)) ? " · huismerk" : ""}${prijsInfo(o)}${o.gh ? " · " + esc(o.gh.txt) : ""}</small>` : `<small>${open ? "Niet aanwezig bij " + esc(ch.n) : "Geen actie: normale prijs"}</small>`}${w && w.k === "neem" ? "<small>Alternatief, want je product was er niet</small>" : w && w.k === "elders" ? "<small>Niet aanwezig in de vorige winkel</small>" : ""}</span></label><div class="price">${o ? `<span class="stk">${esc(o.d)}</span><br>${priceHtml(o, x.it.q)}` : ""}</div>${al.length ? `<details class="alt"><summary>${al.length} ${al.length === 1 ? "alternatief" : "alternatieven"}${al.some(a => HUIS.test(norm(a.n))) ? ", ook huismerk" : ""}</summary>${al.map((a, k) => `<div><span><b>${esc(CHM[a.ch].n)}</b> · ${esc(a.n)} ${esc(a.f)}${HUIS.test(norm(a.n)) ? " · <em>huismerk</em>" : ""}<br><span class="stk">${esc(a.d)}</span> ${a.e.p ? eur(a.e.p) + " p.st." : ""}</span><button class="cp" data-use="${ai}-${k}">Kies</button></div>`).join("")}</details>` : ""}${w ? wegHtml(x, was, c, w, R) : wegKnop(key)}</div>`
           );
         })
         .join("") +
@@ -179,7 +179,7 @@ function renderAanb() {
     L.slice(0, shown)
       .map(
         o =>
-          `<div class="off"><div class="ch"><span style="--h:${tint(o.ch)}">${esc(CHM[o.ch].n)}${N[o.ch] ? " · " + km1(N[o.ch].d) : ""}</span><span>${esc(CATN[o.c])}</span></div><h4>${esc(o.n)}</h4><div class="sz">${esc(o.f)}</div><div><span class="stk">${esc(o.d)}</span></div>${o.e.p ? `<div class="pr price">${eur(o.e.p)}</div>` : `<div class="np">Prijs verschilt per product${o.e.sav ? `<br><b class="price">≈ ${eur(o.e.sav)} voordeel p.st.</b>` : ""}</div>`}${o.e.o ? `<s class="price">${/elders/.test(o.d) ? "elders" : "normaal"} ${eur(o.e.o)}</s>` : ""}${prijsInfo(o) ? `<div class="pv">${prijsInfo(o).slice(3)}</div>` : ""}${HUIS.test(norm(o.n)) ? '<div class="vd">Huismerk</div>' : ""}<div class="vd">${isSoon(o) ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}</div><button data-add="${o.id}">+ Op mijn lijstje</button></div>`,
+          `<div class="off"><div class="ch"><span style="--h:${tint(o.ch)}">${esc(CHM[o.ch].n)}${N[o.ch] ? " · " + km1(N[o.ch].d) : ""}</span><span>${esc(CATN[o.c])}</span></div><h4>${esc(o.n)}</h4><div class="sz">${esc(o.f)}</div><div><span class="stk">${esc(o.d)}</span></div>${o.e.p ? `<div class="pr price">${eur(o.e.p)}${exBtw(o)}</div>` : `<div class="np">Prijs verschilt per product${o.e.sav ? `<br><b class="price">≈ ${eur(o.e.sav)} voordeel p.st.</b>` : ""}</div>`}${o.e.o ? `<s class="price">${/elders/.test(o.d) ? "elders" : "normaal"} ${eur(o.e.o)}</s>` : ""}${prijsInfo(o) ? `<div class="pv">${prijsInfo(o).slice(3)}</div>` : ""}${HUIS.test(norm(o.n)) ? '<div class="vd">Huismerk</div>' : ""}<div class="vd">${isSoon(o) ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}</div><button data-add="${o.id}">+ Op mijn lijstje</button></div>`,
       )
       .join("") ||
     `<p class="empty">${S.when === "straks" && !nS ? "De folders voor volgende week zijn nog niet binnen. Die verschijnen meestal in het weekend." : "Geen aanbiedingen gevonden met deze filters."}</p>`;
