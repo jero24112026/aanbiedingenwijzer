@@ -18,7 +18,8 @@ MAX_KB = 40
 # AH en Jumbo: links van "Online bestellen", die pas openen als de gebruiker erop tikt.
 TOEGESTAAN: set[str] = {"www.ah.nl", "www.jumbo.com"}
 # Het eigen Supabase-project (inloggen en pakketten, zie js/account.js). Niets anders.
-TOEGESTAAN_ACHTER = (".supabase.co",)
+# En het eigen programma bij Cloudflare dat handgeschreven briefjes leest (js/handschrift.js).
+TOEGESTAAN_ACHTER = (".supabase.co", ".workers.dev")
 TRACKING = re.compile(r"gtag\(|google-analytics|googletagmanager|analytics\.js|fbq\(|hotjar|matomo|plausible|document\.cookie", re.I)
 URL = re.compile(r"https?://([a-z0-9.-]+)", re.I)
 VELDEN = {"w", "n", "f", "d", "p", "o", "a", "b", "c"}
