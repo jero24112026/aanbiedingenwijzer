@@ -1,0 +1,347 @@
+// Weekplanner: zeven dagen gerechten voorstellen op wens, tijd en budget, en de week op het lijstje zetten.
+// De gerechten komen uit js/gerechten.js, de vraag "wat heb je al in huis" uit de boodschappen-pop-up.
+"use strict";
+const WP_TIJD = { weinig: "Weinig tijd", genoeg: "Genoeg tijd", niet: "Niet koken" };
+const WP_BIJZONDER = { weinig: "Snel klaar", genoeg: "Uitgebreid, met soep vooraf", niet: "Niet koken" };
+const WP_SNEL = 30, // minuten zelf bezig bij "weinig tijd"
+  WP_SNEL_TOTAAL = 45, // inclusief garen: een stoofpot met weinig werk is niet snel klaar
+  WP_SPELING = 1.15, // het budget is "ongeveer"
+  WP_FEEST = 1.5; // op zondag en feestdagen mag het iets meer zijn
+const WP_HOOFD = ["vlees", "kip", "vis", "vega"],
+  WP_BASIS = ["aardappel", "pasta", "rijst", "noedels", "brood", "soep"];
+
+// --- Datums, als tekst "jjjj-mm-dd" ---
+const wpDatum = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+function wpPlus(iso, n) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return wpDatum(y, m - 1, d + n);
+}
+const wpWeekdag = iso => new Date(iso + "T00:00:00Z").getUTCDay();
+function wpFeestdag(iso) {
+  const y = +iso.slice(0, 4);
+  // Eerste paasdag, volgens de Gregoriaanse kalender.
+  const a = y % 19,
+    b = Math.floor(y / 100),
+    c = y % 100,
+    h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+    l = (32 + 2 * (b % 4) + 2 * (c >> 2) - h - (c % 4)) % 7,
+    m = Math.floor((a + 11 * h + 22 * l) / 451),
+    s = h + l - 7 * m + 114;
+  const pasen = wpDatum(y, Math.floor(s / 31) - 1, (s % 31) + 1);
+  const koning = wpWeekdag(`${y}-04-27`) ? `${y}-04-27` : `${y}-04-26`;
+  return (
+    {
+      [`${y}-01-01`]: "Nieuwjaarsdag",
+      [`${y}-05-05`]: "Bevrijdingsdag",
+      [wpPlus(pasen, 39)]: "Hemelvaartsdag",
+      [pasen]: "Eerste paasdag",
+      [wpPlus(pasen, 1)]: "Tweede paasdag",
+      [wpPlus(pasen, 49)]: "Eerste pinksterdag",
+      [wpPlus(pasen, 50)]: "Tweede pinksterdag",
+      [koning]: "Koningsdag",
+      [`${y}-12-25`]: "Eerste kerstdag",
+      [`${y}-12-26`]: "Tweede kerstdag",
+    }[iso] || ""
+  );
+}
+// "", "zondag" of "feest", zoals gerechtenZoeken het verwacht.
+const wpSoortDag = iso => (wpFeestdag(iso) ? "feest" : wpWeekdag(iso) === 0 ? "zondag" : "");
+
+// Zeven lege dagen vanaf een datum. Dagen die al in het plan stonden, blijven zoals ze waren.
+function wpDagen(vanaf, oud = []) {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = wpPlus(vanaf, i);
+    const wd = wpWeekdag(d);
+    return oud.find(x => x.d === d) || { d, tijd: wd === 0 || wd === 6 || wpFeestdag(d) ? "genoeg" : "weinig" };
+  });
+}
+
+// "2x vis, pasta en iets met aardappelen" wordt ["vis", "vis", "pasta", "iets met aardappelen"].
+// Zonder komma's blijft "zalm en spinazie" één wens.
+function wpWensen(tekst) {
+  const uit = [];
+  let delen = String(tekst || "").split(/[,;\n]+/);
+  if (delen.length > 1) delen = delen.flatMap(d => d.split(/\s+en\s+/i));
+  for (const deel of delen) {
+    const m = deel.trim().match(/^(?:(\d)\s*(?:x|×|keer)\s+)?(?:en\s+)?(.*)$/i);
+    if (m[2]) for (let i = 0; i < Math.max(1, +m[1] || 1); i++) uit.push(m[2].trim());
+  }
+  return uit;
+}
+
+// --- Gerechten kiezen. `zoek` is gerechtenZoeken; als argument, zodat het los te testen is. ---
+function wpKandidaten(zoek, W, dag, wens, niet, zaad) {
+  const pp = W.budget > 0 ? (W.budget / W.personen) * WP_SPELING : 0,
+    snel = dag.tijd === "weinig",
+    bijz = snel ? "" : wpSoortDag(dag.d);
+  const vraag = { wens, dag: bijz, soort: "", niet, aantal: 60, zaad };
+  if (snel) vraag.maxMin = WP_SNEL;
+  const goed = g => !niet.includes(g.id) && (!snel || (g.totaal || g.min) <= WP_SNEL_TOTAAL) && (wens || !g.bbq);
+  if (!pp) return { lijst: zoek(vraag).filter(goed), duur: false };
+  const lijst = zoek({ ...vraag, maxPrijs: r2(bijz ? pp * WP_FEEST : pp) }).filter(goed);
+  if (lijst.length) return { lijst, duur: false };
+  // Past er niets binnen het budget, dan het goedkoopste, met een melding erbij.
+  return { lijst: zoek(vraag).filter(goed).sort((a, b) => a.prijs - b.prijs).slice(0, 5), duur: true };
+}
+
+// Het beste gerecht dat ook afwisselt met de dagen ernaast en de rest van de week.
+function wpAfwisselend(lijst, i, gekozen) {
+  const heeftTag = (g, t) => (g.tags || []).includes(t);
+  const straf = g => {
+    let s = 0;
+    for (const t of [...WP_HOOFD, ...WP_BASIS]) {
+      if (!heeftTag(g, t)) continue;
+      for (const j of [i - 1, i + 1]) if (gekozen[j] && heeftTag(gekozen[j], t)) s += 5;
+      const n = gekozen.filter((x, j) => x && j !== i && heeftTag(x, t)).length;
+      if (n >= 2) s += 3 * (n - 1);
+    }
+    return s;
+  };
+  let best = null,
+    min = Infinity;
+  lijst.forEach((g, k) => {
+    const s = k + straf(g);
+    if (s < min) [best, min] = [g, s];
+  });
+  return best;
+}
+
+// Vult de dagen uit `welke` (nummers). Geeft de wensen terug die nergens pasten.
+function wpVullen(W, welke, zoek, gerecht, zaad) {
+  const gekozen = W.dagen.map((d, i) => (d.id && d.tijd !== "niet" && !welke.includes(i) ? gerecht(d.id) : null));
+  const niet = () => W.dagen.flatMap(d => [d.id, d.soep]).filter(Boolean);
+  const oud = [];
+  for (const i of welke) {
+    const d = W.dagen[i];
+    if (d.id) oud.push(d.id); // een nieuw voorstel is echt iets anders
+    for (const k of ["id", "ant", "soep", "soepAnt", "wens", "duur"]) delete d[k];
+  }
+  const open = welke.filter(i => W.dagen[i].tijd !== "niet");
+  const zet = (i, g, wens, duur) => {
+    Object.assign(W.dagen[i], { id: g.id, ant: {}, wens, duur });
+    gekozen[i] = g;
+    open.splice(open.indexOf(i), 1);
+  };
+  const zoekDag = (i, wens) => {
+    const z = `${zaad}|${W.dagen[i].d}|${wens}`;
+    const eerst = wpKandidaten(zoek, W, W.dagen[i], wens, [...niet(), ...oud], z);
+    return eerst.lijst.length && !eerst.duur ? eerst : wpKandidaten(zoek, W, W.dagen[i], wens, niet(), z);
+  };
+  // Eerst de wensen die op de minste dagen passen. Wensen die al op een blijvende dag staan, tellen als vervuld.
+  const over = wpWensen(W.wens);
+  for (const d of W.dagen) {
+    const k = d.wens && d.id && d.tijd !== "niet" ? over.indexOf(d.wens) : -1;
+    if (k >= 0) over.splice(k, 1);
+  }
+  const gemist = [];
+  while (over.length) {
+    const opties = over.map(w => open.map(i => ({ i, ...zoekDag(i, w) })).filter(o => o.lijst.length));
+    let k = 0;
+    opties.forEach((o, j) => {
+      const goed = x => x.filter(y => !y.duur).length;
+      if (goed(o) < goed(opties[k])) k = j;
+    });
+    const wens = over.splice(k, 1)[0];
+    let beste = null;
+    for (const o of opties[k]) {
+      const g = wpAfwisselend(o.lijst, o.i, gekozen);
+      // Liever binnen budget, op een gewone dag, en niet naast een andere wens.
+      const s =
+        (o.duur ? 100 : 0) +
+        (wpSoortDag(W.dagen[o.i].d) ? 2 : 0) +
+        [o.i - 1, o.i + 1].filter(j => gekozen[j]).length +
+        rnd(`${zaad}|${wens}|${o.i}`);
+      if (!beste || s < beste.s) beste = { s, g, i: o.i, duur: o.duur };
+    }
+    if (beste) zet(beste.i, beste.g, wens, beste.duur);
+    else gemist.push(wens);
+  }
+  for (const i of [...open]) {
+    const r = zoekDag(i, "");
+    const g = wpAfwisselend(r.lijst, i, gekozen);
+    if (g) zet(i, g, "", r.duur);
+  }
+  // Zondag of feestdag met genoeg tijd: soep vooraf, behalve als het gerecht zelf al soep is.
+  for (const i of welke) {
+    const d = W.dagen[i];
+    if (!d.id || d.tijd !== "genoeg" || !wpSoortDag(d.d) || (gekozen[i].tags || []).includes("soep")) continue;
+    const s = zoek({ wens: "", dag: "", soort: "soep", niet: niet(), aantal: 5, zaad: `${zaad}|${d.d}|soep` })[0];
+    if (s) Object.assign(d, { soep: s.id, soepAnt: {} });
+  }
+  return gemist;
+}
+
+// --- Bewaren ---
+const WP = Object.assign({ wens: "", personen: 2, budget: 12, dagen: [] }, lees("weekplan", {}));
+let wpGemist = [],
+  wpBezig = false;
+if (!WP.dagen.length || WP.dagen[WP.dagen.length - 1].d < TODAY) WP.dagen = wpDagen(TODAY);
+const wpBewaar = () => bewaar("weekplan", WP);
+const wpGerecht = id => GERECHTEN.find(g => g.id === id);
+const wpKlaar = () => WP.dagen.some(d => d.id);
+// De gerechten van een dag, met de gekozen antwoorden en voor het juiste aantal personen.
+const wpGerechten = d =>
+  d.tijd === "niet"
+    ? []
+    : [
+        [d.soep, d.soepAnt],
+        [d.id, d.ant],
+      ]
+        .filter(x => x[0])
+        .map(([id, ant]) => gerechtMet(id, ant || {}, WP.personen));
+const wpSleutel = d => JSON.stringify([d.id, d.ant, d.soep, d.soepAnt, WP.personen]);
+// Dagen die nog gekookt worden en niet al zo op het lijstje staan.
+const wpTeDoen = () => WP.dagen.filter(d => d.id && d.tijd !== "niet" && d.d >= TODAY && d.op !== wpSleutel(d));
+
+// --- Tekenen ---
+function wpVragen(i, id, ant, wat) {
+  const g = wpGerecht(id);
+  return ((g && g.vragen) || [])
+    .map(
+      v =>
+        `<label>${esc(v.vraag)}<select data-wpv="${i}|${wat}|${esc(v.id)}">${v.opties.map(o => `<option value="${esc(o.id)}"${(ant || {})[v.id] === o.id ? " selected" : ""}>${esc(o.naam)}</option>`).join("")}</select></label>`,
+    )
+    .join("");
+}
+function wpDagHtml(d, i) {
+  const feest = wpFeestdag(d.d),
+    bijz = wpSoortDag(d.d),
+    keuzes = bijz ? WP_BIJZONDER : WP_TIJD,
+    gs = wpGerechten(d),
+    voorbij = d.d < TODAY;
+  const naam = fdate(d.d);
+  let h = `<li class="wpdag"><div class="wpkop"><b>${esc(naam)}${feest ? ` <span class="stk">${esc(feest)}</span>` : ""}</b><select data-wpt="${i}" aria-label="Tijd om te koken op ${esc(naam)}">${Object.entries(keuzes).map(([k, t]) => `<option value="${k}"${d.tijd === k ? " selected" : ""}>${t}</option>`).join("")}</select></div>`;
+  if (gs.length) {
+    const prijs = gs.reduce((s, g) => s + g.prijs * WP.personen, 0);
+    h += gs
+      .map((g, k) => {
+        const soep = gs.length > 1 && k === 0;
+        return `<div class="wpger">${soep ? "<small>Vooraf</small>" : ""}<b>${esc(g.naam)}</b><small>${g.min} min bezig${g.totaal > g.min ? `, na ${g.totaal} min klaar` : ""}</small></div>${wpVragen(i, g.id, soep ? d.soepAnt : d.ant, soep ? "soepAnt" : "ant")}`;
+      })
+      .join("");
+    h += `<p class="hint">Ongeveer ${eur(r2(prijs))} samen${d.duur ? ". Binnen je budget paste niets, dit is het goedkoopste" : ""}${d.wens ? `. Voor je wens: ${esc(d.wens)}` : ""}.</p>`;
+    if (!voorbij)
+      h += `<div class="knoppen"><button class="cp" data-wpa="ander|${i}">Ander gerecht</button>${gs.length > 1 ? `<button class="cp" data-wpa="soepweg|${i}">Zonder soep</button>` : ""}<button class="cp" data-wpa="vast|${i}" aria-pressed="${!!d.vast}">${d.vast ? "✓ Blijft staan" : "Houden"}</button></div>`;
+  } else if (wpKlaar() && d.tijd !== "niet" && !voorbij)
+    h += `<p class="hint">Geen passend gerecht gevonden.</p><button class="cp" data-wpa="ander|${i}">Opnieuw zoeken</button>`;
+  return h + "</li>";
+}
+function wpTekenen() {
+  const el = $("weekplan");
+  if (!el) return;
+  const maandag = wpPlus(TODAY, (8 - wpWeekdag(TODAY)) % 7 || 7),
+    begin = WP.dagen[0].d;
+  const starts = [...new Set([begin, TODAY, wpPlus(TODAY, 1), maandag])].sort();
+  const koken = WP.dagen.filter(d => wpGerechten(d).length),
+    som = koken.reduce((s, d) => s + wpGerechten(d).reduce((t, g) => t + g.prijs * WP.personen, 0), 0),
+    nieuw = wpTeDoen().length;
+  el.innerHTML =
+    `<h2>Weekplanner</h2><div class="wpform"><label class="breed">Wat wil je deze week eten?<input id="wpWens" value="${esc(WP.wens)}" placeholder="bijv. 2x vis, pasta, iets met aardappelen" autocomplete="off"></label><label>Personen<input id="wpPers" type="number" inputmode="numeric" min="1" max="12" value="${WP.personen}"></label><label>Budget per dag, ongeveer (€)<input id="wpBud" type="number" inputmode="decimal" min="0" max="200" step="1" value="${WP.budget || ""}" placeholder="geen"></label><label>Vanaf<select id="wpVan">${starts.map(s => `<option value="${s}"${s === begin ? " selected" : ""}>${esc(fdate(s))}${s === TODAY ? " (vandaag)" : ""}</option>`).join("")}</select></label></div>` +
+    `<p class="hint">Zet een komma tussen je wensen; de overige dagen vult de app gevarieerd aan. Het budget geldt voor iedereen samen. Op zondag en feestdagen mag het iets duurder zijn.</p>` +
+    `<button class="start" data-wpa="maak">${wpKlaar() ? "Nieuw voorstel" : "Stel mijn week voor"}</button>` +
+    (wpGemist.length ? `<p class="kaartmeld" role="status">Dit paste niet in je week: ${esc(wpGemist.join(", "))}. Kies op een dag meer tijd, of verhoog je budget.</p>` : "") +
+    `<ul class="wpdagen">${WP.dagen.map(wpDagHtml).join("")}</ul>` +
+    (koken.length
+      ? `<p><b>${koken.length} ${koken.length === 1 ? "dag" : "dagen"} koken, ongeveer ${eur(r2(som))}</b><br><small>Gemiddeld ${eur(r2(som / koken.length))} per dag. Prijzen zijn schattingen, zonder aanbiedingen.</small></p>` +
+        (nieuw
+          ? `<button class="start" data-wpa="lijst">Zet ${nieuw === koken.length ? "de week" : nieuw === 1 ? "1 nieuwe dag" : nieuw + " nieuwe dagen"} op mijn lijstje</button>`
+          : '<p class="kaartmeld">Deze week staat op je lijstje.</p>') +
+        '<p><button class="lbtn" data-wpa="wis">Week leegmaken</button></p>'
+      : "");
+}
+
+// --- Knoppen ---
+const wpZaad = () => String(Date.now());
+function wpVoorstel(welke) {
+  wpGemist = wpVullen(WP, welke, gerechtenZoeken, wpGerecht, wpZaad());
+  wpBewaar();
+  wpTekenen();
+}
+const wpVrij = () => WP.dagen.map((d, i) => i).filter(i => !WP.dagen[i].vast && WP.dagen[i].d >= TODAY);
+function wpOpLijst() {
+  const dagen = wpTeDoen(),
+    gs = dagen.flatMap(wpGerechten);
+  inHuisVragen(
+    gs.flatMap(g => g.ingredienten),
+    {
+      titel: "Boodschappen voor je week",
+      klaar: () => {
+        for (const d of dagen) {
+          d.op = wpSleutel(d);
+          if (d.soep) gerechtOnthoud(d.soep, d.soepAnt || {}, true);
+          gerechtOnthoud(d.id, d.ant || {}, true);
+        }
+        wpBewaar();
+        wpTekenen();
+      },
+    },
+  );
+}
+function wpKnop(actie, i) {
+  const d = WP.dagen[i];
+  if (actie === "maak") return wpVoorstel(wpVrij());
+  if (actie === "ander") {
+    delete d.vast;
+    return wpVoorstel([i]);
+  }
+  if (actie === "lijst") return wpOpLijst();
+  if (actie === "vast") d.vast = !d.vast;
+  if (actie === "soepweg") {
+    delete d.soep;
+    delete d.soepAnt;
+  }
+  if (actie === "wis") {
+    const oud = WP.dagen;
+    WP.dagen = wpDagen(oud[0].d < TODAY ? TODAY : oud[0].d);
+    wpGemist = [];
+    toast("Week leeggemaakt", () => {
+      WP.dagen = oud;
+      wpBewaar();
+      wpTekenen();
+    });
+  }
+  wpBewaar();
+  wpTekenen();
+}
+function wpWijzig(el) {
+  if (el.id === "wpWens") WP.wens = el.value.trim();
+  else if (el.id === "wpPers") WP.personen = Math.min(12, Math.max(1, Math.round(+el.value) || 1));
+  else if (el.id === "wpBud") WP.budget = Math.min(200, Math.max(0, +el.value || 0));
+  else if (el.id === "wpVan") WP.dagen = wpDagen(el.value, WP.dagen);
+  else if (el.dataset.wpt) {
+    const i = +el.dataset.wpt;
+    WP.dagen[i].tijd = el.value;
+    // Is de week al voorgesteld, dan past alleen deze dag zich aan.
+    if (wpKlaar() && el.value !== "niet") {
+      delete WP.dagen[i].vast;
+      return wpVoorstel([i]);
+    }
+  } else if (el.dataset.wpv) {
+    const [i, wat, vraag] = el.dataset.wpv.split("|");
+    const d = WP.dagen[+i];
+    d[wat] = { ...d[wat], [vraag]: el.value };
+  } else return;
+  wpBewaar();
+  // De wens tekent niet opnieuw: anders verdwijnt de knop onder de vinger van wie er meteen op tikt.
+  if (el.id !== "wpWens") wpTekenen();
+}
+async function weekplanStart() {
+  const el = $("weekplan");
+  if (!el || wpBezig) return;
+  wpBezig = true;
+  try {
+    await gerechtenLaden();
+  } catch (e) {
+    wpBezig = false;
+    el.innerHTML = '<h2>Weekplanner</h2><p class="empty">De gerechten konden niet worden geladen. Open dit tabblad straks nog een keer.</p>';
+    return;
+  }
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-wpa]");
+    if (!b) return;
+    const [actie, i] = b.dataset.wpa.split("|");
+    wpKnop(actie, +i);
+  });
+  el.addEventListener("change", e => wpWijzig(e.target));
+  wpTekenen();
+}
