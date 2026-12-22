@@ -29,6 +29,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/bestellen.js` | Online bestellen: het lijstje als gevuld mandje bij AH of Jumbo, met geschat totaal |
 | `js/gerechten.js` | Gerechten zoeken op wens, varianten, hoeveelheden, historie en favorieten (zonder scherm) |
 | `js/gerechtscherm.js` | Tab Eten: gerechten voorstellen met vervolgvragen |
+| `js/weekplan.js` | Tab Eten: weekplanner op wens, tijd en budget, met zon- en feestdagen |
 | `js/ingredienten.js` | Receptregels omzetten naar winkelproducten ("1 el kaneel" wordt een potje kaneelpoeder) |
 | `js/inhuis.js` | Pop-up "Wat heb je al in huis?", voor elk onderdeel dat ingrediënten toevoegt |
 | `js/recept.js` | Lijstje of recept inlezen uit geplakte tekst, een schermafdruk of een foto |

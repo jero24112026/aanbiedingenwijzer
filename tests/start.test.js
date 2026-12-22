@@ -97,6 +97,32 @@ test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen 
   a.klaar();
 });
 
+test("weekplanner: week voorstellen en op het lijstje zetten met de echte gerechten", async () => {
+  const a = await app(v2({}));
+  a.run('tab("eten")');
+  await a.wacht();
+  assert.match(a.els.weekplan.innerHTML, /Stel mijn week voor/);
+  a.run('Object.assign(WP, { wens: "2x vis, pasta", dagen: wpDagen(TODAY) }); wpKnop("maak")');
+  assert.equal(a.run("WP.dagen.filter(d => d.id).length"), 7);
+  assert.equal(a.run('WP.dagen.filter(d => d.wens === "vis").length'), 2);
+  assert.match(a.els.weekplan.innerHTML, /Zet de week op mijn lijstje/);
+  a.run('S.list = []; wpKnop("lijst")');
+  await a.wacht();
+  assert.equal(a.els.huisDlg.open, true);
+  a.els.huisSluit.onclick(); // annuleren: niets op het lijstje, de knop blijft
+  assert.match(a.els.weekplan.innerHTML, /Zet de week op mijn lijstje/);
+  a.run('wpKnop("lijst")');
+  await a.wacht();
+  a.run("{ const l = IH.p; ihToevoegen(l); ihSluit(l); }");
+  assert.ok(a.run("S.list.length") > 15);
+  assert.equal(a.run("new Set(S.list.map(i => norm(i.t))).size === S.list.length"), true);
+  assert.match(a.els.weekplan.innerHTML, /Deze week staat op je lijstje/);
+  assert.ok(a.run("gerechtHistorie().length") >= 7);
+  a.run('wpKnop("ander", 0)');
+  assert.match(a.els.weekplan.innerHTML, /Zet 1 nieuwe dag op mijn lijstje/);
+  a.klaar();
+});
+
 test("receptregels: de pop-up vraagt wat er in huis is en de rest komt op het lijstje", async () => {
   const a = await app(v2({ list: [{ t: "zout", q: 1, w: true }] }));
   const klaar = a.run('inHuisVragen(["500 g gehakt", "1 el kaneel", "snufje zout", "3 kiwano"], { titel: "Test" })');

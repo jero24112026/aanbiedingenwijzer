@@ -29,6 +29,7 @@ const SCHIL = [
   "js/bijwinkel.js",
   "js/gerechten.js",
   "js/gerechtscherm.js",
+  "js/weekplan.js",
   "js/ingredienten.js",
   "js/inhuis.js",
   "js/recept.js",
