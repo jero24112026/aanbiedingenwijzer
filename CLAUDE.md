@@ -14,6 +14,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `data/offers.json` | De acties (circa 200 KB), elke ochtend door de Action bijgewerkt | Nee. Formaat staat in `README.md`; filter met `python3 -c` of `grep` |
 | `data/prijzen.json`, `data/filialen.json`, `data/producten.json` | Prijsverloop, filialen en producten van AH en Jumbo, door Actions bijgewerkt | Nee |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand, één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
+| `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten voor de tab Eten, één gerecht per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
 | `data/acties-fr.json` | Acties van Aldi Frankrijk voor de vakantiestand, elke ochtend bijgewerkt door `scripts/update_vakantie.py` | Nee |
 | `fonts/` | Lettertype Nunito, lokaal (AVG) | Nee |
 | `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
@@ -24,7 +25,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `tests/` | Tests van de rekenlogica: `node --test tests/*.test.js`, en van de ophalers: `python3 -m unittest discover tests` | Draai ze |
 | `supabase/` | Server voor accounts en pakketten: SQL en vijf functies (Deno, zonder pakketten) | Alleen bij werk aan accounts |
 
-De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `vakantie` (lijstje vertalen in het buitenland), `alternatief` ("Niet aanwezig": `SOORT`, `alternatieven`, `S.weg`), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), `winkelslijst` (Winkels-tab, besparingsteller), `effecten` (tasje en confetti), `kaartscan` (streepjescode lezen uit camera of foto), `klantenkaart` (kaart per winkel tonen bij het afrekenen), `bestellen` (mandje bij AH of Jumbo, `WEBWINKELS`), `bijwinkel` (lijstje openen op basis van locatie), en als laatste `app` (event-handlers en het laden van de gegevens).
+De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filialen, `build`, `park`), `status` (`S`, `lees`, `bewaar`, `save`, `wisAlles`), `zoeken` (`matches`, `est`), `plan` (`plan`, looproute), `scherm` (tekenen), `vakantie` (lijstje vertalen in het buitenland), `alternatief` ("Niet aanwezig": `SOORT`, `alternatieven`, `S.weg`), `extra` (instellingen, thema, winkelmodus, favorieten, prijsverloop), `welkom`, `rondleiding` (`STAPPEN`, `TIPS`), `account` (`ACCOUNT`, `heeft()`), `winkelslijst` (Winkels-tab, besparingsteller), `effecten` (tasje en confetti), `kaartscan` (streepjescode lezen uit camera of foto), `klantenkaart` (kaart per winkel tonen bij het afrekenen), `bestellen` (mandje bij AH of Jumbo, `WEBWINKELS`), `bijwinkel` (lijstje openen op basis van locatie), `gerechten` (gerechten zoeken en omrekenen, `GERECHTEN`, `gerechtenZoeken`, `gerechtMet`), `gerechtscherm` (tab Eten), en als laatste `app` (event-handlers en het laden van de gegevens).
 
 ## Werkwijze
 

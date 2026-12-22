@@ -189,12 +189,13 @@ function renderAanb() {
 function tab(t) {
   S.tab = t;
   $("lijst").hidden = t !== "lijst";
-  for (const [id, nm] of [["lijst", "Lijst"], ["aanb", "Aanb"], ["winkels", "Winkels"], ["profiel", "Profiel"]]) {
+  for (const [id, nm] of [["lijst", "Lijst"], ["eten", "Eten"], ["aanb", "Aanb"], ["winkels", "Winkels"], ["profiel", "Profiel"]]) {
     $(id).hidden = t !== id;
     $("tab" + nm).setAttribute("aria-selected", t === id);
   }
   if (t === "aanb") renderAanb();
   if (t === "winkels") renderWinkels();
+  if (t === "eten") etenOpen();
   save();
 }
 function all() {

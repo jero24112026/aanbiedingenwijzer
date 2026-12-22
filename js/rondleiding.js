@@ -10,6 +10,7 @@ const STAPPEN = [
   { doel: "#bulk", tab: "lijst", titel: "Plak een heel lijstje", tekst: "Heb je al een lijstje in je notities? Plak het hier in één keer." },
   { doel: "#plan", tab: "lijst", titel: "Waar haal je wat", tekst: "Per winkel zie je wat je daar in de aanbieding haalt, met reistijd en parkeren. Vink af terwijl je winkelt." },
   { doel: ".route", tab: "lijst", titel: "Je looproute", tekst: "Zet de afdelingen in de volgorde waarin jij door de winkel loopt. Je afvinklijst volgt die volgorde." },
+  { doel: "#tabEten", tab: "lijst", titel: "Wat eten we?", tekst: "Geef aan waar je zin in hebt en krijg gerechten voorgesteld. De boodschappen zet je in één keer op je lijstje." },
   { doel: "#tabAanb", tab: "lijst", titel: "Alle aanbiedingen", tekst: "Blader door alle acties, ook die van volgende week. Met één tik zet je iets op je lijstje." },
   { doel: ".priv", tab: "lijst", titel: "Jouw gegevens", tekst: "Je lijstje en instellingen blijven op dit toestel. Hier lees je meer en wis je alles." },
 ];

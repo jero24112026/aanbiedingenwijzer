@@ -77,7 +77,7 @@ test("een bestaande gebruiker houdt lijstje en vaste winkel", async () => {
 
 test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen na elkaar", async () => {
   const a = await app(v2({ vast: ["jumbo", "lidl"] }));
-  for (const t of ["aanb", "winkels", "profiel", "lijst"]) a.run(`tab("${t}")`);
+  for (const t of ["eten", "aanb", "winkels", "profiel", "lijst"]) a.run(`tab("${t}")`);
   assert.equal((a.els.wlijst.innerHTML.match(/✓ Vaste winkel/g) || []).length, 2);
   assert.match(a.els.plan.innerHTML, /data-kaart="jumbo"/);
   assert.match(a.els.plan.innerHTML, /data-weg="/);
