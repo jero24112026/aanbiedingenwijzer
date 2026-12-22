@@ -112,3 +112,9 @@ test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina",
     assert.match(lees("sw.js"), new RegExp(f.replace(".", "\\.")));
   }
 });
+
+test("elke alinea in de privacytekst staat er één keer", () => {
+  const p = [...html.match(/<details class="priv">[\s\S]*?<\/details>/)[0].matchAll(/<p[^>]*>(.{30})/g)].map(m => m[1]);
+  assert.ok(p.length > 3);
+  assert.equal(new Set(p).size, p.length);
+});
