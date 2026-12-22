@@ -10,6 +10,7 @@ const lees = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const html = lees("index.html");
 const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+ids.add("undo"); // maakt toast() zelf aan
 
 async function app(opslag = {}) {
   const els = {},
@@ -93,5 +94,30 @@ test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen 
   assert.match(a.els.plan.innerHTML, /Je lijstje in Frankrijk/);
   a.run('landKiezen("")');
   assert.match(a.els.plan.innerHTML, /Waar haal je wat/);
+  a.klaar();
+});
+
+test("receptregels: de pop-up vraagt wat er in huis is en de rest komt op het lijstje", async () => {
+  const a = await app(v2({ list: [{ t: "zout", q: 1, w: true }] }));
+  const klaar = a.run('inHuisVragen(["500 g gehakt", "1 el kaneel", "snufje zout", "3 kiwano"], { titel: "Test" })');
+  await a.wacht();
+  assert.equal(a.els.huisDlg.open, true);
+  assert.match(a.els.huisInhoud.innerHTML, /Voorraadkast[\s\S]*kaneelpoeder/);
+  a.run("IH.p[1].huis = true; { const l = IH.p.filter(p => !p.huis); ihToevoegen(l); ihSluit(l); }");
+  assert.equal((await klaar).length, 3);
+  assert.equal(a.run('S.list.map(i => i.t + i.q).join()'), "zout1,gehakt1,kiwano3");
+  const nee = a.run('inHuisVragen(["1 ui"])');
+  await a.wacht();
+  a.els.huisSluit.onclick();
+  assert.equal(await nee, false);
+  a.klaar();
+});
+
+test("een geplakt lijstje gaat via dezelfde pop-up", async () => {
+  const a = await app(v2({ list: [] }));
+  a.run('$("bulkIn").value = "2 bosui\\nkattenbrokken"');
+  a.els.receptLees.onclick();
+  await a.wacht();
+  assert.equal(a.run('IH.p.map(p => p.q + p.t).join()'), "1bosui,1kattenbrokken");
   a.klaar();
 });
