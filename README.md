@@ -29,6 +29,9 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/bestellen.js` | Online bestellen: het lijstje als gevuld mandje bij AH of Jumbo, met geschat totaal |
 | `js/gerechten.js` | Gerechten zoeken op wens, varianten, hoeveelheden, historie en favorieten (zonder scherm) |
 | `js/gerechtscherm.js` | Tab Eten: gerechten voorstellen met vervolgvragen |
+| `js/ingredienten.js` | Receptregels omzetten naar winkelproducten ("1 el kaneel" wordt een potje kaneelpoeder) |
+| `js/inhuis.js` | Pop-up "Wat heb je al in huis?", voor elk onderdeel dat ingrediënten toevoegt |
+| `js/recept.js` | Lijstje of recept inlezen uit geplakte tekst, een schermafdruk of een foto |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
@@ -38,6 +41,8 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
+| `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct |
+| `ocr/` | Leesprogramma voor schermafdrukken (Tesseract, circa 7 MB), draait op het toestel en laadt pas bij de eerste foto |
 | `data/acties-fr.json` | Acties van Aldi Frankrijk voor de vakantiestand, zelfde formaat als `offers.json` |
 | `fonts/` | Het lettertype Nunito, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
@@ -94,6 +99,16 @@ Eén product per regel, met de hand bijgehouden:
 `z` extra zoeknamen per land, om acties bij het product te vinden.
 
 Onder `landen` staat per land het prijsniveau van de ketens met bron, en per winkel een link naar de acties op de eigen website (`[naam, prijsniveau, link]`). `acties` noemt de winkels waarvan we zelf acties ophalen; `niet` zijn acties die op een product lijken maar iets anders zijn. Lidl Frankrijk halen we niet op: hun voorwaarden verbieden dat zonder toestemming.
+
+## Formaat van `data/ingredienten.json`
+
+Eén product per regel, met de hand bijgehouden:
+
+```json
+{"t":"bosui","s":["bosuitje","lente ui"],"g":100,"st":6}
+```
+
+`t` naam op het lijstje · `s` andere namen in recepten (kleine letters) · `g` gram of milliliter per verpakking · `st` stuks per verpakking · `k` ligt vaak al in de voorraadkast · `x` niet kopen (kraanwater) · `e` eenheden die als stuk tellen, zoals een zakje bakpoeder. Staat een woord er niet in, dan komt het met de eigen naam op het lijstje.
 
 ## Acties bijwerken
 

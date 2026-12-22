@@ -59,7 +59,13 @@
     <input id="addIn" placeholder="Typ wat je nodig hebt, bijv. koffie, wasmiddel" autocomplete="off" aria-label="Product toevoegen">
     <div class="sug" id="sug" hidden></div>
    </div>
-   <details id="bulk"><summary>Plak een heel lijstje</summary><textarea id="bulkIn" rows="6" placeholder="Eén product per regel, bijv.&#10;2 melk&#10;koffiebonen&#10;wasmiddel x2&#10;kattenbrokken"></textarea><button class="cp" data-bulk="1">Alles toevoegen</button></details>
+   <details id="bulk"><summary>Lijstje of recept inlezen</summary>
+    <p class="hint">Kies een schermafdruk van een lijstje of recept, of plak de tekst. De app haalt de boodschappen eruit en vraagt wat je al in huis hebt.</p>
+    <label class="cp fotokies">Schermafdruk of foto kiezen<input type="file" id="receptFoto" accept="image/*" multiple></label>
+    <textarea id="bulkIn" rows="6" aria-label="Tekst van je lijstje of recept" placeholder="Of plak hier, bijv.&#10;500 g rundergehakt&#10;2 bosui&#10;1 el kaneelpoeder&#10;snufje grof zout"></textarea>
+    <button class="cp" id="receptLees">Haal de boodschappen eruit</button>
+    <p class="kaartmeld" id="receptMeld" role="status" hidden></p>
+   </details>
    <p class="hint">Een algemeen woord zoals ‘kaas’ vindt alle kaasacties. Kies je een product uit de suggesties, dan vergelijk je precies dat product.</p>
    <ul class="items" id="items"></ul>
    <button class="more" id="bestelKnop" hidden>Online bestellen</button>
@@ -157,6 +163,7 @@
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
 <dialog id="kaartDlg" class="dlg" aria-label="Klantenkaart"><button class="x" id="kaartSluit" aria-label="Sluiten">×</button><div id="kaartInhoud"></div></dialog>
 <dialog id="gerechtDlg" class="dlg" aria-label="Gerecht"><button class="x" id="gerechtSluit" aria-label="Sluiten">×</button><div id="gerechtInhoud"></div></dialog>
+<dialog id="huisDlg" class="dlg" aria-label="Wat heb je al in huis?"><button class="x" id="huisSluit" aria-label="Sluiten">×</button><div id="huisInhoud"></div></dialog>
 <dialog id="bijDlg" class="dlg" aria-labelledby="bijTitel"><h2 id="bijTitel"></h2><div id="bijKeuze"></div><button class="lbtn" id="bijNiet">Nu niet</button></dialog>
 <footer><div class="wrap">
  <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
@@ -164,6 +171,7 @@
  <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
  <details class="priv"><summary>Privacy</summary>
   <p>Je lijstje, woonplaats, instellingen en de gerechten die je kreeg voorgesteld of als favoriet koos, worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard.</p>
+  <p>Je lijstje, woonplaats en instellingen worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard. Ook een schermafdruk of foto van een lijstje of recept wordt op je toestel zelf gelezen; de foto wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>Kies je voor Online bestellen en tik je op de knop, dan opent de website van Albert Heijn of Jumbo met de productnummers en aantallen uit je lijstje. Zoek je daar zelf een product, dan krijgt de winkel je zoekwoord. Vanaf dat moment gelden de privacyregels van die winkel.</p>
   <p>Laat je de app het lijstje openen van de winkel waar je bent, dan vergelijkt je toestel je locatie met de lijst van filialen in de app. Je locatie wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
@@ -194,6 +202,9 @@
 <script src="js/bijwinkel.js"></script>
 <script src="js/gerechten.js"></script>
 <script src="js/gerechtscherm.js"></script>
+<script src="js/ingredienten.js"></script>
+<script src="js/inhuis.js"></script>
+<script src="js/recept.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

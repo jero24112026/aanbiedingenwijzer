@@ -95,31 +95,6 @@ document.addEventListener("click", e => {
         renderList();
       });
     }
-  } else if (d.bulk) {
-    const v = $("bulkIn").value;
-    let n = 0;
-    for (let line of v.split(/\n|;|,(?!\d)/)) {
-      line = line.replace(/^[\s•*\-–]+|\s+$/g, "");
-      if (!line) continue;
-      let q = 1,
-        m;
-      if ((m = line.match(/^(\d+)\s*(?:x|×|stuks?)?\s+(.+)$/i))) {
-        q = +m[1];
-        line = m[2];
-      } else if ((m = line.match(/^(.+?)\s*(?:x|×)\s*(\d+)$/i))) {
-        line = m[1];
-        q = +m[2];
-      }
-      const e = S.list.find(i => norm(i.t) === norm(line));
-      if (e) e.q += q;
-      else S.list.push({ t: line, q, w: true });
-      n++;
-    }
-    save();
-    $("bulkIn").value = "";
-    $("bulk").open = false;
-    all();
-    toast(n + " producten toegevoegd");
   } else if (d.s != null) {
     addT(sug[+d.s]);
     $("addIn").value = "";
