@@ -121,3 +121,19 @@ test("een geplakt lijstje gaat via dezelfde pop-up", async () => {
   assert.equal(a.run('IH.p.map(p => p.q + p.t).join()'), "1bosui,1kattenbrokken");
   a.klaar();
 });
+
+test("handschrift: eerst de melding, met een vinkje om hem niet meer te tonen", async () => {
+  const a = await app(v2({ list: [] }));
+  assert.equal(a.els.handKnop.hidden, true); // uit zolang er geen adres is
+  a.run("globalThis.verstuurd = []; handLees = f => verstuurd.push(f);");
+  a.run('handKies("een")');
+  assert.equal(a.els.handDlg.open, true);
+  assert.equal(a.run("verstuurd.length"), 0);
+  a.els.handNee.onclick();
+  a.run('handKies("twee"); $("handNiet").checked = true');
+  a.els.handJa.onclick();
+  a.run('handKies("drie")');
+  assert.equal(a.run("verstuurd.join()"), "twee,drie");
+  assert.equal(a.els.handDlg.open, false);
+  a.klaar();
+});
