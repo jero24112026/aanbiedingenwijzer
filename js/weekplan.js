@@ -93,7 +93,7 @@ function wpAfwisselend(lijst, i, gekozen) {
       if (!heeftTag(g, t)) continue;
       for (const j of [i - 1, i + 1]) if (gekozen[j] && heeftTag(gekozen[j], t)) s += 5;
       const n = gekozen.filter((x, j) => x && j !== i && heeftTag(x, t)).length;
-      if (n >= 2) s += 3 * (n - 1);
+      if (n >= 2) s += 8 * (n - 1);
       if (t === "soep" && n) s += 15; // één keer soep als maaltijd, tenzij erom gevraagd is
     }
     // Niet twee keer dezelfde hoofdmoot of groente in de week (de delen van een samengesteld gerecht).
@@ -212,6 +212,14 @@ function wpVragen(i, id, ant, wat) {
     )
     .join("");
 }
+const wpGekozen = d =>
+  [
+    [d.soep, d.soepAnt],
+    [d.id, d.ant],
+  ].flatMap(([id, ant]) =>
+    ((GERECHT(id) || {}).vragen || []).map(v => (v.opties.find(o => o.id === (ant || {})[v.id]) || v.opties[0]).naam.toLowerCase()),
+  );
+let wpOpen = new Set(); // dagen waarvan de keuzes openstaan
 function wpDagHtml(d, i) {
   const feest = wpFeestdag(d.d),
     bijz = wpSoortDag(d.d),
@@ -225,9 +233,12 @@ function wpDagHtml(d, i) {
     h += gs
       .map((g, k) => {
         const soep = gs.length > 1 && k === 0;
-        return `<div class="wpger">${soep ? "<small>Vooraf</small>" : ""}<b>${esc(g.naam)}</b><small>${g.min} min bezig${g.totaal > g.min ? `, na ${g.totaal} min klaar` : ""}</small></div>${wpVragen(i, g.id, soep ? d.soepAnt : d.ant, soep ? "soepAnt" : "ant")}`;
+        return `<div class="wpger">${soep ? "<small>Vooraf</small>" : ""}<b>${esc(g.naam)}</b><small>${g.min} min bezig${g.totaal > g.min ? `, na ${g.totaal} min klaar` : ""}</small></div>`;
       })
       .join("");
+    // De keuzes staan ingeklapt, met wat er nu gekozen is: anders wordt de week heel lang op een telefoon.
+    const vragen = (d.soep ? wpVragen(i, d.soep, d.soepAnt, "soepAnt") : "") + wpVragen(i, d.id, d.ant, "ant");
+    if (vragen) h += `<details data-wpo="${d.d}"${wpOpen.has(d.d) ? " open" : ""}><summary>Keuzes: ${esc(wpGekozen(d).join(", "))}</summary>${vragen}</details>`;
     h += `<p class="hint">Ongeveer ${eur(r2(prijs))} samen${d.duur ? ". Binnen je budget paste niets, dit is het goedkoopste" : ""}${d.wens ? `. Voor je wens: ${esc(d.wens)}` : ""}.</p>`;
     if (!voorbij)
       h += `<div class="knoppen"><button class="cp" data-wpa="ander|${i}">Ander gerecht</button>${gs.length > 1 ? `<button class="cp" data-wpa="soepweg|${i}">Zonder soep</button>` : ""}<button class="cp" data-wpa="vast|${i}" aria-pressed="${!!d.vast}">${d.vast ? "✓ Blijft staan" : "Houden"}</button></div>`;
@@ -238,6 +249,7 @@ function wpDagHtml(d, i) {
 function wpTekenen() {
   const el = $("weekplan");
   if (!el) return;
+  wpOpen = new Set([...el.querySelectorAll("details[open]")].map(x => x.dataset.wpo));
   const maandag = wpPlus(TODAY, (8 - wpWeekdag(TODAY)) % 7 || 7),
     begin = WP.dagen[0].d;
   const starts = [...new Set([begin, TODAY, wpPlus(TODAY, 1), maandag])].sort();
@@ -245,7 +257,7 @@ function wpTekenen() {
     som = koken.reduce((s, d) => s + wpGerechten(d).reduce((t, g) => t + g.kosten, 0), 0),
     nieuw = wpTeDoen().length;
   el.innerHTML =
-    `<h2>Weekplanner</h2><div class="wpform"><label class="breed">Wat wil je deze week eten?<input id="wpWens" value="${esc(WP.wens)}" placeholder="bijv. 2x vis, pasta, iets met aardappelen" autocomplete="off"></label><label>Personen<select id="wpPers">${$("gerPers").innerHTML}</select></label><label>Budget per dag, ongeveer (€)<input id="wpBud" type="number" inputmode="decimal" min="0" max="200" step="1" value="${WP.budget || ""}" placeholder="geen"></label><label>Vanaf<select id="wpVan">${starts.map(s => `<option value="${s}"${s === begin ? " selected" : ""}>${esc(fdate(s))}${s === TODAY ? " (vandaag)" : ""}</option>`).join("")}</select></label></div>` +
+    `<h2>Weekplanner</h2><div class="wpform"><label class="breed">Wat wil je deze week eten?<input id="wpWens" value="${esc(WP.wens)}" placeholder="bijv. 2x vis, pasta, iets met aardappelen" autocomplete="off"></label><label>Personen<select id="wpPers">${$("gerPers").innerHTML}</select></label><label>Budget per dag, ongeveer (€)<input id="wpBud" type="number" inputmode="decimal" min="0" max="200" step="1" value="${WP.budget || ""}" placeholder="geen"></label><label>Vanaf<select id="wpVan">${starts.map(s => `<option value="${s}"${s === begin ? " selected" : ""}>${s === TODAY ? "vandaag" : esc(fdate(s))}</option>`).join("")}</select></label></div>` +
     `<p class="hint">Zet een komma tussen je wensen; de overige dagen vult de app gevarieerd aan. Het budget geldt voor iedereen samen. Op zondag en feestdagen mag het hoofdgerecht tot de helft duurder zijn.</p>` +
     `<button class="start" data-wpa="maak">${wpKlaar() ? "Nieuw voorstel" : "Stel mijn week voor"}</button>` +
     (wpGemist.length ? `<p class="kaartmeld" role="status">Dit paste niet in je week: ${esc(wpGemist.join(", "))}. Kies op een dag meer tijd, of verhoog je budget.</p>` : "") +
@@ -351,7 +363,13 @@ function wpWijzig(el) {
   } else return;
   wpBewaar();
   // De wens tekent niet opnieuw: anders verdwijnt de knop onder de vinger van wie er meteen op tikt.
-  if (el.id !== "wpWens") wpTekenen();
+  if (el.id === "wpWens") return;
+  const { id } = el,
+    { wpv } = el.dataset;
+  wpTekenen();
+  // Opnieuw getekend: zet de focus terug op hetzelfde veld.
+  const terug = $("weekplan").querySelector(id ? "#" + id : `[data-wpv="${wpv}"]`);
+  if (terug) terug.focus({ preventScroll: true });
 }
 async function weekplanStart() {
   const el = $("weekplan");

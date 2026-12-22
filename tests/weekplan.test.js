@@ -124,3 +124,9 @@ test("dagen verschuiven behoudt wat al gepland was, en een voorbije week begint 
   const oud = laad({ "aanbiedingenwijzer.weekplan": JSON.stringify({ wens: "vis", dagen: [{ d: "2020-01-01", id: "x" }] }) });
   assert.equal(oud.run("WP.dagen[0].d === TODAY && WP.dagen.length === 7 && WP.wens === 'vis'"), true);
 });
+
+test("de keuzes van een dag staan ingeklapt, met de gekozen antwoorden", async () => {
+  const js = lees("js/weekplan.js");
+  assert.match(js, /<details data-wpo=/);
+  assert.match(js, /Keuzes: \$\{esc\(wpGekozen\(d\)/);
+});

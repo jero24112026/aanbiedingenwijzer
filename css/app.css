@@ -320,6 +320,7 @@ body.wm .bij{display:none}
 .wpdag{border-radius:20px;box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:10px}.wpdag .hint{margin:0}
 .wpkop{display:flex;flex-direction:column;gap:8px}.wpkop b{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .wpger b{display:block;font-size:18px;line-height:1.25}.wpger small{display:block;color:var(--mute);font-size:13px}
+.wpdag summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:14px;color:var(--red)}.wpdag details label{margin:0 0 10px}
 .wpdag .cp[aria-pressed=true]{background:var(--mint);color:#2b2d33;border-color:var(--mint);font-weight:800}
 
 /* Eten: gerechten voorstellen (js/gerechtscherm.js) */
@@ -346,3 +347,9 @@ nav button{position:relative;font-size:14px}nav .n{position:absolute;top:0;right
 #huisDlg .ih-klaar{position:sticky;bottom:0;width:100%;padding:0 16px}
 #handDlg .sync{display:flex;min-height:44px}#handDlg .start{padding:0 24px}
 #handDlg .sync input{display:inline-block;width:22px;height:22px;margin:0;flex:none;accent-color:var(--red)}
+
+/* Telefoon: ruimte langs de rand, en de melding op volle breedte boven het tabmenu */
+#lijst,#eten,#aanb,#winkels,#profiel{padding-left:16px;padding-right:16px}
+#toast{width:max-content;bottom:calc(84px + env(safe-area-inset-bottom))}#toast button{white-space:nowrap;flex:none}
+#eten .ctl{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.off.ger .fav,.off.ger .fav:hover{color:light-dark(#8f78e0,#c7b8f5)}
