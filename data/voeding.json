@@ -1,6 +1,7 @@
 {"bron":"Open Food Facts (openfoodfacts.org), Open Database License 1.0",
 "acties":{
 "albert heijn|ah nduja|":{"s":"e"},
+"albert heijn|ah terra plantaardige filet americain|":{"s":"c","a":["soja","selderij","mosterd"]},
 "albert heijn|campina echte slagroom|":{"s":"e","a":["melk"]},
 "dekamarkt|chivers lemon curd|pot 320 gram":{"s":"e","a":["ei"]},
 "dekamarkt|croma bakken en braden|per fles":{"a":["melk","soja"]},
@@ -61,5 +62,6 @@
 "8719200263116":{"s":"","a":["melk","soja"],"t":[],"op":"2026-12-23"},
 "8719326061474":{"s":"a","a":[],"t":[],"op":"2026-12-23"},
 "8719327127124":{"s":"","a":[],"t":[],"op":"2026-12-23"},
+"8719587010990":{"s":"c","a":["soja","selderij","mosterd"],"t":[],"op":"2026-12-23"},
 "91210244":{"s":"c","a":["soja"],"t":[],"op":"2026-12-23"}
 }}
