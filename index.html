@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/lijst.css">
 <link rel="stylesheet" href="css/plan.css">
+<link rel="stylesheet" href="css/eten.css">
 <link rel="stylesheet" href="css/vragen.css">
 </head>
 <body>
@@ -80,7 +81,7 @@
 
 <section id="eten" class="wrap" role="tabpanel" aria-labelledby="tabEten" hidden>
  <div id="weekplan"></div>
- <h2>Wat eten we?</h2>
+ <details id="gerZoek"><summary>Zoek een gerecht op wens, of open je favorieten</summary>
  <p class="hint">Tik aan of typ waar je zin in hebt. ‘Geen vis’ mag ook.</p>
  <input type="search" id="gerWens" class="gerwens" placeholder="Bijv. groente, vlees en iets met aardappelen" autocomplete="off" aria-label="Waar heb je zin in">
  <div class="fl" id="gerChips"></div>
@@ -95,6 +96,7 @@
  <p class="meta" id="gerMeta" role="status"></p>
  <div class="grid" id="gerLijst"></div>
  <button class="more" id="gerMeer" hidden>Andere gerechten</button>
+ </details>
 </section>
 
 <section id="aanb" class="wrap" role="tabpanel" aria-labelledby="tabAanb" hidden>
@@ -179,6 +181,7 @@
 <dialog id="bestelDlg" class="dlg" aria-label="Online bestellen"><button class="x" id="bestelSluit" aria-label="Sluiten">×</button><div id="bestelInhoud"></div></dialog>
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
 <dialog id="kaartDlg" class="dlg" aria-label="Klantenkaart"><button class="x" id="kaartSluit" aria-label="Sluiten">×</button><div id="kaartInhoud"></div></dialog>
+<dialog id="dagDlg" class="dlg dagdlg" aria-labelledby="dagTitel"><button class="x" id="dagSluit" aria-label="Sluiten">×</button><h2 id="dagTitel"></h2><div id="dagInhoud"></div></dialog>
 <dialog id="gerechtDlg" class="dlg" aria-label="Gerecht"><button class="x" id="gerechtSluit" aria-label="Sluiten">×</button><div id="gerechtInhoud"></div></dialog>
 <dialog id="huisDlg" class="dlg" aria-label="Wat heb je al in huis?"><button class="x" id="huisSluit" aria-label="Sluiten">×</button><div id="huisInhoud"></div></dialog>
 <dialog id="soortDlg" class="dlg" aria-label="Welke soort bedoel je?"><button class="x" id="soortSluit" aria-label="Sluiten">×</button><div id="soortInhoud"></div></dialog>
@@ -193,7 +196,7 @@
  <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
  <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
  <details class="priv"><summary>Privacy</summary>
-  <p>Je lijstje, woonplaats, instellingen en de gerechten die je kreeg voorgesteld, als favoriet koos of in je weekplanner zette, worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard. Ook een schermafdruk of foto van een lijstje of recept wordt op je toestel zelf gelezen; de foto wordt niet bewaard en nergens naartoe gestuurd.</p>
+  <p>Je lijstje, woonplaats, instellingen en de gerechten die je kreeg voorgesteld, als favoriet koos of in je weekplanner zette, worden alleen in deze browser op je eigen toestel bewaard. Je dieet of allergie gaat nooit naar een server, ook niet als je inlogt. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard. Ook een schermafdruk of foto van een lijstje of recept wordt op je toestel zelf gelezen; de foto wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>Kies je voor Online bestellen en tik je op de knop, dan opent de website van Albert Heijn of Jumbo met de productnummers en aantallen uit je lijstje. Zoek je daar zelf een product, dan krijgt de winkel je zoekwoord. Vanaf dat moment gelden de privacyregels van die winkel.</p>
   <p>Laat je de app het lijstje openen van de winkel waar je bent, dan vergelijkt je toestel je locatie met de lijst van filialen in de app. Je locatie wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
@@ -233,6 +236,7 @@
 <script src="js/gerechtscherm.js"></script>
 <script src="js/weekplan.js"></script>
 <script src="js/ingredienten.js"></script>
+<script src="js/dagkeuze.js"></script>
 <script src="js/inhuis.js"></script>
 <script src="js/recept.js"></script>
 <script src="js/handschrift.js"></script>

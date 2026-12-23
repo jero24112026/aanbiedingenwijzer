@@ -1,5 +1,5 @@
 // Vragenlijst bij de eerste keer openen: één vraag per scherm, daarna kloppen plan en gerechten meteen.
-// Later opnieuw invullen kan bij Profiel. Alle antwoorden staan in S (js/status.js) en blijven op het toestel.
+// Later opnieuw invullen kan bij Profiel. De antwoorden staan in S (js/status.js), het dieet apart onder "dieet".
 "use strict";
 const VR_ICOON = {
   lopen: "M13 4.5a1.2 1.2 0 1 0 0-.01M9 21l3-6-2-3 1-5 3 1 2 3h3M12 15l3 6M10 8l-3 3",
@@ -11,6 +11,8 @@ const VR_ICOON = {
   p: "M8 20V4h5a4.5 4.5 0 0 1 0 9H8",
   nee: "M12 3a9 9 0 1 0 .01 0M6 6l12 12",
   ster: "M12 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z",
+  pan: "M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h2M20 11h2M8 10V8a4 4 0 0 1 8 0v2",
+  pak: "M6 4h12v16H6zM6 8h12M9.5 13h5M9.5 16h5",
   huis: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6",
 };
 const VRAGEN = [
@@ -20,7 +22,8 @@ const VRAGEN = [
   { id: "km", t: "Hoe ver wil je gaan?", h: "De afstand van huis tot de winkel." },
   { id: "doel", t: "Wat vind je belangrijk?", h: "Hiermee kiezen we de winkels in je plan." },
   { id: "dagen", t: "Wanneer doe je boodschappen?", h: "Kies een of meer vaste dagen. Is een andere dag voordeliger, dan zie je dat bij je plan." },
-  { id: "pers", t: "Voor wie kook je?", h: "Voor de juiste hoeveelheden bij gerechten." },
+  { id: "pers", t: "Voor wie kook je?", h: "Voor de juiste hoeveelheden en gerechten." },
+  { id: "merk", t: "Wat komt er in je mandje?", h: "Is een product er niet, dan zoeken we zo een alternatief." },
 ];
 const vrKaart = (k, v, t, s, icoon) =>
   `<button type="button" class="vrk" data-vr="${k}|${v}" aria-pressed="${String(S[k] == null ? "" : S[k]) === String(v)}"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${VR_ICOON[icoon]}"/></svg></i><span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</span></button>`;
@@ -49,7 +52,11 @@ const VR_SCHERM = {
     `<div class="vrd">${["ma", "di", "wo", "do", "vr", "za", "zo"].map(d => `<button type="button" data-vrd="${d}" aria-pressed="${(S.dagen || []).includes(d)}">${d}</button>`).join("")}</div>` +
     `<button type="button" class="vrk" data-vrd="" aria-pressed="${!(S.dagen || []).length}"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${VR_ICOON.euro}"/></svg></i><span><b>Maakt niet uit, beste deal</b><small>Je plan is voor vandaag, met een tip als wachten loont</small></span></button>`,
   pers: () =>
-    `<div class="vrp"><b>Personen</b><div class="qty"><button type="button" data-vrp="-1" aria-label="Minder personen">−</button><span role="status">${GERO.personen}</span><button type="button" data-vrp="1" aria-label="Meer personen">+</button></div></div><h2>Is een product er niet?</h2><p>Dan zoeken we een alternatief.</p>` +
+    `<div class="vrp"><b>Personen</b><div class="qty"><button type="button" data-vrp="-1" aria-label="Minder personen">−</button><span role="status">${GERO.personen}</span><button type="button" data-vrp="1" aria-label="Meer personen">+</button></div></div><h2>Hoe kook je het liefst?</h2>` +
+    vrKaart("maak", "", "Alles zelf maken", "", "pan") +
+    vrKaart("maak", "pakje", "Met pakjes en potjes", "", "pak") +
+    `<h2>Dieet of allergie</h2><div class="fl">${Object.entries({ vega: "Vegetarisch", geenvis: "Geen vis", gluten: "Glutenvrij", ei: "Geen ei" }).map(([k, n]) => `<button type="button" class="chip" data-vre="${k}" aria-pressed="${DIEET.includes(k)}">${n}</button>`).join("")}</div><p class="hint">Dit blijft altijd op je eigen toestel. We kiezen gerechten op naam en ingrediënten; lees bij een allergie altijd zelf het etiket.</p>`,
+  merk: () =>
     vrKaart("merk", "", "Maakt niet uit, beste deal", "", "euro") +
     vrKaart("merk", "a", "Liever een A-merk", "", "ster") +
     vrKaart("merk", "huis", "Liever een huismerk", "", "huis"),
@@ -121,19 +128,21 @@ function vrPersonen(n) {
 $("vrInhoud").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  const { vr, vrw, vrp, vrd } = b.dataset;
+  const { vr, vrw, vrp, vrd, vre } = b.dataset;
   if (vrw) return b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
   if (vr) {
     const [k, v] = vr.split("|");
     S[k] = k === "km" ? +v : v;
   } else if (vrp) vrPersonen(+vrp);
-  else if (vrd != null) {
+  else if (vre) {
+    dieetZetten(DIEET.includes(vre) ? DIEET.filter(d => d !== vre) : [...DIEET, vre]);
+  } else if (vrd != null) {
     const l = S.dagen || [];
     S.dagen = !vrd ? [] : l.includes(vrd) ? l.filter(d => d !== vrd) : [...l, vrd];
     PDAG = "";
   }
   vrTeken();
-  const zelfde = $("vrInhoud").querySelector(vr ? `[data-vr="${vr}"]` : vrp ? `[data-vrp="${vrp}"]` : `[data-vrd="${vrd}"]`);
+  const zelfde = $("vrInhoud").querySelector(vr ? `[data-vr="${vr}"]` : vrp ? `[data-vrp="${vrp}"]` : vre ? `[data-vre="${vre}"]` : `[data-vrd="${vrd}"]`);
   if (zelfde) zelfde.focus({ preventScroll: true });
 });
 $("vrInhoud").addEventListener("keydown", e => {
