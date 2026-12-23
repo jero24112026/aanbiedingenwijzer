@@ -5,11 +5,11 @@ function renderList() {
   $("cnt").textContent = S.list.length;
   const nowP = OFF.filter(isNow);
   $("items").innerHTML = S.list.length
-    ? S.list
+    ? soortMelding() + S.list
         .map((it, i) => {
           const n = matches(it.t, nowP).length;
           const open = norm(it.t) === LOPEN;
-          return `<li>${teken(it.t)}<div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}</button></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small>${bedoelHtml(it.t, open)}</div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div>${open ? `<div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button>${herstelHtml(it.t)}<button class="lbtn" data-x="${i}">Verwijder</button></div>` : ""}</li>`;
+          return `<li>${teken(it.t)}<div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}</button></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small>${soortHtml(it.t, open)}</div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div>${open ? `<div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button>${herstelHtml(it.t)}<button class="lbtn" data-x="${i}">Verwijder</button></div>` : ""}</li>`;
         })
         .join("")
     : '<li class="empty">Je lijstje is nog leeg. Een algemeen woord zoals ‘kaas’ vindt alle kaasacties.</li>';
@@ -28,7 +28,7 @@ function lijstWinkels(R) {
       o = R.best.pick[j],
       c = R.best.waar[j];
     if (!c || !CHM[c]) continue;
-    el.innerHTML = `<span class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</span>${o ? "" : " normale prijs"}${maatHtml(R.its[j].it, o, c)}${o ? `<span class="wat">${esc(o.n)}</span>${norm(R.its[j].it.t) === LOPEN ? kloptKnop(R.its[j].it.t, o) : ""}` : ""}`;
+    el.innerHTML = `<span class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</span>${o ? "" : " normale prijs"}${maatHtml(R.its[j].it, o, c)}${o && soortTwijfel(R.its[j].it.t, o) ? '<span class="wat">De folder noemt jouw soort niet. Kijk even op het schap.</span>' : ""}${o ? `<span class="wat">${esc(o.n)}</span>${norm(R.its[j].it.t) === LOPEN ? kloptKnop(R.its[j].it.t, o) : ""}` : ""}`;
     const p = document.querySelector(`#items [data-pi="${j}"]`);
     if (p && o) p.innerHTML = o.e.p ? `<b>${eur(r2(o.e.p * R.its[j].it.q))}</b>${o.e.o ? `<s>${eur(r2(o.e.o * R.its[j].it.q))}</s>` : ""}` : `<span class="stk">${esc(o.d)}</span>`;
   }
@@ -273,7 +273,7 @@ function toast(msg, undo) {
     };
 }
 function addT(t) {
-  t = t.trim();
+  t = metKeuze(t.trim());
   if (!t) return;
   const e = S.list.find(i => norm(i.t) === norm(t));
   if (e) e.q++;
@@ -282,4 +282,5 @@ function addT(t) {
   save();
   toast(t + " staat op je lijstje");
   all();
+  soortNaToevoegen([t]);
 }

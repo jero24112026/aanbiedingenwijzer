@@ -58,10 +58,10 @@ function bestelProduct(it, winkel, acties) {
   const actie = o => PROD.acties[`${o.w}|${o.n}|${o.f}`.toLowerCase()];
   const maak = (p, o) => ({ id: p[0], n: p[1], f: p[2], prijs: p[3], o });
   // Precies deze actie gekozen (uit de suggesties of met "+ Op mijn lijstje").
-  const zelf = acties.find(o => norm(o.n) === t && actie(o));
+  const zelf = acties.find(o => norm(o.n) === norm(it.t) && actie(o));
   if (zelf) return maak(actie(zelf), zelf);
   const w = PROD.woorden[winkel] || {};
-  const schap = w[t] || w[tk.map(stem).join(" ")],
+  const schap = w[norm(it.t)] || w[t] || w[tk.map(stem).join(" ")],
     gewoon = schap && (!b.ok || b.ok({ n: schap[1], f: schap[2] || "" })) ? schap : null;
   if (gewoon) {
     // Hoort de gewone boodschap bij een actie, dan telt die mee in de prijs.
@@ -69,13 +69,13 @@ function bestelProduct(it, winkel, acties) {
     return maak(gewoon, o);
   }
   const passend = acties
-    .filter(o => actie(o) && tk.length && mq(tk, o) === 3 && past(b.t, o) && (!b.ok || b.ok(o)) && !isFout(b.t, o))
+    .filter(o => actie(o) && tk.length && mq(tk, o) === 3 && hoortBij(it.t, o))
     .sort((a, b) => b.e.sav - a.e.sav)[0];
   if (passend) return maak(actie(passend), passend);
   // "Biologische halfvolle melk" -> "halfvolle melk": de langste bekende boodschap aan het eind.
   for (let i = 1; i < tk.length; i++) {
     const p = w[tk.slice(i).join(" ")];
-    if (p) return maak(p);
+    if (p && (!b.ok || b.ok({ n: p[1], f: p[2] || "" }))) return maak(p);
   }
   return null;
 }

@@ -13,16 +13,17 @@ const opslag = {},
 const ctx = {
   PLAATSEN: lees("data/plaatsen.js").match(/`([\s\S]*)`/)[1],
   localStorage: { getItem: k => opslag[k] || null, setItem: (k, v) => (opslag[k] = v), removeItem: k => delete opslag[k] },
-  document: { getElementById: () => ({}), addEventListener: (s, f) => luister.push(f), querySelectorAll: () => [], querySelector: () => null },
+  document: { getElementById: () => ({ showModal() {}, close() {}, querySelector: () => null }), addEventListener: (s, f) => luister.push(f), querySelectorAll: () => [], querySelector: () => null },
   PROD: null,
   setTimeout() {},
   clearTimeout() {},
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief", "keuze"])
+for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief", "keuze", "varianten"])
   vm.runInContext(lees(`js/${f}.js`), ctx, { filename: `js/${f}.js` });
 const run = code => vm.runInContext(code, ctx);
-run("renderList = () => {}; renderPlan = () => {}; toast = (m, u) => { TERUG = u; }; var TERUG;");
+ctx.V = JSON.parse(lees("data/varianten.json"));
+run("variantenZetten(V); all = () => {}; renderList = () => {}; renderPlan = () => {}; toast = (m, u) => { TERUG = u; }; var TERUG;");
 const actie = (n, f = "", w = "Plus") => {
   ctx.X = { w, n, f };
   return run('({ ...X, d: "Actieprijs", p: 1, a: "2000-01-01", b: "2999-01-01", c: cls(X.n), ch: norm(X.w), k: norm(X.w + " " + X.n + " " + X.f) })');
@@ -126,18 +127,125 @@ test("verpakking zonder actie: de maat uit de webwinkel", () => {
   assert.equal(run('schapMaat("eieren", "lidl")'), "meestal doos van 12 stuks");
 });
 
-const tik = dataset => luister.forEach(f => f({ target: { closest: s => (s.includes("data-bedoel") ? { dataset } : null) } }));
-test("Bedoel je: het antwoord stuurt het zoeken en blijft bewaard", () => {
-  ctx.O = [actie("Scharreleieren", "20 stuks"), actie("Vrije uitloopeieren", "10 stuks")];
-  assert.match(run('bedoelHtml("ei", false)'), /Tray/);
-  tik({ bedoel: "eieren|tray" });
-  assert.equal(run('matches("eieren", O).map(o => o.f).join()'), "20 stuks");
-  tik({ bedoel: "eieren|doos" });
-  assert.equal(run('matches("eieren", O).map(o => o.f).join()'), "10 stuks");
-  assert.equal(run('bedoelHtml("eieren", false)'), "");
-  assert.equal(JSON.parse(opslag["aanbiedingenwijzer.keuzes"]).eieren, "doos");
-  tik({ bedoel: "eieren|alles" });
-  assert.equal(run('matches("eieren", O).length'), 2);
+const tik = dataset => luister.forEach(f => f({ target: { closest: s => (Object.keys(dataset).some(k => s.includes(`[data-${k}]`)) ? { dataset } : null) } }));
+const VAR = JSON.parse(lees("data/varianten.json"));
+// Zet de pop-up open voor deze regel en tik de knoppen met deze teksten aan.
+const kies = (t, ...knoppen) => {
+  ctx.T = t;
+  run('S.list = [{ t: T, q: 1, w: true }]; soortVragen([T], true)');
+  for (const n of knoppen) {
+    const g = run("SV.rijen[0].g"),
+      i = g.o.findIndex(o => o.n === n),
+      x = VAR.extra.find(e => e.n === n);
+    tik({ sv: "0|" + (n === "Maakt niet uit" ? "a" : i >= 0 ? "o" + i : "e" + x.i) });
+  }
+  if (run("!!SV")) tik({ sv: "klaar" });
+  return run("S.list.map(i => i.t).join()");
+};
+const wis = () => run("KEUZES = {}; variantenZetten(V); S.list = []; bewaar('dieet', []);");
+
+test("varianten.json: elke soort wijst ergens naar en geen woord staat dubbel", () => {
+  const woorden = VAR.producten.flatMap(g => [g.k, ...(g.w || [])]).map(w => run(`norm(${JSON.stringify(w)})`));
+  assert.equal(new Set(woorden).size, woorden.length);
+  for (const g of VAR.producten) {
+    for (const e of g.e || []) assert.ok(VAR.extra.some(x => x.i === e), g.k + ": " + e);
+    for (const o of g.o) {
+      ctx.T = o.l;
+      assert.ok(run("VARSOORT.has(norm(T)) || VARGROEP.has(norm(T))"), g.k + ": " + o.l);
+      assert.ok(!run("VARSOORT.has(norm(T)) && VARGROEP.has(norm(T))"), "dubbel: " + o.l);
+    }
+  }
+});
+
+const SOORT_GOED = [
+  ["kipfilet plakjes", "Gerookte kipfilet"],
+  ["kipfilet plakjes", "Provençaalse of pittige kipfilet", "125 g"],
+  ["kipfilet naturel", "Kipfilet", "500 g"],
+  ["kipshoarma", "Kipshoarma", "400 g"],
+  ["roomboter gezouten", "Gezouten of ongezouten roomboter"],
+  ["roomboter ongezouten", "Gezouten of ongezouten roomboter"],
+  ["margarine", "Bona Margarine"],
+  ["tray eieren", "Scharreleieren", "20 stuks"],
+  ["doos eieren", "Scharreleieren", "10 stuks"],
+  ["mager rundergehakt", "Extra mager rundergehakt"],
+  ["trostomaten", "AH Biologisch cherrytomaten 250 gram, trostomaten 500 gram"],
+  ["melk lactosevrij", "Campina lactosevrije melk"],
+  ["halfvolle melk biologisch", "Biologische halfvolle melk"],
+  ["kipfilet vegetarisch", "Vegetarische kipfilet"],
+  ["bier glutenvrij", "Glutenvrij bier"],
+  ["kaas plakken belegen", "Belegen kaas plakken"],
+  ["chips paprika", "Lay's chips"],
+];
+const SOORT_FOUT = [
+  ["kipfilet plakjes", "Kipfilet", "500 g"],
+  ["kipfilet naturel", "Gerookte kipfilet"],
+  ["kipfilet naturel", "Kipshoarma"],
+  ["roomboter ongezouten", "Gezouten roomboter"],
+  ["roomboter gezouten", "Ongezouten roomboter"],
+  ["roomboter ongezouten", "Bona Margarine"],
+  ["roomboter ongezouten", "Mini roomboter rozijnenbollen"],
+  ["tray eieren", "Scharreleieren", "10 stuks"],
+  ["doos eieren", "Scharreleieren", "20 stuks"],
+  ["biefstuk", "Vegetarische biefstuk"],
+  ["biefstuk heel", "Vegetarische biefstuk"],
+  ["melk lactosevrij", "Campina halfvolle melk"],
+  ["kipfilet vegetarisch", "Kipfilet"],
+  ["bier glutenvrij", "Heineken bier"],
+  ["chips paprika", "Lay's chips naturel"],
+  ["chips paprika", "Chazz chips Matcha"],
+  ["kaas plakken belegen", "Jong belegen kaas plakken"],
+  ["kip", "Olvarit pompoen kip 8+ maanden"],
+  ["bier", "Alcoholvrije bieren"],
+];
+test("soorten: de gekozen soort bepaalt welke acties meetellen", () => {
+  wis();
+  for (const [t, n, f] of SOORT_GOED) assert.equal(hoort(t, n, f), true, `${t} hoort bij ${n}`);
+  for (const [t, n, f] of SOORT_FOUT) assert.equal(hoort(t, n, f), false, `${t} hoort niet bij ${n}`);
+  assert.ok(!VAR.producten.find(g => g.k === "biefstuk").e.includes("vegetarisch"));
+});
+
+test("noemt de folder de soort niet, dan zegt de app dat erbij", () => {
+  ctx.O = actie("Lay's chips");
+  assert.equal(run('soortTwijfel("chips paprika", O)'), true);
+  assert.equal(run('soortTwijfel("chips", O)'), false);
+  ctx.O = actie("Lay's chips paprika");
+  assert.equal(run('soortTwijfel("chips paprika", O)'), false);
+});
+
+test("de pop-up zet je keuze op het lijstje en vraagt het de volgende keer niet meer", () => {
+  wis();
+  assert.ok(run('onduidelijk("boter")'));
+  assert.equal(kies("boter", "Roomboter ongezouten", "Lactosevrij"), "roomboter ongezouten lactosevrij");
+  assert.deepEqual(JSON.parse(opslag["aanbiedingenwijzer.keuzes"]).boter, { l: "roomboter ongezouten", e: ["lactosevrij"] });
+  assert.equal(run('metKeuze("boter")'), "roomboter ongezouten lactosevrij");
+  assert.equal(run('onduidelijk("roomboter ongezouten lactosevrij")'), null);
+  assert.equal(kies("melk", "Maakt niet uit"), "melk");
+  assert.equal(run('onduidelijk("melk")'), null);
+  assert.match(run('soortHtml("melk", true)'), /Andere soort/);
+  assert.equal(run('soortHtml("melk", false)'), "");
+  assert.equal(run("JSON.stringify(S).includes('keuzes')"), false);
+});
+
+test("niets gekozen: het woord blijft staan en de vraag blijft open", () => {
+  wis();
+  assert.equal(kies("kaas"), "kaas");
+  assert.ok(run('onduidelijk("kaas")'));
+});
+
+test("het dieet uit de vragenlijst staat in de pop-up al aan", () => {
+  wis();
+  run('bewaar("dieet", ["gluten", "vega"])');
+  assert.equal(kies("brood", "Volkoren"), "volkoren brood glutenvrij");
+  assert.equal(kies("gehakt", "Half om half", "Vegetarisch"), "half om half gehakt");
+  assert.ok(run('onduidelijk("spaghetti")'), "ook bij een duidelijk woord vragen we glutenvrij");
+  assert.equal(run('onduidelijk("komkommer")'), null);
+  wis();
+});
+
+test("dezelfde soort twee keer wordt één regel", () => {
+  wis();
+  run('S.list = [{ t: "melk", q: 2, w: true }, { t: "halfvolle melk", q: 1, w: true }]; lijstTekst("melk", "halfvolle melk")');
+  assert.equal(run("S.list.map(i => i.q + i.t).join()"), "3halfvolle melk");
 });
 
 test("Klopt niet: de actie telt niet meer mee, is terug te draaien en blijft op het toestel", () => {

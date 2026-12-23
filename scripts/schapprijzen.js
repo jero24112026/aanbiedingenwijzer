@@ -49,10 +49,10 @@ function boodschappen(norm) {
 // Waar het woord wel in de naam staat, maar het product iets anders is. Bij een heel assortiment komt dat vaker voor
 // dan bij acties: spritsen met roomboter, spinazie "fijn gehakt", babyhapjes met banaan.
 const ANDERS =
-  /olvarit|\b\d+ ?(m|mnd|maanden)\b|\b\d+m\d*\b|\bbaby|peuter|\bhond|\bkat(ten)?\b|spritsen|carre|cakes?\b|cakejes|koekjes|kano ?s|wafels|digestive|bruintjes|korrels|spinazie|gehakte|tortellini|ravioli|macaroni ham|ham kaas|bolognese|knabbel|noten\b|flips|olijven|schotel|krieltjes|stoof|maaltijd|roerbak|thuisbakmix|\bmix voor|bakmix|creamer|zakjes|vlaai|taart|smoothie|milkshake|mullermilk|yo to go|gedemineraliseerd|gazeuse|toegevoegd|vegetarisch|vegan|vega\b|sweet chili|cups\b|navulling|cornet|pastasaus|grissini|\bebi\b|surimi|pad thai|gepaneerd|ringe?t?j?e?s\b|davitamon|luier zakjes/;
+  /olvarit|confituur|\bjam\b|cultura|brinta|ovenschaal|ovensch|broccoli ov|uitstovers|runderlap|tortilla ?chips|\b\d+ ?(m|mnd|maanden)\b|\b\d+m\d*\b|\bbaby|peuter|\bhond|\bkat(ten)?\b|spritsen|carre|cakes?\b|cakejes|koekjes|kano ?s|wafels|digestive|bruintjes|korrels|spinazie|gehakte|tortellini|ravioli|macaroni ham|ham kaas|bolognese|knabbel|noten\b|flips|olijven|schotel|krieltjes|stoof|maaltijd|roerbak|thuisbakmix|\bmix voor|bakmix|creamer|zakjes|vlaai|taart|smoothie|milkshake|mullermilk|yo to go|gedemineraliseerd|gazeuse|toegevoegd|vegetarisch|vegan|vega\b|sweet chili|cups\b|navulling|cornet|pastasaus|grissini|\bebi\b|surimi|pad thai|gepaneerd|ringe?t?j?e?s\b|davitamon|luier zakjes/;
 // Bij groente en fruit is het woord vaak een smaak: citroenwater, knijpfruit met aardbei.
 const SMAAKVAN =
-  /tablet|knijpfruit|fruithap|spread|cakerol|goedemorgen|multivit|\btouch\b|blokjes knoflook|\bpolpa|partjes|geroosterd|creme|ragout|snoep|snack|stemgember|stem gember|bak gember|\bshot|groenteshot|roosvicee|red bull|karvan|tortilla|torti\b|aardappel|airfryer|zuurkool|bonbebe|yogh?|kwark|\btomatenblokjes/;
+  /tablet|slurpfruit|bonne maman|red band|smarties|balconi|pouch|griekse|\bhero\b|daily chef|knijpfruit|fruithap|spread|cakerol|goedemorgen|multivit|\btouch\b|blokjes knoflook|\bpolpa|partjes|geroosterd|creme|ragout|snoep|snack|stemgember|stem gember|bak gember|\bshot|groenteshot|roosvicee|red bull|karvan|tortilla|torti\b|aardappel|airfryer|zuurkool|bonbebe|yogh?|kwark|\btomatenblokjes/;
 const mediaan = l => l.slice().sort((a, b) => a - b)[Math.floor(l.length / 2)];
 function maak(bron, R = regels()) {
   const woorden = {},
@@ -104,7 +104,7 @@ function maak(bron, R = regels()) {
     const uit = {};
     for (const [c, l] of Object.entries(best)) {
       const ander = Object.values(best).filter(b => b[0].m.u === l[0].m.u).map(b => b[0].p),
-        alle = l.filter(x => ander.length < 3 || x.p >= 0.2 * mediaan(ander)),
+        alle = l.filter(x => ander.length < 3 || x.p >= 0.23 * mediaan(ander)),
         // Bij papier ook de voordeligste per aantal lagen, anders staat er alleen 2-laags.
         laag = alle.filter((x, i) => R.lagen(x.a.n) && alle.findIndex(y => R.lagen(y.a.n) === R.lagen(x.a.n)) === i),
         goed = [...new Set([...laag, ...alle])].slice(0, Math.max(PER_WINKEL, laag.length));

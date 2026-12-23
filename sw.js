@@ -25,6 +25,7 @@ const SCHIL = [
   "js/welkom.js",
   "js/rondleiding.js",
   "js/keuze.js",
+  "js/varianten.js",
   "js/extra.js",
   "js/account.js",
   "js/profiel.js",
