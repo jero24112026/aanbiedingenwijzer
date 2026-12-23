@@ -7,6 +7,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | Bestand | Inhoud | Lezen? |
 |---|---|---|
 | `index.html` | Alleen de HTML (kop, tabbladen, lijst, aanbiedingen, welkomstscherm, rondleiding, accountvenster, voettekst met privacytekst) | Ja, klein |
+| `css/lijst.css` | Opmaak van de tab Lijstje | Alleen bij werk daaraan |
 | `css/vragen.css` | Opmaak van de vragenlijst | Alleen bij werk daaraan |
 | `css/app.css` | Alle opmaak, in dezelfde volgorde als de onderdelen in `index.html`; nieuwe onderdelen onderaan | Alleen bij opmaakwijzigingen |
 | `js/*.js` | De app, verdeeld in losse scripts (zie hieronder). Ze delen één globale ruimte en laden in de volgorde van `index.html` | Alleen het bestand dat je nodig hebt (zoek eerst met grep) |

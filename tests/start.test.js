@@ -54,15 +54,19 @@ async function app(opslag = {}) {
     assert.deepEqual(fouten, []);
   } };
 }
+const LIJST = ["melk", "kaas", "koffie", "wasmiddel", "shampoo", "kattensnoepjes"].map(t => ({ t, q: 1, w: true }));
 const v2 = s => ({
   "aanbiedingenwijzer.welkom": "1",
   "aanbiedingenwijzer.rondleiding": '{"klaar":true}',
-  "aanbiedingenwijzer.v2": JSON.stringify(s),
+  "aanbiedingenwijzer.v2": JSON.stringify({ list: LIJST, ...s }),
 });
 
 test("de app start bij een nieuwe gebruiker en tekent het plan", async () => {
   const a = await app();
   assert.equal(a.els.welkom.hidden, false);
+  assert.match(a.els.items.innerHTML, /Je lijstje is nog leeg/);
+  assert.match(a.els.favLijst.innerHTML, /data-favadd="melk"/);
+  a.run('addT("melk")');
   assert.match(a.els.plan.innerHTML, /class="store"/);
   assert.match(a.els.src.textContent, /echte folderacties van \d+ winkels/);
   a.klaar();
@@ -216,7 +220,6 @@ test("vragenlijst overslaan kan meteen; een bestaande gebruiker krijgt hem niet 
   a.els.welkomStart.onclick();
   a.els.vrOver.onclick();
   assert.equal(a.els.vragenDlg.open, false);
-  assert.match(a.els.plan.innerHTML, /class="store"/);
   a.klaar();
   const b = await app(v2({ vast: ["jumbo"], max: "2" }));
   assert.ok(!b.els.vragenDlg.open);
@@ -224,4 +227,31 @@ test("vragenlijst overslaan kan meteen; een bestaande gebruiker krijgt hem niet 
   b.els.vragenOpnieuw.onclick();
   assert.match(b.els.vrInhoud.innerHTML, /value="Utrecht"/);
   b.klaar();
+});
+
+test("lijstje: extra keuzes klappen open, vaak gekocht komt terug als knopje, het voordeel staat op de knop", async () => {
+  const a = await app(v2({}));
+  assert.doesNotMatch(a.els.items.innerHTML, /data-w="/);
+  a.run('LOPEN = "melk"; renderList()');
+  assert.equal((a.els.items.innerHTML.match(/data-w="/g) || []).length, 1);
+  assert.match(a.els.naarBedrag.textContent, /€.*voordeel/);
+  a.run('addT("Hagelslag"); addT("hagelslag"); lijstWeg(S.list.length - 1)');
+  assert.match(a.els.favLijst.innerHTML, /data-favadd="hagelslag"/);
+  assert.equal(a.els.favKop.textContent, "Koop je vaak");
+  a.run("S.list = []; S.vaak = {}; renderList()");
+  assert.equal(a.els.favKop.textContent, "Om te beginnen");
+  assert.equal(a.els.naarBedrag.textContent, "");
+  a.klaar();
+});
+
+test("lijstje: tekst plakken opent het vak, een foto van de camera gaat naar het leesprogramma op het toestel", async () => {
+  const a = await app(v2({}));
+  a.els.plakKnop.onclick();
+  assert.equal(a.els.bulk.open, true);
+  a.els.plakKnop.onclick();
+  assert.equal(a.els.bulk.open, false);
+  a.run("globalThis.gelezen = []; receptFoto = l => gelezen.push(...l);");
+  a.els.cameraFoto.onchange({ target: { files: ["foto"], value: "x" } });
+  assert.equal(a.run("gelezen.join()"), "foto");
+  a.klaar();
 });

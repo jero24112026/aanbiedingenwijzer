@@ -4,6 +4,7 @@
 function spaarZet(sv, apx, per = {}) {
   const el = $("spaar");
   el.hidden = !(sv > 0);
+  $("naarBedrag").textContent = sv > 0 ? (apx ? "≈ " : "") + eur(r2(sv)) + " voordeel" : "";
   if (!(sv > 0)) return;
   $("spaarBedrag").textContent = (apx ? "≈ " : "") + eur(r2(sv));
   const L = Object.entries(per).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);

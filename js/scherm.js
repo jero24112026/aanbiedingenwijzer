@@ -1,5 +1,6 @@
 // Het scherm tekenen: lijstje, plan en aanbiedingen.
 "use strict";
+let LOPEN = ""; // het product waarvan de extra keuzes openstaan
 function renderList() {
   $("cnt").textContent = S.list.length;
   const nowP = OFF.filter(isNow);
@@ -7,10 +8,11 @@ function renderList() {
     ? S.list
         .map((it, i) => {
           const n = matches(it.t, nowP).length;
-          return `<li>${teken(it.t)}<div><div class="nm">${esc(it.t)}</div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small></div><div class="prs price" data-pi="${i}"></div><div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten</label><button class="fav" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}" aria-label="Favoriet">${isFav(it.t) ? "★" : "☆"}</button><div class="qty"><button data-d="${i}" aria-label="Minder">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer">+</button></div><button class="x" data-x="${i}" aria-label="Verwijder">×</button></div></li>`;
+          const open = norm(it.t) === LOPEN;
+          return `<li>${teken(it.t)}<div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}</button></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small></div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div>${open ? `<div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button><button class="lbtn" data-x="${i}">Verwijder</button></div>` : ""}</li>`;
         })
         .join("")
-    : '<li class="empty">Je lijstje is leeg. Typ hierboven wat je nodig hebt, of plak een heel lijstje.</li>';
+    : '<li class="empty">Je lijstje is nog leeg. Een algemeen woord zoals ‘kaas’ vindt alle kaasacties.</li>';
   $("bestelKnop").hidden = $("naarWinkels").hidden = !S.list.length;
   renderFav();
   renderPlan();
@@ -271,6 +273,7 @@ function addT(t) {
   const e = S.list.find(i => norm(i.t) === norm(t));
   if (e) e.q++;
   else S.list.push({ t, q: 1, w: true });
+  vaakTel(t);
   save();
   toast(t + " staat op je lijstje");
   all();

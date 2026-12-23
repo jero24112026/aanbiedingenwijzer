@@ -14,14 +14,7 @@ let S = {
   chain: "",
   q: "",
   done: {},
-  list: [
-    { t: "melk", q: 1, w: true },
-    { t: "kaas", q: 1, w: true },
-    { t: "koffie", q: 1, w: true },
-    { t: "wasmiddel", q: 1, w: true },
-    { t: "shampoo", q: 1, w: true },
-    { t: "kattensnoepjes", q: 2, w: true },
-  ],
+  list: [],
 };
 // Alle opslag staat onder deze voorvoegsel; "Wis mijn gegevens" wist alles wat ermee begint.
 const OPSLAG = "aanbiedingenwijzer.";

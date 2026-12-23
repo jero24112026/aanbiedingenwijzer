@@ -28,6 +28,7 @@ async function handLees(bestand) {
     const tekst = (await r.text()).trim();
     if (!tekst) return receptMeld("Er is geen lijstje gevonden op deze foto. Maak hem recht van boven, met genoeg licht.");
     $("bulkIn").value = tekst;
+    receptVak(true);
     await receptLezen();
   } catch (e) {
     receptMeld(HAND_FOUT[e.message] || "Het lezen is niet gelukt. Controleer je internet en probeer het opnieuw.");

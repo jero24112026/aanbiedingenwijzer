@@ -6,6 +6,7 @@ const SCHIL = [
   "./",
   "index.html",
   "css/app.css",
+  "css/lijst.css",
   "css/vragen.css",
   "fonts/sora.woff2",
   "data/plaatsen.js",

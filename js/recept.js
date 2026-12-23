@@ -120,12 +120,12 @@ async function receptLezen() {
   receptMeld("");
   if (await inHuisTonen(producten)) {
     $("bulkIn").value = "";
-    $("bulk").open = false;
+    receptVak(false);
   }
 }
 async function receptFoto(bestanden) {
   if (!bestanden.length) return;
-  $("receptFoto").disabled = $("receptLees").disabled = true;
+  $("receptFoto").disabled = $("cameraFoto").disabled = $("receptLees").disabled = true;
   receptMeld("Foto openen…");
   let tekst = null;
   try {
@@ -138,13 +138,28 @@ async function receptFoto(bestanden) {
     );
   }
   ocrStop(); // geeft het geheugen vrij
-  $("receptFoto").disabled = $("receptLees").disabled = false;
+  $("receptFoto").disabled = $("cameraFoto").disabled = $("receptLees").disabled = false;
   if (tekst == null) return;
   if (!tekst) return receptMeld("Er is geen leesbare tekst gevonden. Een schermafdruk werkt beter dan een foto van papier.");
   // De tekst blijft in het vak staan, zodat je een leesfout kunt verbeteren.
   $("bulkIn").value = tekst;
+  receptVak(true);
   await receptLezen();
 }
+function receptVak(open) {
+  $("bulk").open = open;
+  $("plakKnop").setAttribute("aria-expanded", open);
+}
+$("plakKnop").onclick = () => {
+  receptVak(!$("bulk").open);
+  if ($("bulk").open) $("bulkIn").focus();
+};
+// Staat het lezen van handschrift aan, dan gaat een foto van papier daarheen, na de melding. Anders leest het toestel hem zelf.
+$("cameraFoto").onchange = e => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (f) HANDSCHRIFT ? handKies(f) : receptFoto([f]);
+};
 $("receptLees").onclick = receptLezen;
 $("receptFoto").onchange = e => {
   const l = [...e.target.files];

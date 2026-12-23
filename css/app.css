@@ -123,10 +123,6 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 
 /* Favorieten */
 .fav{background:none;border:0;color:var(--acc);font-size:20px;line-height:1;padding:0 6px 0 0;min-width:32px;min-height:32px;vertical-align:-2px}
-#favs{margin-top:22px}#favs h3{font-size:20px}
-.favl{list-style:none;margin:8px 0 0;padding:0}
-.favl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.favl small{display:block;color:var(--mute);font-size:13px}
 .pv{font-size:13px;color:var(--mute)}.pv-goed{color:var(--ok);font-weight:700}
 
 /* Winkelmodus: alleen de afvinklijst van één winkel */
@@ -314,7 +310,7 @@ body.wm .bij{display:none}
 .vak .bij,.vak #bestelKnop{display:none}
 .vakland{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:15px}
 .vakland select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);font-weight:600}
-.vak .items small,.vak .items .wt,.vak .favl small{display:none}
+.vak .items small,.vak .items .wt{display:none}
 .vaksub{display:block;color:var(--mute);font-size:13px}
 .vakzelf{padding:0 14px 8px;font-size:14px}.vakzelf summary{color:var(--acc);min-height:40px;cursor:pointer}
 .vakwinkels{list-style:none;margin:0;padding:0}.vakwinkels li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.vakwinkels a{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;white-space:nowrap}
