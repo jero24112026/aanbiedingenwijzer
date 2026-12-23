@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Je kunt je weekmenu koppelen aan Google Agenda, Apple Agenda of Outlook via een geheime link; de knop verschijnt pas als inloggen aan staat. ([#46](https://github.com/jero24112026/aanbiedingenwijzer/pull/46))
 - De tab Eten toont je week als rustige lijst; per dag kies je een gerecht op soort, met of zonder pakje, of stel je zelf iets samen met de acties van nu. ([#40](https://github.com/jero24112026/aanbiedingenwijzer/pull/40))
 - Het logboek is nu een pagina: kies of je Jelle of Martijn bent en je ziet wat de ander deed, met ook de ontwerpen erbij. ([#41](https://github.com/jero24112026/aanbiedingenwijzer/pull/41))
 - De tab Winkels heet nu Plan: je kiest tussen beste deal, balans en snelst, ziet wat je overhoudt na de rit, en krijgt een tip als een andere dag voordeliger is. ([#39](https://github.com/jero24112026/aanbiedingenwijzer/pull/39))
@@ -33,7 +34,7 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (23 dec 2026 17:30) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (23 dec 2026 17:39) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 

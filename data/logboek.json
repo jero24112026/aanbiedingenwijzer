@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-23T16:30:40Z",
+  "Jelle": "2026-12-23T16:39:52Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 46,
+   "wie": "Jelle",
+   "titel": "Weekmenu koppelen aan je agenda, nog verborgen tot inloggen aan staat",
+   "tekst": "Je kunt je weekmenu koppelen aan Google Agenda, Apple Agenda of Outlook via een geheime link; de knop verschijnt pas als inloggen aan staat.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/46",
+   "op": "2026-12-23T16:39:52Z"
+  },
   {
    "nr": 40,
    "wie": "Jelle",
