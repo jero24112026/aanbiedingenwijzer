@@ -185,6 +185,7 @@
 <dialog id="dagDlg" class="dlg dagdlg" aria-labelledby="dagTitel"><button class="x" id="dagSluit" aria-label="Sluiten">×</button><h2 id="dagTitel"></h2><div id="dagInhoud"></div></dialog>
 <dialog id="gerechtDlg" class="dlg" aria-label="Gerecht"><button class="x" id="gerechtSluit" aria-label="Sluiten">×</button><div id="gerechtInhoud"></div></dialog>
 <dialog id="huisDlg" class="dlg" aria-label="Wat heb je al in huis?"><button class="x" id="huisSluit" aria-label="Sluiten">×</button><div id="huisInhoud"></div></dialog>
+<dialog id="soortDlg" class="dlg" aria-label="Welke soort bedoel je?"><button class="x" id="soortSluit" aria-label="Sluiten">×</button><div id="soortInhoud"></div></dialog>
 <dialog id="handDlg" class="dlg" aria-labelledby="handTitel"><h2 id="handTitel">Foto versturen?</h2>
  <p>Handschrift lezen lukt niet op je toestel zelf. Deze foto gaat daarom naar een AI-dienst van Cloudflare. Die leest de tekst en bewaart de foto niet.</p>
  <p>Je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen namen, adressen of andere persoonlijke informatie in beeld is.</p>
@@ -200,6 +201,7 @@
   <p>Kies je voor Online bestellen en tik je op de knop, dan opent de website van Albert Heijn of Jumbo met de productnummers en aantallen uit je lijstje. Zoek je daar zelf een product, dan krijgt de winkel je zoekwoord. Vanaf dat moment gelden de privacyregels van die winkel.</p>
   <p>Laat je de app het lijstje openen van de winkel waar je bent, dan vergelijkt je toestel je locatie met de lijst van filialen in de app. Je locatie wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
+  <p>Welke soort je kiest bij ‘Welke bedoel je?’ en welke acties je met ‘Klopt niet’ weghaalt, blijft alleen op dit toestel.</p>
   <p id="privHand" hidden>Kies je voor een foto van een handgeschreven briefje, dan gaat die foto via een beveiligde verbinding naar Cloudflare, waar een AI-model de tekst leest. De app haalt er eerst verborgen gegevens uit, zoals de plaats waar je de foto maakte. Wij en Cloudflare bewaren de foto en de tekst daarna niet, en Cloudflare traint er geen AI mee. Cloudflare verwerkt daarbij je IP-adres, ook om misbruik tegen te gaan. Dit kan buiten de EU gebeuren. Je bent zelf verantwoordelijk voor wat er op je foto staat; fotografeer geen persoonlijke informatie. AI kan zich vergissen, dus controleer het lijstje. Wil je dit niet, typ het briefje dan over.</p>
   <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, dat je met Google inlogde, je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Koppel je je weekmenu aan je agenda, dan bewaren we daar ook de namen van je gerechten van deze week en je etenstijd. Je agenda-app haalt die op via een geheime link; wie die link heeft, kan je weekmenu zien. Ontkoppel je, dan wissen we ze. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
   <button class="lbtn" id="wipe">Wis mijn gegevens</button>
@@ -217,6 +219,8 @@
 <script src="js/scherm.js"></script>
 <script src="js/vakantie.js"></script>
 <script src="js/alternatief.js"></script>
+<script src="js/keuze.js"></script>
+<script src="js/varianten.js"></script>
 <script src="js/extra.js"></script>
 <script src="js/welkom.js"></script>
 <script src="js/rondleiding.js"></script>

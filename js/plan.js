@@ -228,8 +228,9 @@ function alts(x, o, pool) {
     .filter(
       a =>
         a !== o &&
+        hoortBij(x.it.t, a) &&
         (!cat || a.c === cat) &&
-        tk.some(t => wq(t, a.ws || (a.ws = a.k.split(" "))) >= 2) &&
+        tk.some(t => wq(t, actieWoorden(a)) >= 2) &&
         (!o || a.e.sav >= o.e.sav * 0.6 || HUIS.test(norm(a.n))),
     )
     .sort((a, b) => HUIS.test(norm(b.n)) - HUIS.test(norm(a.n)) || b.e.sav - a.e.sav)

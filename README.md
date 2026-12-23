@@ -21,6 +21,8 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/scherm.js` | Het scherm tekenen |
 | `js/vakantie.js` | Vakantiestand: je lijstje vertaald, met vervangers en zelf maken |
 | `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel (naar keuze huismerk of A-merk), en melden als een andere winkel goedkoper is |
+| `js/keuze.js` | Verpakking bij elk product en "Klopt niet" bij een verkeerde actie; alles blijft op het toestel |
+| `js/varianten.js` | Pop-up "Welke bedoel je?" als een boodschap er in soorten is, met wensen zoals lactosevrij en glutenvrij; onthoudt je keuze op het toestel |
 | `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
 | `js/winkelslijst.js` | Tab Winkels: vaste winkels kiezen; en de besparing per winkel bovenaan het lijstje |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
@@ -50,6 +52,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
+| `data/varianten.json` | Soorten per boodschap (boter: ongezouten, gezouten, margarine ...); met de hand bijgehouden |
 | `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct |
 | `ocr/` | Leesprogramma voor schermafdrukken (Tesseract, circa 7 MB), draait op het toestel en laadt pas bij de eerste foto |
 | `cloudflare/handschrift/` | Het programma bij Cloudflare dat briefjes leest, met uitleg om het aan te zetten |
@@ -99,6 +102,18 @@ Eén gerecht per regel, met ingrediënten voor 4 personen:
 `i` id (niet meer wijzigen: staat in historie en favorieten) · `n` naam · `z` extra zoekwoorden · `g` tags (`vlees`, `vis`, `bbq`, `soep`, `stoof`, `bijzonder` voor zondag, `feest`) · `v` vervolgvragen · `x` ingrediënten · `p` geschatte prijs per persoon · `m` minuten werk · `t` minuten in totaal · `sz` eerste en laatste maand van het seizoen · `s` stappen. `c` keuken (`nl`, `it`, `az`, `me`, `fr`) · `pk` versie met een pakje: `x` wat je dan koopt, `w` welke ingrediënten vervallen (deel van de regel), `m` minuten minder werk. `{gehakt}` wordt het gekozen product, `{#gehakt}` de stap die bij de keuze hoort.
 
 `vragen` bevat per vraag de tekst (`v`) en de opties (`o`): `n` naam, `w` product, `x` extra ingrediënten, `p` meerprijs, `m` en `r` extra minuten werk en wachten, `s` stap; de eerste optie is de standaard. `hoofd`, `groenten` en `basis` worden met elkaar gecombineerd tot complete maaltijden (`samen` en `erbij` zijn de producten voor zelf samenstellen: `t` product, `x` hoeveelheid voor 4 personen, `p` prijs per persoon; `t` niet hernoemen, staat in bewaarde weken) (`k` is de kooktijd, `w` de bereidingen die bij die groente passen). Prijzen zijn schattingen.
+
+## Formaat van `data/varianten.json`
+
+Eén product per regel in `producten`:
+
+```json
+{"k":"boter","w":["botertje"],"v":"Welke boter?","e":["lactosevrij"],"z":1,"o":[{"n":"Margarine","l":"margarine","t":"margarine","nee":"deeg"}]}
+```
+
+`k` woord op het lijstje · `w` andere woorden · `v` de vraag (anders "Welke boter?") · `e` wensen uit `extra` · `z` ook acties tonen waarin de folder de soort niet noemt, met een melding erbij · `o` de soorten: `n` tekst op de knop, `l` tekst op het lijstje, `t` zoekwoord (anders `k`), `ja` en `nee` regels waar de actie wel of niet aan moet voldoen (kleine letters, zonder accenten), `min`/`max` aantal eieren, `mag` bewerkte soorten uit `BEWERKT` die hier wel mogen (`-` = alleen `NIET` overslaan), `x` = nooit tonen als de folder de soort niet noemt. Een soort met alleen `n` en `l` verwijst naar een soort of product elders in het bestand.
+
+In `extra` staan de wensen: `i` id, `n` knop, `w` hoe je het op het lijstje schrijft, `r` hoe het in de folder staat, `t` tekst op het lijstje als die anders is dan `i`. Een wens telt alleen als de folder het echt zegt.
 
 ## Formaat van `data/vakantie.json`
 
