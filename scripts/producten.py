@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import re
 import sys
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -132,9 +133,10 @@ def acties(oud):
 
 def main():
     oud = json.loads(UIT.read_text(encoding="utf-8")) if UIT.exists() else {}
+    lijst = zlib.crc32((Path(__file__).parent / "boodschappen.txt").read_bytes())  # is boodschappen.txt gewijzigd, dan alles opnieuw kiezen
     nieuw = {"woorden_op": oud.get("woorden_op", ""), "woorden": oud.get("woorden", {}), "acties": acties(oud.get("acties", {}))}
     week_terug = (dt.date.fromisoformat(today()) - dt.timedelta(days=7)).isoformat()
-    if "--woorden" in sys.argv or nieuw["woorden_op"] <= week_terug:
+    if "--woorden" in sys.argv or nieuw["woorden_op"] <= week_terug or oud.get("lijst") != lijst:
         vers = woorden()
         # Een winkel die ineens weinig oplevert, houdt zijn oude producten.
         for winkel, w in vers.items():
@@ -145,7 +147,7 @@ def main():
     kort = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
     blok = lambda d: "{\n" + ",\n".join(f"{kort(k)}:{kort(d[k])}" for k in sorted(d)) + "\n}"  # noqa: E731
     w = ",\n".join(f"{kort(k)}:{blok(v)}" for k, v in sorted(nieuw["woorden"].items()))
-    UIT.write_text(f'{{"woorden_op":{kort(nieuw["woorden_op"])},\n"woorden":{{{w}}},\n"acties":{blok(nieuw["acties"])}}}\n', encoding="utf-8")
+    UIT.write_text(f'{{"woorden_op":{kort(nieuw["woorden_op"])},"lijst":{lijst},\n"woorden":{{{w}}},\n"acties":{blok(nieuw["acties"])}}}\n', encoding="utf-8")
     print({k: len(v) for k, v in nieuw["woorden"].items()}, "acties:", len(nieuw["acties"]))
 
 

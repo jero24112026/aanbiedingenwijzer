@@ -163,7 +163,7 @@ function plan(doel = S.doel, dag = planDag()) {
   const its = S.list.map(it => {
     const m = zoekActies("nu" + waar, dag, it.t, () => nowP);
     const by = {};
-    for (const o of m) if (!by[o.ch] || o.e.sav > by[o.ch].e.sav) by[o.ch] = o;
+    for (const o of m) if (!by[o.ch] || kort(o, it.q) > kort(by[o.ch], it.q)) by[o.ch] = o;
     return { it, by, m, sm: zoekActies("straks" + waar, dag, it.t, () => soonP) };
   });
   const cand = [...new Set(its.flatMap(x => Object.keys(x.by)))].filter(
@@ -179,10 +179,10 @@ function plan(doel = S.doel, dag = planDag()) {
       let o = null;
       for (const c of mem) {
         const v = x.by[c];
-        if (v && (!o || v.e.sav > o.e.sav)) o = v;
+        if (v && (!o || kort(v, x.it.q) > kort(o, x.it.q))) o = v;
       }
       pick.push(o);
-      if (o) sc -= o.e.sav * x.it.q;
+      if (o) sc -= kort(o, x.it.q);
     }
     if (!doel) for (const c of sub) sc += pkTelt(N[c]);
     if (!best || sc < best.sc - 1e-9) best = { sc, sub: sub.slice(), mem, pick };
@@ -221,9 +221,10 @@ function plan(doel = S.doel, dag = planDag()) {
   its.forEach((x, j) => {
     if (!x.it.w || !x.sm.length) return;
     const o = best.pick[j];
-    const cur = o ? o.e.sav : 0;
-    const s = x.sm.reduce((a, b) => (b.e.sav > a.e.sav ? b : a));
-    if (s.e.sav * x.it.q >= cur * x.it.q + 0.25) waits.push({ x, s, save: r2((s.e.sav - cur) * x.it.q) });
+    const cur = o ? kort(o, x.it.q) : 0;
+    const s = x.sm.reduce((a, b) => (kort(b, x.it.q) > kort(a, x.it.q) ? b : a)),
+      dan = kort(s, x.it.q);
+    if (dan >= cur + 0.25) waits.push({ x, s, save: r2(dan - cur) });
   });
   const per = reach
     .map(c => {
@@ -233,7 +234,7 @@ function plan(doel = S.doel, dag = planDag()) {
         const o = x.by[c];
         if (o) {
           n++;
-          sv += o.e.sav * x.it.q;
+          sv += kort(o, x.it.q);
         }
       }
       return { c, n, sv: r2(sv) };
@@ -260,7 +261,3 @@ function alts(x, o, pool) {
     .sort((a, b) => HUIS.test(norm(b.n)) - HUIS.test(norm(a.n)) || b.e.sav - a.e.sav)
     .slice(0, 4);
 }
-const priceHtml = (o, q) =>
-  o.e.p
-    ? `${o.e.o ? `<s>${eur(r2(o.e.o * q))}</s>` : ""}<b>${eur(r2(o.e.p * q))}</b>`
-    : `<small>prijs verschilt per product${o.e.sav ? "<br>≈ " + eur(r2(o.e.sav * q)) + " korting" : ""}</small>`;

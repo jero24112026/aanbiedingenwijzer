@@ -94,9 +94,11 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 ]}
 ```
 
-`w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
+`w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs per stuk (optioneel) · `r` laagste en hoogste normale prijs, als de producten in de actie verschillen (dan geen `o`) · `v` voorbeeldproduct waar `p` en `o` alleen bij horen · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
-Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+Met `r` toont de app "vanaf" en rekent met het goedkoopste product, dus nooit met te veel voordeel. `scripts/aanbiedingen/keuring.py` keurt elke actie bij het ophalen: een prijs die niet bij de actietekst past, gaat eruit.
+
+Zonder `p`, `o` en `r` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
 
 ## Formaat van `data/gerechten.json`
 

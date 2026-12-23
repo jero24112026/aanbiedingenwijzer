@@ -44,6 +44,9 @@ def fetch():
         cur = region.get("currentPrice") or {}
         lp = (region.get("currentLidlPlusPrice") or {}).get("price") or {}
         size = ((cur.get("packaging") or {}).get("text") or "").replace("Stk.", "stuks")
+        if not size:  # soms staat de maat op de plek van de korting: 'Per 100 g', '8 rollen'
+            los = ((cur.get("discount") or {}).get("discountText") or "").strip()
+            size = los if re.search(r"\d", los) and "%" not in los else ""
         c = classify(name, tile.get("category") or "")
         for src, plus in ((cur, False), (lp, True)):
             a, b, p = _day(src.get("startDate")), _day(src.get("endDate")), src.get("price")
@@ -52,5 +55,8 @@ def fetch():
             seen.add((name, a, plus))
             disc = src.get("discount") or {}
             was = disc.get("deletedPrice") or (cur.get("price") if plus else None)
+            pct, oud = re.search(r"(\d+)\s*%", disc.get("discountText") or ""), src.get("oldPrice")
+            if pct and oud and abs(oud * (1 - int(pct.group(1)) / 100) - p) < 0.02:
+                was = oud  # Lidl rekent de korting over de laagste prijs van de laatste 30 dagen
             out.append(offer("Lidl", name, size, _deal(disc, plus), a, b, c, p, was))
     return out

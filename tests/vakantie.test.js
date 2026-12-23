@@ -19,7 +19,7 @@ const ctx = {
   document: { getElementById: el, body: { classList: { toggle: (k, aan) => (aan ? klassen.add(k) : klassen.delete(k)) } } },
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief", "keuze", "varianten", "voeding", "vakantie", "winkelslijst"])
+for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "keuze", "varianten", "voeding", "vakantie", "winkelslijst"])
   vm.runInContext(lees(`js/${f}.js`).replace(/^document\.addEventListener[\s\S]*$/m, ""), ctx, { filename: `js/${f}.js` });
 const run = code => vm.runInContext(code, ctx);
 const D = JSON.parse(lees("data/vakantie.json"));

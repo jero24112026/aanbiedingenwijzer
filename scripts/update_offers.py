@@ -24,7 +24,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from aanbiedingen import action, ah, aldi, detailresult, diegrenze, hoogvliet, jumbo, kruidvat, lidl, plus, poiesz  # noqa: E402
-from aanbiedingen.common import TZ, today  # noqa: E402
+from aanbiedingen.common import SPULLEN, TZ, norm, today  # noqa: E402
+from aanbiedingen.keuring import keur  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OFFERS = ROOT / "data" / "offers.json"
@@ -59,7 +60,7 @@ def valid(o: dict) -> bool:
         a, b = dt.date.fromisoformat(o["a"]), dt.date.fromisoformat(o["b"])
     except ValueError:
         return False
-    return a <= b
+    return a <= b and not SPULLEN.search(norm(o["n"]))
 
 
 def write(path: Path, updated: str, offers: list[dict]) -> None:
@@ -106,6 +107,11 @@ def main() -> int:
 
     kept = [o for o in current if o.get("w") not in fresh_by_chain]
     merged = kept + [o for offers in fresh_by_chain.values() for o in offers]
+    # Elke prijs keuren: wat niet bij de actietekst past, gaat eruit.
+    gekeurd = [(o, mis) for o in merged if (mis := keur(o))]
+    print(f"\nKeuring: bij {len(gekeurd)} van {len(merged)} acties een prijs weggehaald of verbeterd.")
+    for o, mis in gekeurd:
+        print(f"  {o['w']}: {o['n']} ({'; '.join(mis)})")
     # Ontdubbelen en sorteren: per winkel, dan op begindatum en naam.
     uniq = {}
     for o in merged:
@@ -124,6 +130,8 @@ def main() -> int:
             fh.write(f"### Acties bijgewerkt ({day})\n\n| Ophaler | Voor | Nieuw | Status |\n|---|---:|---:|---|\n")
             for name, before, got, status in report:
                 fh.write(f"| {name} | {before} | {got if got is not None else '-'} | {status} |\n")
+            if gekeurd:
+                fh.write(f"\nKeuring: bij {len(gekeurd)} acties een onmogelijke prijs weggehaald of verbeterd.\n")
             fh.write(f"\nTotaal na bijwerken: **{len(merged)}** acties.\n")
 
     if not args.dry_run:
