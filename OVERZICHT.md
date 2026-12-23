@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Het scherm zoomt niet meer in als je naast de plus of min tikt, en in Profiel staat hoe je Pakkel op je beginscherm zet. ([#44](https://github.com/jero24112026/aanbiedingenwijzer/pull/44))
 - In het logboek staat nu dat de nieuwe indeling van de app live is. ([#47](https://github.com/jero24112026/aanbiedingenwijzer/pull/47))
 - De app vraagt welke soort je bedoelt (roomboter of margarine, gezouten of lactosevrij), toont alleen acties die daarbij passen en laat zien of je een doos of een tray koopt. ([#42](https://github.com/jero24112026/aanbiedingenwijzer/pull/42))
 - Je kunt je weekmenu koppelen aan Google Agenda, Apple Agenda of Outlook via een geheime link; de knop verschijnt pas als inloggen aan staat. ([#46](https://github.com/jero24112026/aanbiedingenwijzer/pull/46))
@@ -40,8 +41,8 @@ Sinds jouw laatste upload (23 dec 2026 19:40) heeft Martijn niets nieuws live ge
 
 ## Nog niet live
 
+- Bij acties die we zeker herkennen, staat nu de Nutri-Score en welke allergenen erin zitten, met altijd de verwijzing naar het etiket. ([#48](https://github.com/jero24112026/aanbiedingenwijzer/pull/48)), van Jelle
 - Maak in de winkel een foto van het schapkaartje en de app zegt of het product ergens anders goedkoper is, omgerekend per rol, stuk, kilo of liter. ([#45](https://github.com/jero24112026/aanbiedingenwijzer/pull/45)), van Jelle
-- Het scherm zoomt niet meer in als je naast de plus of min tikt, en in Profiel staat hoe je Pakkel op je beginscherm zet. ([#44](https://github.com/jero24112026/aanbiedingenwijzer/pull/44)), van Jelle
 - Je kiest per winkel in welk gangpad een product ligt; de app onthoudt dat voor dat filiaal en zet je afvinklijst op gangpad. ([#43](https://github.com/jero24112026/aanbiedingenwijzer/pull/43)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn
