@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-23T18:43:25Z",
+  "Jelle": "2026-12-23T19:04:04Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 48,
+   "wie": "Jelle",
+   "titel": "Nutri-Score en allergenen bij de acties",
+   "tekst": "Bij acties die we zeker herkennen, staat nu de Nutri-Score en welke allergenen erin zitten, met altijd de verwijzing naar het etiket.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/48",
+   "op": "2026-12-23T19:04:04Z"
+  },
   {
    "nr": 43,
    "wie": "Jelle",
@@ -342,13 +350,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 48,
-   "wie": "Jelle",
-   "titel": "Nutri-Score en allergenen bij de acties",
-   "tekst": "Bij acties die we zeker herkennen, staat nu de Nutri-Score en welke allergenen erin zitten, met altijd de verwijzing naar het etiket.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/48"
-  },
   {
    "nr": 29,
    "wie": "Jelle",
