@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from overzicht import maak  # noqa: E402
+from overzicht import logboek, maak  # noqa: E402
 
 
 def pr(nr, login, merged, body="", state="closed"):
@@ -17,7 +17,7 @@ J, M = "jero24112026", "nlx-maker"
 
 class Overzicht(unittest.TestCase):
     def setUp(self):
-        self.tekst = maak([
+        self.prs = [
             pr(1, J, "2026-12-20T10:00:00Z"),
             pr(2, M, "2026-12-21T22:31:26Z"),
             pr(3, J, "2026-12-22T08:00:00Z", "**In het kort:** Nieuwe winkel.\r\n\r\n## Wat"),
@@ -26,7 +26,8 @@ class Overzicht(unittest.TestCase):
             pr(6, M, None, state="open"),
             pr(7, M, None),
             pr(8, "vreemde", None, state="open"),
-        ], {"5": ""})
+        ]
+        self.tekst = maak(self.prs, {"5": ""})
         self.martijn, rest = self.tekst.split("## Voor Jelle")
         self.jelle, rest = rest.split("## Nog niet live")
         self.open, self.log = rest.split("## Eerder, om en om")
@@ -50,6 +51,12 @@ class Overzicht(unittest.TestCase):
         koppen = [r.split(",")[0] for r in self.log.splitlines() if r.startswith("### ")]
         self.assertEqual(koppen, ["### Martijn", "### Jelle", "### Jelle"])
         self.assertNotIn("Nieuwe winkel.", self.log)
+
+    def test_logboek(self):
+        log = logboek(self.prs, {"5": ""})
+        self.assertEqual([x["nr"] for x in log["live"]], [4, 3, 2, 1])
+        self.assertEqual([x["nr"] for x in log["open"]], [6])
+        self.assertEqual(log["laatste"], {"Jelle": "2026-12-22T09:30:00Z", "Martijn": "2026-12-21T22:31:26Z"})
 
 
 if __name__ == "__main__":

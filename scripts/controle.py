@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = [ROOT / "index.html", ROOT / "sw.js", *sorted((ROOT / "css").glob("*.css")), *sorted((ROOT / "js").glob("*.js"))]
+APP = [ROOT / "index.html", ROOT / "logboek.html", ROOT / "sw.js", *sorted((ROOT / "css").glob("*.css")), *sorted((ROOT / "js").glob("*.js"))]
 MAX_KB = 40
 
 # Domeinen die de app wel mag noemen (alleen als tekst of link, niet om iets te laden).

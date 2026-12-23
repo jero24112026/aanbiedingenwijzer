@@ -29,6 +29,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `scripts/producten.py`, `scripts/boodschappen.txt` | Productnummers voor Online bestellen: welke zoekterm hoort bij welke boodschap | Alleen bij werk daaraan |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties | Draai hem, lees hem niet |
 | `OVERZICHT.md` | Wat Jelle en Martijn om en om hebben gewijzigd. Gemaakt door `scripts/overzicht.py` na elke merge, nooit met de hand aanpassen; `data/overzicht.json` bevat de zinnen van oude pull requests | Alleen als ernaar gevraagd wordt |
+| `logboek.html`, `js/logboek.js`, `css/logboek.css` | Het logboek voor Jelle en Martijn, los van de app. Leest `data/logboek.json` (gemaakt door `scripts/overzicht.py`) en `data/ontwerpen.json` (met de hand) | Alleen bij werk daaraan |
 | `tests/` | Tests van de rekenlogica: `node --test tests/*.test.js`, en van de ophalers: `python3 -m unittest discover tests` | Draai ze |
 | `supabase/` | Server voor accounts en pakketten: SQL en vijf functies (Deno, zonder pakketten) | Alleen bij werk aan accounts |
 
@@ -38,6 +39,7 @@ De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filiale
 
 - Eén wijziging per gesprek, tenzij de eigenaar om meer vraagt. Lees alleen de bestanden die de wijziging raakt.
 - Werk op een branch en open een pull request naar `main`. Vul de checklist in het sjabloon in, en achter `**In het kort:**` één zin in gewone taal: die komt in `OVERZICHT.md` voor Jelle en Martijn.
+- Een ontwerp of voorbeeld gemaakt voor Jelle of Martijn, of een ontwerp gekozen of afgevallen? Zet het bovenaan in `data/ontwerpen.json` (`wie`, `op`, `titel`, `status`, `tekst`), dan ziet de ander het in het logboek. De repo is openbaar: beelden (`beelden`, in `ontwerpen/`) alleen na akkoord van degene die het vroeg.
 - Draai voor de pull request `python3 scripts/controle.py` en `node --test tests/*.test.js`; dezelfde controle draait in GitHub.
 - Zuinig met tokens: test niet in een browser maar vertrouw op de tests in GitHub Actions (`tests/`, `scripts/controle.py`). Wacht niet op runs: een mislukte geplande run maakt zelf een issue. Houd antwoorden in de chat kort en lees geen grote databestanden.
 - Nieuw onderdeel of nieuw element in `index.html`? Voeg een test toe in `tests/`, zodat het niet met de hand hoeft te worden doorgeklikt. `tests/pagina.test.js` controleert al scripts, element-ids, `sw.js`, manifest en JSON.

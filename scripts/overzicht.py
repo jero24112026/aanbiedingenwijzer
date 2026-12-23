@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Schrijft OVERZICHT.md: wat de een heeft gewijzigd sinds de laatste upload van de ander.
+"""Schrijft OVERZICHT.md en data/logboek.json (voor logboek.html): wat de een heeft gewijzigd sinds de laatste upload van de ander.
 
 Leest de pull requests met `gh api`. De zin per wijziging is, in deze volgorde: de tekst in
 data/overzicht.json (voor oude pull requests; leeg = weglaten), de regel "In het kort:" uit
@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "jero24112026/aanbiedingenwijzer"
+PAGINA = "https://jero24112026.github.io/aanbiedingenwijzer/logboek.html"
 NAMEN = {"jero24112026": "Jelle", "nlx-maker": "Martijn"}
 MAANDEN = "jan feb mrt apr mei jun jul aug sep okt nov dec".split()
 KORT = re.compile(r"^\*\*In het kort:\*\*[ \t]*(\S.*)$", re.M)
@@ -49,16 +50,42 @@ def regel(pr: dict, teksten: dict) -> str:
     return f"- {zin(pr, teksten)} ([#{pr['number']}](https://github.com/{REPO}/pull/{pr['number']}))"
 
 
+def van_ons(prs: list) -> list:
+    """Alleen van Jelle en Martijn: de repo is openbaar, dus iedereen kan een pull request openen."""
+    return [p for p in prs if (p.get("user") or {}).get("login") in NAMEN]
+
+
+def logboek(prs: list, teksten: dict) -> dict:
+    """De gegevens voor logboek.html, nieuwste eerst."""
+    live, wacht, laatste = [], [], {}
+    for p in van_ons(prs):
+        wie, op = NAMEN[p["user"]["login"]], p.get("merged_at")
+        if op:
+            laatste[wie] = max(op, laatste.get(wie, ""))
+        tekst = zin(p, teksten)
+        if not tekst or not (op or p["state"] == "open"):
+            continue
+        ding = {"nr": p["number"], "wie": wie, "titel": p["title"], "tekst": tekst,
+                "link": f"https://github.com/{REPO}/pull/{p['number']}"}
+        if op:
+            live.append({**ding, "op": op})
+        else:
+            wacht.append(ding)
+    return {"laatste": dict(sorted(laatste.items())),
+            "live": sorted(live, key=lambda x: (x["op"], x["nr"]), reverse=True),
+            "open": sorted(wacht, key=lambda x: -x["nr"])}
+
+
 def maak(prs: list, teksten: dict) -> str:
-    # Alleen van Jelle en Martijn: de repo is openbaar, dus iedereen kan een pull request openen.
-    prs = [p for p in prs if (p.get("user") or {}).get("login") in NAMEN]
+    prs = van_ons(prs)
     wie = lambda p: NAMEN[p["user"]["login"]]  # noqa: E731
     live = sorted((p for p in prs if p.get("merged_at")), key=lambda p: (p["merged_at"], p["number"]))
     laatste = {wie(p): p["merged_at"] for p in live}
     toon = [p for p in live if zin(p, teksten)]
 
     uit = ["# Wat is er gewijzigd?", "",
-           "Overzicht voor Jelle en Martijn. Wordt na elke wijziging vanzelf bijgewerkt; niet met de hand aanpassen.", ""]
+           "Overzicht voor Jelle en Martijn. Wordt na elke wijziging vanzelf bijgewerkt; niet met de hand aanpassen.", "",
+           f"Makkelijker lezen, met een keuze wie je bent: [logboek]({PAGINA}).", ""]
     getoond = set()
     for lezer, ander in (("Martijn", "Jelle"), ("Jelle", "Martijn")):
         uit += [f"## Voor {lezer}: nieuw van {ander}", ""]
@@ -94,4 +121,7 @@ def maak(prs: list, teksten: dict) -> str:
 
 if __name__ == "__main__":
     teksten = json.loads((ROOT / "data" / "overzicht.json").read_text(encoding="utf-8"))
-    (ROOT / "OVERZICHT.md").write_text(maak(ophalen(), teksten), encoding="utf-8")
+    alle = ophalen()
+    (ROOT / "OVERZICHT.md").write_text(maak(alle, teksten), encoding="utf-8")
+    (ROOT / "data" / "logboek.json").write_text(
+        json.dumps(logboek(alle, teksten), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
