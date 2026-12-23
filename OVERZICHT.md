@@ -6,6 +6,7 @@ Overzicht voor Jelle en Martijn. Wordt na elke wijziging vanzelf bijgewerkt; nie
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- De tab Winkels heet nu Plan: je kiest tussen beste deal, balans en snelst, ziet wat je overhoudt na de rit, en krijgt een tip als een andere dag voordeliger is. ([#39](https://github.com/jero24112026/aanbiedingenwijzer/pull/39))
 - Bij de eerste keer openen stelt de app een paar korte vragen (woonplaats, winkels, vervoer, afstand, wat je belangrijk vindt en voor hoeveel personen je kookt), je plan houdt daar meteen rekening mee, en het lijstje heeft een rustig scherm met foto, schermafdruk en tekst plakken bij elkaar. ([#38](https://github.com/jero24112026/aanbiedingenwijzer/pull/38))
 - De app opent met een paars scherm met de naam "pakkel"; het winkelmandje is nu een klein laadpictogram. ([#37](https://github.com/jero24112026/aanbiedingenwijzer/pull/37))
 - De app heeft een nieuw uiterlijk: wit met paars en geel, winkels in hun eigen kleur en een zwevende balk onderin. Het plan per winkel staat nu op de tab Winkels. ([#18](https://github.com/jero24112026/aanbiedingenwijzer/pull/18))
@@ -28,7 +29,7 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (23 dec 2026 10:03) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (23 dec 2026 10:10) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
