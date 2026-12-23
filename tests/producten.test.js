@@ -196,6 +196,15 @@ const SOORT_FOUT = [
   ["kaas plakken belegen", "Jong belegen kaas plakken"],
   ["kip", "Olvarit pompoen kip 8+ maanden"],
   ["bier", "Alcoholvrije bieren"],
+  ["alcoholvrij bier", "Heineken pilsener*", "* m.u.v. 0.0% tray van 6 flesjes"],
+  ["zwarte thee", "Pickwick 1-kopsthee", "M.u.v. zwarte thee en fruitthee"],
+  ["kaas", "Macaroni ham-kaas"],
+  ["kaas", "Borrelnoten kaas"],
+  ["gehakt", "Spinazie fijn gehakt"],
+  ["citroenen", "Mineraalwater citroen"],
+  ["bananen", "Müllermilk banaan"],
+  ["boter", "Koekjes met roomboter"],
+  ["brie", "Portobello brie schaal"],
 ];
 test("soorten: de gekozen soort bepaalt welke acties meetellen", () => {
   wis();
