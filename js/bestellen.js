@@ -52,7 +52,8 @@ function betaal(q, normaal, o) {
 
 // Het product bij een regel van het lijstje: eerst een passende actie, dan de gewone boodschap.
 function bestelProduct(it, winkel, acties) {
-  const t = norm(it.t),
+  const b = bedoeld(it.t),
+    t = norm(b.t),
     tk = t.split(" ").filter(Boolean);
   const actie = o => PROD.acties[`${o.w}|${o.n}|${o.f}`.toLowerCase()];
   const maak = (p, o) => ({ id: p[0], n: p[1], f: p[2], prijs: p[3], o });
@@ -60,16 +61,17 @@ function bestelProduct(it, winkel, acties) {
   const zelf = acties.find(o => norm(o.n) === t && actie(o));
   if (zelf) return maak(actie(zelf), zelf);
   const w = PROD.woorden[winkel] || {};
-  const gewoon = w[t] || w[tk.map(stem).join(" ")];
+  const schap = w[t] || w[tk.map(stem).join(" ")],
+    gewoon = schap && (!b.ok || b.ok({ n: schap[1], f: schap[2] || "" })) ? schap : null;
   if (gewoon) {
     // Hoort de gewone boodschap bij een actie, dan telt die mee in de prijs.
     const o = acties.find(x => (actie(x) || [])[0] === gewoon[0]);
     return maak(gewoon, o);
   }
-  const past = acties
-    .filter(o => actie(o) && tk.length && mq(tk, o) === 3)
+  const passend = acties
+    .filter(o => actie(o) && tk.length && mq(tk, o) === 3 && past(b.t, o) && (!b.ok || b.ok(o)) && !isFout(b.t, o))
     .sort((a, b) => b.e.sav - a.e.sav)[0];
-  if (past) return maak(actie(past), past);
+  if (passend) return maak(actie(passend), passend);
   // "Biologische halfvolle melk" -> "halfvolle melk": de langste bekende boodschap aan het eind.
   for (let i = 1; i < tk.length; i++) {
     const p = w[tk.slice(i).join(" ")];

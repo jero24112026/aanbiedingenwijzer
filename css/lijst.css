@@ -19,3 +19,6 @@
 .naar .stk:empty{display:none}
 .vak .naar .stk{display:none}
 @media(max-width:374px){.items li:not(.empty){grid-template-columns:44px minmax(0,1fr) auto}.items .tegel{width:44px;height:44px}.items .qty{grid-column:2/-1;justify-self:start}}
+.maat{display:block;font-weight:600;font-size:15px;color:var(--ink);margin-top:3px}.items .wat{display:block}
+.bedoel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:14px}.bedoel span{flex-basis:100%;font-weight:600}.bedoel .chip{font-size:14px;padding:0 12px}
+.lbtn.klopt{min-height:40px;padding:0;font-size:14px}.row.dn .klopt{display:none}

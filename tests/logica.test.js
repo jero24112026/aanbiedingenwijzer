@@ -51,14 +51,11 @@ test("est: euro korting en procent korting", () => {
   assert.equal(run('est({ d: "25% korting", p: null, o: 4 })').pct, 0.25);
 });
 
-test("matches vindt het woord, ook achteraan, maar niet een merk dat ermee begint", () => {
+test("matches vindt het woord, maar geen koffiemelk of een merk dat ermee begint", () => {
   const r = run(`matches("melk", [
-    { k: norm("Jumbo halfvolle melk 1 l") },
-    { k: norm("AH koffiemelk 500 ml") },
-    { k: norm("Melkan yoghurt") },
-    { k: norm("Jumbo kaas") },
-  ]).map(o => o.k)`);
-  assert.deepEqual([...r], ["jumbo halfvolle melk 1 l", "ah koffiemelk 500 ml"]);
+    "Jumbo halfvolle melk", "AH koffiemelk", "Melkan yoghurt", "Jumbo kaas",
+  ].map(n => ({ w: "Jumbo", n, f: "", c: "boodschappen", k: norm(n) }))).map(o => o.k)`);
+  assert.deepEqual([...r], ["jumbo halfvolle melk"]);
 });
 
 test("dichtstePlaats vindt de woonplaats bij een filiaal", () => {
@@ -149,8 +146,9 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
     kaartKnop: () => "",
     vakantiePlan: () => false,
   });
-  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief", "extra", "winkelslijst"])
+  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief", "keuze", "extra", "winkelslijst"])
     vm.runInContext(fs.readFileSync(path.join(root, `js/${f}.js`), "utf8"), c2, { filename: `js/${f}.js` });
+  c2.PROD = null;
   vm.runInContext(tweeWinkels + "instellingenTonen(); all();", c2);
   assert.equal((els.plan.innerHTML.match(/Vaste winkel/g) || []).length, 2);
   assert.match(els.plan.innerHTML, /1 product heeft nu geen actie in de buurt: die haal je bij Lidl\./);

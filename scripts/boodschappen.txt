@@ -148,14 +148,14 @@ sinaasappelsap
 ijsthee, ice tea = ice tea ! zero green
 energydrink = energy drink ! aa
 [bier|wijn]
-bier, pils = pilsener | pils ! 0
-rode wijn = merlot ! 3l
+bier, pils = pilsener | pils ! 0 tapvat fust
+rode wijn = merlot ! 3l box
 witte wijn = chardonnay
 [diepvries|groente|aardappel]
 friet, patat = extra krokante friet | friet | patat ! verse visfriet
 [diepvries]
 pizza = pizza margherita
-ijs = roomijs vanille | vanille ijs
+ijs = roomijs vanille | vanille ijs ! vegan plantaardig
 [vis|diepvries]
 vissticks ! plantaardige glutenvrij
 [drogist|verzorging|gezond]
