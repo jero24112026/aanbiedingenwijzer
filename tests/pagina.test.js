@@ -138,3 +138,21 @@ test("bij elke fotokeuze staat vooraf dat je zelf verantwoordelijk bent voor wat
   assert.ok(html.indexOf("fotolet") < html.indexOf('id="receptFoto"'));
   assert.ok(kaart.indexOf("fotolet") < kaart.indexOf('id="kaartFoto"'));
 });
+
+test("dubbel tikken en invulvelden zoomen niet in, met twee vingers vergroten blijft werken", () => {
+  assert.match(lees("css/app.css"), /html\{touch-action:manipulation\}/);
+  assert.doesNotMatch(html.match(/<meta name="viewport"[^>]*>/)[0], /user-scalable|maximum-scale/);
+  // Safari zoomt in op een veld met letters kleiner dan 16px.
+  for (const f of ["css/app.css", "css/lijst.css", "css/plan.css", "css/vragen.css"]) {
+    for (const [regel, kies, maat] of lees(f).matchAll(/([^{}]+)\{[^{}]*font-size:(\d+)px[^{}]*\}/g)) {
+      if (/(select|textarea|input(?!\[type=(range|checkbox)))[^\s,>+~]*\s*(,|$)/.test(kies)) assert.ok(+maat >= 16, `${f}: ${regel}`);
+    }
+  }
+});
+
+test("profiel legt uit hoe je de app op je beginscherm zet", () => {
+  const uitleg = html.match(/<details class="opscherm"[\s\S]*?<\/details>/)[0];
+  assert.ok(html.indexOf('id="profiel"') < html.indexOf(uitleg));
+  for (const t of ["iPhone", "Zet op beginscherm", "Android", "Toevoegen aan startscherm"]) assert.ok(uitleg.includes(t), t);
+  assert.match(lees("css/plan.css"), /display-mode:standalone\)\{\.opscherm\{display:none/);
+});
