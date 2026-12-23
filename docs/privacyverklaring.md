@@ -18,6 +18,7 @@ Gebruik je de app zonder account, dan blijven je lijstje, woonplaats en instelli
 | Welk pakket en welke functies je hebt | Functies vrijgeven | Supabase en Stripe | Tot je je account verwijdert |
 | Betaalgegevens en facturen | Betalen | Stripe; wij zien geen bank- of kaartnummers | Zolang de wet dat eist (fiscale bewaarplicht, 7 jaar) |
 | Je lijstje, favorieten en looproute | Alleen als je "Mijn lijstje bewaren op al mijn toestellen" aanzet | Supabase, datacentrum Frankfurt | Tot je het uitzet, je pakket stopt of je je account verwijdert |
+| De namen van je gerechten van deze week en je etenstijd | Alleen als je je agenda koppelt. Je agenda-app (Google, Apple of Microsoft) haalt ze op via een geheime link | Supabase, datacentrum Frankfurt, en bij de aanbieder van je agenda | Tot je ontkoppelt of je account verwijdert |
 
 **Grondslag.** Uitvoering van de overeenkomst (je account en je pakket) en een wettelijke plicht (de administratie van betalingen).
 
