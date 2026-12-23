@@ -9,7 +9,7 @@ Etos-acties staan in dezelfde API, als sectie van het type ETOS.
 import json
 from urllib.parse import quote
 
-from .common import classify, get, get_json, nice_deal, num, offer, unit_price
+from .common import classify, get, get_json, nice_deal, num, offer, per_stuk, unit_price
 
 CHAINS = ["Albert Heijn", "Etos"]
 API = "https://api.ah.nl"
@@ -50,6 +50,7 @@ def _item(chain, it, section_cat):
         name = g.get("segmentDescription") or ""
         d = _deal(g.get("discountDescription"))
         was, now = num(g.get("exampleFromPrice")), num(g.get("exampleForPrice"))
+        was = per_stuk(d, was)  # bij een groep is het de prijs van het hele setje
         size = g.get("salesUnitSize") or ""
         key = g.get("id")
     else:

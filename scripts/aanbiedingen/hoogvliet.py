@@ -4,7 +4,7 @@ import datetime as dt
 import json
 import re
 
-from .common import TZ, classify, get, nice_deal, num, offer, unit_price
+from .common import TZ, classify, get, nice_deal, num, offer, per_stuk, unit_price
 
 CHAINS = ["Hoogvliet"]
 URL = "https://hoogvliet.nl/aanbiedingen"
@@ -45,9 +45,11 @@ def fetch():
                 elif re.match(r"^\d+\s+voor$", label, re.I) and bottom:
                     lab = re.sub(r"\s+", " ", label).lower()
                     d = f"{lab} {bottom:.2f}".replace(".", ",")
+                    was = per_stuk(d, was)
                     p = unit_price(d, was)
                 else:
                     d = nice_deal(label) or "Actieprijs"
+                    was = per_stuk(d, was)
                     p = unit_price(d, was, promo)
                 sub = it.get("sub_title_attributes") or {}
                 if sub.get("volume") and sub.get("unit") and sub.get("unit", "").lower() != "stuk":

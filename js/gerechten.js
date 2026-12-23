@@ -11,22 +11,26 @@ let DIEET = lees("dieet", []); // de sleutels van DIEETNAAM
 const DIEETNAAM = { vega: "Vegetarisch", vegan: "Plantaardig", halal: "Halal", lactosevrij: "Lactosevrij", gluten: "Glutenvrij", ei: "Geen ei", noten: "Geen noten of pinda's", geenvis: "Geen vis", suikervrij: "Zonder toegevoegde suiker" };
 // Keuzes die niet passen vallen weg (gerOpties); blijft er geen over, dan valt het gerecht af. Het etiket blijft de baas (zie de tekst bij de vraag).
 const ZUIVEL = "kaas|parmez|gruyere|cheddar|halloumi|\\bfeta|ricotta|mozzarella|mascarpone|zure room|creme fraiche|kruidenboter|bladerdeeg|flammkuchen|\\bnaan|saus|pesto|pak aardappelpuree|mix\\b|\\bjus|gourmet";
+const VLEESVIS = /vlees(?!kruiden|tomat)|\bkip|kippen|kalkoen|\beend|rund|varken|\blams|gehakt|spek|\bham|worst|salami|chorizo|shoarma|biefstuk|\bvis|zalm|kabeljauw|tonijn|garnal|ansjovis|mossel|caesardressing|(?<!cassave)kroepoek/;
 const DIEETRE = {
-  geenvis: /\bvis|zalm|kabeljauw|tonijn|garnal|garnaal|mossel|ansjovis|lekkerbek|koolvis|makreel|haring|forel|dorade|schelp/,
-  gluten: /pasta|spaghetti|penne|macaroni|tagliatelle|lasagne|noedel|\bmie|brood|broden|cracker|baguette|crouton|toast|bloem\b|meel|deeg|bodem|wrap|tortilla|pita|naan|couscous|bulgur|gnocchi|vermicelli|\bbier|ketjap|soja|teriyaki|worst|schnitzel|burger|balletje|lekkerbek|falafel|slavink|koek|kroepoek|bouillon|kruidenmix|mix\b|\bjus|saus|seitan|filo|bladerdeeg/,
-  ei: /\bei\b|eieren|lasagne|vermicelli|gnocchi|omelet|mayonaise|remoulade|noedel|\bmie|tagliatelle|pannenkoek|schnitzel|lekkerbek|balletje|burger|slavink|gehaktbal|vegetarische|quiche|carbonara|deeg|falafel|mix\b|\bjus/,
+  vega: VLEESVIS,
+  geenvis: /\bvis|caesardressing|(?<!cassave)kroepoek|zalm|kabeljauw|tonijn|garnal|garnaal|mossel|ansjovis|lekkerbek|koolvis|makreel|haring|forel|dorade|schelp/,
+  gluten: /pasta|spaghetti|penne|macaroni|tagliatelle|lasagne|noedel|\bmie|brood|broden|cracker|baguette|crouton|toast|bloem\b|meel|deeg|bodem|wrap|tortilla|pita|naan|couscous|bulgur|gnocchi|vermicelli|\bbier|ketjap|soja|teriyaki|worst|schnitzel|burger|balletje|lekkerbek|falafel|slavink|koek|kroepoek|bouillon|kruidenmix|mix\b|\bjus|saus|seitan|filo|bladerdeeg|vegetarische? (?!kruiden)/,
+  ei: /\bei\b|eieren|lasagne|vermicelli|gnocchi|omelet|mayonaise|remoulade|noedel|\bmie|tagliatelle|pannenkoek|schnitzel|lekkerbek|balletje|burger|slavink|gehaktbal|vegetarische|quiche|carbonara|deeg|falafel|aardappelsalade|coleslaw|knoflooksaus|dressing|mix\b|\bjus/,
   // Melk, room, yoghurt en boter zijn er lactosevrij: die vervangt dieetRuil. De rest valt af.
-  lactosevrij: new RegExp(ZUIVEL + "|worst|slavink|schnitzel|lekkerbek|balletje|burger"),
-  vegan: new RegExp(ZUIVEL + "|\\bei\\b|eieren|omelet|honing|mayonaise|remoulade|quiche|carbonara|tagliatelle|gnocchi|mienest|udon|lasagne|pannenkoek|schnitzel|aardappelsalade"),
-  halal: /varken|spek|\bham|worst|salami|chorizo|slavink|karbonade|rollade|half om half|\bwijn|\bbier|cognac|\brum\b|sherry|marsala|gourmet|fondue|\bjus|mix\b/,
+  lactosevrij: new RegExp(ZUIVEL + "|worst|slavink|schnitzel|lekkerbek|balletje|burger|aardappelsalade|coleslaw|dressing|chocola"),
+  vegan: new RegExp(ZUIVEL + "|\\bei\\b|eieren|omelet|honing|mayonaise|remoulade|quiche|carbonara|tagliatelle|gnocchi|mienest|udon|lasagne|pannenkoek|schnitzel|aardappelsalade|coleslaw|dressing|chocola"),
+  halal: /varken|procureur|sparerib|\bpork|spek|\bham|worst|salami|chorizo|slavink|karbonade|rollade|half om half|\bwijn|\bbier|cognac|\brum\b|sherry|marsala|gourmet|fondue|\bjus|mix\b/,
   noten: /noot|noten|pinda|cashew|amandel|hazel|pistache|pijnboom|pesto|sate|marsepein|gourmet/,
-  suikervrij: /suiker|honing|stroop|siroop|ketjap|ketchup|teriyaki|cranberr|appelmoes|stoofpeer|rodekool|chutney|\bjam\b|saus|mix\b|\bjus/,
+  suikervrij: /suiker|honing|stroop|siroop|ketjap|ketchup|teriyaki|cranberr|appelmoes|stoofpeer|rodekool|chutney|\bjam\b|ontbijtkoek|chocola|coleslaw|atjar|saus|mix\b|\bjus/,
 };
 // Woorden die iets anders zijn dan ze lijken: pindakaas is geen kaas.
 const DIEETSCHIJN = { nootmuskaat: "muskaat", pindakaas: "pinda", sojasaus: "soja", roomsaus: "room" };
+// Een vegetarische vervanger is geen vlees: "vegetarische spekjes".
+const zonderVervanger = k => k.replace(/\b(vegetarische?|vega|vegan|plantaardige?) \w+/g, " ");
 const dieetTekst = t => {
   const k = norm(t).replace(/nootmuskaat|pindakaas|sojasaus|roomsaus/g, w => DIEETSCHIJN[w]);
-  return DIEET.every(d => !DIEETRE[d] || !DIEETRE[d].test(k));
+  return DIEET.every(d => !DIEETRE[d] || !DIEETRE[d].test(/^(vega|halal|geenvis)$/.test(d) ? zonderVervanger(k) : k) && (d !== "vegan" || !VLEESVIS.test(zonderVervanger(k))));
 };
 const dieetVega = () => DIEET.includes("vega") || DIEET.includes("vegan");
 // Eén product bij zelf samenstellen, met de soort (vlees, vis ...).
@@ -43,7 +47,7 @@ function dieetRuil(regel) {
   const zuivel = DIEET.includes("vegan") ? "plantaardige" : DIEET.includes("lactosevrij") ? "lactosevrije" : "";
   let r = zuivel ? regel.replace(/\b(melk|kookroom|slagroom|room|yoghurt|kwark|boter)\b/, `${zuivel} $1`) : regel;
   if (DIEET.includes("vegan")) r = r.replace(/\bvegetarische?\b/, "vegan");
-  if (DIEET.includes("halal") && /kip|rund|gehakt|biefstuk|\blams|riblap|sucade|hamburger|shoarma|eend|kalkoen|bouillon/.test(r) && !/vega|kruiden|broodjes|groente/.test(r)) r = r.replace(/^([\d½.,]+ (?:(?:k?g|m?l|el|tl) )?)?/, "$1halal ");
+  if (DIEET.includes("halal") && /kip|rund|gehakt|biefstuk|\blams|riblap|sucade|hamburger|shoarma|eend|kalkoen|klapstuk|bouillon/.test(r) && !/vega|vegetar|kruiden|broodjes|groente/.test(r)) r = r.replace(/^([\d½.,]+ (?:(?:k?g|m?l|el|tl) )?)?/, "$1halal ");
   return r;
 }
 // Wat er in een pakje zit weten we niet: alleen bij vegetarisch en zonder vis mag het.

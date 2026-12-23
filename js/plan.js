@@ -33,6 +33,12 @@ const ROUTE0 = [
   "diepvries",
 ];
 const AISRE = [
+  // Woorden waar een ander woord in zit: aluminiumfolie is geen olie, pindakaas geen kaas en appeltaart geen appel.
+  ["huishouden", /folie\b/],
+  ["ontbijt", /pindakaas|hazelnootpasta|(?<!ijs)thee\b/],
+  ["snoep", /(?<!chocolade ?)chips\b/],
+  ["brood", /appeltaart/],
+  ["diepvries", /vissticks?\b/],
   ["diepvries", /diepvries|\bijs\b|roomijs|ijssalon|ben & jerry|hertog|frites|bevroren|wagner/],
   ["kaas", /kaas|zaanlander|vleeswaren|\bpate\b|yorkham|salami|filet americain|johma/],
   [
@@ -49,7 +55,7 @@ const AISRE = [
   ],
   [
     "houdbaar",
-    /pasta|spaghetti|penne|rijst|noedel|noodle|samyang|tortilla|saus|ketchup|mayonaise|olie|azijn|conserv|bonen|\bmais\b|linzen|in pak|\bhak\b|bonduelle|kruiden|bouillon|knorr|santa maria|conimex|calve|hellmann|tafelzuren|bakmix|pannenkoek|meel|silvo|cup a soup|cup-a-soup|unox/,
+    /pasta|spaghetti|penne|rijst|noedel|noodle|samyang|tortilla|saus|ketchup|mayonaise|olie|azijn|conserv|(?<!sperzie|snij|tuin)bonen|\bmais\b|linzen|in pak|\bhak\b|bonduelle|kruiden|bouillon|knorr|santa maria|conimex|calve|hellmann|tafelzuren|bakmix|pannenkoek|meel|silvo|cup a soup|cup-a-soup|unox/,
   ],
   [
     "agf",
@@ -66,6 +72,19 @@ const AISRE = [
   [
     "snoep",
     /chips|snoep|chocola|koek|reep|kransjes|noten|popcorn|borrel|zoutjes|cookies|oreo|milka|verkade|croky|doritos|bugles|scrocchi|picos|dennenappel|suikerspin|kerstkrans|rice cookies|hands off/,
+  ],
+  // Losse woorden van een lijstje die hierboven nergens onder vallen. Hele woorden: aardbeienjam is geen fruit.
+  ["huishouden", /batterij|kaars(en)?\b|bakpapier|diepvrieszak|afvalzak|lampen?\b|lucifer|aansteker|spons|zeem|servet/],
+  ["kaas", /\bbrie\b|mozzarella|\bfeta\b|parmezaan|halloumi|burrata|\bham\b|leverworst/],
+  ["vlees", /karbonade|speklap|gyros|shoarma|\btofu\b|tempe\b|entrecote|ossenhaas|sparerib|procureur|slavink|kalkoen|haring|makreel|forel|mossel|sushi/],
+  ["diepvries", /patat|friet|kroket|frikandel|bitterbal|ijsblok|ijsjes?\b/],
+  ["dranken", /energydrink|energiedrank|red bull|ijsthee|sap\b|limonade|siroop|drinken\b|\bspa\b|sinas\b|seven up/],
+  ["ontbijt", /havermout|cruesli|cornflakes|ontbijt|\bhoning\b|stroop\b|thee\b|jam\b|vlokken|broodbeleg/],
+  ["snoep", /kauwgom|drop(jes)?\b|stroopwafel|wafels?\b|winegum|loll(y|ies)|pinda|nootjes|studentenhaver|nacho|kaakje|speculaas|bonbon|marsepein/],
+  ["brood", /taart|\bcake|gebak|wraps?\b|pita|naan\b|donut|oliebol/],
+  [
+    "agf",
+    /\b(druif|druiven|aardbei(en)?|framb(oos|ozen)|bramen|mango('?s)?|perzik(en)?|nectarines?|pruim(en)?|kers(en)?|vijgen|dadels|limoen(en)?|bloemkool|\w*kool|spinazie|witlof|\w*sla|rucola|radijs(jes)?|venkel|knoflook|sjalot(ten|jes)?|ui|uitjes|bosui(tjes)?|gember|prei(en)?|paksoi|spruitjes|spruiten|asperges?|aubergines?|biet(en|jes)?|selderij|bleekselderij|knolselderij|peultjes|sugarsnaps|mais(kolf|kolven)|krieltjes|taug\w*|sperziebonen|snijbonen|tuinbonen|basilicum|peterselie|bieslook|koriander|munt|dille)\b/,
   ],
 ];
 function aisle(x, o) {
@@ -112,10 +131,15 @@ function dagPlus(d, n) {
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
 }
 const WEEKDAG = ["zo", "ma", "di", "wo", "do", "vr", "za"];
+// Op eerste kerstdag en nieuwjaarsdag zijn bijna alle winkels dicht.
+const winkelsDicht = d => /-(12-25|01-01)$/.test(d);
 function planDag() {
   if (PDAG >= TODAY) return PDAG;
   if ((S.dagen || []).length)
-    for (let i = 0; i < 7; i++) if (S.dagen.includes(WEEKDAG[datumVan(dagPlus(TODAY, i)).getDay()])) return dagPlus(TODAY, i);
+    for (let i = 0; i < 8; i++) {
+      const d = dagPlus(TODAY, i);
+      if (S.dagen.includes(WEEKDAG[datumVan(d).getDay()]) && !winkelsDicht(d)) return d;
+    }
   return TODAY;
 }
 // Zoeken in alle acties is het zware deel; het plan wordt per scherm voor meer dagen en keuzes berekend.

@@ -12,7 +12,7 @@ const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
 ids.add("undo"); ids.add("vrTown"); // maakt toast() zelf aan
 
-async function app(opslag = {}) {
+async function app(opslag = {}, data = {}) {
   const els = {},
     fouten = [];
   const maak = (id = "") => ({
@@ -40,7 +40,7 @@ async function app(opslag = {}) {
       getElementById: id => (ids.has(id) ? (els[id] = els[id] || maak(id)) : null),
       addEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
     },
-    fetch: async url => ({ ok: true, json: async () => JSON.parse(lees(url)) }),
+    fetch: async url => ({ ok: true, json: async () => data[url] || JSON.parse(lees(url)) }),
   };
   ctx.window = ctx.self = ctx;
   vm.createContext(ctx);
@@ -367,5 +367,30 @@ test("eten: een dieet geldt overal en staat niet bij de instellingen die met een
   a.run('dagKnop("wijze", "zelf")');
   assert.doesNotMatch(a.els.dagInhoud.innerHTML, /soort\|vlees|soort\|pasta|Met een pakje/);
   assert.equal(a.run('"dieet" in S || INST_VELDEN.concat(SYNC_VELDEN).includes("dieet")'), false);
+  a.klaar();
+});
+
+test("plus bij een actie zet dat product op het lijstje, ook als er acties verlopen zijn", async () => {
+  const o = (n, b) => ({ w: "Jumbo", n, f: "", d: "1+1 gratis", a: "2000-01-01", b, c: "boodschappen" });
+  const a = await app(v2({ list: [] }), { "data/offers.json": { offers: [o("Oud brood", "2000-01-02"), o("Verse melk", "2999-01-01"), o("Oude kaas", "2999-01-01")] } });
+  assert.equal(a.run("OFF.length"), 2);
+  assert.equal(a.run("OFF.every((x, i) => x.id === i)"), true);
+  a.klaar();
+});
+
+test("een product dat je opnieuw op je lijstje zet, is niet meer afgevinkt", async () => {
+  const a = await app(v2({ list: [{ t: "elstar appels", q: 1, w: true }], done: { "elstar appels": true, melk: true } }));
+  a.run('lijstWeg(0); addT("elstar appels")');
+  assert.equal(a.run('S.done["elstar appels"]'), undefined);
+  a.run('ihToevoegen([{ t: "melk", q: 1 }])');
+  assert.equal(a.run("S.done.melk"), undefined);
+  a.klaar();
+});
+
+test("typen en op Enter drukken: je eigen woord staat vooraan", async () => {
+  const a = await app(v2({ list: [] }));
+  a.els.addIn.value = "kauwgom";
+  a.run("showSug()");
+  assert.equal(a.run("sug[0]"), "kauwgom");
   a.klaar();
 });

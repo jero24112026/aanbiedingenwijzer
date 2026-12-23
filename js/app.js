@@ -154,14 +154,14 @@ function showSug() {
     }
     if (best.length > 5) break;
   }
-  // Is er meer dan één soort, dan staat het woord zelf bovenaan: daarna komt de vraag welke.
+  // Wat je typt staat bovenaan, zodat Enter jouw woord toevoegt en niet een actie die er op lijkt.
   const vraag = onduidelijk(v);
-  sug = vraag ? [v, ...best.map(o => o.n)] : [...best.map(o => o.n), v];
+  sug = [v, ...best.map(o => o.n)];
   si = 0;
   box.innerHTML = sug
     .map((s, i) => {
-      const o = best[vraag ? i - 1 : i];
-      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(s) : "“" + esc(s) + "”"}${i === 0 && o ? " <em>beste match</em>" : ""}</span><small>${!o && vraag ? "kies daarna welke soort" : o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
+      const o = best[i - 1];
+      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(s) : "“" + esc(s) + "”"}</span><small>${!o && vraag ? "kies daarna welke soort" : o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
     })
     .join("");
   box.hidden = false;
@@ -237,6 +237,7 @@ function start(data) {
   META = data || {};
   OFF = (META.offers || [])
     .filter(o => o && o.w && o.n && o.a && o.b)
+    .filter(o => String(o.b) >= TODAY) // eerst verlopen acties eruit: het id is de plek in OFF
     .map((o, i) => ({
       w: String(o.w),
       n: String(o.n),
@@ -250,8 +251,7 @@ function start(data) {
       id: i,
       ch: norm(o.w),
       k: norm(o.w + " " + o.n + " " + (o.f || "")),
-    }))
-    .filter(o => o.b >= TODAY);
+    }));
   OFF.forEach(o => (o.e = est(o)));
   fillBase(OFF);
   build();
@@ -316,6 +316,11 @@ Promise.all([
     // Pas daarna het welkomstscherm of de rondleiding, anders lopen ze door het openingsscherm heen.
     openingKlaar().then(naStart);
   }
+});
+
+// Een geïnstalleerde app blijft soms dagen openstaan. Is het een nieuwe dag, dan laden we de acties van vandaag.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && isoDag(new Date()) !== TODAY && !WM && !document.querySelector("dialog[open]")) location.reload();
 });
 
 // Installeerbare app en offline gebruik.

@@ -273,9 +273,14 @@ function toast(msg, undo) {
       T.hidden = true;
     };
 }
+// Wat je opnieuw op het lijstje zet, moet je weer halen: het oude vinkje gaat eraf.
+function vinkWeg(t) {
+  if (S.done) delete S.done[norm(t)];
+}
 function addT(t) {
   t = metKeuze(t.trim());
   if (!t) return;
+  vinkWeg(t);
   const e = S.list.find(i => norm(i.t) === norm(t));
   if (e) e.q++;
   else S.list.push({ t, q: 1, w: true });

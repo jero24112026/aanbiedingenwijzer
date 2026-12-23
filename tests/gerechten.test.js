@@ -160,3 +160,25 @@ test("het scherm: voorstellen, andere gerechten, chips, vragen en de boodschappe
   assert.ok(ctx.KREEG[0].includes("1 zak briketten"));
   assert.equal(run("gerechtHistorie()[0].id + gerechtHistorie()[0].k"), "bbqpizzatrue");
 });
+
+test("dieet: niets in de ingrediënten dat er niet in mag, ook niet via een keuze", () => {
+  const verboden = {
+    vega: /spek|rookworst|\bham|\bkip|garnal|zalm|(?<!cassave)kroepoek/,
+    vegan: /spek|rookworst|\bham|\bkip|garnal|zalm|kaas|\bei\b|eieren|coleslaw/,
+    halal: /varken|procureur|sparerib|spek|\bham|halal veg/,
+    ei: /\bei\b|eieren|aardappelsalade|coleslaw|knoflooksaus|caesardressing/,
+    geenvis: /zalm|garnal|tonijn|caesardressing|(?<!cassave)kroepoek/,
+    suikervrij: /ontbijtkoek|chocola/,
+    gluten: /vegetarische? (gehakt|kip|spek)|ontbijtkoek/,
+  };
+  for (const [d, re] of Object.entries(verboden)) {
+    ctx.L = [d];
+    run("dieetZetten(L)");
+    const G = [...run("GERECHTEN.filter(dieetOk)")];
+    assert.ok(G.length > 40, `${d}: ${G.length} gerechten`);
+    for (const g of G)
+      for (const a of [{}, ...g.vragen.flatMap(v => v.opties.map(o => ({ [v.id]: o.id })))])
+        for (const r of met(g.id, a).ingredienten) assert.doesNotMatch(r.replace(/vegetarische? \w+|vegan \w+/g, m => (d === "gluten" ? m : "")), re, `${d}: ${g.id}`);
+  }
+  run("dieetZetten([])");
+});

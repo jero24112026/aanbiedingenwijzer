@@ -7,7 +7,7 @@ DekaMarkt zet dezelfde soort gegevens in de Nuxt-payload van /aanbiedingen.
 import datetime as dt
 import re
 
-from .common import classify, get, get_json, nice_deal, nuxt_data, num, offer, today, unit_price
+from .common import classify, get, get_json, nice_deal, nuxt_data, num, offer, per_stuk, today, unit_price
 
 SIZE_BANNER = re.compile(r"^(per |\d|xl|xxl|heel|half|\d+-pack)", re.I)
 
@@ -81,6 +81,9 @@ def fetch_dekamarkt():
             sub = re.sub(r"\s*Van €.*$", "", o.get("subText") or "").strip().rstrip(".")
             f = sub or o.get("packaging") or size
             was, now = num(o.get("normalPrice")), num(o.get("offerPrice"))
+            # normalPrice is meestal van het hele setje; de prijs van één artikel gaat voor als die erbij staat.
+            los = [v for v in (num(p.get("normalPrice")) for p in prods) if v]
+            was = min(los) if los and was and was > min(los) and per_stuk(d, was) != was else per_stuk(d, was)
             pu = _price(d, was, now)
             out.append(offer("Dekamarkt", o.get("headerText") or "", f, d,
                              o["disclaimerStartDate"][:10], o["disclaimerEndDate"][:10],
