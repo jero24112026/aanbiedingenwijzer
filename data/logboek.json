@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-23T20:15:36Z",
+  "Jelle": "2026-12-23T22:42:45Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 52,
+   "wie": "Jelle",
+   "titel": "Fouten uit de doorloop van de hele app hersteld",
+   "tekst": "De hele app is nagelopen en fouten zijn hersteld: geen verkeerd product meer bij de plusknop, geen veel te hoge besparing, betere dieetfilters en schermen die op een telefoon passen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/52",
+   "op": "2026-12-23T22:42:45Z"
+  },
   {
    "nr": 51,
    "wie": "Jelle",
