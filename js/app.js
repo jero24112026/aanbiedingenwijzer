@@ -307,6 +307,7 @@ Promise.all([
   json("data/filialen.json").catch(() => null),
   prijzenLaden(),
   json("data/varianten.json").then(variantenZetten).catch(() => null),
+  json("data/voeding.json").then(voedingZetten).catch(() => null),
 ]).then(([data, fil]) => {
   FIL = fil;
   try {

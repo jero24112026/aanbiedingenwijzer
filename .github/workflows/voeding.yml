@@ -1,0 +1,62 @@
+name: Voeding bijwerken
+
+# Elke ochtend na "Na het bijwerken": Nutri-Score en allergenen van Open Food Facts bij de acties
+# (data/voeding.json). De namenlijst komt uit hun volledige download en blijft een week in de cache.
+on:
+  workflow_run:
+    workflows: ["Na het bijwerken"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: voeding
+  cancel-in-progress: false
+
+jobs:
+  voeding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Week bepalen
+        id: week
+        run: echo "nr=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Namenlijst uit de cache
+        uses: actions/cache@v4
+        with:
+          path: ~/voeding-namen.tsv
+          key: voeding-namen-${{ steps.week.outputs.nr }}
+
+      - name: Gegevens ophalen
+        run: python3 scripts/voeding.py ~/voeding-namen.tsv
+
+      - name: Opslaan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add data/voeding.json
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen."
+            exit 0
+          fi
+          git commit -m "Voeding bijgewerkt $(TZ=Europe/Amsterdam date +'%Y-%m-%d %H:%M')"
+          git pull --rebase --quiet
+          git push
+
+      - name: Melding maken bij mislukken
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titel="Mislukt: Voeding bijwerken"
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          nr=$(gh issue list --state open --search "in:title \"$titel\"" --json number --jq '.[0].number // empty')
+          if [ -n "$nr" ]; then gh issue comment "$nr" --body "Weer mislukt: $url"; else gh issue create --title "$titel" --body "Het ophalen van Nutri-Score en allergenen is mislukt: $url"; fi

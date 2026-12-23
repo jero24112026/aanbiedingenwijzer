@@ -1,7 +1,7 @@
 // Service worker: maakt de app installeerbaar en bruikbaar zonder internet.
 // Alleen bestanden van deze site zelf; er gaat niets naar andere domeinen.
 "use strict";
-const CACHE = "pakkel-10";
+const CACHE = "pakkel-11";
 const SCHIL = [
   "./",
   "index.html",
@@ -26,6 +26,7 @@ const SCHIL = [
   "js/rondleiding.js",
   "js/keuze.js",
   "js/varianten.js",
+  "js/voeding.js",
   "js/extra.js",
   "js/account.js",
   "js/profiel.js",
