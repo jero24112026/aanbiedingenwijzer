@@ -289,16 +289,22 @@ nav .n:empty{display:none}
 .best-go{display:block;text-align:center;text-decoration:none;padding:14px;font-weight:700}
 .best-l .ck{display:flex;margin:0}.best-l .ck input{width:22px;margin:1px 0 0}
 
-/* Laadanimatie (js/mandje.js): de kleuren van het mandje staan hier bij elkaar */
+/* Openingsscherm en laadpictogram (js/mandje.js): de kleuren van het mandje staan hier bij elkaar */
 .mandje{--mand:#8b5cf6;--mand-rand:#4b22b8;--mand-binnen:light-dark(#e4dcf5,#2d1761);--tijd:.24s;text-align:center;padding:12px 0}
-.mandje svg{width:min(240px,64vw);overflow:visible}.mandje p{margin:14px 0 0;font-weight:700}
+.mandje svg{width:88px;overflow:visible;animation:mandwieg 1.4s 3.4s infinite}.mandje p{margin:8px 0 0;font-size:14px;font-weight:600}
 .m-voor{fill:var(--mand)}.m-rand{fill:var(--mand-rand)}.m-binnen{fill:var(--mand-binnen)}.m-schaduw{fill:#0002}
 .m-hengsel{fill:none;stroke:var(--mand-rand);stroke-width:9;stroke-linecap:round}
-.valt{animation:mandval .46s calc(var(--i)*var(--tijd)) both}
-.veert{transform-origin:120px 204px;animation:mandveer var(--tijd) .3s 12}
+.valt{animation:mandval .46s calc(var(--wacht,0s) + var(--i)*var(--tijd)) both}
+.veert{transform-origin:120px 204px;animation:mandveer var(--tijd) calc(var(--wacht,0s) + .3s) 12}
 @keyframes mandval{0%{transform:translateY(-330px) rotate(-14deg);opacity:0;animation-timing-function:cubic-bezier(.5,0,.9,.6)}20%{opacity:1}65%{transform:none;animation-timing-function:ease-out}82%{transform:translateY(-14px)}100%{transform:none;opacity:1}}
 @keyframes mandveer{0%,100%{transform:none}35%{transform:scale(1.025,.965)}}
-.laden{position:fixed;inset:0;z-index:18;display:grid;place-items:center;background:var(--bg);transition:opacity .2s}.laden.uit{opacity:0}
+@keyframes mandwieg{0%,60%,100%{transform:none}15%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}}
+@keyframes mandop{from{opacity:0}}
+.laden{--wacht:.3s;position:fixed;left:50%;top:50%;z-index:18;transform:translate(-50%,-50%);background:var(--bg);border-radius:20px;padding:26px 22px 8px;box-shadow:0 8px 30px #0003;pointer-events:none;animation:mandop .2s .3s both}
+.opening{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:#4b22b8;color:#fff;transition:opacity .25s}.opening.uit{opacity:0}
+.opening .logo{font-size:min(27vw,220px);line-height:1}
+#openingMandje{--wacht:1s;position:absolute;left:0;right:0;top:calc(50% + min(22vw,180px));animation:mandop .3s 1s both}
+.opening .mandje{--mand:#ffd21e;--mand-rand:#ffe58a;--mand-binnen:#2d1761}
 
 /* Bij de winkel: lijstje openen op basis van locatie */
 .bij{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px;font-size:14px}
