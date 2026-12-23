@@ -1,11 +1,22 @@
 // Gedeelde hulpfuncties voor de serverfuncties. Geen pakketten: alleen fetch naar Stripe en Supabase.
-// Geheimen (supabase secrets set): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, APP_URL.
+// Geheimen (supabase secrets set): STRIPE_SECRET_KEY en STRIPE_WEBHOOK_SECRET voor betalen,
+// APP_URL alleen als de app op een ander adres staat dan hieronder.
 const env = (k: string) => {
   const v = Deno.env.get(k);
   if (!v) throw new Error(`${k} ontbreekt`);
   return v;
 };
-export const APP_URL = () => env("APP_URL").replace(/\/$/, "");
+export const APP_URL = () => (Deno.env.get("APP_URL") || "https://jero24112026.github.io/aanbiedingenwijzer").replace(/\/$/, "");
+
+// De sleutels zet Supabase zelf klaar. Nieuwe projecten hebben SUPABASE_SECRET_KEYS en SUPABASE_PUBLISHABLE_KEYS
+// (JSON, per naam); de oude namen vervallen in 2027. Een nieuwe sleutel is geen inlogtoken en hoort alleen in apikey.
+function sleutel(nieuw: string, oud: string): string {
+  try {
+    const s = JSON.parse(Deno.env.get(nieuw) || "{}").default;
+    if (s) return s;
+  } catch (_e) { /* dan de oude */ }
+  return env(oud);
+}
 const SUPABASE_URL = () => env("SUPABASE_URL");
 
 export function cors(_req: Request): Record<string, string> {
@@ -52,10 +63,11 @@ export async function stripe(pad: string, params: Record<string, unknown> = {}, 
 
 // De database met de service role (alleen op de server, nooit in de app).
 export async function db(pad: string, methode = "GET", body?: unknown, kop: Record<string, string> = {}) {
-  const sleutel = env("SUPABASE_SERVICE_ROLE_KEY");
+  const geheim = sleutel("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
+  const inlog: Record<string, string> = geheim.startsWith("sb_") ? {} : { Authorization: `Bearer ${geheim}` };
   const r = await fetch(`${SUPABASE_URL()}${pad}`, {
     method: methode,
-    headers: { apikey: sleutel, Authorization: `Bearer ${sleutel}`, "Content-Type": "application/json", ...kop },
+    headers: { apikey: geheim, ...inlog, "Content-Type": "application/json", ...kop },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const tekst = await r.text();
@@ -66,7 +78,7 @@ export async function db(pad: string, methode = "GET", body?: unknown, kop: Reco
 // Wie belt er? Controleert het inlogtoken bij Supabase.
 export async function gebruiker(req: Request): Promise<{ id: string; email: string }> {
   const r = await fetch(`${SUPABASE_URL()}/auth/v1/user`, {
-    headers: { apikey: env("SUPABASE_ANON_KEY"), Authorization: req.headers.get("Authorization") ?? "" },
+    headers: { apikey: sleutel("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY"), Authorization: req.headers.get("Authorization") ?? "" },
   });
   if (!r.ok) throw new Error("Niet ingelogd");
   return await r.json();

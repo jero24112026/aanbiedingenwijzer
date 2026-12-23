@@ -4,7 +4,57 @@
 let GERD = null; // data/gerechten.json
 let GERECHTEN = [];
 const GER = new Map();
-const GERECHT = id => GER.get(id) || null;
+const GERECHT = id => GER.get(id) || eigenGerecht(id);
+
+// --- Dieet: staat los van de andere instellingen, want dit gaat nooit naar een server ---
+let DIEET = lees("dieet", []); // vega, geenvis, gluten, ei
+// Keuzes die niet passen vallen weg (gerOpties); blijft er geen over, dan valt het gerecht af. Het etiket blijft de baas (zie de tekst bij de vraag).
+const DIEETRE = {
+  geenvis: /\bvis|zalm|kabeljauw|tonijn|garnal|garnaal|mossel|ansjovis|lekkerbek|koolvis|makreel|haring|forel|dorade|schelp/,
+  gluten: /pasta|spaghetti|penne|macaroni|tagliatelle|lasagne|noedel|\bmie|brood|broden|cracker|baguette|crouton|toast|bloem\b|meel|deeg|bodem|wrap|tortilla|pita|naan|couscous|bulgur|gnocchi|vermicelli|\bbier|ketjap|soja|teriyaki|worst|schnitzel|burger|balletje|lekkerbek|falafel|slavink|koek|kroepoek|bouillon|kruidenmix|mix\b|\bjus|saus|seitan|filo|bladerdeeg/,
+  ei: /\bei\b|eieren|lasagne|vermicelli|gnocchi|omelet|mayonaise|remoulade|noedel|\bmie|tagliatelle|pannenkoek|schnitzel|lekkerbek|balletje|burger|slavink|gehaktbal|vegetarische|quiche|carbonara|deeg|falafel|mix\b|\bjus/,
+};
+const dieetTekst = t => DIEET.every(d => !DIEETRE[d] || !DIEETRE[d].test(norm(t)));
+// Eén product bij zelf samenstellen, met de soort (vlees, vis ...).
+const dieetRegel = (regel, soort) => !(DIEET.includes("vega") && /^(vlees|kip|vis)$/.test(soort)) && dieetTekst(regel);
+function dieetOk(g) {
+  if (!DIEET.length || !g) return true;
+  if (DIEET.includes("vega") && !g.tags.includes("vega")) return false;
+  if (DIEET.includes("geenvis") && g.tags.includes("vis")) return false;
+  return dieetTekst([...g.zoek.naam, ...g.zoek.ing].join(" ")) && (g.bron.v || []).every(v => gerOpties(g.bron, v).some(optieOk));
+}
+// Wat er in een pakje zit weten we niet: bij gluten of ei geen pakjes.
+const pakjeMag = () => !DIEET.some(d => d === "gluten" || d === "ei");
+const gerechtKeuken = (g, k) => !k || (k === "soep" || k === "vega" ? g.tags.includes(k) : (g.bron.c || (g.bron.groente || g.bron.eigen ? "nl" : "")) === k);
+
+// --- Zelf samengesteld: het hele gerecht zit in het id, "eigen|aardappel:krieltjes+vlees:rookworst|jus|pakje" ---
+function eigenLees(id) {
+  if (!GERD || !/^eigen\|/.test(id || "")) return null;
+  const [, delen, bij, maak] = id.split("|");
+  return { delen: delen.split("+").map(x => x.split(":")), bij, maak };
+}
+const eigenBij = (b, maak) => (b ? b[maak === "pakje" ? "pakje" : "zelf"].filter(dieetTekst) : []);
+function eigenGerecht(id) {
+  const e = eigenLees(id);
+  if (!e) return null;
+  const o = e.delen.map(([s, t]) => ((GERD.samen[s] || {}).o || []).find(x => x.t === t));
+  if (o.some(x => !x)) return null;
+  const n = o.map(x => x.t),
+    naam = n.length > 1 ? n.slice(0, -1).join(", ") + " en " + n[n.length - 1] : n[0],
+    g = gerechtMaak({
+      i: id,
+      eigen: true,
+      n: naam[0].toUpperCase() + naam.slice(1),
+      g: [...new Set(e.delen.map(([s]) => s).concat(e.delen.some(([s]) => /^(vlees|kip|vis)$/.test(s)) ? [] : ["vega"]))],
+      x: [...o.map(x => x.x), ...eigenBij(GERD.erbij.find(b => b.i === e.bij), e.maak)],
+      p: o.reduce((a, x) => a + x.p, e.bij ? 0.2 : 0),
+      m: e.maak === "pakje" ? 25 : 30,
+      s: ["Bereid alles zoals op de verpakking staat."],
+      delen: n,
+    });
+  GER.set(id, g);
+  return g;
+}
 
 // --- Laden: vaste gerechten, plus elke combinatie van hoofdonderdeel, groente en basis ---
 let gerBezig = null;
@@ -54,10 +104,18 @@ function gerechtenZetten(d) {
   for (const g of L) GER.set(g.id, g);
   return L;
 }
+const optieOk = o => dieetTekst([o.n, o.w, o.t, ...(o.x || [])].filter(Boolean).join(" "));
 const gerOpties = (bron, v) => {
-  const o = GERD.vragen[v].o;
-  return v === "groente" && bron.groente ? bron.groente.w.map(i => o.find(x => x.i === i)) : o;
+  const o = GERD.vragen[v].o,
+    l = v === "groente" && bron.groente ? bron.groente.w.map(i => o.find(x => x.i === i)) : o,
+    goed = DIEET.length ? l.filter(optieOk) : l;
+  return goed.length ? goed : l;
 };
+function dieetZetten(l) {
+  DIEET = l;
+  bewaar("dieet", l); // apart van S, zodat het nooit meegaat naar een account
+  if (GERD) gerechtenZetten(GERD); // de keuzes per gerecht veranderen mee
+}
 function gerechtMaak(bron) {
   const g = {
     id: bron.i,
@@ -110,6 +168,7 @@ function gerechtTelling(g, keuze) {
   }
   return { min, totaal: Math.max(min, tot, naast), prijs: r2(prijs) };
 }
+const pakjeTelling = (t, pk) => (pk ? { ...t, min: Math.max(10, t.min - pk.m), totaal: Math.max(10, t.totaal - pk.m) } : t);
 function gerechtMet(id, antwoorden, personen = 4) {
   const g = GERECHT(id);
   if (!g) return null;
@@ -122,7 +181,9 @@ function gerechtMet(id, antwoorden, personen = 4) {
       if (v === "k") return b.groente.k;
       return !o ? heel : heel[1] === "#" ? o.s || "" : o.w || o.n.toLowerCase();
     });
-  const regels = [...b.x, ...Object.values(keuze).flatMap(o => o.x || [])];
+  // Met een pakje: dat vervangt een deel van de ingrediënten (pk in data/gerechten.json).
+  const pk = (antwoorden || {}).pk === "pakje" && pakjeMag() ? b.pk : null,
+    regels = [...(pk ? [...b.x.filter(r => !pk.w.some(w => r.includes(w))), ...pk.x] : b.x), ...Object.values(keuze).flatMap(o => o.x || [])];
   // Stappen van een keuze: waar {#vraag} staat; anders vuur, deeg en aardappelen vooraan en de rest achteraan.
   const los = eerst =>
     Object.entries(keuze)
@@ -132,9 +193,10 @@ function gerechtMet(id, antwoorden, personen = 4) {
   return {
     id,
     naam: !a ? g.naam : b.kort ? `${b.kort} en ${a.t}` : g.naam + (!/ met /.test(g.naam) ? " met " : / en /.test(g.naam) ? ", met " : " en ") + a.t,
-    ...gerechtTelling(g, keuze),
+    ...pakjeTelling(gerechtTelling(g, keuze), pk),
+    pakje: !!pk || (!!b.eigen && /\|pakje$/.test(id)),
     ingredienten: gerOptellen(regels.map(r => gerSchaal(vul(r), personen / 4))),
-    stappen: [...los(true), ...b.s, ...los(false)].map(s => vul(vul(s))).filter(Boolean),
+    stappen: [...(pk ? [`Je gebruikt ${pk.x.join(" en ").replace(/^1 /, "een ")}. Volg de verpakking waar die afwijkt van de stappen hieronder.`] : []), ...los(true), ...b.s, ...los(false)].map(s => vul(vul(s))).filter(Boolean),
   };
 }
 
@@ -280,7 +342,7 @@ function gerechtBegin(id, wens) {
 
 const gerSeizoen = (sz, m) => !sz || (sz[0] <= sz[1] ? m >= sz[0] && m <= sz[1] : m >= sz[0] || m <= sz[1]);
 // Beste eerst en gevarieerd. Past niets, dan is de lijst leeg.
-function gerechtenZoeken({ wens = "", maxMin, maxPrijs, dag = "", soort = "", niet = [], aantal = 5, zaad = "", maand = +TODAY.slice(5, 7) } = {}) {
+function gerechtenZoeken({ wens = "", maxMin, maxPrijs, dag = "", soort = "", keuken = "", niet = [], aantal = 5, zaad = "", maand = +TODAY.slice(5, 7) } = {}) {
   const W = gerWensen(wens),
     weg = new Set(niet),
     toen = new Map(GERO.hist.map(h => [h.id, h])),
@@ -288,6 +350,7 @@ function gerechtenZoeken({ wens = "", maxMin, maxPrijs, dag = "", soort = "", ni
   let L = [];
   for (const g of GERECHTEN) {
     if (weg.has(g.id) || (maxMin && g.min > maxMin) || (maxPrijs && g.prijs > maxPrijs)) continue;
+    if (!dieetOk(g) || !gerechtKeuken(g, keuken)) continue;
     if ((soort && !g.tags.includes(soort)) || (g.bbq && !bbqMag)) continue;
     let s = gerechtScore(g, W);
     if (!s) continue;

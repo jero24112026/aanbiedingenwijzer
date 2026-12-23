@@ -4,6 +4,7 @@ import { antwoord, cors, fout, stripe } from "../_gedeeld/hulp.ts";
 
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+  if (!Deno.env.get("STRIPE_SECRET_KEY")) return antwoord(req, []); // betalen staat nog niet aan
   try {
     const prijzen = await stripe("/prices", { active: true, type: "recurring", limit: 20, expand: ["data.product"] }, "GET");
     const lijst = [];
