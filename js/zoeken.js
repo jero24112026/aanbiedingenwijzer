@@ -75,28 +75,29 @@ function mq(tk, o) {
 // --- Klopt het product ook echt? "Paprika" is de groente, geen chips met paprikasmaak ---
 // Bewerkte producten, van specifiek naar algemeen: [soort, woorden, merken]. De eerste die past, bepaalt wat iets is.
 const BEWERKT = [
-  ["spullen", /machine|servies|glazen\b|glas\b|\bpan\b|pannenset|kaars|speelgoed|decoratie|\bset\b|pers\b|snijder|molens?\b|geur/],
+  ["babyvoer", /\d maanden|dreumes|zuigeling|olvarit|nutrilon|ella s kitchen|organix|bambix|little steps|de kleine keuken|knijpfruit|(groente|fruit)hapje|(astro|sunny) fruits|nestle/],
+  ["spullen", /machine|servies|glazen\b|glas\b|\bpan\b|pannenset|kaars|speelgoed|decoratie|balpen|schaaf|cutter|wipes|handcreme|scrub|parfum\b|\bbeauty\b|\bset\b|pers\b|snijder|molens?\b|geur/],
   ["chips", /(?<!chocolade)chips|nacho|popcorn|zoutjes|pretzel|brezel|wafels? zeezout|rijstwafel|maiswafel|kroepoek|borrel bites/, /doritos|pringles|\blay s\b|croky|bugles|cheetos|tyrrell|soletti|\bchio\b|duyvis borrel/],
-  ["saus", /saus|sauzen|\bjus\b|dressing|dip\b|dips\b|tapenade|vinaigrette|pesto|passata|ketchup|mayonaise|mosterd|marinade|\bcurry\b/, /heinz|calve/],
-  ["kruidenmix", /kruidenmix|bouillon|specerij|poeder\b|kruidenmolen|\bmix voor\b/],
-  ["soep", /soep|bisque/],
-  ["salade", /salades?\b|salat\b|rauwkost|coleslaw|hummus|slaw\b/],
-  ["maaltijd", /schotel|maaltijd|gratin|stamppot|pizza|pinsa|lasagne|quiche|hasselback|rosti|puree|wrap\b|tosti|flammkuchen|risotto|hartige taart|gevulde/],
-  ["snack", /kroket|bitterbal|frikandel|saucijzen|schnitzel|nugget|loempia|snacks?\b|hapjes|kaasstengel|sticks\b|borrelstuk|kaassouffle|beignet|bapao/, /\bmora\b/],
+  ["saus", /saus|sauzen|\bjus\b|dressing|dip\b|dips\b|tapenade|vinaigrette|pesto|passata|ketchup|mayonaise|mosterd|marinade|\bspread\b|\bcurry\b/, /heinz|calve/],
+  ["kruidenmix", /kruidenmix|topping|kruidenzout|\b(?:kruiden|pasta \w+ kruiden)(?: \d|$)|bouillon|specerij|poeder\b|kruidenmolen|\bmix voor\b/],
+  ["soep", /soep|soup\b|bisque/],
+  ["salade", /salades?\b|salat\b|rauwkost|coleslaw|hummus|houmous|slaw\b/],
+  ["maaltijd", /\bmeals?\b|\bbowl\b|verspakket|ragout|falafel|ping & klaar|roerbak sensatie|vriesvers|vers aan tafel|wokgroente|schotel|maaltijd|gratin|stamp?pot|ovenschaal|big americans|ristorante|wraphapje|pizza|pinsa|lasagne|quiche|hasselback|rosti|puree|wrap\b|tosti|flammkuchen|risotto|hartige taart|gevulde/],
+  ["snack", /kroket|bitterbal|frikandel|saucijzen|schnitzel|nugget|loempia|snack(?:s|bal)?\b|hapjes|kaasstengel|sticks\b|borrelstuk|kaassouffle|beignet|bapao/, /\bmora\b/],
   ["burger", /burgers?\b/],
   ["kauwgom", /kauwgom/, /stimorol|mentos|sportlife|xylifresh/],
-  ["snoep", /snoep(?!groente|tomat|paprika|komkommer)|(?<!soul)drop\b|dropfruit|winegum|lollys|lolly|nougat|marshmallow|pastille|zuurtjes|spekjes snoep|suikerspin|suikerdecoratie|toffee|fudge/, /haribo|autodrop|chupa chups|\bklene\b|\bvenco\b|\bredband\b|smakkers/],
+  ["snoep", /snoep(?!groente|tomat|paprika|komkommer)|(?<!soul|water)drop\b|dropfruit|winegum|lollys|lolly|nougat|marshmallow|pastille|zuurtjes|spekjes snoep|suikerspin|suikerdecoratie|toffee|fudge/, /haribo|autodrop|chupa chups|\bklene\b|\bvenco\b|\bredband\b|smakkers/],
   ["ijs", /\bijs\b|\w+ijsje|roomijs|schepijs|handijs|waterijs|ijsjes|sorbet|mochi/, /magnum|\bola\b|ben & jerry|viennetta/],
-  ["toetje", /mousse|dessert|toetje|pudding|tiramisu|cheesecake|brulee|panna cotta|trifle|tompouce|monchou/],
-  ["gebak", /taart|vlaai|stol\b|stolle|cake\b|cakejes|muffin|gebak(?!ken)|slof|banket|scones|donut|staaf\b|kerststaaf|suikerbrood|krentenbrood|rozijnen ?brood|appeltjesbrood|kaneelbrood|karamelbrood|oliebol|appelflap|vlechtbrood|chinois|suikerschelp|brownie|kransjes|tulband/],
-  ["koek", /koek(?!en ?pan)|cookie|biscuit|speculaas|stroopwafel|wafels?\b|kruidnoten|pepernoten|krakeling|\breep\b|repen\b|mueslireep/, /\boreo\b|\blu\b/],
+  ["toetje", /milkshake|mousse|dessert|toetje|pudding|tiramisu|cheesecake|brulee|panna cotta|trifle|tompouce|monchou/],
+  ["gebak", /taart|vlaai|stol\b|stolle|cakes?\b|cakejes|muffin|gebak(?!ken)|slof|banket|scones|donut|staaf\b|kerststaaf|suikerbrood|krentenbrood|rozijnen ?brood|appeltjesbrood|kaneelbrood|karamelbrood|oliebol|appelflap|vlechtbrood|chinois|suikerschelp|brownie|kransjes|tulband|tartelette|pasteibak/],
+  ["koek", /sprits|romeo\b|koek(?!en ?pan)|cookie|biscuit|speculaas|stroopwafel|wafels?\b|kruidnoten|pepernoten|krakeling|\breep\b|repen\b|mueslireep/, /\boreo\b|\blu\b/],
   ["croissant", /croissant/],
   ["cracker", /cracker|toast|beschuit|knackebrod|soepstengel/],
   ["pindakaas", /pindakaas|notenpasta|chocopasta|broodbeleg|boterhampasta/],
   ["hagelslag", /hagelslag|vlokken(?!.*haver)/],
   ["chocolademelk", /chocolademelk|chocomel/],
   ["chocolade", /choco|bonbon|truffels\b/, /milka|toblerone|\blindt\b|merci\b/],
-  ["broodje", /broodje|bolletjes|\bbollen\b|pistolet|bagel/],
+  ["broodje", /broodje|bolletjes|bollen\b|pistolet|bagel/],
   ["stokbrood", /stokbrood|breekbrood|baguette|ciabatta|focaccia/],
   ["brood", /brood/],
   ["deeg", /deeg\b/],
@@ -109,7 +110,7 @@ const BEWERKT = [
   ["wijn", /wijn|prosecco|cava|champagne|bubbels|likeur|liqueur|seltzer|cocktail|\bgin\b|wodka|\brum\b/, /stelz|smirnoff|bacardi|freixenet/],
   ["ijsthee", /ijsthee|ice tea/],
   ["cola", /\bcola\b/],
-  ["sap", /sap\b|drink\b|juice|smoothie|frisdrank|limonade|ijskoffie|fristi|sinas\b/, /appelsientje|fanta|sprite|sourcy|innocent|dubbelfris/],
+  ["sap", /sap\b|(?:drink|drank)\b|\bwhey\b|rivella|spa touch|vifit|juice|smoothie|frisdrank|limonade|ijskoffie|fristi|sinas\b/, /appelsientje|fanta|sprite|sourcy|innocent|dubbelfris/],
   ["thee", /thee\b/, /pickwick|lipton|clipper/],
   ["creamer", /koffiemelk|creamer/],
   ["koffie", /koffie/, /senseo|nespresso/],
@@ -121,7 +122,7 @@ const BEWERKT = [
   ["worst", /worst|salami|chorizo|kabanos/],
   ["smeerkaas", /smeerkaas|roomkaas|kruidenkaas|heks ?n ?kaas|monchou|zuivelspread/, /philadelphia|boursin/],
   ["kaasfondue", /fondue/],
-  ["kaas", /kaas|kazen|kaasjes|mozzarella|brie\b|camembert|\bfeta\b|parmezaan|cheddar/],
+  ["kaas", /kaas|kazen|kaasjes|mozzarella|brie\b|camembert|\bfeta\b|parmezaan|cheddar|mascarpone/],
   ["kruidenboter", /kruidenboter/],
   ["boter", /boter\b|botergoud|margarine/],
   ["melk", /melk\b/],
@@ -135,7 +136,7 @@ const BEWERKT = [
   ["friet", /friet|frites|patat\b/],
   ["olie", /\w*olie\b|vet\b/],
   ["noten", /noten\b|pindas?\b|pinda s\b|cashew|amandelen|pistache|walno/, /duyvis/],
-  ["pasta", /(?<!tand)pasta\b|spaghetti|macaroni|penne|fusilli|tagliatelle|noedel|noodle/],
+  ["pasta", /(?<!tand)pasta\b|tortell|ravioli|cannelloni|gnocchi|spaghetti|macaroni|penne|fusilli|tagliatelle|rigatoni|farfalle|noedel|noodle/],
   ["rijst", /rijst\b/],
   ["spijs", /spijs\b/],
   ["mix", /\b(?!sla)\w*mix\b/],
@@ -146,7 +147,7 @@ const GEWOON = new RegExp(
   "(?:" +
     "uien|ui|sjalot|knoflook|gember|prei|wortel|peen|paprika|peper|tomat|tomaat|komkommer|courgette|aubergine|broccoli|bloemkool|kool|spinazie|andijvie|spruitje|bonen|boon|erwt|linze|sugarsnap|sugar snap|peultje|paksoi|witlof|venkel|selderij|biet|asperge|champignon|paddenstoel|portobello|mais|tauge|sla|rucola|pompoen|radijs|avocado|aardappel|kriel|krieltje|olijven|olijf|kastanje|augurk|" +
     "citroen|limoen|sinaasappel|mandarijn|appel|elstar|peer|peren|banaan|banan|aardbei|framboos|framboz|bessen|bosbes|druif|druiven|mango|ananas|kiwi|meloen|perzik|abrikoos|abrikoz|pruim|rozijn|granaatappel|kers|dadel|vijg|grapefruit|" +
-    "peterselie|bieslook|basilicum|koriander|munt|dille|rozemarijn|tijm|kaneel|vanille|zout|kerrie|jalapen\\w*|jalapeno|karamel|cranberry|cranberries|kokos|sesam|truffel|kurkuma|suiker|honing|bloem|meel|gist|zetmeel|" +
+    "peterselie|bieslook|basilicum|koriander|munt|dille|rozemarijn|tijm|kaneel|vanille|zout|kerrie|jalapen\\w*|jalapeno|karamel|cranberry|cranberries|kokos|sesam|truffel|kurkuma|kruidnagel|pompoenpit|zonnebloempit|ricotta|quinoa|bulgur|couscous|suiker|honing|bloem|meel|gist|zetmeel|" +
     "gehakt|kipfilet|kip|kippen\\w*|kalkoen\\w*|biefstuk|bavette|ossenhaas|entrecote|varkenshaas|karbonade|procureur|spareribs?|rib|lap|rund|rundvlees|varkensvlees|lams\\w*|eend\\w*|zalm|zalmfilet|kabeljauw|pangasius|garna\\w*|tonijn|ansjovis|haring|mossel|makreel|forel|vis|vlees|groente|fruit|tofu|ei|eier|eieren|water" +
     ")(?:en|n|s|es| s)?$",
 );
@@ -189,20 +190,35 @@ const NIET = [
   [/^(peer|peren)$/, /stoof|gieser/],
   [/^(ui|uien)$/, /bosui|lente|zilverui|gebakken|knoflook/],
   [/^(bonen|boon)$/, /koffie/],
-  [/^kastanjes?$/, /champignon/],
-  [/^zout$/, /spoel|bad|vaatwas/],
-  [/^suiker$/, /vrij|vanille|zonder/],
+  [/^kastanjes?$/, /champignon|paddenstoel/],
+  [/^zout$/, /spoel|bad|vaatwas|zoute\b|kruiden|selderij/],
+  [/^suiker$/, /vrij|vanille|zonder|geen suiker|\b0 suiker/],
+  [/^paprikas?$/, /kikkererwt|verstegen|drogheria|euroma|chinata|milde paprika|poeder|powder/],
+  [/^mosterd$/, /saus|honing|rollade|dille|kaas|ham\b|cervelaat|mayonaise/],
+  [/olie$/, /tonijn|makreel|sardine|ansjovis/],
+  [/^azijn$/, /schoonmaak/],
+  [/^sap$/, /op sap|diksap/],
+  [/^honing$/, /strepsils|ricola|pomelo/],
+  [/stroop$/, /hoest|laxeer|bronch|hedera|lactulose|kaneel/],
+  [/^pizzas?$/, /kruiden|\bkaas 40|crust|spice/],
+  [/^(druif|druiven)$/, /citroen|drank|blauwe bes appel/],
   [/^appels?$/, /moes|gedroogd/],
-  [/^water$/, /micell|mond|gezicht|vitamin|glazen/],
+  [/^water$/, /micell|mond|gezicht|vitamin|glazen|tonijn/],
   [/^(bier|pils|speciaalbier)$/, /alcoholvrij|\b0 0\b|\brose\b/],
   [/^melk$/, /geiten|baby|peuter/],
   [/^slagroom$/, /spuit/],
   [/^(roomboter|boter)$/, /kaneel|suiker|knoflook|truffel|body/],
   [/^(ei|eieren)$/, /gekookt|kwartel|chocola|paas/],
   [/^broodjes?$/, /burger|kruidenboter|knoflook|party|saucijzen/],
-  [/^gehakt$/, /italiaans|noorder|gekruid/],
+  [/^gehakt$/, /gehakte\b|italiaans|noorder|gekruid/],
   [/^kipfilets?$/, /provenc|pittig|kruiden/],
-  [/^biefstuk$/, /hert/],
+  [/^biefstuk$/, /hert|duitse/],
+  [/^(wortels?|wortelen|worteltjes|winterpeen|peen)$/, /erwt/],
+  [/^(spaghetti|macaroni)$/, /groente/],
+  [/^kruidenboter$/, /kriel|aardappel/],
+  [/^(sambal|salami|serranoham)$/, /kaas|rolletje|pizza/],
+  [/^(bacon|spek)$/, /aardappel/],
+  [/^witlof$/, /appel/],
   [/^spekreepjes$/, /gebakken/],
   [/^varkenshaas$/, /culinair|spek|champignon|saus/],
   [/^tonijn$/, /steak/],
@@ -210,11 +226,13 @@ const NIET = [
   [/^croissants?$/, /oreo|vulling/],
   [/^pasta$/, /voorraadpot/],
   [/^popcorn$/, /chupa/],
-  [/^kaas$/, /geraspt/],
+  [/^brie$/, /portobello|ovenschaal/],
+  [/^kaas$/, /geraspt|paneer|mascarpone/],
   [/^jonge kaas$/, /belegen/],
   [/^belegen kaas$/, /jong/],
   [/^shampoo$/, /droog/],
-  [/^kip$/, /saus|advocaat/],
+  [/^(ham)?burgers?$/, /brood/],
+  [/^kip$/, /eieren|saus|advocaat/],
   [/^vis$/, /gebakken|marine|tales/],
   [/^fruit$/, /knijp|passie|\bspa\b/],
   [/^noten$/, /borrel|tijger/],
@@ -222,11 +240,12 @@ const NIET = [
   [/^room$/, /tokkel/],
   [/^taart$/, /ijstaart/],
   [/^gourmet$/, /\blay s\b|tristar/],
-  [/^knoflook$/, /uien/],
+  [/^knoflook$/, /uien|garnalen|roerbak/],
   [/^toiletpapier$|^wc papier$/, /vochtig/],
 ];
-const VEGA = /\bvega|plantaardig|redefine/;
+const VEGA = /\bveg(a|et)|plantaardig|redefine|vivera|garden gourmet|valess|beyond meat/;
 const NIETETEN = /^(drogist|baby|huishouden|dier)$/;
+const DIERMERK = /gourmet gold|lily s kitchen|\bsheba\b|whiskas|\bcesar\b|pedigree/;
 const VRAAGSOORT = new Map();
 function vraagSoort(t) {
   if (!VRAAGSOORT.has(t)) {
@@ -240,24 +259,33 @@ function vraagSoort(t) {
   }
   return VRAAGSOORT.get(t);
 }
-// js/keuze.js vult deze twee in: wat je hebt geantwoord op "Bedoel je ...?" en wat je als fout hebt gemeld.
+// js/varianten.js en js/keuze.js vullen deze twee in: welke soort je bedoelt en wat je als fout hebt gemeld.
+//   t = het woord om op te zoeken, ok = controle op de actie, vega = vegetarisch gevraagd,
+//   mag = bewerkte soorten die bij deze variant wel mogen ("-" = geen enkele extra)
 let bedoeld = t => ({ t, ok: null }),
   isFout = () => false;
-function past(t, o) {
+// Hoort deze actie bij wat er op het lijstje staat?
+function hoortBij(t, o) {
+  if (norm(t) === norm(o.n)) return !isFout(t, o); // precies deze actie gekozen
+  const b = bedoeld(t);
+  return past(b.t, o, b) && (!b.ok || b.ok(o)) && !isFout(t, o);
+}
+function past(t, o, { mag, vega } = {}) {
   const kt = norm(t),
     kn = norm(o.n);
   if (kn === kt) return true; // precies deze actie gekozen
   const w = kt.split(" ").pop();
-  if (VEGA.test(kn) && !VEGA.test(kt)) return false;
-  if (NIET.some(([wat, niet]) => (wat.test(w) || wat.test(kt)) && !niet.test(kt) && nietAlles(o, wat, niet, kn))) return false;
+  if (!vega && VEGA.test(kn) && !VEGA.test(kt)) return false;
+  if (!mag && NIET.some(([wat, niet]) => (wat.test(w) || wat.test(kt)) && !niet.test(kt) && nietAlles(o, wat, niet, kn))) return false;
   const v = vraagSoort(t),
     delen = actieDelen(o);
   if (!v)
     // Een merk, of een woord dat we niet kennen: alleen niet als het om een ingrediënt gaat ("met cranberries").
     return delen.some(d => wq(w, d.ws)) || !!wq(w, o.fw) || !!wq(w, norm(o.w).split(" "));
-  if (v.eten && NIETETEN.test(o.c)) return false;
+  if (v.eten && (NIETETEN.test(o.c) || DIERMERK.test(kn))) return false;
+  if (!v.f && /smaak\b/.test(kn)) return false; // "jalapeñosmaak"
   // Iets onbewerkts zoals paprika of suiker: dan mag er niets bewerkts in de naam staan.
-  if (!v.f && delen.some(d => d.f && !(v.hoofd === "zalm" && d.f === "vleeswaar"))) return false;
+  if (!v.f && delen.some(d => d.f && !(mag || "").split(" ").includes(d.f) && !(v.hoofd === "zalm" && d.f === "vleeswaar"))) return false;
   return delen.some(d => {
     if (d.f !== v.f && v.f) return false;
     // "Lay's of Doritos" is al chips; het woord zelf staat dan in de omschrijving.
@@ -273,15 +301,13 @@ function nietAlles(o, wat, niet, kn) {
 }
 // ruim = true: gewoon zoeken op tekst, zoals op de tab Aanbiedingen.
 function matches(txt, pool, ruim) {
-  const b = ruim ? { t: txt } : bedoeld(txt);
-  txt = b.t;
-  const tk = norm(txt).split(" ").filter(Boolean);
+  const tk = norm(ruim ? txt : bedoeld(txt).t).split(" ").filter(Boolean);
   if (!tk.length) return [];
   const r = [];
   let best = 0;
   for (const o of pool) {
     const q = mq(tk, o);
-    if (q && (ruim || (past(txt, o) && (!b.ok || b.ok(o)) && !isFout(txt, o)))) {
+    if (q && (ruim || hoortBij(txt, o))) {
       r.push([o, q]);
       best = Math.max(best, q);
     }

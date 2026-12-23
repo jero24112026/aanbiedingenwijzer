@@ -228,8 +228,7 @@ function alts(x, o, pool) {
     .filter(
       a =>
         a !== o &&
-        past(x.it.t, a) &&
-        !isFout(x.it.t, a) &&
+        hoortBij(x.it.t, a) &&
         (!cat || a.c === cat) &&
         tk.some(t => wq(t, actieWoorden(a)) >= 2) &&
         (!o || a.e.sav >= o.e.sav * 0.6 || HUIS.test(norm(a.n))),

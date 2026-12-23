@@ -154,12 +154,14 @@ function showSug() {
     }
     if (best.length > 5) break;
   }
-  sug = [...best.map(o => o.n), v];
+  // Is er meer dan één soort, dan staat het woord zelf bovenaan: daarna komt de vraag welke.
+  const vraag = onduidelijk(v);
+  sug = vraag ? [v, ...best.map(o => o.n)] : [...best.map(o => o.n), v];
   si = 0;
   box.innerHTML = sug
     .map((s, i) => {
-      const o = best[i];
-      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(s) : "“" + esc(s) + "”"}${i === 0 && o ? " <em>beste match</em>" : ""}</span><small>${o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
+      const o = best[vraag ? i - 1 : i];
+      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(s) : "“" + esc(s) + "”"}${i === 0 && o ? " <em>beste match</em>" : ""}</span><small>${!o && vraag ? "kies daarna welke soort" : o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
     })
     .join("");
   box.hidden = false;
@@ -304,6 +306,7 @@ Promise.all([
   }),
   json("data/filialen.json").catch(() => null),
   prijzenLaden(),
+  json("data/varianten.json").then(variantenZetten).catch(() => null),
 ]).then(([data, fil]) => {
   FIL = fil;
   try {

@@ -47,6 +47,7 @@ function ihToevoegen(producten) {
       save();
       all();
     });
+  soortNaToevoegen(producten.map(p => p.t));
 }
 // Producten in de vorm van ingredientenNaarProducten(). Geeft de toegevoegde producten, of false bij annuleren.
 function inHuisTonen(producten, { titel, klaar } = {}) {
