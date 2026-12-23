@@ -148,14 +148,14 @@ sinaasappelsap
 ijsthee, ice tea = ice tea ! zero green
 energydrink = energy drink ! aa
 [bier|wijn]
-bier, pils = pilsener | pils ! 0
-rode wijn = merlot ! 3l
+bier, pils = pilsener | pils ! 0 tapvat fust
+rode wijn = merlot ! 3l box
 witte wijn = chardonnay
 [diepvries|groente|aardappel]
 friet, patat = extra krokante friet | friet | patat ! verse visfriet
 [diepvries]
 pizza = pizza margherita
-ijs = roomijs vanille | vanille ijs
+ijs = roomijs vanille | vanille ijs ! vegan plantaardig
 [vis|diepvries]
 vissticks ! plantaardige glutenvrij
 [drogist|verzorging|gezond]
@@ -190,3 +190,67 @@ kattenvoer, kattenbrokken = kattenbrokken
 kattenbakvulling = kattenbakvulling | kattenbakkorrels
 hondenvoer, hondenbrokken = hondenbrokken
 hondensnacks = hondensnack
+
+# Soorten uit data/varianten.json: de tekst links is precies wat de pop-up "Welke bedoel je?" op het lijstje zet.
+[zuivel|boter|kaas|ei]
+roomboter ongezouten = roomboter ongezouten ! croissant smeerbaar gezouten met
+roomboter gezouten = roomboter gezouten ! croissant ongezouten
+halvarine
+kruidenboter
+magere melk ! chocolade langlekker houdbare geiten lactosevrij
+haverdrink
+sojadrink
+drinkyoghurt
+skyr
+volle yoghurt ! halfvolle aardbei vanille
+magere yoghurt ! aardbei perzik bosvruchten vanille
+volle kwark ! halfvolle aardbei stracciatella sinaasappel
+smeerkaas
+roomkaas ! knoflook ananas kruiden ricotta avocado
+geitenkaas ! dadels gevulde
+zure room
+[vlees|vis]
+kipfilet naturel = kipfilet ! gerookte plakken gerookt roasted blokjes stukjes flinterdunne
+kipfiletblokjes = kipfilet blokjes | kipblokjes
+kipshoarma = kipshoarma | kip shoarma ! rijst
+mager rundergehakt
+rundergehakt gewoon = rundergehakt ! mager gekruid
+kipgehakt ! gekruid
+biefstuk heel = biefstuk ! duitse mini gemarineerd hertenbiefstuk
+biefstukpuntjes
+gerookte zalm
+[vleeswaren|vlees]
+kipfilet plakjes = gerookte kipfilet | kipfilet gerookt
+achterham
+schouderham
+[aardappel|groente|fruit]
+kruimige aardappelen = aardappelen kruimig | kruimige aardappelen
+vastkokende aardappelen = aardappelen vastkokend | vastkokende aardappelen
+zoete aardappel ! blokjes friet frietjes tortilla
+gele uien
+sjalotten
+gewone paprika = paprika rood ! geroosterde punt
+puntpaprika
+trostomaten = trostomaten | tros tomaten ! cherry
+elstar appels = elstar
+stoofperen ! sap smaak
+witte druiven
+rode druiven
+gesneden champignons
+kastanjechampignons ! gesneden
+[pasta|rijst|wereld|soepen|conserven]
+fusilli
+basmatirijst = basmatirijst | basmati rijst ! mahmood
+zilvervliesrijst = zilvervliesrijst | zilvervlies rijst
+[ontbijt|bakken|brood|wereld|soepen]
+kristalsuiker ! mini
+poedersuiker
+hagelslag puur = hagelslag puur | chocoladehagelslag puur ! mini
+hagelslag melk ! mini
+[koffie|thee|dranken|fris|sap]
+oploskoffie ! cappuccino wiener latte
+rooibosthee = rooibos thee | rooibosthee
+kruidenthee
+[snoep|chips|zoutjes|koek]
+chips naturel
+chips paprika

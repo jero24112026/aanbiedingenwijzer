@@ -111,19 +111,21 @@ const soort = t => {
 };
 const VAAG = /^(alle|verse?|excellent|diverse|soorten|luxe|feestelijk|mini|groot|grote|klein|kleine|naturel|biologisch|jumbo|plus|hoogvliet|poiesz|heijn|albert|lidl|aldi|dirk|kies|stuk|stuks|gram|liter|varianten)$/;
 // Staat dit in je lijstje, dan moet het alternatief het ook zijn.
-const EISEN = [/\b0 0\b|alcoholvrij/, /glutenvrij/, /lactosevrij|lactose vrij/, /\bvega|plantaardig/, /suikervrij|zonder suiker|\bzero\b/, /cafeinevrij|decaf/];
+const EISEN = [/\b0 0\b|alcoholvrij/, /glutenvrij/, /lactosevrij|lactose vrij/, /\bveg(a|et)|plantaardig/, /suikervrij|zonder suiker|\bzero\b/, /cafeinevrij|decaf/];
 const kern = t => [...new Set(norm(t).split(" ").filter(w => w.length >= 4 && !VAAG.test(w)))];
 const actieKey = o => `${o.w}|${o.n}|${o.f}`;
 
 // Hoeveel lijkt deze actie op wat je zocht? 0 = geen alternatief.
 function lijktOp(t, was, a) {
   const kt = norm(t);
+  if (isFout(t, a)) return 0;
   if (EISEN.some(re => re.test(kt) && !re.test(a.k))) return 0;
   const st = soort(t) || (was && soort(was.n));
   const w = kern(t + " " + (was ? was.n : ""));
-  const ws = a.ws || (a.ws = a.k.split(" "));
+  const ws = actieWoorden(a);
   const n = w.filter(v => wq(v, ws) >= 2).length;
   if (st) return soort(a.n) === st ? 1 + n - (EISEN[0].test(a.k) && !EISEN[0].test(kt) ? 0.5 : 0) : 0;
+  if (!hoortBij(t, a)) return 0;
   // Onbekende soort: dan moet een kernwoord van het lijstje zelf kloppen, op dezelfde afdeling.
   const eigen = kern(t);
   if (soort(a.n) === "spullen" || !(eigen.length ? eigen.some(v => wq(v, ws) >= 2) : matches(t, [a]).length)) return 0;
