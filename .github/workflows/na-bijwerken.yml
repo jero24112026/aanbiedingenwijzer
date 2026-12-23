@@ -83,3 +83,32 @@ jobs:
           url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           nr=$(gh issue list --state open --search "in:title \"$titel\"" --json number --jq '.[0].number // empty')
           if [ -n "$nr" ]; then gh issue comment "$nr" --body "Weer mislukt: $url"; else gh issue create --title "$titel" --body "Het ophalen van de productnummers voor 'Online bestellen' is mislukt: $url"; fi
+
+      - name: Gewone prijzen voor Prijs vergelijken bijwerken
+        id: schap
+        if: always()
+        run: node scripts/schapprijzen.js
+
+      - name: Gewone prijzen opslaan
+        if: always() && steps.schap.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add data/schapprijzen.json
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen."
+            exit 0
+          fi
+          git commit -m "Gewone prijzen bijgewerkt $(TZ=Europe/Amsterdam date +'%Y-%m-%d %H:%M')"
+          git pull --rebase --quiet
+          git push
+
+      - name: Melding maken als het ophalen van gewone prijzen mislukt
+        if: always() && steps.schap.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titel="Mislukt: Gewone prijzen bijwerken"
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          nr=$(gh issue list --state open --search "in:title \"$titel\"" --json number --jq '.[0].number // empty')
+          if [ -n "$nr" ]; then gh issue comment "$nr" --body "Weer mislukt: $url"; else gh issue create --title "$titel" --body "Het ophalen van de gewone prijzen voor 'Prijs vergelijken' is mislukt. De oude prijzen blijven staan: $url"; fi
