@@ -58,3 +58,11 @@ De scripts in `js/`: `basis` (helpers, `CAT`, `KW`), `winkels` (`KNOWN`, filiale
 - Een gebruiker kan zijn account en alles op de server zelf verwijderen. Nieuwe gegevens op de server gaan ook mee bij het verwijderen en staan in de privacytekst.
 - Geen persoonsgegevens in code, data, commits of pull requests.
 - Een nieuwe functie die gegevens naar de server stuurt, wordt eerst met de eigenaar besproken, voordat er gebouwd wordt.
+
+## Takenbord
+
+Martijn en Jelle houden hun taken bij op het GitHub Projects-bord van deze repo. Elke taak is een issue.
+
+- Hoort je werk bij een open issue, zet dan `Closes #<nummer>` in de beschrijving van de pull request. Bij de merge sluit GitHub het issue en schuift het bord het naar Klaar.
+- Vraagt iemand om een taak toe te voegen, maak dan een issue aan in deze repo (titel in het Nederlands, kort en concreet) met een label: `winkels`, `acties-data` of `app`.
+- Heeft het werk nog geen issue, maak er dan eerst een en verwijs ernaar in de pull request.
