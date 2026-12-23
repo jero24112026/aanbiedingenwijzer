@@ -16,8 +16,7 @@ function profielVelden(leeg) {
     <label>Max. reisafstand<select id="pf_km">${kies}${kms.map(k => optie(k, k + " km", v("km"))).join("")}</select></label>
   </div><div class="stap" data-stap="2" ${leeg ? "hidden" : ""}>
     <div class="veld" id="pf_vast" role="group" aria-label="Vaste winkels"><span>Vaste winkels</span>${vastHtml(leeg ? [] : S.vast)}</div>
-    <label>Extra winkels<select id="pf_max">${kies}${optie("0", "Alleen vaste winkels", v("max"))}${[1, 2, 3].map(n => optie(n, "+ " + n + " winkel" + (n > 1 ? "s" : ""), v("max"))).join("")}</select></label>
-    <label>Extra winkel waard vanaf<select id="pf_stop">${kies}${[["0", "€ 0"], ["1", "€ 1"], ["1.5", "€ 1,50"], ["3", "€ 3"], ["5", "€ 5"]].map(([w, t]) => optie(w, t + " besparing", v("stop"))).join("")}</select></label>
+    <label>Belangrijk in je plan<select id="pf_doel">${kies}${[["deal", "Altijd de beste deal"], ["balans", "Goede balans, hoogstens 2 winkels"], ["snel", "Zo snel klaar, 1 winkel"], ...(leeg || S.doel ? [] : [["", "Zelf ingesteld"]])].map(([w, t]) => optie(w, t, v("doel") || "")).join("")}</select></label>
   </div>`;
 }
 
@@ -36,10 +35,9 @@ function profielLezen(root, stap) {
   if (!stap || stap === 2) {
     const vast = vastGekozen(root.querySelector("#pf_vast"));
     if (!vast.length) return toast("Kies minstens één vaste winkel"), null;
-    if (!g("max") || !g("stop")) return toast("Vul alle keuzes in"), null;
+    if (!g("doel") && (S.doel || !S.ingesteld)) return toast("Vul alle keuzes in"), null;
     uit.vast = vast;
-    uit.max = g("max");
-    uit.stop = g("stop");
+    uit.doel = g("doel");
   }
   return uit;
 }

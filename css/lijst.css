@@ -1,0 +1,21 @@
+/* Tab Lijstje: één vak om iets op je lijstje te zetten, en rustige rijen */
+.invoer{display:flex;flex-direction:column;gap:10px;background:var(--tint);border-radius:24px;padding:12px;margin-bottom:18px}
+.invoer .add input{min-height:52px;background:var(--bg);border:2px solid var(--acc)}
+.invoer .hint{margin:0;font-size:13px;line-height:1.4}.invoer .fotolet{order:3}
+.invoerk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.invoerk>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:8px 4px;border:0;border-radius:18px;background:var(--bg);font-size:13px;font-weight:600;line-height:1.2;text-align:center;cursor:pointer}
+.invoerk .ic{width:26px;height:26px;color:var(--acc)}
+.invoerk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0}
+.invoerk :disabled{cursor:default}.invoerk label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.invoer #bulk{margin:0;order:4}.invoer #bulk>summary{display:none}.invoer .kaartmeld{margin:0;order:2;background:var(--bg)}
+.invoer #bulk .cp{background:var(--acc);color:var(--on);width:100%;min-height:48px}
+#favs{margin:0 0 6px}#favs h3{font-size:15px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.items .nm button{background:none;border:0;padding:4px 0;font-weight:600;font-size:17px;line-height:1.3;text-align:left;overflow-wrap:anywhere}
+.items li:not(.empty){grid-template-columns:52px minmax(0,1fr) auto auto}
+.items .qty span{min-width:18px}.items .regel{grid-column:2/-1}
+.items .regel .lbtn{padding:0 4px;font-size:14px}
+.naarvak{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;background:linear-gradient(transparent,var(--bg) 14px);padding:18px 0 10px}
+.naarvak .naar{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;min-height:56px}
+.naar .stk:empty{display:none}
+.vak .naar .stk{display:none}
+@media(max-width:374px){.items li:not(.empty){grid-template-columns:44px minmax(0,1fr) auto}.items .tegel{width:44px;height:44px}.items .qty{grid-column:2/-1;justify-self:start}}

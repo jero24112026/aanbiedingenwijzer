@@ -1,5 +1,6 @@
 // Het scherm tekenen: lijstje, plan en aanbiedingen.
 "use strict";
+let LOPEN = ""; // het product waarvan de extra keuzes openstaan
 function renderList() {
   $("cnt").textContent = S.list.length;
   const nowP = OFF.filter(isNow);
@@ -7,10 +8,11 @@ function renderList() {
     ? S.list
         .map((it, i) => {
           const n = matches(it.t, nowP).length;
-          return `<li>${teken(it.t)}<div><div class="nm">${esc(it.t)}</div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small></div><div class="prs price" data-pi="${i}"></div><div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten</label><button class="fav" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}" aria-label="Favoriet">${isFav(it.t) ? "★" : "☆"}</button><div class="qty"><button data-d="${i}" aria-label="Minder">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer">+</button></div><button class="x" data-x="${i}" aria-label="Verwijder">×</button></div></li>`;
+          const open = norm(it.t) === LOPEN;
+          return `<li>${teken(it.t)}<div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}</button></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small></div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div>${open ? `<div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button><button class="lbtn" data-x="${i}">Verwijder</button></div>` : ""}</li>`;
         })
         .join("")
-    : '<li class="empty">Je lijstje is leeg. Typ hierboven wat je nodig hebt, of plak een heel lijstje.</li>';
+    : '<li class="empty">Je lijstje is nog leeg. Een algemeen woord zoals ‘kaas’ vindt alle kaasacties.</li>';
   $("bestelKnop").hidden = $("naarWinkels").hidden = !S.list.length;
   renderFav();
   renderPlan();
@@ -74,10 +76,10 @@ function renderPlan() {
   spaarZet(sv, apx, svPer);
   lijstWinkels(R);
   const used = B.mem.filter(c => B.waar.includes(c));
-  const pkT = car() ? r2(used.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
+  const pkT = car() && S.park !== "maakt" ? r2(used.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
   const wsave = r2(R.waits.reduce((a, w) => a + w.save, 0));
   let h = "<h2>Waar haal je wat</h2>";
-  const samen = `<div class="best"><p><b class="price">${apx ? "≈ " : ""}${eur(r2(sv))}</b> besparing met acties bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` · actieprijzen samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} nu geen actie in de buurt: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 ? `<div class="w">Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</div>` : ""}</div>`;
+  const samen = `<div class="best"><p><b class="price">${apx ? "≈ " : ""}${eur(r2(sv))}</b> besparing met acties bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` · actieprijzen samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() && S.park !== "maakt" ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} nu geen actie in de buurt: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 ? `<div class="w">Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</div>` : ""}</div>`;
   const RT = route(),
     open = B.mem.filter(c => B.waar.includes(c));
   if (WM) WTAB = WM;
@@ -271,6 +273,7 @@ function addT(t) {
   const e = S.list.find(i => norm(i.t) === norm(t));
   if (e) e.q++;
   else S.list.push({ t, q: 1, w: true });
+  vaakTel(t);
   save();
   toast(t + " staat op je lijstje");
   all();

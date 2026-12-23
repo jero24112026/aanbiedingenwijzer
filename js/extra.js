@@ -37,6 +37,10 @@ function instellingenTonen() {
   S.vast = vastLijst(S.vast);
   $("vast").innerHTML = vastHtml(S.vast);
   for (const k of ["town", "km", "mode", "max", "stop"]) $(k).value = S[k];
+  for (const k of ["park", "doel"]) $(k).value = S[k] || "";
+  $("parkVeld").hidden = !car();
+  // Bij een gekozen doel bepaalt de app zelf hoeveel winkels er in het plan komen.
+  $("maxVeld").hidden = $("stopVeld").hidden = !!S.doel;
   $("chainSel").value = S.chain;
   $("reach").checked = S.reach;
 }
@@ -89,17 +93,32 @@ document.addEventListener("visibilitychange", () => {
 
 // --- Favorieten: producten die je vaak koopt ---
 const isFav = t => (S.fav || []).some(f => norm(f) === norm(t));
+// Wat je al vaker op je lijstje zette; telt mee vanaf de tweede keer.
+function vaakTel(t) {
+  const k = t.toLowerCase();
+  S.vaak = S.vaak || {};
+  S.vaak[k] = (S.vaak[k] || 0) + 1;
+  const l = Object.entries(S.vaak);
+  if (l.length > 80) S.vaak = Object.fromEntries(l.sort((a, b) => b[1] - a[1]).slice(0, 60).concat([[k, S.vaak[k]]]));
+}
+const BEGIN = ["melk", "brood", "kaas", "eieren", "koffie", "toiletpapier"];
+// Knopjes om met één tik iets toe te voegen: favorieten, dan wat je vaak koopt, en voor een nieuwe gebruiker een begin.
+function vaakLijst() {
+  const op = new Set(S.list.map(i => norm(i.t))),
+    vaak = Object.entries(S.vaak || {}).filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).map(([t]) => t),
+    uit = [];
+  for (const t of [...(S.fav || []), ...vaak])
+    if (!op.has(norm(t))) {
+      op.add(norm(t));
+      uit.push(t);
+    }
+  return uit.length ? uit.slice(0, 8) : S.list.length ? [] : BEGIN;
+}
 function renderFav() {
-  const nowP = OFF.filter(isNow),
-    op = new Set(S.list.map(i => norm(i.t)));
-  const los = (S.fav || []).filter(f => !op.has(norm(f)));
-  $("favs").hidden = !los.length;
-  $("favLijst").innerHTML = los
-    .map(f => {
-      const n = matches(f, nowP).length;
-      return `<li><span><b>${esc(f)}</b><small>${n ? n + (n === 1 ? " actie" : " acties") + " deze week" : "Nu geen actie"}</small></span><button class="cp" data-favadd="${esc(f)}">+ Op lijstje</button><button class="x" data-fav="${esc(f)}" aria-label="${esc(f)} geen favoriet meer">×</button></li>`;
-    })
-    .join("");
+  const l = vaakLijst();
+  $("favs").hidden = !l.length;
+  $("favKop").textContent = l === BEGIN ? "Om te beginnen" : "Koop je vaak";
+  $("favLijst").innerHTML = l.map(t => `<button class="chip" data-favadd="${esc(t)}">+ ${esc(t)}</button>`).join("");
 }
 function favMelding() {
   // Eén keer per dag: hoeveel favorieten nu in de aanbieding zijn.

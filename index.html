@@ -26,6 +26,8 @@
 <link rel="apple-touch-startup-image" href="icons/start-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="preload" href="fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/lijst.css">
+<link rel="stylesheet" href="css/vragen.css">
 </head>
 <body>
 <div id="opening" class="opening"><span class="logo">pakkel</span><div id="openingMandje"></div></div>
@@ -49,26 +51,30 @@
 <main>
 <section id="lijst" class="wrap" role="tabpanel" aria-labelledby="tabLijst">
    <h2>Mijn lijstje</h2>
-   <div class="spaar" id="spaar" hidden><p><b id="spaarBedrag"></b> bespaar je deze week</p><div class="sbalk" id="spaarBalk" aria-hidden="true"></div><div class="sleg" id="spaarLeg"></div></div>
-   <div class="add">
-    <input id="addIn" placeholder="Typ wat je nodig hebt, bijv. koffie, wasmiddel" autocomplete="off" aria-label="Product toevoegen">
-    <div class="sug" id="sug" hidden></div>
-   </div>
-   <details id="bulk"><summary>Lijstje of recept inlezen</summary>
-    <p class="hint">Kies een schermafdruk van een lijstje of recept, of plak de tekst. De app haalt de boodschappen eruit en vraagt wat je al in huis hebt.</p>
+   <div class="invoer" id="invoer">
+    <div class="add">
+     <input id="addIn" placeholder="Wat heb je nodig?" autocomplete="off" aria-label="Product toevoegen">
+     <div class="sug" id="sug" hidden></div>
+    </div>
     <p class="hint fotolet">Let op: je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen onnodige of persoonlijke informatie in beeld is, want de app leest alles wat zichtbaar is.</p>
-    <label class="cp fotokies">Schermafdruk of foto kiezen<input type="file" id="receptFoto" accept="image/*" multiple></label>
-    <label class="cp fotokies" id="handKnop" hidden>Handgeschreven briefje fotograferen<input type="file" id="handFoto" accept="image/*"></label>
-    <textarea id="bulkIn" rows="6" aria-label="Tekst van je lijstje of recept" placeholder="Of plak hier, bijv.&#10;500 g rundergehakt&#10;2 bosui&#10;1 el kaneelpoeder&#10;snufje grof zout"></textarea>
-    <button class="cp" id="receptLees">Haal de boodschappen eruit</button>
+    <div class="invoerk">
+     <label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>Foto maken<input type="file" id="cameraFoto" accept="image/*" capture="environment"></label>
+     <label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM10 7h4M10 11h4M10 15h4"/></svg>Schermafdruk<input type="file" id="receptFoto" accept="image/*" multiple></label>
+     <button type="button" id="plakKnop" aria-expanded="false" aria-controls="bulk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6v16h12V5h-3M9 3h6v4H9zM9 12h6M9 16h6"/></svg>Tekst plakken</button>
+    </div>
     <p class="kaartmeld" id="receptMeld" role="status" hidden></p>
-   </details>
-   <p class="hint">Een algemeen woord zoals ‘kaas’ vindt alle kaasacties. Kies je een product uit de suggesties, dan vergelijk je precies dat product.</p>
+    <details id="bulk"><summary>Lijstje of recept inlezen</summary>
+     <label class="cp fotokies" id="handKnop" hidden>Handgeschreven briefje fotograferen<input type="file" id="handFoto" accept="image/*"></label>
+     <textarea id="bulkIn" rows="6" aria-label="Tekst van je lijstje of recept" placeholder="Plak hier je lijstje of recept, bijv.&#10;500 g rundergehakt&#10;2 bosui&#10;1 el kaneelpoeder"></textarea>
+     <button class="cp" id="receptLees">Haal de boodschappen eruit</button>
+    </details>
+   </div>
+   <div id="favs" hidden><h3 id="favKop"></h3><div class="fl" id="favLijst"></div></div>
    <ul class="items" id="items"></ul>
-   <button class="start naar" id="naarWinkels" data-t="winkels" hidden>Bekijk waar je wat haalt</button>
+   <div class="naarvak"><button class="start naar" id="naarWinkels" data-t="winkels" hidden>Maak mijn plan <span class="stk price" id="naarBedrag"></span></button></div>
+   <div class="spaar" id="spaar" hidden><p><b id="spaarBedrag"></b> bespaar je deze week</p><div class="sbalk" id="spaarBalk" aria-hidden="true"></div><div class="sleg" id="spaarLeg"></div></div>
    <button class="more" id="bestelKnop" hidden>Online bestellen</button>
    <button class="lbtn" id="clear">Lijst leegmaken</button>
-   <div id="favs" hidden><h3>Favorieten</h3><p class="hint">Producten die je vaak koopt. Tik op de ster bij een product om het toe te voegen.</p><ul class="favl" id="favLijst"></ul></div>
 </section>
 
 
@@ -120,14 +126,17 @@
 
 <section id="profiel" class="wrap" role="tabpanel" aria-labelledby="tabProfiel" hidden>
  <h2>Profiel</h2>
+ <button class="cp" id="vragenOpnieuw">Vragen opnieuw invullen</button>
   <details class="inst" id="inst"><summary><span id="instSam"></span><span class="wijzig">Instellingen</span></summary>
   <div class="ctl">
    <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
    <label>Max. reisafstand: <span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
    <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
    <div class="veld" role="group" aria-label="Vaste winkels"><span>Vaste winkels</span><div id="vast"></div></div>
-   <label>Extra winkels<select id="max"><option value="0">Alleen vaste winkels</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
-   <label>Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
+   <label id="parkVeld">Parkeren<select id="park"><option value="">Meetellen in de kosten</option><option value="vermijd">Betaald parkeren vermijden</option><option value="maakt">Maakt niet uit</option></select></label>
+   <label>Belangrijk in je plan<select id="doel"><option value="deal">Altijd de beste deal</option><option value="balans">Goede balans, hoogstens 2 winkels</option><option value="snel">Zo snel klaar, 1 winkel</option><option value="">Zelf instellen</option></select></label>
+   <label id="maxVeld">Extra winkels<select id="max"><option value="0">Alleen vaste winkels</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
+   <label id="stopVeld">Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
    <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
   </div>
   </details>
@@ -161,6 +170,11 @@
  </div>
 </div>
 
+<dialog id="vragenDlg" class="vragen" aria-labelledby="vrTitel"><div class="vragen-in">
+ <div class="vrkop"><span id="vrTel" role="status"></span><button class="lbtn" id="vrOver">Overslaan</button></div><div class="vrbalk" aria-hidden="true"><i id="vrBalk"></i></div>
+ <h1 id="vrTitel" tabindex="-1"></h1><p id="vrHint"></p><div id="vrInhoud"></div>
+ <div class="vrvoet"><p class="err" id="vrFout" role="alert"></p><div><button class="cp" id="vrTerug" hidden>Terug</button><button class="start" id="vrVerder">Volgende</button></div></div>
+</div></dialog>
 <dialog id="profielDlg" class="dlg" aria-label="Profiel instellen"><h2>Welkom! Stel je profiel in</h2><p class="hint" id="wizStap">Stap 1 van 2</p><div id="wizVelden"></div><p class="knoppen"><button class="cp" id="wizTerug" hidden>Terug</button><button class="start" id="wizVerder">Volgende</button></p></dialog>
 <dialog id="bestelDlg" class="dlg" aria-label="Online bestellen"><button class="x" id="bestelSluit" aria-label="Sluiten">×</button><div id="bestelInhoud"></div></dialog>
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
@@ -217,6 +231,7 @@
 <script src="js/inhuis.js"></script>
 <script src="js/recept.js"></script>
 <script src="js/handschrift.js"></script>
+<script src="js/vragen.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

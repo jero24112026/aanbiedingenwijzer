@@ -1,5 +1,15 @@
 // Knoppen en invoer, en het laden van de acties. Wordt als laatste geladen.
 "use strict";
+function lijstWeg(i) {
+  const it = S.list.splice(i, 1)[0];
+  save();
+  renderList();
+  toast(it.t + " verwijderd", () => {
+    S.list.splice(i, 0, it);
+    save();
+    renderList();
+  });
+}
 document.addEventListener("click", e => {
   const b = e.target.closest("button,input");
   if (!b) return;
@@ -15,18 +25,14 @@ document.addEventListener("click", e => {
       it.q--;
       save();
       renderList();
-    }
-  } else if (d.x) {
-    const i = +d.x,
-      it = S.list.splice(i, 1)[0];
-    save();
+    } else lijstWeg(+d.d);
+  } else if (d.lopen != null) {
+    LOPEN = LOPEN === d.lopen ? "" : d.lopen;
     renderList();
-    toast(it.t + " verwijderd", () => {
-      S.list.splice(i, 0, it);
-      save();
-      renderList();
-    });
-  } else if (d.w) {
+    const terug = [...document.querySelectorAll("[data-lopen]")].find(x => x.dataset.lopen === d.lopen);
+    if (terug) terug.focus({ preventScroll: true });
+  } else if (d.x) lijstWeg(+d.x);
+  else if (d.w) {
     S.list[+d.w].w = b.checked;
     save();
     renderPlan();
@@ -191,9 +197,10 @@ $("km").addEventListener("input", () => {
   save();
   all();
 });
-for (const k of ["mode", "max", "stop"])
+for (const k of ["mode", "max", "stop", "park", "doel"])
   $(k).onchange = () => {
     S[k] = $(k).value;
+    instellingenTonen();
     save();
     all();
   };
@@ -272,7 +279,7 @@ $("wipe").addEventListener("click", e => {
   });
 });
 
-// Eerste bezoek: welkomstscherm, dan de rondleiding. Daarna alleen nog de melding over favorieten.
+// Eerste bezoek: welkomstscherm, dan de vragenlijst. Daarna alleen nog de melding over favorieten.
 function naStart() {
   accountStart();
   const verder = () => {
@@ -280,7 +287,7 @@ function naStart() {
     favMelding();
     bijAuto();
   };
-  if (!lees("welkom", 0)) welkomTonen(verder);
+  if (!lees("welkom", 0)) welkomTonen(() => vragenTonen(true, verder));
   else verder();
 }
 

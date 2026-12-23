@@ -10,7 +10,7 @@ const lees = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const html = lees("index.html");
 const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
-ids.add("undo"); // maakt toast() zelf aan
+ids.add("undo"); ids.add("vrTown"); // maakt toast() zelf aan
 
 async function app(opslag = {}) {
   const els = {},
@@ -54,15 +54,19 @@ async function app(opslag = {}) {
     assert.deepEqual(fouten, []);
   } };
 }
+const LIJST = ["melk", "kaas", "koffie", "wasmiddel", "shampoo", "kattensnoepjes"].map(t => ({ t, q: 1, w: true }));
 const v2 = s => ({
   "aanbiedingenwijzer.welkom": "1",
   "aanbiedingenwijzer.rondleiding": '{"klaar":true}',
-  "aanbiedingenwijzer.v2": JSON.stringify(s),
+  "aanbiedingenwijzer.v2": JSON.stringify({ list: LIJST, ...s }),
 });
 
 test("de app start bij een nieuwe gebruiker en tekent het plan", async () => {
   const a = await app();
   assert.equal(a.els.welkom.hidden, false);
+  assert.match(a.els.items.innerHTML, /Je lijstje is nog leeg/);
+  assert.match(a.els.favLijst.innerHTML, /data-favadd="melk"/);
+  a.run('addT("melk")');
   assert.match(a.els.plan.innerHTML, /class="store"/);
   assert.match(a.els.src.textContent, /echte folderacties van \d+ winkels/);
   a.klaar();
@@ -176,5 +180,78 @@ test("handschrift: eerst de melding, met een vinkje om hem niet meer te tonen", 
   a.run('handKies("drie")');
   assert.equal(a.run("verstuurd.join()"), "twee,drie");
   assert.equal(a.els.handDlg.open, false);
+  a.klaar();
+});
+
+test("vragenlijst: na het welkomstscherm, met controle per vraag, en daarna geen rondleiding", async () => {
+  const a = await app();
+  a.els.welkomStart.onclick();
+  assert.equal(a.els.vragenDlg.open, true);
+  a.run('$("vrTown").value = "Nergenshuizen"');
+  a.els.vrVerder.onclick();
+  assert.match(a.els.vrFout.textContent, /woonplaats/);
+  a.run('$("vrTown").value = "assen"');
+  a.els.vrVerder.onclick();
+  assert.equal(a.run("S.town"), "Assen");
+  assert.match(a.els.vrInhoud.innerHTML, /data-vrw="jumbo" aria-pressed="false"/);
+  a.els.vrVerder.onclick();
+  assert.match(a.els.vrFout.textContent, /minstens één winkel/);
+  a.els.vrInhoud.querySelectorAll = () => [{ dataset: { vrw: "jumbo" } }, { dataset: { vrw: "lidl" } }];
+  a.els.vrVerder.onclick();
+  assert.deepEqual([...a.run("S.vast")], ["jumbo", "lidl"]);
+  assert.doesNotMatch(a.els.vrInhoud.innerHTML, /parkeren/);
+  a.run('S.mode = "auto"; vrTeken()');
+  assert.match(a.els.vrInhoud.innerHTML, /Betaald parkeren vermijden/);
+  a.els.vrVerder.onclick();
+  a.els.vrVerder.onclick();
+  assert.match(a.els.vrInhoud.innerHTML, /doel\|balans" aria-pressed="true"/);
+  a.els.vrVerder.onclick();
+  a.run("vrPersonen(1)");
+  a.els.vrVerder.onclick();
+  assert.equal(a.els.vragenDlg.open, false);
+  assert.equal(a.run("GERO.personen + WP.personen"), 6);
+  assert.equal(a.run('$("tour").hidden'), true);
+  assert.equal(JSON.parse(a.opslag["aanbiedingenwijzer.v2"]).doel, "balans");
+  a.klaar();
+});
+
+test("vragenlijst overslaan kan meteen; een bestaande gebruiker krijgt hem niet vanzelf", async () => {
+  const a = await app();
+  a.els.welkomStart.onclick();
+  a.els.vrOver.onclick();
+  assert.equal(a.els.vragenDlg.open, false);
+  a.klaar();
+  const b = await app(v2({ vast: ["jumbo"], max: "2" }));
+  assert.ok(!b.els.vragenDlg.open);
+  assert.equal(b.run("S.doel || ''"), "");
+  b.els.vragenOpnieuw.onclick();
+  assert.match(b.els.vrInhoud.innerHTML, /value="Utrecht"/);
+  b.klaar();
+});
+
+test("lijstje: extra keuzes klappen open, vaak gekocht komt terug als knopje, het voordeel staat op de knop", async () => {
+  const a = await app(v2({}));
+  assert.doesNotMatch(a.els.items.innerHTML, /data-w="/);
+  a.run('LOPEN = "melk"; renderList()');
+  assert.equal((a.els.items.innerHTML.match(/data-w="/g) || []).length, 1);
+  assert.match(a.els.naarBedrag.textContent, /€.*voordeel/);
+  a.run('addT("Hagelslag"); addT("hagelslag"); lijstWeg(S.list.length - 1)');
+  assert.match(a.els.favLijst.innerHTML, /data-favadd="hagelslag"/);
+  assert.equal(a.els.favKop.textContent, "Koop je vaak");
+  a.run("S.list = []; S.vaak = {}; renderList()");
+  assert.equal(a.els.favKop.textContent, "Om te beginnen");
+  assert.equal(a.els.naarBedrag.textContent, "");
+  a.klaar();
+});
+
+test("lijstje: tekst plakken opent het vak, een foto van de camera gaat naar het leesprogramma op het toestel", async () => {
+  const a = await app(v2({}));
+  a.els.plakKnop.onclick();
+  assert.equal(a.els.bulk.open, true);
+  a.els.plakKnop.onclick();
+  assert.equal(a.els.bulk.open, false);
+  a.run("globalThis.gelezen = []; receptFoto = l => gelezen.push(...l);");
+  a.els.cameraFoto.onchange({ target: { files: ["foto"], value: "x" } });
+  assert.equal(a.run("gelezen.join()"), "foto");
   a.klaar();
 });
