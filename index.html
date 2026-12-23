@@ -187,6 +187,12 @@
  <label class="sync"><input type="checkbox" id="handNiet"> Deze melding niet meer tonen</label>
  <p class="knoppen"><button class="cp" id="handNee">Annuleren</button><button class="start" id="handJa">Versturen</button></p></dialog>
 <dialog id="bijDlg" class="dlg" aria-labelledby="bijTitel"><h2 id="bijTitel"></h2><div id="bijKeuze"></div><button class="lbtn" id="bijNiet">Nu niet</button></dialog>
+<dialog id="gangDlg" class="dlg" aria-labelledby="gangTitel"><button class="x" id="gangSluit" aria-label="Sluiten">×</button><h2 id="gangTitel"></h2>
+ <label>Winkel<select id="gangWinkel"></select></label><p class="hint" id="gangWaar"></p>
+ <label class="sync"><input type="checkbox" id="gangAfd"> <span>Geldt voor alles van <b id="gangAfdNaam"></b></span></label>
+ <div id="gangNrs" role="group" aria-label="Kies het gangpad"></div>
+ <form id="gangForm"><label>Of typ zelf<input id="gangAnders" maxlength="20" autocomplete="off" placeholder="Bijvoorbeeld 21 of achterin"></label><button class="cp">Bewaar</button></form>
+ <button class="lbtn" id="gangWeg">Gangpad weghalen</button></dialog>
 <footer><div class="wrap">
  <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
  <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
@@ -195,6 +201,7 @@
   <p>Je lijstje, woonplaats, instellingen en de gerechten die je kreeg voorgesteld, als favoriet koos of in je weekplanner zette, worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard. Ook een schermafdruk of foto van een lijstje of recept wordt op je toestel zelf gelezen; de foto wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>Kies je voor Online bestellen en tik je op de knop, dan opent de website van Albert Heijn of Jumbo met de productnummers en aantallen uit je lijstje. Zoek je daar zelf een product, dan krijgt de winkel je zoekwoord. Vanaf dat moment gelden de privacyregels van die winkel.</p>
   <p>Laat je de app het lijstje openen van de winkel waar je bent, dan vergelijkt je toestel je locatie met de lijst van filialen in de app. Je locatie wordt niet bewaard en nergens naartoe gestuurd.</p>
+  <p>Kies je bij een product het gangpad, dan bewaart je toestel dat met het filiaal waar het voor geldt. Dat blijft alleen op dit toestel, ook als je inlogt.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
   <p id="privHand" hidden>Kies je voor een foto van een handgeschreven briefje, dan gaat die foto via een beveiligde verbinding naar Cloudflare, waar een AI-model de tekst leest. De app haalt er eerst verborgen gegevens uit, zoals de plaats waar je de foto maakte. Wij en Cloudflare bewaren de foto en de tekst daarna niet, en Cloudflare traint er geen AI mee. Cloudflare verwerkt daarbij je IP-adres, ook om misbruik tegen te gaan. Dit kan buiten de EU gebeuren. Je bent zelf verantwoordelijk voor wat er op je foto staat; fotografeer geen persoonlijke informatie. AI kan zich vergissen, dus controleer het lijstje. Wil je dit niet, typ het briefje dan over.</p>
   <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, dat je met Google inlogde, je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
@@ -225,6 +232,7 @@
 <script src="js/klantenkaart.js"></script>
 <script src="js/bestellen.js"></script>
 <script src="js/bijwinkel.js"></script>
+<script src="js/gangpad.js"></script>
 <script src="js/gerechten.js"></script>
 <script src="js/gerechtscherm.js"></script>
 <script src="js/weekplan.js"></script>

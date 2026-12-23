@@ -68,6 +68,7 @@ test("de app start bij een nieuwe gebruiker en tekent het plan", async () => {
   assert.match(a.els.favLijst.innerHTML, /data-favadd="melk"/);
   a.run('addT("melk")');
   assert.match(a.els.plan.innerHTML, /class="store"/);
+  assert.match(a.els.plan.innerHTML, /data-gang="melk"[^>]*>Gangpad kiezen/);
   assert.match(a.els.src.textContent, /echte folderacties van \d+ winkels/);
   a.klaar();
 });

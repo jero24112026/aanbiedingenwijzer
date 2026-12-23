@@ -31,6 +31,8 @@ const ctx = {
   fetch: async () => ({ ok: false }),
   vakantiePlan: () => false,
   kaartKnop: () => "",
+  gangKnop: () => "",
+  gangSorteer: r => r,
 };
 vm.createContext(ctx);
 for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief"])
