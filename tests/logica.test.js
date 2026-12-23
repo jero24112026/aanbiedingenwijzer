@@ -148,7 +148,7 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
     gangSorteer: r => r,
     vakantiePlan: () => false,
   });
-  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief", "keuze", "varianten", "extra", "winkelslijst"])
+  for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief", "keuze", "varianten", "voeding", "extra", "winkelslijst"])
     vm.runInContext(fs.readFileSync(path.join(root, `js/${f}.js`), "utf8"), c2, { filename: `js/${f}.js` });
   c2.PROD = null;
   vm.runInContext(tweeWinkels + "instellingenTonen(); all();", c2);

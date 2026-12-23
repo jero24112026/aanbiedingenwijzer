@@ -56,6 +56,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
 | `data/varianten.json` | Soorten per boodschap (boter: ongezouten, gezouten, margarine ...); met de hand bijgehouden |
+| `data/voeding.json` | Nutri-Score en allergenen van Open Food Facts bij de acties; elke ochtend bijgewerkt |
 | `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct |
 | `ocr/` | Leesprogramma voor schermafdrukken (Tesseract, circa 7 MB), draait op het toestel en laadt pas bij de eerste foto |
 | `cloudflare/handschrift/` | Het programma bij Cloudflare dat briefjes leest, met uitleg om het aan te zetten |
@@ -68,6 +69,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `scripts/producten.py`, `scripts/boodschappen.txt` | Kiest per actie en per gewone boodschap een product bij AH en Jumbo. Kiest hij het verkeerde, pas dan de regel in `boodschappen.txt` aan en draai `producten.py --woorden` |
 | `scripts/schapprijzen.js` | Haalt de gewone prijzen op en bewaart per boodschap de voordeligste producten van elke winkel |
 | `scripts/filialen.py` | Haalt de filialen uit OpenStreetMap |
+| `scripts/voeding.py` | Zoekt acties op in Open Food Facts en werkt `data/voeding.json` bij |
 | `scripts/winkelcheck.py` | Meldt winkels waarvoor het ophalen niets meer oplevert |
 | `logboek.html`, `js/logboek.js`, `css/logboek.css` | Logboek voor Jelle en Martijn: kies wie je bent en zie wat de ander deed |
 | `data/logboek.json`, `data/ontwerpen.json` | De wijzigingen (automatisch) en de ontwerpen (met de hand) voor het logboek |
@@ -78,6 +80,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `supabase/` | De server voor accounts en pakketten: database en zes kleine functies |
 | `.github/workflows/update-offers.yml` | Haalt elke ochtend de acties op |
 | `.github/workflows/na-bijwerken.yml` | Daarna: prijsverloop en producten bijwerken, en een issue bij een winkel die niets oplevert |
+| `.github/workflows/voeding.yml` | Daarna: Nutri-Score en allergenen |
 | `.github/workflows/filialen.yml` | Eens per maand de filialen uit OpenStreetMap |
 | `.github/workflows/controle.yml` | Controle en tests bij elke pull request |
 | `CLAUDE.md` | Kaart van de app en de regels voor Claude |
@@ -106,6 +109,15 @@ Eén gerecht per regel, met ingrediënten voor 4 personen:
 `i` id (niet meer wijzigen: staat in historie en favorieten) · `n` naam · `z` extra zoekwoorden · `g` tags (`vlees`, `vis`, `bbq`, `soep`, `stoof`, `bijzonder` voor zondag, `feest`) · `v` vervolgvragen · `x` ingrediënten · `p` geschatte prijs per persoon · `m` minuten werk · `t` minuten in totaal · `sz` eerste en laatste maand van het seizoen · `s` stappen. `c` keuken (`nl`, `it`, `az`, `me`, `fr`) · `pk` versie met een pakje: `x` wat je dan koopt, `w` welke ingrediënten vervallen (deel van de regel), `m` minuten minder werk. `{gehakt}` wordt het gekozen product, `{#gehakt}` de stap die bij de keuze hoort.
 
 `vragen` bevat per vraag de tekst (`v`) en de opties (`o`): `n` naam, `w` product, `x` extra ingrediënten, `p` meerprijs, `m` en `r` extra minuten werk en wachten, `s` stap; de eerste optie is de standaard. `hoofd`, `groenten` en `basis` worden met elkaar gecombineerd tot complete maaltijden (`samen` en `erbij` zijn de producten voor zelf samenstellen: `t` product, `x` hoeveelheid voor 4 personen, `p` prijs per persoon; `t` niet hernoemen, staat in bewaarde weken) (`k` is de kooktijd, `w` de bereidingen die bij die groente passen). Prijzen zijn schattingen.
+
+## Formaat van `data/voeding.json`
+
+Gegevens van [Open Food Facts](https://openfoodfacts.org), [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Dit bestand valt daarom ook onder die licentie.
+
+- `acties`: per actie (`winkel|naam|omschrijving`, kleine letters) `s` (Nutri-Score a tot en met e), `a` (bevat) en `t` (kan sporen bevatten van). Wat niet bekend is, ontbreekt.
+- `producten`: per streepjescode wat Open Food Facts gaf en wanneer (`op`). Na 30 dagen wordt het opnieuw opgehaald.
+
+Een actie telt alleen mee als merk en naam precies gelijk zijn. Dat lukt bij weinig acties; de app zegt dan niets over het product en verwijst altijd naar het etiket.
 
 ## Formaat van `data/varianten.json`
 
