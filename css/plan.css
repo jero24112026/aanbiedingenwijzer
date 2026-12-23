@@ -18,6 +18,9 @@ body.wm #winkels>h2{display:none}
 .profk{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:15px;background:var(--tint);color:var(--acc)}
 .profk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .profk[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.opscherm{margin:14px 0;padding:4px 16px;border-radius:16px;background:var(--tint)}.opscherm summary{display:flex;align-items:center;min-height:48px;font-weight:600;color:var(--acc);cursor:pointer}
+.opscherm h3{font-size:16px;margin-top:14px}.opscherm ol{margin:8px 0;padding-left:22px}.opscherm li{margin:6px 0}
+@media(display-mode:standalone){.opscherm{display:none}}
 .vrd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
 .vrd button{min-height:52px;padding:0;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-weight:600;font-size:15px}
 .vrd button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
