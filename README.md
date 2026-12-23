@@ -44,12 +44,14 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/inhuis.js` | Pop-up "Wat heb je al in huis?", voor elk onderdeel dat ingrediënten toevoegt |
 | `js/recept.js` | Lijstje of recept inlezen uit geplakte tekst, een schermafdruk of een foto |
 | `js/handschrift.js` | Handgeschreven briefje laten lezen door AI bij Cloudflare, na een melding (staat uit tot het adres is ingevuld) |
+| `js/vergelijk.js`, `js/vergelijkscherm.js`, `css/vergelijk.css` | Prijs vergelijken: foto van een schapkaartje of verpakking, en waar het per rol, kilo of liter goedkoper is |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
+| `data/schapprijzen.json` | Gewone prijzen per winkel voor Prijs vergelijken, eens per week van Checkjebon.nl en aldi.nl |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
@@ -64,6 +66,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `scripts/aanbiedingen/` | Per winkel een ophaler die de acties van de eigen website of app leest |
 | `scripts/prijsverloop.py` | Werkt `data/prijzen.json` bij |
 | `scripts/producten.py`, `scripts/boodschappen.txt` | Kiest per actie en per gewone boodschap een product bij AH en Jumbo. Kiest hij het verkeerde, pas dan de regel in `boodschappen.txt` aan en draai `producten.py --woorden` |
+| `scripts/schapprijzen.js` | Haalt de gewone prijzen op en bewaart per boodschap de voordeligste producten van elke winkel |
 | `scripts/filialen.py` | Haalt de filialen uit OpenStreetMap |
 | `scripts/winkelcheck.py` | Meldt winkels waarvoor het ophalen niets meer oplevert |
 | `logboek.html`, `js/logboek.js`, `css/logboek.css` | Logboek voor Jelle en Martijn: kies wie je bent en zie wat de ander deed |
