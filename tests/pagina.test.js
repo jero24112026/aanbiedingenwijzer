@@ -43,7 +43,7 @@ test("elk element dat de code met $(\"id\") zoekt, staat in index.html", () => {
 
 test("sw.js cachet alle scripts en bestanden die index.html laadt", () => {
   const schil = lees("sw.js").match(/SCHIL = \[([\s\S]*?)\]/)[1];
-  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/plan.css", "css/vragen.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
+  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/plan.css", "css/eten.css", "css/vragen.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
   for (const m of schil.matchAll(/"([^"]+)"/g)) {
     if (m[1] !== "./") assert.ok(fs.existsSync(path.join(root, m[1])), `${m[1]} in SCHIL bestaat niet`);
   }
@@ -79,6 +79,17 @@ test("gebruikersoverzicht en instellingen per gebruiker", () => {
   const js = lees("js/account.js");
   assert.match(js, /rest\/v1\/instellingen/);
   assert.match(js, /naOpslaan = \(\) =>/);
+});
+
+test("agenda: eigen rij, eigen link, en alles weg met het account", () => {
+  const sql = lees("supabase/migrations/20261223090000_agenda.sql");
+  assert.match(sql, /create table public\.agenda[^;]*on delete cascade/);
+  assert.match(sql, /alter table public\.agenda enable row level security/);
+  assert.equal((sql.match(/auth\.uid\(\) = user_id/g) || []).length, 5);
+  assert.match(sql, /grant insert \(user_id, tijd, dagen, bijgewerkt\)/); // de link kiest de server, niet de app
+  assert.match(lees("supabase/config.toml"), /\[functions\.agenda\]\nverify_jwt = false/);
+  assert.match(lees("supabase/functions/account-verwijderen/index.ts"), /await gebruiker\(req\)[\s\S]*DELETE/);
+  assert.match(html, /id="privAccount"[^\n]*geheime link/);
 });
 
 test("profiel: wizard bij eerste login, alleen Google", () => {

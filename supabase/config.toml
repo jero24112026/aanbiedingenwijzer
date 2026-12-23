@@ -12,4 +12,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.account-verwijderen]
-verify_jwt = true
+verify_jwt = false  # de functie controleert zelf wie er inlogt, ook met de nieuwe sleutels van Supabase
+
+[functions.agenda]
+verify_jwt = false  # een agenda-app kan niet inloggen; de geheime link bepaalt wiens weekmenu het is

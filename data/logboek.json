@@ -1,9 +1,25 @@
 {
  "laatste": {
-  "Jelle": "2026-12-23T09:18:38Z",
+  "Jelle": "2026-12-23T16:39:52Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 46,
+   "wie": "Jelle",
+   "titel": "Weekmenu koppelen aan je agenda, nog verborgen tot inloggen aan staat",
+   "tekst": "Je kunt je weekmenu koppelen aan Google Agenda, Apple Agenda of Outlook via een geheime link; de knop verschijnt pas als inloggen aan staat.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/46",
+   "op": "2026-12-23T16:39:52Z"
+  },
+  {
+   "nr": 40,
+   "wie": "Jelle",
+   "titel": "Eten: gerecht per dag kiezen, met of zonder pakje, of zelf samenstellen",
+   "tekst": "De tab Eten toont je week als rustige lijst; per dag kies je een gerecht op soort, met of zonder pakje, of stel je zelf iets samen met de acties van nu.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/40",
+   "op": "2026-12-23T16:30:40Z"
+  },
   {
    "nr": 41,
    "wie": "Jelle",
@@ -287,11 +303,32 @@
  ],
  "open": [
   {
-   "nr": 40,
+   "nr": 45,
    "wie": "Jelle",
-   "titel": "Eten: gerecht per dag kiezen, met of zonder pakje, of zelf samenstellen",
-   "tekst": "De tab Eten toont je week als rustige lijst; per dag kies je een gerecht op soort, met of zonder pakje, of stel je zelf iets samen met de acties van nu.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/40"
+   "titel": "Prijs vergelijken met een foto van het schapkaartje",
+   "tekst": "Maak in de winkel een foto van het schapkaartje en de app zegt of het product ergens anders goedkoper is, omgerekend per rol, stuk, kilo of liter.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/45"
+  },
+  {
+   "nr": 44,
+   "wie": "Jelle",
+   "titel": "Niet meer inzoomen bij dubbel tikken, en uitleg voor je beginscherm",
+   "tekst": "Het scherm zoomt niet meer in als je naast de plus of min tikt, en in Profiel staat hoe je Pakkel op je beginscherm zet.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/44"
+  },
+  {
+   "nr": 43,
+   "wie": "Jelle",
+   "titel": "Gangpad per winkel kiezen en de lijst erop sorteren",
+   "tekst": "Je kiest per winkel in welk gangpad een product ligt; de app onthoudt dat voor dat filiaal en zet je afvinklijst op gangpad.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/43"
+  },
+  {
+   "nr": 42,
+   "wie": "Jelle",
+   "titel": "Vragen welke soort je bedoelt, en alleen het echte product tonen",
+   "tekst": "De app vraagt welke soort je bedoelt (roomboter of margarine, gezouten of lactosevrij), toont alleen acties die daarbij passen en laat zien of je een doos of een tray koopt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/42"
   },
   {
    "nr": 29,

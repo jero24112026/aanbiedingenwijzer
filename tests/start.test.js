@@ -210,6 +210,9 @@ test("vragenlijst: na het welkomstscherm, met controle per vraag, en daarna geen
   assert.match(a.els.vrInhoud.innerHTML, /data-vrd="wo"/);
   a.els.vrVerder.onclick();
   a.run("vrPersonen(1)");
+  assert.match(a.els.vrInhoud.innerHTML, /data-vre="gluten"/);
+  a.els.vrVerder.onclick();
+  assert.match(a.els.vrInhoud.innerHTML, /A-merk/);
   a.els.vrVerder.onclick();
   assert.equal(a.els.vragenDlg.open, false);
   assert.equal(a.run("GERO.personen + WP.personen"), 6);
@@ -270,5 +273,65 @@ test("plan: drie keuzes met opbrengst op de tab Plan, en wisselen verandert het 
   assert.ok(a.run('planTotaal(plan("deal")).korting >= planTotaal(plan("snel")).korting'));
   a.run('PDAG = dagPlus(TODAY, 1); renderPlan()');
   assert.match(a.els.plan.innerHTML, /Plan voor <b>/);
+  a.klaar();
+});
+
+test("eten: een dag openen, soort en pakje kiezen, eerder gegeten, en het gerecht blijft staan", async () => {
+  const a = await app(v2({ list: [], maak: "" }));
+  a.run('tab("eten")');
+  await a.wacht();
+  assert.match(a.els.weekplan.innerHTML, /Kies een gerecht/);
+  a.run('GERO.hist = [{ id: "nasi", a: {}, d: dagPlus(TODAY, -28), k: true }]');
+  await a.run("dagOpen(2)");
+  assert.equal(a.els.dagDlg.open, true);
+  assert.match(a.els.dagInhoud.innerHTML, /Nasi goreng[\s\S]*4 weken geleden/);
+  a.run('dagKnop("keuken", "it")');
+  assert.doesNotMatch(a.els.dagInhoud.innerHTML, /Nasi goreng/);
+  assert.ok(a.run('dkZoeken(20).length > 5 && dkZoeken(20).every(g => g.bron.c === "it")'));
+  a.run('dagKnop("maak", "pakje"); dagKnop("gerecht", "bolognese")');
+  assert.equal(a.els.dagDlg.open, false);
+  assert.equal(a.run("WP.dagen[2].id + WP.dagen[2].ant.pk + WP.dagen[2].vast"), "bolognesepakjetrue");
+  assert.match(a.els.weekplan.innerHTML, /Pasta bolognese<\/b><small>35 min, met pakje/);
+  const regels = a.run("wpGerechten(WP.dagen[2])[0].ingredienten.join()");
+  assert.match(regels, /bolognesemix/);
+  assert.doesNotMatch(regels, /bleekselderij|oregano/);
+  a.run('wpKnop("maak")');
+  assert.equal(a.run("WP.dagen[2].id"), "bolognese");
+  await a.run("dagOpen(3)");
+  a.run('dagKnop("verras")');
+  assert.equal(a.run("WP.dagen[3].id"), "nasi");
+  a.klaar();
+});
+
+test("eten: zelf samenstellen zet de producten op het lijstje en onthoudt de keuze", async () => {
+  const a = await app(v2({ list: [] }));
+  a.run('tab("eten")');
+  await a.wacht();
+  await a.run("dagOpen(1)");
+  a.run('dagKnop("wijze", "zelf"); dagKnop("product", "aardappel:krieltjes"); dagKnop("product", "vlees:rookworst"); dagKnop("product", "groente:broccoli")');
+  assert.match(a.els.dagInhoud.innerHTML, /Voor de jus/);
+  a.run('dagKnop("maak", "pakje"); dagKnop("zet")');
+  assert.equal(a.run("WP.dagen[1].id"), "eigen|aardappel:krieltjes+vlees:rookworst+groente:broccoli|jus|pakje");
+  assert.match(a.els.weekplan.innerHTML, /Krieltjes, rookworst en broccoli/);
+  assert.equal(a.run("S.list.map(i => i.t).sort().join()"), "broccoli,jus,krieltjes,rookworst");
+  assert.equal(a.run("wpTeDoen().length"), 0);
+  await a.run("dagOpen(1)");
+  assert.equal(a.run("DK.wijze + DK.maak + DK.keuze.vlees"), "zelfpakjerookworst");
+  a.klaar();
+});
+
+test("eten: een dieet geldt overal en staat niet bij de instellingen die met een account meegaan", async () => {
+  const a = await app({ ...v2({}), "aanbiedingenwijzer.dieet": '["vega","gluten"]' });
+  a.run('tab("eten")');
+  await a.wacht();
+  a.run('wpKnop("maak")');
+  assert.ok(a.run('WP.dagen.filter(d => d.id).every(d => GERECHT(d.id).tags.includes("vega"))'));
+  assert.ok(a.run('gerechtenZoeken({ aantal: 50 }).length >= 7'));
+  assert.ok(a.run('!gerechtenZoeken({ aantal: 200 }).some(g => /pasta|pizza|brood|noedel/i.test(g.naam + g.bron.x.join()))'));
+  assert.equal(a.run('dieetOk(GERECHT("kaasfondue"))'), false); // twee stokbroden
+  await a.run("dagOpen(0)");
+  a.run('dagKnop("wijze", "zelf")');
+  assert.doesNotMatch(a.els.dagInhoud.innerHTML, /soort\|vlees|soort\|pasta|Met een pakje/);
+  assert.equal(a.run('"dieet" in S || INST_VELDEN.concat(SYNC_VELDEN).includes("dieet")'), false);
   a.klaar();
 });

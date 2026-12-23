@@ -84,6 +84,7 @@ async function accountStart() {
     if (q.has("betaald") && FUNCTIES.size) toast("Bedankt! Je pakket staat klaar");
     await instellingenOphalen();
     await syncOphalen();
+    await agendaStart();
   } catch (e) {
     toast(e.message);
   }
@@ -101,6 +102,7 @@ async function uitloggen() {
   sessieZetten(null);
   FUNCTIES = new Set();
   bewaar("functies", []);
+  agendaVergeet();
   S.ingesteld = false; // de volgende die inlogt op dit toestel doorloopt de wizard
   delete S.instTijd;
   bewaar("v2", S);
@@ -116,9 +118,9 @@ async function accountVenster() {
     el = $("accountInhoud");
   if (!D.open) D.showModal();
   if (!SESSIE) {
-    el.innerHTML = `<h2>Inloggen</h2><p>Met een account kies je een pakket met extra functies. Zonder account werkt de app gewoon, alleen op dit toestel.</p>
+    el.innerHTML = `<h2>Inloggen</h2><p>Met een account heb je je instellingen op al je toestellen en zet je je weekmenu in je agenda. Zonder account werkt de app gewoon, alleen op dit toestel.</p>
       <button class="sso sso-google" data-login="google"><img src="icons/google.svg" alt=""> Doorgaan met Google</button>
-      <p class="hint">We bewaren alleen je e-mailadres en welk pakket je hebt. Lees de privacytekst onderaan de app.</p>`;
+      <p class="hint">We bewaren je e-mailadres en je instellingen. Lees de privacytekst onderaan de app.</p>`;
     return;
   }
   el.innerHTML = `<h2>Mijn account</h2><p>Ingelogd als <b>${esc(SESSIE.email || "")}</b>.</p>${profielHtml()}<div id="pakketten"><p class="hint">Pakketten laden…</p></div>
@@ -177,6 +179,7 @@ $("accountDlg").addEventListener("click", async e => {
       FUNCTIES = new Set();
       bewaar("functies", []);
       S.sync = false;
+      agendaVergeet();
       save();
       accountKnop();
       $("accountDlg").close();

@@ -16,7 +16,8 @@ MAX_KB = 40
 
 # Domeinen die de app wel mag noemen (alleen als tekst of link, niet om iets te laden).
 # AH en Jumbo: links van "Online bestellen", die pas openen als de gebruiker erop tikt.
-TOEGESTAAN: set[str] = {"www.ah.nl", "www.jumbo.com"}
+# Google Agenda en Outlook: knoppen om het weekmenu te koppelen (js/agenda.js), ook pas na een tik.
+TOEGESTAAN: set[str] = {"www.ah.nl", "www.jumbo.com", "calendar.google.com", "outlook.live.com"}
 # Het eigen Supabase-project (inloggen en pakketten, zie js/account.js). Niets anders.
 # En het eigen programma bij Cloudflare dat handgeschreven briefjes leest (js/handschrift.js).
 TOEGESTAAN_ACHTER = (".supabase.co", ".workers.dev")

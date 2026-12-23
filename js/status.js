@@ -54,6 +54,7 @@ function vastLijst(v) {
 S.vast = vastLijst(S.vast);
 // Na elk opslaan; js/account.js gebruikt dit om het lijstje op andere toestellen bij te werken.
 let naOpslaan = () => {};
+let naWeek = () => {}; // na elke wijziging in de week (js/agenda.js)
 const save = () => {
   bewaar("v2", S);
   naOpslaan();
