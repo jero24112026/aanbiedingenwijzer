@@ -306,6 +306,14 @@ function wpVoorstel(welke) {
   wpBewaar();
   wpTekenen();
 }
+// Na een ander dieet: wat niet meer past en nog niet op het lijstje staat, krijgt een ander gerecht.
+const dieetWeek = () =>
+  gerechtenLaden()
+    .then(() => {
+      const weg = wpVrij().filter(i => WP.dagen[i].id && !WP.dagen[i].op && !dieetOk(GERECHT(WP.dagen[i].id)));
+      if (weg.length) wpVoorstel(weg);
+    })
+    .catch(() => {});
 const wpVrij = () => WP.dagen.map((d, i) => i).filter(i => !WP.dagen[i].vast && WP.dagen[i].d >= TODAY);
 function wpOpLijst() {
   const dagen = wpTeDoen();

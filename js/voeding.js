@@ -11,7 +11,7 @@ const voedingVan = o => VOEDING[`${o.w}|${o.n}|${o.f || ""}`.toLowerCase()];
 const nutriScore = o => (voedingVan(o) || {}).s || "";
 
 // Wat je met een dieet uit de vragenlijst niet wilt.
-const NIETBIJ = { gluten: ["gluten"], ei: ["ei"], geenvis: ["vis", "schaaldieren", "weekdieren"], vega: ["vis", "schaaldieren", "weekdieren"], lactosevrij: ["melk"], vegan: ["melk", "ei", "vis", "schaaldieren", "weekdieren"] };
+const NIETBIJ = { gluten: ["gluten"], ei: ["ei"], noten: ["noten", "pinda"], geenvis: ["vis", "schaaldieren", "weekdieren"], vega: ["vis", "schaaldieren", "weekdieren"], lactosevrij: ["melk"], vegan: ["melk", "ei", "vis", "schaaldieren", "weekdieren"] };
 const opsom = l => (l.length > 1 ? l.slice(0, -1).join(", ") + " en " + l[l.length - 1] : l[0]);
 
 function voedingHtml(o) {

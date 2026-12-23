@@ -60,7 +60,9 @@
 {"i":"stoof","n":"Draadjesvlees","z":"sudderlap sudderlappen","g":["vlees","rund","stoof","bijzonder"],"v":["stoofvlees"],"x":["800 g {stoofvlees}","50 g boter","2 uien","2 laurierblaadjes","3 kruidnagels","1 el azijn"],"p":3.6,"m":25,"t":200,"s":["Braad het vlees bruin in de boter en bak de uien mee.","Voeg laurier, kruidnagel, azijn en water toe en laat 3 uur zachtjes stoven."]},
 {"i":"kaasschnitzel","n":"Kaasschnitzel","g":["vega"],"x":["4 vegetarische kaasschnitzels","2 el olie"],"p":1.8,"m":20,"s":["Bak de schnitzels in 8 minuten goudbruin."]},
 {"i":"vegabal","n":"Vegetarische balletjes in jus","z":"vegabal","g":["vega"],"x":["400 g vegetarische balletjes","1 zakje vegetarische jus"],"p":1.8,"m":20,"s":["Bak de balletjes bruin en verwarm ze 5 minuten in de jus."]},
-{"i":"omelet","n":"Kaasomelet","z":"ei eieren","g":["vega","ei"],"x":["8 eieren","100 g geraspte kaas","50 ml melk","30 g boter"],"p":1.1,"m":20,"s":["Klop de eieren met de melk, bak de omelet op laag vuur en smelt de kaas erop."]}
+{"i":"omelet","n":"Kaasomelet","z":"ei eieren","g":["vega","ei"],"x":["8 eieren","100 g geraspte kaas","50 ml melk","30 g boter"],"p":1.1,"m":20,"s":["Klop de eieren met de melk, bak de omelet op laag vuur en smelt de kaas erop."]},
+{"i":"tofu","n":"Gebakken tofu","g":["vega"],"b":["aardappel","rijst"],"x":["400 g tofu","2 el olie","1 tl paprikapoeder","1 teen knoflook"],"p":1.2,"m":20,"s":["Dep de tofu droog, snijd hem in blokjes en bak ze met knoflook en paprikapoeder in 10 minuten goudbruin."]},
+{"i":"kikkererwt","n":"Gebakken kikkererwten","z":"peulvruchten","g":["vega","peulvruchten"],"b":["aardappel","rijst"],"x":["2 blikken kikkererwten","2 el olie","1 tl komijnpoeder","1 tl paprikapoeder","1 ui"],"p":0.8,"m":20,"s":["Fruit de ui, voeg de uitgelekte kikkererwten en de kruiden toe en bak ze in 10 minuten knapperig."]}
 ],
 "basis":[
 {"i":"aardappel","n":"aardappelen","g":["aardappel"],"v":["aardappel"],"p":0.4,"m":5},
