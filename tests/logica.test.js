@@ -167,3 +167,36 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
   for (const c of ["jumbo", "lidl", "albert heijn"]) tik(c);
   assert.deepEqual(vast(), ["albert heijn"]);
 });
+
+// Drie winkels: Jumbo dichtbij, Lidl iets verder en Plus ver weg met betaald parkeren.
+const doelen = `
+  S.town = "Utrecht"; S.km = 25; S.mode = "auto"; S.park = ""; S.vast = ["jumbo", "lidl"]; S.max = "0"; S.stop = "1";
+  { const t = TWM.get("utrecht"), pk = { t: "gratis" };
+    BR = [{ c: "jumbo", la: t.la, lo: t.lo, pk }, { c: "lidl", la: t.la + 0.01, lo: t.lo, pk }, { c: "plus", la: t.la + 0.1, lo: t.lo, pk: { t: "betaald", h: 6 } }]; }
+  OFF = [["Jumbo", "Kaas", 0.8], ["Lidl", "Koffie", 4], ["Plus", "Kaas", 3.5]].map(([w, n, sav]) => ({ w, n, ch: norm(w), c: "boodschappen", k: norm(w + " " + n), a: TODAY, b: "9999-12-31", e: { sav, p: 1 } }));
+  S.list = [{ t: "kaas", q: 1 }, { t: "koffie", q: 1 }];`;
+const winkels = doel => [...run(`plan("${doel}").best.mem`)].sort().join();
+
+test("doel: snel is één eigen winkel, balans telt de rit mee, deal niet", () => {
+  run(doelen);
+  assert.equal(winkels("snel"), "lidl");
+  assert.equal(winkels("balans"), "lidl"); // Plus kost rit en parkeren, Jumbo scheelt te weinig
+  assert.equal(winkels("deal"), "lidl,plus");
+  assert.equal(run('plan("deal").best.basis'), "lidl"); // zonder actie koop je bij een eigen winkel
+});
+
+test("parkeren: vermijden slaat betaalde winkels over, maakt niet uit telt niet mee", () => {
+  run(doelen + 'S.park = "vermijd";');
+  assert.equal(winkels("deal"), "jumbo,lidl");
+  run('S.park = "maakt"');
+  assert.equal(run("pkTelt(near(true).plus)"), 0);
+  // Een verder filiaal met gratis parkeren gaat dan voor.
+  run('S.park = "vermijd"; BR.push({ c: "plus", la: TWM.get("utrecht").la + 0.12, lo: TWM.get("utrecht").lo, pk: { t: "gratis" } })');
+  assert.equal(run("near(false).plus.b.pk.t"), "gratis");
+});
+
+test("doel: zonder eigen winkel in de buurt blijft er een plan", () => {
+  run(doelen + 'S.vast = ["vomar"];');
+  for (const d of ["snel", "balans", "deal"]) assert.ok(run(`plan("${d}").best.basis`), d);
+  run('S.mode = "fiets"; S.park = ""; S.doel = ""');
+});

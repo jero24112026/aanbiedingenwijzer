@@ -37,6 +37,10 @@ function instellingenTonen() {
   S.vast = vastLijst(S.vast);
   $("vast").innerHTML = vastHtml(S.vast);
   for (const k of ["town", "km", "mode", "max", "stop"]) $(k).value = S[k];
+  for (const k of ["park", "doel"]) $(k).value = S[k] || "";
+  $("parkVeld").hidden = !car();
+  // Bij een gekozen doel bepaalt de app zelf hoeveel winkels er in het plan komen.
+  $("maxVeld").hidden = $("stopVeld").hidden = !!S.doel;
   $("chainSel").value = S.chain;
   $("reach").checked = S.reach;
 }

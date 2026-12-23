@@ -26,6 +26,7 @@
 <link rel="apple-touch-startup-image" href="icons/start-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <link rel="preload" href="fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/vragen.css">
 </head>
 <body>
 <div id="wmBar" class="wmbar" hidden><span>Winkelmodus: <b id="wmNaam"></b></span><span class="knoppen"><button id="wmKaart">Klantenkaart</button><button id="wmUit">Klaar</button></span></div>
@@ -119,14 +120,17 @@
 
 <section id="profiel" class="wrap" role="tabpanel" aria-labelledby="tabProfiel" hidden>
  <h2>Profiel</h2>
+ <button class="cp" id="vragenOpnieuw">Vragen opnieuw invullen</button>
   <details class="inst" id="inst"><summary><span id="instSam"></span><span class="wijzig">Instellingen</span></summary>
   <div class="ctl">
    <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
    <label>Max. reisafstand: <span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
    <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
    <div class="veld" role="group" aria-label="Vaste winkels"><span>Vaste winkels</span><div id="vast"></div></div>
-   <label>Extra winkels<select id="max"><option value="0">Alleen vaste winkels</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
-   <label>Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
+   <label id="parkVeld">Parkeren<select id="park"><option value="">Meetellen in de kosten</option><option value="vermijd">Betaald parkeren vermijden</option><option value="maakt">Maakt niet uit</option></select></label>
+   <label>Belangrijk in je plan<select id="doel"><option value="deal">Altijd de beste deal</option><option value="balans">Goede balans, hoogstens 2 winkels</option><option value="snel">Zo snel klaar, 1 winkel</option><option value="">Zelf instellen</option></select></label>
+   <label id="maxVeld">Extra winkels<select id="max"><option value="0">Alleen vaste winkels</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
+   <label id="stopVeld">Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
    <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
   </div>
   </details>
@@ -160,6 +164,11 @@
  </div>
 </div>
 
+<dialog id="vragenDlg" class="vragen" aria-labelledby="vrTitel"><div class="vragen-in">
+ <div class="vrkop"><span id="vrTel" role="status"></span><button class="lbtn" id="vrOver">Overslaan</button></div><div class="vrbalk" aria-hidden="true"><i id="vrBalk"></i></div>
+ <h1 id="vrTitel" tabindex="-1"></h1><p id="vrHint"></p><div id="vrInhoud"></div>
+ <div class="vrvoet"><p class="err" id="vrFout" role="alert"></p><div><button class="cp" id="vrTerug" hidden>Terug</button><button class="start" id="vrVerder">Volgende</button></div></div>
+</div></dialog>
 <dialog id="profielDlg" class="dlg" aria-label="Profiel instellen"><h2>Welkom! Stel je profiel in</h2><p class="hint" id="wizStap">Stap 1 van 2</p><div id="wizVelden"></div><p class="knoppen"><button class="cp" id="wizTerug" hidden>Terug</button><button class="start" id="wizVerder">Volgende</button></p></dialog>
 <dialog id="bestelDlg" class="dlg" aria-label="Online bestellen"><button class="x" id="bestelSluit" aria-label="Sluiten">×</button><div id="bestelInhoud"></div></dialog>
 <dialog id="accountDlg" class="dlg" aria-label="Account"><button class="x" id="accountSluit" aria-label="Sluiten">×</button><div id="accountInhoud"></div></dialog>
@@ -216,6 +225,7 @@
 <script src="js/inhuis.js"></script>
 <script src="js/recept.js"></script>
 <script src="js/handschrift.js"></script>
+<script src="js/vragen.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

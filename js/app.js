@@ -191,9 +191,10 @@ $("km").addEventListener("input", () => {
   save();
   all();
 });
-for (const k of ["mode", "max", "stop"])
+for (const k of ["mode", "max", "stop", "park", "doel"])
   $(k).onchange = () => {
     S[k] = $(k).value;
+    instellingenTonen();
     save();
     all();
   };
@@ -272,7 +273,7 @@ $("wipe").addEventListener("click", e => {
   });
 });
 
-// Eerste bezoek: welkomstscherm, dan de rondleiding. Daarna alleen nog de melding over favorieten.
+// Eerste bezoek: welkomstscherm, dan de vragenlijst. Daarna alleen nog de melding over favorieten.
 function naStart() {
   accountStart();
   const verder = () => {
@@ -280,7 +281,7 @@ function naStart() {
     favMelding();
     bijAuto();
   };
-  if (!lees("welkom", 0)) welkomTonen(verder);
+  if (!lees("welkom", 0)) welkomTonen(() => vragenTonen(true, verder));
   else verder();
 }
 

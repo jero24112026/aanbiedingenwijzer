@@ -69,6 +69,8 @@ const SPEED = { lopen: 5, fiets: 15, auto: 30 },
   VERB = { lopen: "lopen", fiets: "fietsen", auto: "rijden" };
 const mins = k => Math.max(1, Math.round((k / SPEED[S.mode]) * 60)) + " min " + VERB[S.mode];
 const car = () => S.mode === "auto";
+// Betaald parkeren vermijden: dan telt per winkel het dichtstbijzijnde filiaal waar je gratis staat.
+const pkMijd = b => car() && S.park === "vermijd" && b.pk.t === "betaald";
 
 function near(all) {
   const t = TWM.get(norm(S.town));
@@ -76,7 +78,9 @@ function near(all) {
   if (!t) return m;
   for (const b of BR) {
     const d = dist(t.la, t.lo, b.la, b.lo);
-    if ((all || d <= S.km) && (!(b.c in m) || d < m[b.c].d)) m[b.c] = { d, b };
+    // Een betaald filiaal telt als veel verder weg, zodat een gratis filiaal binnen je afstand voorgaat.
+    const r = d + (!all && pkMijd(b) ? 1000 : 0);
+    if ((all || d <= S.km) && (!(b.c in m) || r < m[b.c].r)) m[b.c] = { d, b, r };
   }
   return m;
 }

@@ -74,10 +74,10 @@ function renderPlan() {
   spaarZet(sv, apx, svPer);
   lijstWinkels(R);
   const used = B.mem.filter(c => B.waar.includes(c));
-  const pkT = car() ? r2(used.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
+  const pkT = car() && S.park !== "maakt" ? r2(used.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
   const wsave = r2(R.waits.reduce((a, w) => a + w.save, 0));
   let h = "<h2>Waar haal je wat</h2>";
-  const samen = `<div class="best"><p><b class="price">${apx ? "≈ " : ""}${eur(r2(sv))}</b> besparing met acties bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` · actieprijzen samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} nu geen actie in de buurt: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 ? `<div class="w">Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</div>` : ""}</div>`;
+  const samen = `<div class="best"><p><b class="price">${apx ? "≈ " : ""}${eur(r2(sv))}</b> besparing met acties bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` · actieprijzen samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() && S.park !== "maakt" ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} nu geen actie in de buurt: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 ? `<div class="w">Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</div>` : ""}</div>`;
   const RT = route(),
     open = B.mem.filter(c => B.waar.includes(c));
   if (WM) WTAB = WM;

@@ -88,7 +88,19 @@ function routeHtml() {
   return `<details class="route"><summary>Looproute aanpassen</summary><p class="hint">Zet de afdelingen in de volgorde waarin jij door je winkel loopt. De volgorde geldt voor alle winkels.</p><ol>${r.map((a, i) => `<li><span>${AIS[a]}</span><button class="cp" data-mv="${i}:-1" aria-label="${AIS[a]} omhoog" ${i ? "" : "disabled"}>↑</button><button class="cp" data-mv="${i}:1" aria-label="${AIS[a]} omlaag" ${i < r.length - 1 ? "" : "disabled"}>↓</button></li>`).join("")}</ol><button class="lbtn" data-rr="1">Standaardroute herstellen</button></details>`;
 }
 
-function plan() {
+// Wat een winkel in het plan extra kost, in euro's. S.doel is het antwoord op "Wat vind je belangrijk?":
+// deal = de rit telt niet mee, balans = brandstof en parkeren tellen mee, snel = de dichtstbijzijnde bij gelijke acties.
+const DOELMAX = { deal: 4, balans: 2, snel: 1 },
+  BRANDSTOF = 0.15; // schatting per km
+const pkTelt = n => (car() && S.park !== "maakt" ? pkCost(n.b.pk) : 0);
+function ritKosten(n, doel) {
+  if (!n) return 0;
+  if (doel === "deal") return 0.05; // geen extra winkel voor een paar cent
+  if (doel === "snel") return n.d * 0.1;
+  return (car() ? 2 * n.d * BRANDSTOF : 0) + pkTelt(n);
+}
+
+function plan(doel = S.doel) {
   const N = near(false),
     ALL = near(true),
     vast = S.vast;
@@ -103,13 +115,13 @@ function plan() {
     return { it, by, m, sm: matches(it.t, soonP) };
   });
   const cand = [...new Set(its.flatMap(x => Object.keys(x.by)))].filter(
-    c => !vast.includes(c) && reach.includes(c),
+    c => !vast.includes(c) && reach.includes(c) && !pkMijd(N[c].b),
   );
   const K = +S.max;
   let best = null;
   const evalC = sub => {
-    const mem = [...vast, ...sub];
-    let sc = sub.length * +S.stop;
+    const mem = doel ? sub.slice() : [...vast, ...sub];
+    let sc = doel ? sub.reduce((a, c) => a + ritKosten(N[c], doel), 0) + (doel === "balans" ? sub.length - 1 : 0) : sub.length * +S.stop;
     const pick = [];
     for (const x of its) {
       let o = null;
@@ -120,7 +132,7 @@ function plan() {
       pick.push(o);
       if (o) sc -= o.e.sav * x.it.q;
     }
-    if (car()) for (const c of sub) sc += pkCost(N[c].b.pk);
+    if (!doel) for (const c of sub) sc += pkTelt(N[c]);
     if (!best || sc < best.sc - 1e-9) best = { sc, sub: sub.slice(), mem, pick };
   };
   const rec = (st, sub) => {
@@ -132,11 +144,27 @@ function plan() {
         sub.pop();
       }
   };
-  rec(0, []);
+  // Met een doel: een klein aantal winkels, waarvan minstens één van je eigen winkels.
+  const recDoel = (l, st, sub) => {
+    for (let i = st; i < l.length; i++) {
+      sub.push(l[i]);
+      if (vast.includes(sub[0])) {
+        evalC(sub);
+        if (sub.length < DOELMAX[doel]) recDoel(l, i + 1, sub);
+      }
+      sub.pop();
+    }
+  };
+  if (DOELMAX[doel]) {
+    const dichtbij = vast.filter(c => reach.includes(c)),
+      vrij = dichtbij.filter(c => !pkMijd(N[c].b)),
+      eigen = [vrij, dichtbij, vast].find(l => l.length);
+    recDoel(doel === "snel" ? eigen : [...eigen, ...cand], 0, []);
+  } else rec(0, []);
   // Wat nergens in de actie is, haal je bij de vaste winkel waar je toch al het meeste haalt; anders bij de dichtstbijzijnde.
   const aantal = c => best.pick.filter(o => o && o.ch === c).length,
     ver = c => (N[c] ? N[c].d : 1e9);
-  best.basis = [...vast].sort((a, b) => aantal(b) - aantal(a) || ver(a) - ver(b))[0];
+  best.basis = vast.filter(c => best.mem.includes(c)).sort((a, b) => aantal(b) - aantal(a) || ver(a) - ver(b))[0];
   const waits = [];
   its.forEach((x, j) => {
     if (!x.it.w || !x.sm.length) return;

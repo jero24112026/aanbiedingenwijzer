@@ -10,7 +10,7 @@ const lees = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const html = lees("index.html");
 const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
-ids.add("undo"); // maakt toast() zelf aan
+ids.add("undo"); ids.add("vrTown"); // maakt toast() zelf aan
 
 async function app(opslag = {}) {
   const els = {},
@@ -177,4 +177,51 @@ test("handschrift: eerst de melding, met een vinkje om hem niet meer te tonen", 
   assert.equal(a.run("verstuurd.join()"), "twee,drie");
   assert.equal(a.els.handDlg.open, false);
   a.klaar();
+});
+
+test("vragenlijst: na het welkomstscherm, met controle per vraag, en daarna geen rondleiding", async () => {
+  const a = await app();
+  a.els.welkomStart.onclick();
+  assert.equal(a.els.vragenDlg.open, true);
+  a.run('$("vrTown").value = "Nergenshuizen"');
+  a.els.vrVerder.onclick();
+  assert.match(a.els.vrFout.textContent, /woonplaats/);
+  a.run('$("vrTown").value = "assen"');
+  a.els.vrVerder.onclick();
+  assert.equal(a.run("S.town"), "Assen");
+  assert.match(a.els.vrInhoud.innerHTML, /data-vrw="jumbo" aria-pressed="false"/);
+  a.els.vrVerder.onclick();
+  assert.match(a.els.vrFout.textContent, /minstens één winkel/);
+  a.els.vrInhoud.querySelectorAll = () => [{ dataset: { vrw: "jumbo" } }, { dataset: { vrw: "lidl" } }];
+  a.els.vrVerder.onclick();
+  assert.deepEqual([...a.run("S.vast")], ["jumbo", "lidl"]);
+  assert.doesNotMatch(a.els.vrInhoud.innerHTML, /parkeren/);
+  a.run('S.mode = "auto"; vrTeken()');
+  assert.match(a.els.vrInhoud.innerHTML, /Betaald parkeren vermijden/);
+  a.els.vrVerder.onclick();
+  a.els.vrVerder.onclick();
+  assert.match(a.els.vrInhoud.innerHTML, /doel\|balans" aria-pressed="true"/);
+  a.els.vrVerder.onclick();
+  a.run("vrPersonen(1)");
+  a.els.vrVerder.onclick();
+  assert.equal(a.els.vragenDlg.open, false);
+  assert.equal(a.run("GERO.personen + WP.personen"), 6);
+  assert.equal(a.run('$("tour").hidden'), true);
+  assert.equal(JSON.parse(a.opslag["aanbiedingenwijzer.v2"]).doel, "balans");
+  a.klaar();
+});
+
+test("vragenlijst overslaan kan meteen; een bestaande gebruiker krijgt hem niet vanzelf", async () => {
+  const a = await app();
+  a.els.welkomStart.onclick();
+  a.els.vrOver.onclick();
+  assert.equal(a.els.vragenDlg.open, false);
+  assert.match(a.els.plan.innerHTML, /class="store"/);
+  a.klaar();
+  const b = await app(v2({ vast: ["jumbo"], max: "2" }));
+  assert.ok(!b.els.vragenDlg.open);
+  assert.equal(b.run("S.doel || ''"), "");
+  b.els.vragenOpnieuw.onclick();
+  assert.match(b.els.vrInhoud.innerHTML, /value="Utrecht"/);
+  b.klaar();
 });

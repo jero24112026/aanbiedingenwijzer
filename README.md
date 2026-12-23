@@ -8,6 +8,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 |---|---|
 | `index.html` | De HTML van de app, met welkomstscherm, rondleiding en accountvenster |
 | `css/app.css` | De opmaak |
+| `css/vragen.css`, `js/vragen.js` | Vragenlijst bij de eerste keer openen, ook te starten vanuit Profiel |
 | `js/basis.js` | Hulpfuncties, datums en categorieën |
 | `js/winkels.js` | Winkels, woonplaatsen, filialen en parkeren |
 | `js/status.js` | Lijstje en instellingen, bewaard in `localStorage` |

@@ -229,7 +229,7 @@ function alternatieven(x, was, c, w, R) {
     if (a.ch === c || w.bij.includes(a.ch) || !R.N[a.ch]) continue;
     const opRoute = route.has(a.ch);
     // Een extra winkel moet de drempel uit je instellingen en het parkeren waard zijn.
-    const extra = opRoute ? 0 : +S.stop + (car() ? pkCost(R.N[a.ch].b.pk) : 0);
+    const extra = opRoute ? 0 : (S.doel ? (S.doel === "deal" ? 0 : 1) : +S.stop) + pkTelt(R.N[a.ch]);
     let v = null,
       score;
     if (!anders && hier.length && hier[0].e.p) {
