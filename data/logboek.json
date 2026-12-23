@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-23T19:04:04Z",
+  "Jelle": "2026-12-23T19:30:33Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 49,
+   "wie": "Jelle",
+   "titel": "Lactosevrij en andere dieetwensen overal kunnen kiezen",
+   "tekst": "Je kunt nu ook lactosevrij, plantaardig, halal, geen noten of pinda's en zonder toegevoegde suiker kiezen, en je boodschappen en gerechten houden daar rekening mee.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/49",
+   "op": "2026-12-23T19:30:33Z"
+  },
   {
    "nr": 48,
    "wie": "Jelle",

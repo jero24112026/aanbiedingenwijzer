@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Je kunt nu ook lactosevrij, plantaardig, halal, geen noten of pinda's en zonder toegevoegde suiker kiezen, en je boodschappen en gerechten houden daar rekening mee. ([#49](https://github.com/jero24112026/aanbiedingenwijzer/pull/49))
 - Bij acties die we zeker herkennen, staat nu de Nutri-Score en welke allergenen erin zitten, met altijd de verwijzing naar het etiket. ([#48](https://github.com/jero24112026/aanbiedingenwijzer/pull/48))
 - Je kiest per winkel in welk gangpad een product ligt; de app onthoudt dat voor dat filiaal en zet je afvinklijst op gangpad. ([#43](https://github.com/jero24112026/aanbiedingenwijzer/pull/43))
 - Maak in de winkel een foto van het schapkaartje en de app zegt of het product ergens anders goedkoper is, omgerekend per rol, stuk, kilo of liter. ([#45](https://github.com/jero24112026/aanbiedingenwijzer/pull/45))
@@ -40,7 +41,7 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (23 dec 2026 20:04) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (23 dec 2026 20:30) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
