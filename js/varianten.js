@@ -2,7 +2,8 @@
 // De soorten staan in data/varianten.json; het formaat staat in README.md. De app vraagt het in een pop-up en zet
 // het antwoord als duidelijke tekst op het lijstje ("roomboter ongezouten lactosevrij").
 // Het antwoord blijft op het toestel, zodat de vraag maar één keer komt:
-//   aanbiedingenwijzer.keuzes = { boter: { l: "roomboter ongezouten", e: ["lactosevrij"] } }  (l leeg = maakt niet uit)
+//   aanbiedingenwijzer.keuzes = { boter: { l: "roomboter ongezouten", e: ["lactosevrij"], n: ["vegan"] } }
+//   (l leeg = maakt niet uit, n = wel in je dieet, maar hier niet nodig)
 // Het dieet komt uit de vragenlijst (aanbiedingenwijzer.dieet) en staat in de pop-up alvast aan.
 "use strict";
 let VAR = { extra: [], producten: [] },
@@ -107,9 +108,14 @@ const onduidelijk = t => {
     c = v.g && KEUZES[v.g.k];
   if (!v.g) return null;
   // "Spaghetti" is duidelijk, maar met een glutenvrij dieet vragen we toch even welke.
-  if (v.o) return !c && dieetExtra(v.g).some(x => !v.e.includes(x)) ? v.g : null;
-  return c && !c.l ? null : v.g;
+  if (dieetMist(v).length) return v.g;
+  return v.o || (c && !c.l) ? null : v.g;
 };
+// Wensen uit het dieet die niet op het lijstje staan en die je bij dit product ook niet hebt uitgezet.
+function dieetMist(v) {
+  const n = (KEUZES[v.g.k] || {}).n || [];
+  return dieetExtra(v.g).filter(x => !v.e.includes(x) && !n.includes(x));
+}
 const variantTekst = (l, e) => [l, ...e.map(i => extraVan(i).t || i)].join(" ");
 function dieetExtra(g) {
   const d = lees("dieet", []);
@@ -141,7 +147,7 @@ function soortVragen(teksten, ook) {
     const v = variantLezen(i);
     if (!v.g || (!ook && !onduidelijk(i))) continue;
     const c = KEUZES[v.g.k];
-    rijen.push({ i, g: v.g, l: v.o ? v.o.l : c ? c.l : null, e: c ? v.e : [...new Set([...v.e, ...dieetExtra(v.g)])] });
+    rijen.push({ i, g: v.g, l: v.o ? v.o.l : c ? c.l : null, e: [...v.e, ...dieetMist(v)] });
   }
   if (!rijen.length || !$("soortDlg").showModal) return false;
   SV = { rijen };
@@ -178,7 +184,10 @@ function soortKlaar() {
   const door = [];
   for (const r of rijen) {
     if (r.l == null && !r.e.length) continue; // niets gekozen: het woord blijft staan
-    if (r.l != null) KEUZES = { ...KEUZES, [r.g.k]: { l: r.l, e: r.e } };
+    if (r.l != null) {
+      const n = dieetExtra(r.g).filter(x => !r.e.includes(x));
+      KEUZES = { ...KEUZES, [r.g.k]: { l: r.l, e: r.e, ...(n.length ? { n } : {}) } };
+    }
     const nieuw = variantTekst(r.l || r.g.k, r.e);
     lijstTekst(r.i, nieuw);
     // "Saus" -> "Ketchup" -> welke ketchup? Dezelfde vraag komt nooit twee keer.

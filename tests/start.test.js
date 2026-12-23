@@ -320,6 +320,40 @@ test("eten: zelf samenstellen zet de producten op het lijstje en onthoudt de keu
   a.klaar();
 });
 
+test("eten: lactosevrij, plantaardig, halal en noten gelden voor de gerechten en de boodschappen", async () => {
+  const a = await app({ ...v2({}), "aanbiedingenwijzer.dieet": '["lactosevrij"]' });
+  a.run('tab("eten")');
+  await a.wacht();
+  const alles = d => {
+    a.run(`dieetZetten(${JSON.stringify(d)})`);
+    assert.ok(a.run("gerechtenZoeken({ aantal: 50 }).length >= 14"), d.join());
+    return a.run("GERECHTEN.filter(dieetOk).flatMap(g => gerechtMet(g.id, {}).ingredienten).join('\\n')");
+  };
+  const zuivel = alles(["lactosevrij"]);
+  assert.match(zuivel, /lactosevrije melk/);
+  assert.doesNotMatch(zuivel, /^[\d½.,]+ \S+ (melk|boter|kookroom|yoghurt)$/m);
+  assert.doesNotMatch(zuivel, /kaas|feta|halloumi|zure room/);
+  assert.equal(a.run('GERECHT("lasagne") && dieetOk(GERECHT("lasagne"))'), false);
+  assert.doesNotMatch(alles(["vegan"]), /kaas|eieren|honing|kip|gehakt(?<!vegan gehakt)|vegetarisch/);
+  const halal = alles(["halal"]);
+  assert.match(halal, /halal rundergehakt/);
+  assert.doesNotMatch(halal, /varken|spek|\bham\b|wijn|salami|chorizo/);
+  assert.doesNotMatch(alles(["noten"]), /noten|pinda|pesto|saté/);
+  assert.match(alles([]), /nootmuskaat|geraspte kaas/);
+  a.klaar();
+});
+
+test("eten: een ander dieet vervangt de gerechten in je week die niet meer passen", async () => {
+  const a = await app(v2({}));
+  a.run('tab("eten")');
+  await a.wacht();
+  a.run('wpKnop("maak")');
+  a.run('dieetZetten(["vegan"])');
+  await a.run("dieetWeek()");
+  assert.ok(a.run("WP.dagen.filter(d => d.id && !d.vast).every(d => dieetOk(GERECHT(d.id)))"));
+  a.klaar();
+});
+
 test("eten: een dieet geldt overal en staat niet bij de instellingen die met een account meegaan", async () => {
   const a = await app({ ...v2({}), "aanbiedingenwijzer.dieet": '["vega","gluten"]' });
   a.run('tab("eten")');

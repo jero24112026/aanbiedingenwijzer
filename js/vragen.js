@@ -55,7 +55,7 @@ const VR_SCHERM = {
     `<div class="vrp"><b>Personen</b><div class="qty"><button type="button" data-vrp="-1" aria-label="Minder personen">−</button><span role="status">${GERO.personen}</span><button type="button" data-vrp="1" aria-label="Meer personen">+</button></div></div><h2>Hoe kook je het liefst?</h2>` +
     vrKaart("maak", "", "Alles zelf maken", "", "pan") +
     vrKaart("maak", "pakje", "Met pakjes en potjes", "", "pak") +
-    `<h2>Dieet of allergie</h2><div class="fl">${Object.entries({ vega: "Vegetarisch", geenvis: "Geen vis", gluten: "Glutenvrij", ei: "Geen ei" }).map(([k, n]) => `<button type="button" class="chip" data-vre="${k}" aria-pressed="${DIEET.includes(k)}">${n}</button>`).join("")}</div><p class="hint">Dit blijft altijd op je eigen toestel. We kiezen gerechten op naam en ingrediënten; lees bij een allergie altijd zelf het etiket.</p>`,
+    `<h2>Dieet of allergie</h2><div class="fl">${Object.entries(DIEETNAAM).map(([k, n]) => `<button type="button" class="chip" data-vre="${k}" aria-pressed="${DIEET.includes(k)}">${n}</button>`).join("")}</div><p class="hint">Dit blijft altijd op je eigen toestel. We kiezen gerechten op naam en ingrediënten, en vragen bij je boodschappen of ze ook zo moeten zijn. Lees bij een allergie altijd zelf het etiket.</p>`,
   merk: () =>
     vrKaart("merk", "", "Maakt niet uit, beste deal", "", "euro") +
     vrKaart("merk", "a", "Liever een A-merk", "", "ster") +
@@ -64,7 +64,7 @@ const VR_SCHERM = {
 const VR = { stap: 0, nieuw: false, klaar: null };
 
 function vragenTonen(nieuw, klaar) {
-  Object.assign(VR, { stap: 0, nieuw, klaar });
+  Object.assign(VR, { stap: 0, nieuw, klaar, dieet: DIEET.join() });
   if (!S.doel) S.doel = "balans";
   vrTeken();
   $("vragenDlg").showModal();
@@ -113,7 +113,9 @@ function vrSluit(af) {
   save();
   all();
   if (af) toast("Klaar. Je plan houdt hier nu rekening mee");
+  if (VR.dieet !== DIEET.join()) dieetWeek();
   if (VR.klaar) VR.klaar();
+  else if (VR.dieet !== DIEET.join()) soortVragen(S.list.map(i => i.t)); // moet je melk nu lactosevrij zijn?
 }
 function vrPersonen(n) {
   // Dezelfde stappen als de keuzelijst op de tab Eten.

@@ -251,6 +251,29 @@ test("het dieet uit de vragenlijst staat in de pop-up al aan", () => {
   wis();
 });
 
+test("lactosevrij uit de vragenlijst: gevraagd bij zuivel en kaas, en uitzetten wordt onthouden", () => {
+  wis();
+  assert.equal(kies("melk", "Halfvolle"), "halfvolle melk"); // al gekozen voordat het dieet er was
+  run('bewaar("dieet", ["lactosevrij"])');
+  assert.ok(run('onduidelijk("halfvolle melk")'), "na een nieuw dieet vragen we het opnieuw");
+  assert.equal(kies("melk"), "halfvolle melk lactosevrij");
+  assert.equal(run('onduidelijk("halfvolle melk lactosevrij")'), null);
+  assert.equal(kies("kaas", "Plakken"), "kaas plakken lactosevrij");
+  assert.equal(kies("yoghurt", "Volle", "Lactosevrij"), "volle yoghurt");
+  assert.equal(run('onduidelijk("volle yoghurt")'), null, "uitgezet is uitgezet");
+  assert.equal(run('variantLezen("lactosevrije melk").e.join()'), "lactosevrij");
+  assert.deepEqual([hoort("halfvolle melk lactosevrij", "Campina halfvolle melk", "1 liter"), hoort("halfvolle melk lactosevrij", "Arla Lactosevrij halfvolle melk", "1 liter")], [false, true]);
+  wis();
+});
+
+test("elk dieet uit de vragenlijst bestaat als wens in de pop-up, of gaat alleen over gerechten", () => {
+  const namen = lees("js/gerechten.js").match(/const DIEETNAAM = \{(.*)\}/)[1].match(/(\w+):/g).map(x => x.slice(0, -1));
+  for (const d of namen.filter(x => !["ei", "noten", "geenvis"].includes(x))) {
+    ctx.E = d;
+    assert.ok(run("VAR.producten.some(g => (g.e || []).includes(DIEETEXTRA[E] || E))"), d);
+  }
+});
+
 test("dezelfde soort twee keer wordt één regel", () => {
   wis();
   run('S.list = [{ t: "melk", q: 2, w: true }, { t: "halfvolle melk", q: 1, w: true }]; lijstTekst("melk", "halfvolle melk")');
