@@ -1,0 +1,50 @@
+/* Opmaak van logboek.html: het logboek voor Jelle en Martijn. Zelfde kleuren als de app. */
+@font-face{font-family:Sora;font-style:normal;font-weight:100 800;font-display:swap;src:url(../fonts/sora.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d0b45);--ink:light-dark(#1d0b45,#ffffff);--mute:light-dark(#6a5d8c,#c4b2ee);
+--acc:light-dark(#4b22b8,#ffd21e);--sun:#ffd21e;--tint:light-dark(#f4f0fd,#2d1761);--line:light-dark(#e6dff5,#3d2675)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+:focus-visible,input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+
+header{background:#4b22b8;color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 20px}
+h1{font-size:28px;line-height:1.1;font-weight:700}
+#wie{border:0;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#wie legend{padding:0 0 6px;font-size:14px}
+#wie label{position:relative;cursor:pointer}
+#wie input{position:absolute;inset:0;opacity:0;margin:0}
+#wie span{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:#6540c8;font-weight:600}
+#wie input:checked+span{background:var(--sun);color:#1d0b45}
+#wie input:focus-visible+span{outline-color:#fff}
+
+main{padding-bottom:48px}
+.kort{font-size:20px;line-height:1.35;font-weight:600;padding:24px 0 0}
+h2{font-size:20px;line-height:1.2;font-weight:700;margin:32px 0 4px}
+h3{font-size:14px;font-weight:600;color:var(--mute);margin:18px 0 0}
+.leeg{color:var(--mute);padding:8px 0}
+.ding{border-bottom:1px solid var(--line)}
+.ding summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;cursor:pointer;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}
+.ding summary::after,.zelf>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6px 4px auto;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.ding div{padding:0 0 14px;color:var(--mute)}
+a{color:var(--acc);font-weight:600}
+.ding a{display:inline-block;padding:10px 0 0}
+.nieuw{flex:none;background:var(--sun);color:#1d0b45;border-radius:4px;padding:1px 7px;font-size:13px;font-weight:700}
+.meer{width:100%;min-height:48px;margin-top:14px;border:0;border-radius:12px;background:var(--tint);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+
+.ontwerp{padding:14px 0 18px;border-bottom:1px solid var(--line)}
+.ontwerp b{display:block}
+.ontwerp p{color:var(--mute)}
+.status{color:var(--ink);font-weight:600}
+.beelden{display:flex;gap:12px;overflow-x:auto;margin-top:12px;padding-bottom:6px}
+.beelden li{flex:0 0 min(300px,80%)}
+.beelden img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.beelden a{display:block;font-size:14px}
+.zelf{margin-top:40px;background:var(--tint);border-radius:14px;padding:0 16px}
+.zelf>summary{display:flex;align-items:center;min-height:56px;cursor:pointer;list-style:none;font-weight:600}
+.zelf h2{margin-top:16px}
+.zelf .meer{background:var(--bg)}
+.zelf[open]{padding-bottom:20px}

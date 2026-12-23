@@ -1,0 +1,310 @@
+{
+ "laatste": {
+  "Jelle": "2026-12-23T09:10:27Z",
+  "Martijn": "2026-12-21T22:31:26Z"
+ },
+ "live": [
+  {
+   "nr": 39,
+   "wie": "Jelle",
+   "titel": "Tab Plan met beste deal, balans en snelst, en een dagtip",
+   "tekst": "De tab Winkels heet nu Plan: je kiest tussen beste deal, balans en snelst, ziet wat je overhoudt na de rit, en krijgt een tip als een andere dag voordeliger is.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/39",
+   "op": "2026-12-23T09:10:27Z"
+  },
+  {
+   "nr": 38,
+   "wie": "Jelle",
+   "titel": "Vragenlijst bij de eerste keer openen en een rustig lijstscherm",
+   "tekst": "Bij de eerste keer openen stelt de app een paar korte vragen (woonplaats, winkels, vervoer, afstand, wat je belangrijk vindt en voor hoeveel personen je kookt), je plan houdt daar meteen rekening mee, en het lijstje heeft een rustig scherm met foto, schermafdruk en tekst plakken bij elkaar.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/38",
+   "op": "2026-12-23T09:03:07Z"
+  },
+  {
+   "nr": 37,
+   "wie": "Jelle",
+   "titel": "Openingsscherm met de naam van de app, mandje klein als laadpictogram",
+   "tekst": "De app opent met een paars scherm met de naam \"pakkel\"; het winkelmandje is nu een klein laadpictogram.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/37",
+   "op": "2026-12-23T09:00:52Z"
+  },
+  {
+   "nr": 18,
+   "wie": "Jelle",
+   "titel": "Nieuwe vormgeving: paars licht",
+   "tekst": "De app heeft een nieuw uiterlijk: wit met paars en geel, winkels in hun eigen kleur en een zwevende balk onderin. Het plan per winkel staat nu op de tab Winkels.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/18",
+   "op": "2026-12-22T21:15:15Z"
+  },
+  {
+   "nr": 36,
+   "wie": "Jelle",
+   "titel": "Gedeeld overzicht van wijzigingen voor Jelle en Martijn",
+   "tekst": "Een gedeeld overzicht op GitHub van wat Jelle en Martijn om en om wijzigen, dat zichzelf bijwerkt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/36",
+   "op": "2026-12-22T14:21:18Z"
+  },
+  {
+   "nr": 35,
+   "wie": "Jelle",
+   "titel": "Vullend winkelmandje als laadanimatie",
+   "tekst": "Laadanimatie met een winkelmandje dat zich vult.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/35",
+   "op": "2026-12-22T14:13:53Z"
+  },
+  {
+   "nr": 34,
+   "wie": "Jelle",
+   "titel": "Huismerk of A-merk kiezen bij \"Niet aanwezig\"",
+   "tekst": "Bij \"Niet aanwezig\" kies je of je liever een huismerk of een A-merk wilt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/34",
+   "op": "2026-12-22T14:12:51Z"
+  },
+  {
+   "nr": 31,
+   "wie": "Jelle",
+   "titel": "Weekplanner voor maaltijden",
+   "tekst": "Weekplanner voor maaltijden, met personen, budget en tijd per dag.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/31",
+   "op": "2026-12-22T14:12:35Z"
+  },
+  {
+   "nr": 30,
+   "wie": "Jelle",
+   "titel": "Tab Eten: gerechten voorstellen op basis van je voorkeur",
+   "tekst": "Nieuwe tab Eten, die gerechten voorstelt op basis van waar je zin in hebt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/30",
+   "op": "2026-12-22T14:11:58Z"
+  },
+  {
+   "nr": 32,
+   "wie": "Jelle",
+   "titel": "Boodschappen uit een recept, lijstje of schermafdruk halen",
+   "tekst": "Boodschappen halen uit een recept, geplakt lijstje of schermafdruk, met de vraag wat je al in huis hebt. Handgeschreven briefjes lezen is voorbereid, maar staat nog uit.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/32",
+   "op": "2026-12-22T14:10:39Z"
+  },
+  {
+   "nr": 33,
+   "wie": "Jelle",
+   "titel": "Nettorama toevoegen aan de winkels",
+   "tekst": "Nettorama toegevoegd als winkel, met filialen maar zonder acties.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/33",
+   "op": "2026-12-22T07:44:13Z"
+  },
+  {
+   "nr": 27,
+   "wie": "Jelle",
+   "titel": "Vakantiestand: acties van Aldi Frankrijk en links naar de winkels",
+   "tekst": "Vakantiestand: acties van Aldi Frankrijk, en knoppen naar 25 buitenlandse winkels.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/27",
+   "op": "2026-12-21T23:31:55Z"
+  },
+  {
+   "nr": 28,
+   "wie": "Jelle",
+   "titel": "Klantenkaart scannen met de camera of uit een schermafdruk",
+   "tekst": "Je klantenkaart scannen met de camera of uit een schermafdruk.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/28",
+   "op": "2026-12-21T23:30:14Z"
+  },
+  {
+   "nr": 25,
+   "wie": "Jelle",
+   "titel": "\"Niet aanwezig\" met alternatief en goedkopere winkel",
+   "tekst": "Knop \"Niet aanwezig\": de app noemt een alternatief, of een winkel waar het goedkoper is.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/25",
+   "op": "2026-12-21T23:19:22Z"
+  },
+  {
+   "nr": 24,
+   "wie": "Jelle",
+   "titel": "Vakantiestand: lijstje vertalen voor vijf landen",
+   "tekst": "Vakantiestand: je lijstje vertaald voor België, Duitsland, Frankrijk, Italië en Spanje, met vervangers.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/24",
+   "op": "2026-12-21T23:19:22Z"
+  },
+  {
+   "nr": 23,
+   "wie": "Jelle",
+   "titel": "Lijstje openen van de winkel waar je bent",
+   "tekst": "De app kan het lijstje openen van de winkel waar je bent.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/23",
+   "op": "2026-12-21T23:19:22Z"
+  },
+  {
+   "nr": 22,
+   "wie": "Jelle",
+   "titel": "Online bestellen: lijstje als gevuld mandje bij AH of Jumbo",
+   "tekst": "Online bestellen: je lijstje opent als gevuld mandje bij AH of Jumbo.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/22",
+   "op": "2026-12-21T23:19:22Z"
+  },
+  {
+   "nr": 21,
+   "wie": "Jelle",
+   "titel": "Klantenkaart tonen bij het afrekenen",
+   "tekst": "Je klantenkaart, zoals de Bonuskaart, komt in beeld als je gaat afrekenen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/21",
+   "op": "2026-12-21T23:19:22Z"
+  },
+  {
+   "nr": 16,
+   "wie": "Jelle",
+   "titel": "Meerdere vaste winkels kiezen",
+   "tekst": "Je kunt meerdere vaste winkels kiezen, bijvoorbeeld AH en Lidl.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/16",
+   "op": "2026-12-21T23:19:22Z"
+  },
+  {
+   "nr": 17,
+   "wie": "Jelle",
+   "titel": "Die Grenze toevoegen",
+   "tekst": "Die Grenze toegevoegd, met acties en echte filialen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/17",
+   "op": "2026-12-21T23:05:57Z"
+  },
+  {
+   "nr": 20,
+   "wie": "Martijn",
+   "titel": "Pakkel: tabs Winkels en Profiel, besparingsteller, animaties",
+   "tekst": "Aparte tabs voor Winkels en Profiel, een teller met je besparing, en animaties met een tasje en confetti.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/20",
+   "op": "2026-12-21T22:31:26Z"
+  },
+  {
+   "nr": 19,
+   "wie": "Martijn",
+   "titel": "Pakkel: nieuwe naam en pastelstijl",
+   "tekst": "De app heet nu Pakkel en heeft een nieuwe stijl in pastelkleuren.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/19",
+   "op": "2026-12-21T22:27:34Z"
+  },
+  {
+   "nr": 15,
+   "wie": "Martijn",
+   "titel": "Profiel, wizard bij eerste login, alleen Google",
+   "tekst": "Profiel met een korte vragenlijst bij de eerste keer inloggen. Inloggen gaat alleen met Google; Apple is voorlopig weg.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/15",
+   "op": "2026-12-21T22:07:07Z"
+  },
+  {
+   "nr": 13,
+   "wie": "Martijn",
+   "titel": "Gebruikersoverzicht en instellingen per gebruiker",
+   "tekst": "Voorbereid voor accounts: een overzicht van wie zich registreert, en instellingen die per gebruiker worden bewaard.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/13",
+   "op": "2026-12-21T21:25:47Z"
+  },
+  {
+   "nr": 12,
+   "wie": "Martijn",
+   "titel": "Tokenbesparing inbouwen: werkregels, paginatests, meldingen",
+   "tekst": "Werkregels en automatische tests, zodat Claude minder tokens gebruikt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/12",
+   "op": "2026-12-21T20:26:17Z"
+  },
+  {
+   "nr": 11,
+   "wie": "Martijn",
+   "titel": "Filialen ophalen: opnieuw proberen bij een fout van Overpass",
+   "tekst": "Het ophalen van de winkelfilialen probeert het opnieuw als de kaartserver niet reageert.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/11",
+   "op": "2026-12-21T19:41:02Z"
+  },
+  {
+   "nr": 10,
+   "wie": "Martijn",
+   "titel": "Rondleiding, welkomstscherm, installeerbare app, favorieten en accounts voorbereid",
+   "tekst": "Welkomstscherm, rondleiding, installeerbare app die ook offline werkt, winkelmodus, favorieten en prijsverloop. Accounts en betaalde pakketten zijn voorbereid, maar staan uit.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/10",
+   "op": "2026-12-21T19:25:43Z"
+  },
+  {
+   "nr": 9,
+   "wie": "Martijn",
+   "titel": "Lidl, Action, Kruidvat en Trekpleister automatisch ophalen",
+   "tekst": "Lidl, Action, Kruidvat en Trekpleister worden automatisch opgehaald. Vomar gaat nog met de hand.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/9",
+   "op": "2026-12-21T19:01:53Z"
+  },
+  {
+   "nr": 8,
+   "wie": "Martijn",
+   "titel": "Albert Heijn, Etos en Aldi automatisch ophalen",
+   "tekst": "Albert Heijn, Etos en Aldi worden automatisch opgehaald.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/8",
+   "op": "2026-12-21T18:44:03Z"
+  },
+  {
+   "nr": 7,
+   "wie": "Martijn",
+   "titel": "App lichter en AVG-proof maken",
+   "tekst": "App opgesplitst en lichter gemaakt. Er wordt niets meer van andere websites geladen, en er zijn een privacytekst en een knop \"Wis mijn gegevens\".",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/7",
+   "op": "2026-12-21T17:31:31Z"
+  },
+  {
+   "nr": 6,
+   "wie": "Martijn",
+   "titel": "Afspraken over samenwerken vastleggen",
+   "tekst": "Afspraken over samenwerken vastgelegd.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/6",
+   "op": "2026-12-21T17:26:05Z"
+  },
+  {
+   "nr": 3,
+   "wie": "Martijn",
+   "titel": "Acties elke ochtend automatisch bijwerken",
+   "tekst": "De acties worden elke ochtend automatisch opgehaald.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/3",
+   "op": "2026-12-21T16:29:55Z"
+  },
+  {
+   "nr": 2,
+   "wie": "Martijn",
+   "titel": "Acties toevoegen voor Lidl, Aldi, Vomar, Kruidvat en Action",
+   "tekst": "Acties van Lidl, Aldi, Vomar, Kruidvat en Action toegevoegd.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/2",
+   "op": "2026-12-21T16:29:55Z"
+  },
+  {
+   "nr": 1,
+   "wie": "Martijn",
+   "titel": "Acties zonder prijs netjes tonen en voordeel beter schatten",
+   "tekst": "Acties zonder prijs staan netjes in beeld, en het voordeel wordt beter geschat.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/1",
+   "op": "2026-12-21T16:28:56Z"
+  }
+ ],
+ "open": [
+  {
+   "nr": 41,
+   "wie": "Jelle",
+   "titel": "Logboekpagina met keuze Jelle of Martijn",
+   "tekst": "Het logboek is nu een pagina: kies of je Jelle of Martijn bent en je ziet wat de ander deed, met ook de ontwerpen erbij.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/41"
+  },
+  {
+   "nr": 40,
+   "wie": "Jelle",
+   "titel": "Eten: gerecht per dag kiezen, met of zonder pakje, of zelf samenstellen",
+   "tekst": "De tab Eten toont je week als rustige lijst; per dag kies je een gerecht op soort, met of zonder pakje, of stel je zelf iets samen met de acties van nu.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/40"
+  },
+  {
+   "nr": 29,
+   "wie": "Jelle",
+   "titel": "Groothandels met toegangspas toevoegen",
+   "tekst": "Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/29"
+  },
+  {
+   "nr": 4,
+   "wie": "Martijn",
+   "titel": "Werkafspraken voor het takenbord",
+   "tekst": "Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/4"
+  }
+ ]
+}

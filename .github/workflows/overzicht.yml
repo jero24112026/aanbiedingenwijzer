@@ -1,6 +1,6 @@
 name: Overzicht bijwerken
 
-# Werkt OVERZICHT.md bij na elke merge, en elke ochtend voor de open pull requests.
+# Werkt OVERZICHT.md en data/logboek.json (voor logboek.html) bij na elke merge, en elke ochtend voor de open pull requests.
 on:
   push:
     branches: [main]
@@ -32,7 +32,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          git add OVERZICHT.md
+          git add OVERZICHT.md data/logboek.json
           if git diff --cached --quiet; then
             echo "Geen wijzigingen."
             exit 0
