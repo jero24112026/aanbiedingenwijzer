@@ -1,4 +1,4 @@
-// Laadanimatie: producten vallen één voor één in een winkelmandje, dat daardoor echt voller wordt.
+// Openingsscherm en laadpictogram. Producten vallen één voor één in een winkelmandje, dat daardoor echt voller wordt.
 // De producten van je eigen lijstje eerst. De kleuren van het mandje staan bij .mandje in css/app.css.
 "use strict";
 // De tekeningen staan in js/tekeningen.js.
@@ -52,13 +52,12 @@ function mandjeHtml(tekst) {
   return `<div class="mandje"><svg viewBox="0 0 240 216" aria-hidden="true"><ellipse class="m-schaduw" cx="120" cy="206" rx="78" ry="7"/><g class="veert"><path class="m-hengsel" d="M46 116C52 22 188 22 194 116"/><path class="m-binnen" d="M34 116h172l-18 86H52z"/>${dingen}<path class="m-voor" fill-rule="evenodd" d="M34 116h172l-16 80a10 10 0 0 1-10 8H60a10 10 0 0 1-10-8z${gaten}"/><rect class="m-rand" x="26" y="108" width="188" height="15" rx="7.5"/></g></svg><p>${esc(tekst)}</p></div>`;
 }
 
-// Het hele scherm: mandjeStart() bij het begin van het laden, mandjeKlaar() als alles binnen is.
+// Klein laadpictogram midden in beeld: mandjeStart() bij het begin van het laden, mandjeWeg() als alles binnen is.
+// Het verschijnt pas na even wachten (.laden in css/app.css), dus bij snel laden zie je niets.
 let mandNood = 0;
 function mandjeStart(tekst) {
-  const el = $("laden");
-  el.innerHTML = mandjeHtml(tekst);
-  el.classList.remove("uit");
-  el.hidden = false;
+  $("laden").innerHTML = mandjeHtml(tekst);
+  $("laden").hidden = false;
   clearTimeout(mandNood);
   mandNood = setTimeout(mandjeWeg, 12000); // blijft het netwerk hangen, dan zit het mandje niet in de weg
 }
@@ -67,19 +66,20 @@ function mandjeWeg() {
   $("laden").hidden = true;
   $("laden").innerHTML = "";
 }
-// Wat nog niet gevallen is, valt nu snel (samen hooguit 0,8 seconde), zodat het mandje altijd vol eindigt.
-async function mandjeKlaar() {
-  const el = $("laden");
-  if (el.hidden) return;
-  if (!rustig() && el.getAnimations) {
-    const an = el.getAnimations({ subtree: true }).filter(a => a.effect.getComputedTiming().endTime < Infinity);
-    const rest = Math.max(0, ...an.map(a => a.effect.getComputedTiming().endTime - (a.currentTime || 0)));
-    for (const a of an) a.playbackRate = Math.max(1, rest / 800);
-    const pauze = ms => new Promise(r => setTimeout(r, ms));
-    await Promise.race([Promise.allSettled(an.map(a => a.finished)), pauze(1000)]);
-    el.classList.add("uit");
-    await pauze(200);
+
+// Openingsscherm: de naam van de app, beeldvullend. Staat al in index.html, zodat het er meteen is.
+// Duurt het laden langer, dan verschijnt het mandje klein onder de naam.
+const OPENING = 800; // zo lang is de naam minstens te zien, gerekend vanaf het openen van de pagina
+$("openingMandje").innerHTML = mandjeHtml("Aanbiedingen laden…");
+const openingWeg = () => ($("opening").hidden = true);
+const openingNood = setTimeout(openingWeg, 12000);
+async function openingKlaar() {
+  const pauze = ms => new Promise(r => setTimeout(r, ms));
+  if (!rustig()) {
+    await pauze(Math.max(0, OPENING - performance.now()));
+    $("opening").classList.add("uit");
+    await pauze(250);
   }
-  mandjeWeg();
+  clearTimeout(openingNood);
+  openingWeg();
 }
-$("laden").addEventListener("click", mandjeWeg); // tikken slaat de animatie over
