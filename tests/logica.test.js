@@ -11,10 +11,10 @@ const ctx = {
   console,
   PLAATSEN: fs.readFileSync(path.join(root, "data/plaatsen.js"), "utf8").match(/`([\s\S]*)`/)[1],
   localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-  document: { getElementById: () => ({}) },
+  document: { getElementById: () => ({}), addEventListener() {} },
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "plan"])
+for (const f of ["basis", "winkels", "status", "zoeken", "plan", "planscherm"])
   vm.runInContext(fs.readFileSync(path.join(root, `js/${f}.js`), "utf8"), ctx, { filename: `js/${f}.js` });
 const run = code => vm.runInContext(code, ctx);
 
@@ -198,5 +198,28 @@ test("parkeren: vermijden slaat betaalde winkels over, maakt niet uit telt niet 
 test("doel: zonder eigen winkel in de buurt blijft er een plan", () => {
   run(doelen + 'S.vast = ["vomar"];');
   for (const d of ["snel", "balans", "deal"]) assert.ok(run(`plan("${d}").best.basis`), d);
-  run('S.mode = "fiets"; S.park = ""; S.doel = ""');
+});
+
+test("opbrengst: rit en parkeren gaan van de korting af, op de fiets kost de rit niets", () => {
+  run(doelen);
+  const t = run('CHM = { jumbo: {}, lidl: {}, plus: {} }; planTotaal(plan("deal"))');
+  assert.equal(t.korting, 7.5);
+  assert.ok(t.km > 20 && t.rit > 6 && Math.abs(t.netto + t.rit - t.korting) < 0.01);
+  run('S.mode = "fiets"');
+  assert.equal(run('planTotaal(plan("deal")).rit'), 0);
+});
+
+test("dagtip: alleen als een andere dag duidelijk meer oplevert, en je vaste dag is de dag van het plan", () => {
+  run(doelen + 'S.mode = "fiets"; S.doel = "balans"; S.dagen = []; PDAG = "";');
+  assert.equal(run("planTip(plan())"), null);
+  run('OFF = [...OFF, { ...OFF[0], a: dagPlus(TODAY, 2), e: { sav: 9, p: 1 } }]');
+  const tip = run("planTip(plan())");
+  assert.equal(tip.dag, run("dagPlus(TODAY, 2)"));
+  assert.equal(tip.extra, 5.5); // 9 + 4 bij Jumbo en Lidl, tegen 3,50 + 4 bij Plus en Lidl vandaag
+  run("PDAG = dagPlus(TODAY, 2)");
+  assert.equal(run("plan().dag"), run("dagPlus(TODAY, 2)"));
+  assert.equal(run("planTip(plan())"), null);
+  run('PDAG = ""; S.dagen = [WEEKDAG[datumVan(dagPlus(TODAY, 3)).getDay()]]');
+  assert.equal(run("plan().dag"), run("dagPlus(TODAY, 3)"));
+  run('S.dagen = []; S.mode = "fiets"; S.park = ""; S.doel = ""');
 });

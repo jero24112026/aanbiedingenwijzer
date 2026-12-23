@@ -44,9 +44,9 @@ test("elk product en elk gerecht krijgt een bestaande tekening", () => {
   assert.equal(run('gerechtTeken("Boerenkoolstamppot met rookworst") === gerechtTeken("Hutspot met klapstuk")'), true);
 });
 
-test("het plan staat op de tab Winkels, de besparing bovenaan het lijstje, elke tab heeft een icoon", () => {
+test("het plan staat op de tab Plan, de besparing bovenaan het lijstje, elke tab heeft een icoon", () => {
   const deel = id => html.slice(html.indexOf(`<section id="${id}"`), html.indexOf("</section>", html.indexOf(`<section id="${id}"`)));
   for (const id of ["plan", "land", "bijKnop", "wlijst"]) assert.ok(deel("winkels").includes(`id="${id}"`), id);
   for (const id of ["spaar", "spaarBalk", "spaarLeg", "naarWinkels"]) assert.ok(deel("lijst").includes(`id="${id}"`), id);
-  assert.equal((html.match(/<button role="tab"[^>]*><svg/g) || []).length, 5);
+  assert.equal((html.match(/<button role="tab"[^>]*><svg/g) || []).length, 4);
 });

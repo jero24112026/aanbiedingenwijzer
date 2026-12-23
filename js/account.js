@@ -219,7 +219,7 @@ function syncVersturen() {
   }, 1500);
 }
 // --- Instellingen per gebruiker: voor iedereen met een account, op al je toestellen ---
-const INST_VELDEN = ["ingesteld", "town", "km", "mode", "park", "vast", "doel", "max", "stop", "chain", "reach"];
+const INST_VELDEN = ["ingesteld", "town", "km", "mode", "park", "vast", "doel", "dagen", "max", "stop", "chain", "reach"];
 let instKlok = null;
 async function instellingenOphalen() {
   if (!SESSIE) return;

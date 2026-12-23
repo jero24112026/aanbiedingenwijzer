@@ -65,15 +65,21 @@ const car = () => S.mode === "auto";
 // Betaald parkeren vermijden: dan telt per winkel het dichtstbijzijnde filiaal waar je gratis staat.
 const pkMijd = b => car() && S.park === "vermijd" && b.pk.t === "betaald";
 
+// Het dichtstbijzijnde filiaal per winkel. Het plan vraagt dit vaak achter elkaar, dus de uitkomst blijft bewaard.
+let NABIJ = { van: null, n: 0, m: {} };
 function near(all) {
   const t = TWM.get(norm(S.town));
   const m = {};
   if (!t) return m;
+  if (NABIJ.van !== BR || NABIJ.n !== BR.length) NABIJ = { van: BR, n: BR.length, m: {} };
+  const sleutel = [t.n, S.km, S.mode, S.park, !!all].join("|");
+  if (NABIJ.m[sleutel]) return { ...NABIJ.m[sleutel] };
   for (const b of BR) {
     const d = dist(t.la, t.lo, b.la, b.lo);
     // Een betaald filiaal telt als veel verder weg, zodat een gratis filiaal binnen je afstand voorgaat.
     const r = d + (!all && pkMijd(b) ? 1000 : 0);
     if ((all || d <= S.km) && (!(b.c in m) || r < m[b.c].r)) m[b.c] = { d, b, r };
   }
-  return m;
+  NABIJ.m[sleutel] = m;
+  return { ...m };
 }

@@ -206,6 +206,8 @@ test("vragenlijst: na het welkomstscherm, met controle per vraag, en daarna geen
   a.els.vrVerder.onclick();
   assert.match(a.els.vrInhoud.innerHTML, /doel\|balans" aria-pressed="true"/);
   a.els.vrVerder.onclick();
+  assert.match(a.els.vrInhoud.innerHTML, /data-vrd="wo"/);
+  a.els.vrVerder.onclick();
   a.run("vrPersonen(1)");
   a.els.vrVerder.onclick();
   assert.equal(a.els.vragenDlg.open, false);
@@ -253,5 +255,19 @@ test("lijstje: tekst plakken opent het vak, een foto van de camera gaat naar het
   a.run("globalThis.gelezen = []; receptFoto = l => gelezen.push(...l);");
   a.els.cameraFoto.onchange({ target: { files: ["foto"], value: "x" } });
   assert.equal(a.run("gelezen.join()"), "foto");
+  a.klaar();
+});
+
+test("plan: drie keuzes met opbrengst op de tab Plan, en wisselen verandert het aantal winkels", async () => {
+  const a = await app(v2({ vast: ["jumbo", "lidl"], doel: "snel" }));
+  assert.doesNotMatch(a.els.plan.innerHTML, /data-doel/); // pas rekenen als je ernaar kijkt
+  a.run('tab("winkels")');
+  assert.equal((a.els.plan.innerHTML.match(/data-doel=/g) || []).length, 3);
+  assert.match(a.els.plan.innerHTML, /data-doel="snel" aria-pressed="true"/);
+  assert.match(a.els.plan.innerHTML, /helemaal over/);
+  assert.equal((a.els.plan.innerHTML.match(/class="store/g) || []).length, 1);
+  assert.ok(a.run('planTotaal(plan("deal")).korting >= planTotaal(plan("snel")).korting'));
+  a.run('PDAG = dagPlus(TODAY, 1); renderPlan()');
+  assert.match(a.els.plan.innerHTML, /Plan voor <b>/);
   a.klaar();
 });

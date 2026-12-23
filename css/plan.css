@@ -1,0 +1,23 @@
+/* Tab Plan: keuze, opbrengst en dagtip bovenaan (js/planscherm.js) */
+.doelen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.doelen button{min-height:104px;padding:10px 4px;border:2px solid var(--line);border-radius:20px;background:var(--bg);font-size:14px;font-weight:600;line-height:1.3}
+.doelen b{display:block;font-size:18px;margin:2px 0}.doelen small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.doelen button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}.doelen [aria-pressed=true] small{color:inherit}
+#plan>.best{background:var(--sun);color:#1d0b45;border-radius:26px;padding:18px;margin:0 0 14px}
+.best p:empty{display:none}.best .groot{font-size:46px;font-weight:700;letter-spacing:-.04em;line-height:1.1}
+.best .cijfers{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin-top:12px;padding-top:10px;border-top:1px solid #1d0b4533;font-weight:600;font-size:14px}
+.dagtip{background:light-dark(#4b22b8,#44278f);color:#fff;border-radius:26px;padding:18px;margin-bottom:14px}
+.dagtip b{font-size:18px;line-height:1.3}.dagtip p{margin:6px 0 12px;font-size:15px}
+.dagtip button{border:0;border-radius:14px;background:#fff;color:#4b22b8;min-height:48px;padding:0 18px;font-weight:700}
+.plandag{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:0 0 10px}
+.planmeer{font-size:14px;color:var(--mute)}.planmeer p{margin:6px 0}
+#winkels>.vakland{margin-top:24px}
+body.wm #winkels>h2{display:none}
+/* Profiel staat rechtsboven, zodat het menu onderin vier vaste plekken heeft */
+.kopr2{display:flex;align-items:center;gap:8px}
+.profk{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:15px;background:var(--tint);color:var(--acc)}
+.profk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.profk[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.vrd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+.vrd button{min-height:52px;padding:0;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-weight:600;font-size:15px}
+.vrd button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}

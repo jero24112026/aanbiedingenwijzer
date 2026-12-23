@@ -43,7 +43,7 @@ test("elk element dat de code met $(\"id\") zoekt, staat in index.html", () => {
 
 test("sw.js cachet alle scripts en bestanden die index.html laadt", () => {
   const schil = lees("sw.js").match(/SCHIL = \[([\s\S]*?)\]/)[1];
-  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/vragen.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
+  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/plan.css", "css/vragen.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
   for (const m of schil.matchAll(/"([^"]+)"/g)) {
     if (m[1] !== "./") assert.ok(fs.existsSync(path.join(root, m[1])), `${m[1]} in SCHIL bestaat niet`);
   }
