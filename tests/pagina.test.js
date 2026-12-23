@@ -81,6 +81,17 @@ test("gebruikersoverzicht en instellingen per gebruiker", () => {
   assert.match(js, /naOpslaan = \(\) =>/);
 });
 
+test("agenda: eigen rij, eigen link, en alles weg met het account", () => {
+  const sql = lees("supabase/migrations/20261223090000_agenda.sql");
+  assert.match(sql, /create table public\.agenda[^;]*on delete cascade/);
+  assert.match(sql, /alter table public\.agenda enable row level security/);
+  assert.equal((sql.match(/auth\.uid\(\) = user_id/g) || []).length, 5);
+  assert.match(sql, /grant insert \(user_id, tijd, dagen, bijgewerkt\)/); // de link kiest de server, niet de app
+  assert.match(lees("supabase/config.toml"), /\[functions\.agenda\]\nverify_jwt = false/);
+  assert.match(lees("supabase/functions/account-verwijderen/index.ts"), /await gebruiker\(req\)[\s\S]*DELETE/);
+  assert.match(html, /id="privAccount"[^\n]*geheime link/);
+});
+
 test("profiel: wizard bij eerste login, alleen Google", () => {
   assert.ok(html.includes('id="profielDlg"'));
   assert.ok(scripts.includes("js/profiel.js"));

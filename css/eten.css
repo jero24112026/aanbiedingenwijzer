@@ -28,3 +28,9 @@
 .dkregel>span:not(.dkprijs){flex:1}.dkprijs{text-align:right}.dkprijs s{color:var(--mute);font-size:13px}
 .dkbij .dkmaak{margin-top:0}.dkbij .chip{color:#1d0b45;background:#fff}.dkbij .dkmaak .chip[aria-pressed=true]{color:#fff;background:#4b22b8}
 .dkvoet{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--bg);padding:12px 0 8px;text-align:center}.dagdlg .dkvoet .start{width:100%}
+.agkaart{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:12px 0 0;padding:8px 16px;border:0;border-radius:20px;background:var(--tint);color:var(--ink);text-align:left}.agkaart .ic{flex:none;color:var(--acc)}
+.agkaart b{display:block;line-height:1.3}.agkaart small{display:block;font-size:14px;color:var(--mute)}
+.agapps{display:grid;gap:8px;margin:12px 0}.agapps .chip{min-height:52px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;font-weight:700}.agapps .chip[aria-pressed=true]{background:var(--tint);border-color:var(--acc)}
+.agtijd{display:flex;justify-content:space-between;align-items:center;background:var(--tint);border-radius:20px;padding:8px 8px 8px 16px}.agtijd span{display:flex;align-items:center;gap:6px}.agtijd span b{width:62px;text-align:center}.agtijd .cp{width:44px;min-height:44px;border-radius:14px;font-size:20px;padding:0}
+.agdagen{list-style:none;margin:0;padding:0}.agdagen li{display:flex;gap:10px;background:var(--zon);color:#1d0b45;border-radius:12px;padding:8px 12px;margin:0 0 6px;font-size:14px}.agdagen b{flex:none}
+.dagdlg .aglink{display:flex;align-items:center;justify-content:center;text-decoration:none}#agendaInhoud .start{width:100%}
