@@ -9,6 +9,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `index.html` | De HTML van de app, met welkomstscherm, rondleiding en accountvenster |
 | `css/app.css` | De opmaak |
 | `css/plan.css`, `js/planscherm.js` | Bovenkant van de tab Plan: keuze tussen beste deal, balans en snelst, de opbrengst en de dagtip |
+| `css/eten.css`, `js/dagkeuze.js` | Een dag van het weekmenu: gerecht kiezen op soort, met of zonder pakje, of zelf samenstellen |
 | `css/lijst.css` | Opmaak van de tab Lijstje |
 | `css/vragen.css`, `js/vragen.js` | Vragenlijst bij de eerste keer openen, ook te starten vanuit Profiel |
 | `js/basis.js` | Hulpfuncties, datums en categorieën |
@@ -94,9 +95,9 @@ Eén gerecht per regel, met ingrediënten voor 4 personen:
 {"i":"chili","n":"Chili con carne","z":"zoekwoorden","g":["vlees","rijst"],"v":["gehakt"],"x":["500 g {gehakt}"],"p":2.7,"m":25,"t":45,"s":["Bak het {gehakt} rul."]}
 ```
 
-`i` id (niet meer wijzigen: staat in historie en favorieten) · `n` naam · `z` extra zoekwoorden · `g` tags (`vlees`, `vis`, `bbq`, `soep`, `stoof`, `bijzonder` voor zondag, `feest`) · `v` vervolgvragen · `x` ingrediënten · `p` geschatte prijs per persoon · `m` minuten werk · `t` minuten in totaal · `sz` eerste en laatste maand van het seizoen · `s` stappen. `{gehakt}` wordt het gekozen product, `{#gehakt}` de stap die bij de keuze hoort.
+`i` id (niet meer wijzigen: staat in historie en favorieten) · `n` naam · `z` extra zoekwoorden · `g` tags (`vlees`, `vis`, `bbq`, `soep`, `stoof`, `bijzonder` voor zondag, `feest`) · `v` vervolgvragen · `x` ingrediënten · `p` geschatte prijs per persoon · `m` minuten werk · `t` minuten in totaal · `sz` eerste en laatste maand van het seizoen · `s` stappen. `c` keuken (`nl`, `it`, `az`, `me`, `fr`) · `pk` versie met een pakje: `x` wat je dan koopt, `w` welke ingrediënten vervallen (deel van de regel), `m` minuten minder werk. `{gehakt}` wordt het gekozen product, `{#gehakt}` de stap die bij de keuze hoort.
 
-`vragen` bevat per vraag de tekst (`v`) en de opties (`o`): `n` naam, `w` product, `x` extra ingrediënten, `p` meerprijs, `m` en `r` extra minuten werk en wachten, `s` stap; de eerste optie is de standaard. `hoofd`, `groenten` en `basis` worden met elkaar gecombineerd tot complete maaltijden (`k` is de kooktijd, `w` de bereidingen die bij die groente passen). Prijzen zijn schattingen.
+`vragen` bevat per vraag de tekst (`v`) en de opties (`o`): `n` naam, `w` product, `x` extra ingrediënten, `p` meerprijs, `m` en `r` extra minuten werk en wachten, `s` stap; de eerste optie is de standaard. `hoofd`, `groenten` en `basis` worden met elkaar gecombineerd tot complete maaltijden (`samen` en `erbij` zijn de producten voor zelf samenstellen: `t` product, `x` hoeveelheid voor 4 personen, `p` prijs per persoon; `t` niet hernoemen, staat in bewaarde weken) (`k` is de kooktijd, `w` de bereidingen die bij die groente passen). Prijzen zijn schattingen.
 
 ## Formaat van `data/vakantie.json`
 

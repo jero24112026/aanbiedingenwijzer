@@ -1,0 +1,30 @@
+/* Tab Eten: de week als rustige rijen, en het venster om een dag te kiezen (js/dagkeuze.js) */
+.wprijen{list-style:none;margin:10px 0 0;padding:0}
+.wprijen button{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.wprijen i{flex:none;width:34px;font-style:normal;font-size:14px;font-weight:600;color:var(--mute);line-height:1.3}
+.wprijen span{flex:1}.wprijen b{display:block;line-height:1.3;overflow-wrap:anywhere}.wprijen small{display:block;font-size:14px;color:var(--mute)}
+.wprijen .leeg b{color:var(--acc)}.wprijen .ic{color:var(--acc);margin-right:14px}.wprijen .voorbij{opacity:.55}
+.wpsub{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute)}.wpsub .lbtn{color:var(--acc);font-weight:700;text-decoration:none}
+#gerZoek{margin-top:26px}#gerZoek>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
+.dagdlg{width:min(520px,100vw);max-width:none;max-height:92dvh;margin:auto auto 0;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));overflow:auto}
+@media(min-width:600px){.dagdlg{margin:auto;border-radius:26px}}
+.dagdlg h3{font-size:18px;margin:18px 0 8px}.dagdlg .wpdagen{display:block;margin:0}.dagdlg .wpdag{border:0;padding:6px 0;background:none;margin:0}.dagdlg .wpdag.nu .cp,.dagdlg .wpdag.nu select{background:var(--tint)}.dagdlg .wpkop b{display:none}.dagdlg .wpdag .wpkop select{max-width:none;width:100%}
+.dagdlg .lbtn{margin-right:14px}
+.dktabs,.dkmaak{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.dkmaak:empty{display:none}
+.dktabs{background:var(--tint);border-radius:18px;padding:5px}.dktabs .chip{background:none;border-radius:14px;color:var(--mute);padding:0 6px}.dktabs .chip[aria-pressed=true]{background:var(--bg);color:var(--acc)}
+.dkmaak .chip{border:2px solid var(--line);background:var(--bg);border-radius:14px;font-size:14px;padding:0 6px}.dkmaak .chip[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--acc)}
+.dkrij{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px 10px;padding:3px 18px}.dkrij .chip{flex:none}
+.dkidee{background:var(--zon);color:#1d0b45;border-radius:22px;padding:14px;overflow:hidden}
+.dkkop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.dkkop span b{display:block;font-size:17px}.dkkop .start{flex:none;min-height:44px;padding:0 14px;font-size:14px;background:#1d0b45;color:#fff;border-radius:14px}
+.dkkop .lbtn{color:var(--acc);font-weight:700;text-decoration:none;margin:0;flex:none}.dkidee .lbtn{color:#4b22b8}.dkkop .uit{opacity:.5;text-decoration:line-through}
+.dkeerder{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:3px 14px}
+.dkeerder button{flex:0 0 146px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:0;border-radius:18px;background:#fff;color:#1d0b45;padding:10px;text-align:left}
+.dkeerder b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.dkeerder small{margin-top:auto;font-size:13px}.dkeerder .tegel{background:none;width:44px;height:44px;padding:0}
+.dagdlg em{font-style:normal;font-weight:700;color:var(--acc);font-size:13px}.dkeerder em{color:#4b22b8}
+.dklijst{list-style:none;margin:0;padding:0}.dklijst button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.dklijst b,.dkregel b{display:block;line-height:1.3}.dklijst small,.dkregel small{display:block;color:var(--mute);font-size:14px}
+.dkdeel{border:2px solid var(--line);border-radius:20px;padding:4px 14px 12px;margin:10px 0}.dkdeel .dkkop b{color:var(--acc)}
+.dkregel{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:6px 0;text-align:left}button.dkregel{border-top:1px solid var(--line);padding:10px 0}
+.dkregel>span:not(.dkprijs){flex:1}.dkprijs{text-align:right}.dkprijs s{color:var(--mute);font-size:13px}
+.dkbij .dkmaak{margin-top:0}.dkbij .chip{color:#1d0b45;background:#fff}.dkbij .dkmaak .chip[aria-pressed=true]{color:#fff;background:#4b22b8}
+.dkvoet{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--bg);padding:12px 0 8px;text-align:center}.dagdlg .dkvoet .start{width:100%}
