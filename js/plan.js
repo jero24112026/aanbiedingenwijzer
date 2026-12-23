@@ -100,19 +100,47 @@ function ritKosten(n, doel) {
   return (car() ? 2 * n.d * BRANDSTOF : 0) + pkTelt(n);
 }
 
-function plan(doel = S.doel) {
+// --- De dag van het plan ---
+let PDAG = ""; // gekozen via de dagtip; leeg = je vaste boodschappendag, of anders vandaag
+const datumVan = d => {
+  const [y, m, dd] = d.split("-").map(Number);
+  return new Date(y, m - 1, dd);
+};
+function dagPlus(d, n) {
+  const x = datumVan(d);
+  x.setDate(x.getDate() + n);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+}
+const WEEKDAG = ["zo", "ma", "di", "wo", "do", "vr", "za"];
+function planDag() {
+  if (PDAG >= TODAY) return PDAG;
+  if ((S.dagen || []).length)
+    for (let i = 0; i < 7; i++) if (S.dagen.includes(WEEKDAG[datumVan(dagPlus(TODAY, i)).getDay()])) return dagPlus(TODAY, i);
+  return TODAY;
+}
+// Zoeken in alle acties is het zware deel; het plan wordt per scherm voor meer dagen en keuzes berekend.
+let ZOEK = { van: null, m: new Map() };
+function zoekActies(soort, dag, t, pool) {
+  if (ZOEK.van !== OFF || ZOEK.m.size > 2000) ZOEK = { van: OFF, m: new Map() };
+  const k = `${soort}|${dag}|${norm(t)}`;
+  if (!ZOEK.m.has(k)) ZOEK.m.set(k, matches(t, pool()));
+  return ZOEK.m.get(k);
+}
+
+function plan(doel = S.doel, dag = planDag()) {
   const N = near(false),
     ALL = near(true),
     vast = S.vast;
   const reach = Object.keys(N);
   for (const c of vast) if (!N[c] && ALL[c]) N[c] = ALL[c];
-  const nowP = OFF.filter(o => isNow(o) && o.ch in N),
-    soonP = OFF.filter(o => isSoon(o) && o.ch in N);
+  const nowP = OFF.filter(o => o.a <= dag && dag <= o.b && o.ch in N),
+    soonP = OFF.filter(o => o.a > dag && o.ch in N),
+    waar = Object.keys(N).sort().join();
   const its = S.list.map(it => {
-    const m = matches(it.t, nowP);
+    const m = zoekActies("nu" + waar, dag, it.t, () => nowP);
     const by = {};
     for (const o of m) if (!by[o.ch] || o.e.sav > by[o.ch].e.sav) by[o.ch] = o;
-    return { it, by, m, sm: matches(it.t, soonP) };
+    return { it, by, m, sm: zoekActies("straks" + waar, dag, it.t, () => soonP) };
   });
   const cand = [...new Set(its.flatMap(x => Object.keys(x.by)))].filter(
     c => !vast.includes(c) && reach.includes(c) && !pkMijd(N[c].b),
@@ -188,7 +216,7 @@ function plan(doel = S.doel) {
     })
     .filter(x => x.n)
     .sort((a, b) => b.sv - a.sv);
-  return { N, its, best, waits, per, nowP };
+  return { N, its, best, waits, per, nowP, dag };
 }
 function alts(x, o, pool) {
   const tk = norm(x.it.t)

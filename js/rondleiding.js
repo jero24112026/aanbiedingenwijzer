@@ -130,7 +130,7 @@ $("tourOpnieuw").onclick = () => rondleiding(0);
 
 // Losse tips: één keer, alleen na de rondleiding, en nooit twee tegelijk.
 const TIPS = [
-  { id: "plan", doel: "#plan .best", tekst: "Dit is wat je bespaart met de acties van deze week. Daaronder staat per winkel je afvinklijst." },
+  { id: "plan", doel: "#plan .best", tekst: "Dit is wat je bespaart met de acties. Hierboven wissel je tussen de beste deal, een goede balans en zo snel klaar." },
   { id: "wachten", doel: "#plan .wait", tekst: "Volgende week wordt dit goedkoper. Haal je het nu, haal dan het vinkje ‘Mag wachten’ weg." },
   { id: "alternatief", doel: "#plan .store:not(.dicht) .alt", tekst: "Hier staan andere acties voor hetzelfde product, vaak ook een huismerk." },
 ];

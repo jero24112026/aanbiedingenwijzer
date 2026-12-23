@@ -19,6 +19,7 @@ const VRAGEN = [
   { id: "mode", t: "Hoe ga je naar de winkel?", h: "Dit bepaalt je reistijd en wat de rit kost." },
   { id: "km", t: "Hoe ver wil je gaan?", h: "De afstand van huis tot de winkel." },
   { id: "doel", t: "Wat vind je belangrijk?", h: "Hiermee kiezen we de winkels in je plan." },
+  { id: "dagen", t: "Wanneer doe je boodschappen?", h: "Kies een of meer vaste dagen. Is een andere dag voordeliger, dan zie je dat bij je plan." },
   { id: "pers", t: "Voor wie kook je?", h: "Voor de juiste hoeveelheden bij gerechten." },
 ];
 const vrKaart = (k, v, t, s, icoon) =>
@@ -44,6 +45,9 @@ const VR_SCHERM = {
     vrKaart("doel", "deal", "Altijd de beste deal", "Reistijd, brandstof en parkeren tellen niet mee", "euro") +
     vrKaart("doel", "balans", "Goede balans", "Hoogstens 2 winkels, de rit telt mee", "weeg") +
     vrKaart("doel", "snel", "Zo snel klaar", "Alles bij 1 winkel", "klok"),
+  dagen: () =>
+    `<div class="vrd">${["ma", "di", "wo", "do", "vr", "za", "zo"].map(d => `<button type="button" data-vrd="${d}" aria-pressed="${(S.dagen || []).includes(d)}">${d}</button>`).join("")}</div>` +
+    `<button type="button" class="vrk" data-vrd="" aria-pressed="${!(S.dagen || []).length}"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${VR_ICOON.euro}"/></svg></i><span><b>Maakt niet uit, beste deal</b><small>Je plan is voor vandaag, met een tip als wachten loont</small></span></button>`,
   pers: () =>
     `<div class="vrp"><b>Personen</b><div class="qty"><button type="button" data-vrp="-1" aria-label="Minder personen">−</button><span role="status">${GERO.personen}</span><button type="button" data-vrp="1" aria-label="Meer personen">+</button></div></div><h2>Is een product er niet?</h2><p>Dan zoeken we een alternatief.</p>` +
     vrKaart("merk", "", "Maakt niet uit, beste deal", "", "euro") +
@@ -117,14 +121,19 @@ function vrPersonen(n) {
 $("vrInhoud").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  const { vr, vrw, vrp } = b.dataset;
+  const { vr, vrw, vrp, vrd } = b.dataset;
   if (vrw) return b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
   if (vr) {
     const [k, v] = vr.split("|");
     S[k] = k === "km" ? +v : v;
   } else if (vrp) vrPersonen(+vrp);
+  else if (vrd != null) {
+    const l = S.dagen || [];
+    S.dagen = !vrd ? [] : l.includes(vrd) ? l.filter(d => d !== vrd) : [...l, vrd];
+    PDAG = "";
+  }
   vrTeken();
-  const zelfde = $("vrInhoud").querySelector(vr ? `[data-vr="${vr}"]` : `[data-vrp="${vrp}"]`);
+  const zelfde = $("vrInhoud").querySelector(vr ? `[data-vr="${vr}"]` : vrp ? `[data-vrp="${vrp}"]` : `[data-vrd="${vrd}"]`);
   if (zelfde) zelfde.focus({ preventScroll: true });
 });
 $("vrInhoud").addEventListener("keydown", e => {
