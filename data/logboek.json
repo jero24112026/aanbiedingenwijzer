@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-23T19:30:33Z",
+  "Jelle": "2026-12-23T20:09:28Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 50,
+   "wie": "Jelle",
+   "titel": "De app heet nu Mazzelkar, met nieuw logo",
+   "tekst": "De app heet nu Mazzelkar en heeft een nieuw logo: de letter M als winkelwagen, ook op het openingsscherm en als app-icoon.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/50",
+   "op": "2026-12-23T20:09:28Z"
+  },
   {
    "nr": 49,
    "wie": "Jelle",
