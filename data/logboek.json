@@ -279,6 +279,13 @@
  ],
  "open": [
   {
+   "nr": 41,
+   "wie": "Jelle",
+   "titel": "Logboekpagina met keuze Jelle of Martijn",
+   "tekst": "Het logboek is nu een pagina: kies of je Jelle of Martijn bent en je ziet wat de ander deed, met ook de ontwerpen erbij.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/41"
+  },
+  {
    "nr": 40,
    "wie": "Jelle",
    "titel": "Eten: gerecht per dag kiezen, met of zonder pakje, of zelf samenstellen",

@@ -62,6 +62,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `scripts/winkelcheck.py` | Meldt winkels waarvoor het ophalen niets meer oplevert |
 | `logboek.html`, `js/logboek.js`, `css/logboek.css` | Logboek voor Jelle en Martijn: kies wie je bent en zie wat de ander deed |
 | `data/logboek.json`, `data/ontwerpen.json` | De wijzigingen (automatisch) en de ontwerpen (met de hand) voor het logboek |
+| `ontwerpen/` | Beelden van ontwerpen voor het logboek (webp, 900 pixels breed) |
 | `OVERZICHT.md`, `scripts/overzicht.py`, `data/overzicht.json` | Overzicht van wat Jelle en Martijn hebben gewijzigd, na elke merge bijgewerkt door **Overzicht bijwerken** |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties |
 | `tests/` | Tests voor de rekenlogica (`node --test tests/*.test.js`, zonder npm) |

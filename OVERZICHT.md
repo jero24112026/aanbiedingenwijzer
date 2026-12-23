@@ -35,6 +35,7 @@ Sinds jouw laatste upload (23 dec 2026 10:10) heeft Martijn niets nieuws live ge
 
 ## Nog niet live
 
+- Het logboek is nu een pagina: kies of je Jelle of Martijn bent en je ziet wat de ander deed, met ook de ontwerpen erbij. ([#41](https://github.com/jero24112026/aanbiedingenwijzer/pull/41)), van Jelle
 - De tab Eten toont je week als rustige lijst; per dag kies je een gerecht op soort, met of zonder pakje, of stel je zelf iets samen met de acties van nu. ([#40](https://github.com/jero24112026/aanbiedingenwijzer/pull/40)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn
