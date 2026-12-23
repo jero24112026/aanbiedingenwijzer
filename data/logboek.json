@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-23T18:42:12Z",
+  "Jelle": "2026-12-23T18:43:25Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 43,
+   "wie": "Jelle",
+   "titel": "Gangpad per winkel kiezen en de lijst erop sorteren",
+   "tekst": "Je kiest per winkel in welk gangpad een product ligt; de app onthoudt dat voor dat filiaal en zet je afvinklijst op gangpad.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/43",
+   "op": "2026-12-23T18:43:25Z"
+  },
   {
    "nr": 45,
    "wie": "Jelle",
@@ -340,13 +348,6 @@
    "titel": "Nutri-Score en allergenen bij de acties",
    "tekst": "Bij acties die we zeker herkennen, staat nu de Nutri-Score en welke allergenen erin zitten, met altijd de verwijzing naar het etiket.",
    "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/48"
-  },
-  {
-   "nr": 43,
-   "wie": "Jelle",
-   "titel": "Gangpad per winkel kiezen en de lijst erop sorteren",
-   "tekst": "Je kiest per winkel in welk gangpad een product ligt; de app onthoudt dat voor dat filiaal en zet je afvinklijst op gangpad.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/43"
   },
   {
    "nr": 29,

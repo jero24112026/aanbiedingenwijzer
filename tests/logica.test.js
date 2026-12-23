@@ -144,6 +144,8 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
     document: { getElementById: el, addEventListener: (_, f) => (klik = f), querySelectorAll: () => [], documentElement: { dataset: {} } },
     tipsNaPlan() {},
     kaartKnop: () => "",
+    gangKnop: () => "",
+    gangSorteer: r => r,
     vakantiePlan: () => false,
   });
   for (const f of ["basis", "winkels", "status", "zoeken", "plan", "tekeningen", "scherm", "alternatief", "keuze", "varianten", "voeding", "extra", "winkelslijst"])
