@@ -29,10 +29,11 @@
 <link rel="stylesheet" href="css/lijst.css">
 <link rel="stylesheet" href="css/plan.css">
 <link rel="stylesheet" href="css/vragen.css">
+<link rel="stylesheet" href="css/vergelijk.css">
 </head>
 <body>
 <div id="opening" class="opening"><span class="logo">pakkel</span><div id="openingMandje"></div></div>
-<div id="wmBar" class="wmbar" hidden><span>Winkelmodus: <b id="wmNaam"></b></span><span class="knoppen"><button id="wmKaart">Klantenkaart</button><button id="wmUit">Klaar</button></span></div>
+<div id="wmBar" class="wmbar" hidden><span>Winkelmodus: <b id="wmNaam"></b></span><span class="knoppen"><button id="wmVerg">Vergelijk</button><button id="wmKaart">Klantenkaart</button><button id="wmUit">Klaar</button></span></div>
 
 <header>
  <div class="wrap">
@@ -44,6 +45,7 @@
 <nav><div class="wrap" role="tablist">
  <button role="tab" id="tabLijst" data-t="lijst" aria-controls="lijst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>Lijstje <span class="n" id="cnt"></span></button>
  <button role="tab" id="tabEten" data-t="eten" aria-controls="eten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 12.5V21M17 21v-7M17 14c-2.5 0-3-3-3-6s1.5-5 3-5z"/></svg>Eten</button>
+ <button class="snel" id="vergKnop" aria-haspopup="dialog" aria-label="Prijs vergelijken met een foto"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></i>Vergelijk</button>
  <button role="tab" id="tabWinkels" data-t="winkels" aria-controls="winkels"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h7.5a3.2 3.2 0 0 0 0-6.5h-7a3.2 3.2 0 0 1 0-6.5H16"/></svg>Plan</button>
  <button role="tab" id="tabAanb" data-t="aanb" aria-controls="aanb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5l-7 7a1.5 1.5 0 0 1-2 0L3 12V3h9l8.5 8.5a1.5 1.5 0 0 1 0 2z"/><circle cx="7.8" cy="7.8" r="1.3"/></svg>Acties</button>
 </div></nav>
@@ -186,13 +188,26 @@
  <p>Je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen namen, adressen of andere persoonlijke informatie in beeld is.</p>
  <label class="sync"><input type="checkbox" id="handNiet"> Deze melding niet meer tonen</label>
  <p class="knoppen"><button class="cp" id="handNee">Annuleren</button><button class="start" id="handJa">Versturen</button></p></dialog>
+<dialog id="vergDlg" class="dlg" aria-labelledby="vergTitel"><button class="x" id="vergSluit" aria-label="Sluiten">×</button><h2 id="vergTitel">Is dit ergens goedkoper?</h2>
+ <p class="hint">Fotografeer het schapkaartje met de prijs, of de verpakking. De app rekent om per rol, stuk, kilo of liter.</p>
+ <p class="hint fotolet">Let op: je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen onnodige of persoonlijke informatie in beeld is, want de app leest alles wat zichtbaar is.</p>
+ <div class="kaartkies"><label class="start">Foto maken<input type="file" id="vergCamera" accept="image/*" capture="environment"></label><label class="cp">Foto kiezen<input type="file" id="vergAlbum" accept="image/*"></label></div>
+ <p class="kaartmeld" id="vergMeld" role="status" hidden></p>
+ <form id="vergVorm">
+  <label class="breed">Product<input id="vergNaam" autocomplete="off" placeholder="Bijv. toiletpapier"></label>
+  <label>Prijs<input id="vergPrijs" inputmode="decimal" autocomplete="off" placeholder="Bijv. 6,49"></label>
+  <label>Inhoud<input id="vergInhoud" autocomplete="off" placeholder="Bijv. 16 rollen"></label>
+  <label class="breed">Ik sta bij<select id="vergWinkel"></select></label>
+  <button class="start">Vergelijk</button>
+ </form>
+ <div id="vergUit" aria-live="polite"></div></dialog>
 <dialog id="bijDlg" class="dlg" aria-labelledby="bijTitel"><h2 id="bijTitel"></h2><div id="bijKeuze"></div><button class="lbtn" id="bijNiet">Nu niet</button></dialog>
 <footer><div class="wrap">
  <p>Actieprijzen komen uit de online folders en worden een paar keer per week bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
  <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
  <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
  <details class="priv"><summary>Privacy</summary>
-  <p>Je lijstje, woonplaats, instellingen en de gerechten die je kreeg voorgesteld, als favoriet koos of in je weekplanner zette, worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard. Ook een schermafdruk of foto van een lijstje of recept wordt op je toestel zelf gelezen; de foto wordt niet bewaard en nergens naartoe gestuurd.</p>
+  <p>Je lijstje, woonplaats, instellingen en de gerechten die je kreeg voorgesteld, als favoriet koos of in je weekplanner zette, worden alleen in deze browser op je eigen toestel bewaard. De app stuurt ze nergens naartoe. Voeg je een klantenkaart toe, dan blijft die altijd alleen op dit toestel, ook als je inlogt. Het scannen van je kaart gebeurt op je toestel zelf; het beeld van de camera wordt niet bewaard. Ook een schermafdruk of foto van een lijstje, recept, schapkaartje of verpakking wordt op je toestel zelf gelezen; de foto wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>Kies je voor Online bestellen en tik je op de knop, dan opent de website van Albert Heijn of Jumbo met de productnummers en aantallen uit je lijstje. Zoek je daar zelf een product, dan krijgt de winkel je zoekwoord. Vanaf dat moment gelden de privacyregels van die winkel.</p>
   <p>Laat je de app het lijstje openen van de winkel waar je bent, dan vergelijkt je toestel je locatie met de lijst van filialen in de app. Je locatie wordt niet bewaard en nergens naartoe gestuurd.</p>
   <p>De app gebruikt geen cookies, geen tracking en geen analytics, en laadt niets van andere websites. De app staat op GitHub Pages; GitHub bewaart voor de beveiliging tijdelijk de IP-adressen van bezoekers.</p>
@@ -234,6 +249,8 @@
 <script src="js/inhuis.js"></script>
 <script src="js/recept.js"></script>
 <script src="js/handschrift.js"></script>
+<script src="js/vergelijk.js"></script>
+<script src="js/vergelijkscherm.js"></script>
 <script src="js/vragen.js"></script>
 <script src="js/app.js"></script>
 </body>
