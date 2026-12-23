@@ -85,7 +85,7 @@ const route = () => {
 };
 function routeHtml() {
   const r = route();
-  return `<details class="route"><summary>Looproute aanpassen</summary><p class="hint">Zet de afdelingen in de volgorde waarin jij door je winkel loopt. De volgorde geldt voor alle winkels.</p><ol>${r.map((a, i) => `<li><span>${AIS[a]}</span><button class="cp" data-mv="${i}:-1" aria-label="${AIS[a]} omhoog" ${i ? "" : "disabled"}>↑</button><button class="cp" data-mv="${i}:1" aria-label="${AIS[a]} omlaag" ${i < r.length - 1 ? "" : "disabled"}>↓</button></li>`).join("")}</ol><button class="lbtn" data-rr="1">Standaardroute herstellen</button></details>`;
+  return `<details class="route"><summary>Looproute aanpassen</summary><p class="hint">Zet de afdelingen in de volgorde waarin jij door je winkel loopt. De volgorde geldt voor alle winkels. Kies je bij een product het gangpad, dan staat het in die winkel op gangpadnummer.</p><ol>${r.map((a, i) => `<li><span>${AIS[a]}</span><button class="cp" data-mv="${i}:-1" aria-label="${AIS[a]} omhoog" ${i ? "" : "disabled"}>↑</button><button class="cp" data-mv="${i}:1" aria-label="${AIS[a]} omlaag" ${i < r.length - 1 ? "" : "disabled"}>↓</button></li>`).join("")}</ol><button class="lbtn" data-rr="1">Standaardroute herstellen</button></details>`;
 }
 
 // Wat een winkel in het plan extra kost, in euro's. S.doel is het antwoord op "Wat vind je belangrijk?":

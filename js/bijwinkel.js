@@ -6,19 +6,24 @@
 const BIJ = Object.assign({ aan: false, bezig: null, klaar: {} }, lees("bijwinkel", {}));
 const bijBewaar = () => bewaar("bijwinkel", BIJ);
 const onlangs = t => Date.now() - t < 3 * 3600e3; // zo lang duurt één rondje winkelen hooguit
-let HIER = null, // winkels op deze plek, alleen in het geheugen: { c: [ids], t }
+let HIER = null, // winkels op deze plek, alleen in het geheugen: { c: [ids], f: filiaal per id, t }
   bijLaatst = 0;
 
-// Winkelketens met een echt filiaal binnen loopafstand, dichtstbijzijnde eerst. Geschatte filialen tellen niet mee.
-function winkelsHier(la, lo, acc) {
+// Het dichtstbijzijnde echte filiaal per keten binnen loopafstand: { winkel: { d, b } }. Geschatte filialen tellen niet mee.
+function filialenHier(la, lo, acc) {
   const straal = 150 + Math.min(acc || 0, 100), // meter
     m = {};
   for (const b of BR) {
     if (!b.echt) continue;
     const d = (dist(la, lo, b.la, b.lo) / 1.25) * 1000; // dist() rekent 25% omweg mee
-    if (d <= straal && !(m[b.c] <= d)) m[b.c] = d;
+    if (d <= straal && !(m[b.c] && m[b.c].d <= d)) m[b.c] = { d, b };
   }
-  return Object.keys(m).sort((a, b) => m[a] - m[b]);
+  return m;
+}
+// De winkelketens op deze plek, dichtstbijzijnde eerst.
+function winkelsHier(la, lo, acc) {
+  const m = filialenHier(la, lo, acc);
+  return Object.keys(m).sort((a, b) => m[a].d - m[b].d);
 }
 // Winkels in het plan waar nog iets af te vinken is: { winkel: aantal }.
 function lijstenOpen() {
@@ -74,7 +79,7 @@ function bijZoek({ knop, net } = {}) {
         if (knop) toast("Je locatie is te onnauwkeurig. Zet precieze locatie aan of probeer het buiten.");
         return;
       }
-      HIER = { c: winkelsHier(latitude, longitude, accuracy), t: Date.now() };
+      HIER = { c: winkelsHier(latitude, longitude, accuracy), f: filialenHier(latitude, longitude, accuracy), t: Date.now() };
       if (knop) {
         BIJ.klaar = {};
         BIJ.bezig = null;
