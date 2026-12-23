@@ -105,9 +105,12 @@ test("profiel: wizard bij eerste login, alleen Google", () => {
   assert.match(acc, /profielHtml\(\)/);
 });
 
-test("de app heet Pakkel en het lettertype staat lokaal", () => {
-  assert.match(html, /<title>Pakkel<\/title>/);
-  assert.equal(JSON.parse(lees("manifest.webmanifest")).name, "Pakkel");
+test("de app heet Mazzelkar en het lettertype staat lokaal", () => {
+  assert.match(html, /<title>Mazzelkar<\/title>/);
+  assert.equal(JSON.parse(lees("manifest.webmanifest")).name, "Mazzelkar");
+  assert.equal(html.match(/aria-label="Mazzelkar"/g).length, 3); // openingsscherm, kop en welkomstscherm
+  for (const id of ["mkKar", "mkNaam"]) assert.ok(html.includes(`id="${id}"`), `${id} ontbreekt`);
+  assert.doesNotMatch(html, /pakkel/i);
   assert.ok(fs.existsSync(path.join(root, "fonts/sora.woff2")));
   assert.match(lees("sw.js"), /fonts\/sora\.woff2/);
   assert.doesNotMatch(lees("css/app.css"), /https?:\/\//);

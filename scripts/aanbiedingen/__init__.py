@@ -1,1 +1,1 @@
-"""Ophalers voor de acties van de winkels in de Pakkel."""
+"""Ophalers voor de acties van de winkels in Mazzelkar."""

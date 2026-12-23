@@ -51,7 +51,7 @@ test("het laadpictogram is klein en verdwijnt als het laden klaar is", () => {
 });
 
 test("de app opent met de naam beeldvullend, niet met het mandje", () => {
-  assert.match(lees("index.html"), /<body>\s*<div id="opening" class="opening"><span class="logo">pakkel<\/span>/);
+  assert.match(lees("index.html"), /<body>\s*<div id="opening" class="opening"><span class="logo"><svg [^>]*aria-label="Mazzelkar"/);
   assert.doesNotMatch(lees("js/app.js"), /mandjeStart/);
 });
 

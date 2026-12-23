@@ -1,4 +1,4 @@
-# Samenwerken aan Pakkel
+# Samenwerken aan Mazzelkar
 
 `main` is altijd de geldende versie. Wat in `main` staat, staat binnen een paar minuten live op GitHub Pages. GitHub wordt alleen vanuit Claude bijgewerkt; elke Claude-thread haalt bij de start de nieuwste `main` op.
 
