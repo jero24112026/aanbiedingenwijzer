@@ -36,6 +36,7 @@ function ihToevoegen(producten) {
   const oud = S.list.map(i => ({ ...i }));
   for (const p of producten) {
     const e = ihOpLijst(p);
+    if (!e || !p.voorraad) vinkWeg(e ? e.t : p.t);
     if (!e) S.list.push({ t: p.t, q: p.q, w: true });
     else if (!p.voorraad) e.q += p.q;
   }

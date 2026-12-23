@@ -40,7 +40,7 @@ h2{font-size:clamp(24px,3.5vw,32px);margin-bottom:12px}
 .sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;z-index:4;overflow:hidden}
 .sug button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:44px}
 .sug button:hover,.sug button.on{background:var(--card)}
-.sug small{color:var(--mute);white-space:nowrap}
+.sug small{color:var(--mute);text-align:right;max-width:45%;overflow-wrap:anywhere}
 .items{list-style:none;margin:14px 0 0;padding:0}
 .items li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .items .nm{font-weight:600}
@@ -164,7 +164,7 @@ body.vast{overflow:hidden}
 .ballon .knoppen span{flex:1}
 .ballon .go{background:var(--acc);color:var(--on);border:0;border-radius:8px;min-height:40px;padding:0 16px;font-weight:700}
 .tip{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--sun);color:#1d0b45;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:15px}
-.tip button{background:#1d0b45;color:#fff;border:0;border-radius:8px;min-height:40px;padding:0 12px;font-weight:700;white-space:nowrap}
+.tip button{background:#1d0b45;color:#fff;border:0;border-radius:8px;min-height:40px;padding:0 12px;font-weight:700;white-space:nowrap;flex:none}
 
 /* Accountvenster */
 .dlg{border:0;border-radius:16px;padding:20px;width:min(460px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}
@@ -279,7 +279,7 @@ nav .n:empty{display:none}
 .kaartvideo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;border-radius:16px;margin:14px 0}
 .kaartmeld{background:var(--tint);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:15px}
 #kaartDlg .err{color:#b4472f;font-weight:600;margin:0}#kaartDlg .err:empty{display:none}
-.wmbar .knoppen{flex:none}
+.wmbar{flex-wrap:wrap}.wmbar .knoppen{flex:none}@media(max-width:480px){.wmbar button{padding:0 12px}}
 
 /* Online bestellen */
 .best-l{list-style:none;margin:12px 0;padding:0}
@@ -289,7 +289,7 @@ nav .n:empty{display:none}
 .best-t dd{margin:0;text-align:right}.best-t .tot{font-weight:700;font-size:1.1em}
 .best-min{background:var(--sun);color:#1d0b45;border-radius:12px;padding:8px 12px}
 .best-go{display:block;text-align:center;text-decoration:none;padding:14px;font-weight:700}
-.best-l .ck{display:flex;margin:0}.best-l .ck input{width:22px;margin:1px 0 0}
+.best-l .ck{display:flex;margin:0;min-width:0}.best-l li>.price{flex:none}.best-l .ck input{width:22px;margin:1px 0 0}
 
 /* Openingsscherm en laadpictogram (js/mandje.js): de kleuren van het mandje staan hier bij elkaar */
 .mandje{--mand:#8b5cf6;--mand-rand:#4b22b8;--mand-binnen:light-dark(#e4dcf5,#2d1761);--tijd:.24s;text-align:center;padding:12px 0}
@@ -399,7 +399,7 @@ h2{font-size:28px;letter-spacing:-.03em}
 .store .pk,.store .aisle,.store .row{padding-left:0;padding-right:0}.store .pk,.store .aisle{border-top:0}.pk{color:var(--mute);font-size:15px}
 .aisle{padding-top:14px}.aisle+.row{border-top:0}
 .ck{align-items:center}.ck b{font-weight:600;font-size:17px}.store .row{font-size:16px}body.wm .ck b{font-size:19px}.row .tegel{width:48px;height:48px}
-.row.dn .tegel{opacity:.45}.row .price{text-align:right;max-width:124px;white-space:normal}.row .price b,.row .price s{display:block;margin:0}.row .price b{font-size:18px}.row .price br{display:none}
+.row.dn .tegel{opacity:.45}.row .price{text-align:right;max-width:124px;white-space:normal}.row .price b,.row .price s{display:block;margin:0}.row .price b{font-size:18px}.row .price>.stk+br{display:none}
 body.wm .store .row{padding:14px 0}.alt,.lbtn.weg{margin-top:0}
 #plan>h2{font-size:20px;margin:0}#plan>.best{margin-top:18px}.bij{margin:18px 0 0}.more{background:var(--tint);color:var(--acc)}.more:hover{background:var(--tint);color:var(--acc)}
 .actie .stk,.actie .wchip{vertical-align:middle;margin-bottom:3px}

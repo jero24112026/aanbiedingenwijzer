@@ -187,6 +187,21 @@ def unit_price(deal: str, was: float | None, now: float | None = None) -> float 
     return now
 
 
+def per_stuk(deal: str, was: float | None) -> float | None:
+    """Sommige winkels geven bij een actie met meer stuks de normale prijs van het hele setje: '3 voor 4,99, van 10,77'.
+    Dit geeft de normale prijs van één stuk, zodat hij bij de actieprijs per stuk past."""
+    d = deal.lower()
+    if not was:
+        return was
+    m = re.search(r"(\d+)\s*voor\s*€?\s*(\d+(?:[.,]\d+)?)", d)
+    if m:  # is hij lager dan de prijs van het setje, dan was het al de prijs van één stuk
+        return was / int(m.group(1)) if was > float(m.group(2).replace(",", ".")) else was
+    m = re.search(r"(\d+)\+(\d+)\s*gratis", d)
+    if m:
+        return was / (int(m.group(1)) + int(m.group(2)))
+    return was / 2 if re.search(r"2e\s*(gratis|halve)", d) else was
+
+
 # ---------- categorieën (zelfde regels als index.html) ----------
 
 def norm(s: str) -> str:

@@ -27,8 +27,8 @@ const norm = s =>
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9+&]+/g, " ")
     .trim();
-const d0 = new Date(),
-  TODAY = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, "0")}-${String(d0.getDate()).padStart(2, "0")}`;
+const isoDag = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+  TODAY = isoDag(new Date());
 const fdate = s => {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("nl-NL", {
@@ -63,7 +63,7 @@ const KW = [
   ],
   [
     "dranken",
-    /cola|fanta|sprite|\bbier\b|pils|wijn|cava|prosecco|\bsap\b|juice|ice tea|oasis|schweppes|tonic|\bwater\b|\bspa\b|frisdrank|taksi|fristi|punchy|soda|bubbly|electrolyte|heineken|grolsch|amstel/,
+    /(?<!cho|ruc?)cola|chocomel|fanta|sprite|\bbier\b|pils|wijn|cava|prosecco|\bsap\b|juice|ice tea|oasis|schweppes|tonic|\bwater\b|\bspa\b|frisdrank|taksi|fristi|punchy|soda|bubbly|electrolyte|heineken|grolsch|amstel/,
   ],
 ];
 const cls = n => {

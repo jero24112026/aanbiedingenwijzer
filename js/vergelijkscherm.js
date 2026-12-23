@@ -109,6 +109,7 @@ function vergToon() {
   const R = vergelijk(hier, N);
   if (hier.inhoud && !R.m) vergMeld("Schrijf de inhoud als bijvoorbeeld 16 rollen, 500 g of 1,5 l.");
   $("vergUit").innerHTML = vergHtml(hier, R, N);
+  $("vergUit").scrollIntoView({ block: "start", behavior: "smooth" }); // op een telefoon staat de uitslag onder de rand
 }
 $("vergKnop").onclick = $("wmVerg").onclick = vergOpen;
 $("vergSluit").onclick = () => $("vergDlg").close();

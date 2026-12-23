@@ -181,6 +181,8 @@ function actieDelen(o) {
         f = soortBewerkt(k, true);
       if (k) o.dl.push({ k, ws: metOok(k), f });
     }
+  // "Champagne, water of wijnglazen": dat zijn allemaal glazen.
+  if (/glazen$/.test(norm(naam))) for (const d of o.dl) d.f = "spullen";
   o.fw = norm(oms).split(" ");
   return o.dl;
 }
@@ -242,6 +244,10 @@ const NIET = [
   [/^(wijn|rode wijn|witte wijn|rose|prosecco|champagne)$/, /alcoholvrij|\b0 0\b|glazen|\bbier/],
   [/^room$/, /tokkel/],
   [/^taart$/, /ijstaart/],
+  [/batterij(en)?$/, /hoor/],
+  [/^tacos?$/, /style|doritos/],
+  [/^tandenborstels?$/, /philips|sonicare|elektrisch|opzet/],
+  [/^kaars(en|je|jes)?$/, /\bled\b/],
   [/^gourmet$/, /\blay s\b|tristar/],
   [/^knoflook$/, /uien|garnalen|roerbak/],
   [/^toiletpapier$|^wc papier$/, /vochtig/],

@@ -293,3 +293,40 @@ test("Klopt niet: de actie telt niet meer mee, is terug te draaien en blijft op 
   assert.equal(run('matches("gehakt", O).length'), 1);
   assert.equal(run("JSON.stringify(S).includes('fouten')"), false);
 });
+
+test("glazen zijn geen champagne, en hoorbatterijen en Doritos horen niet bij batterijen en taco", () => {
+  const past = (t, n) => {
+    ctx.O = [actie(n)];
+    ctx.T = t;
+    return run("matches(T, O).length") === 1;
+  };
+  wis();
+  assert.equal(past("champagne", "Champagne, water of wijnglazen"), false);
+  assert.equal(past("champagne", "Champagne Brut Veuve Durand"), true);
+  assert.equal(past("batterijen", "Kruidvat Hoorbatterijen"), false);
+  assert.equal(past("batterijen", "AA- of AAA-batterijen 20-pack"), true);
+  assert.equal(past("taco", "Doritos Mexican-Style Taco"), false);
+  assert.equal(past("tandenborstel", "Philips Sonicare tandenborstel"), false);
+  assert.equal(past("tandenborstel", "Oral-B Tandenborstel Medium"), true);
+  assert.equal(past("kaarsen", "LED kaarsen"), false);
+});
+
+test("losse woorden staan bij de goede afdeling, met een passende tekening", () => {
+  const afd = {
+    agf: "druiven aardbeien bloemkool prei sperziebonen rucola",
+    snoep: "kauwgom drop stroopwafels paprikachips chocolade",
+    kaas: "brie mozzarella feta",
+    huishouden: "batterijen kaarsen bakpapier afvalzakken aluminiumfolie",
+    ontbijt: "pindakaas honing kruidenthee",
+    houdbaar: "tomatensaus aardbeiensaus",
+    brood: "appeltaart",
+  };
+  for (const [a, l] of Object.entries(afd))
+    for (const w of l.split(" ")) {
+      ctx.T = w;
+      assert.equal(run("aisle({ it: { t: T } }, null)"), a, w);
+    }
+  assert.equal(run('tekenNaam("pindakaas")'), "ontbijt");
+  assert.equal(run('tekenNaam("salami")'), "vlees");
+  assert.equal(run('cls("chocolade")'), "boodschappen");
+});

@@ -212,14 +212,17 @@ test("opbrengst: rit en parkeren gaan van de korting af, op de fiets kost de rit
 test("dagtip: alleen als een andere dag duidelijk meer oplevert, en je vaste dag is de dag van het plan", () => {
   run(doelen + 'S.mode = "fiets"; S.doel = "balans"; S.dagen = []; PDAG = "";');
   assert.equal(run("planTip(plan())"), null);
-  run('OFF = [...OFF, { ...OFF[0], a: dagPlus(TODAY, 2), e: { sav: 9, p: 1 } }]');
+  // Een dag waarop de winkels open zijn: met kerst en nieuwjaar raadt de app geen dag aan.
+  run("var OPEN = [2, 3, 4, 5].map(n => dagPlus(TODAY, n)).filter(d => !winkelsDicht(d))");
+  run('OFF = [...OFF, { ...OFF[0], a: OPEN[0], e: { sav: 9, p: 1 } }]');
   const tip = run("planTip(plan())");
-  assert.equal(tip.dag, run("dagPlus(TODAY, 2)"));
+  assert.equal(tip.dag, run("OPEN[0]"));
   assert.equal(tip.extra, 5.5); // 9 + 4 bij Jumbo en Lidl, tegen 3,50 + 4 bij Plus en Lidl vandaag
-  run("PDAG = dagPlus(TODAY, 2)");
-  assert.equal(run("plan().dag"), run("dagPlus(TODAY, 2)"));
+  run("PDAG = OPEN[0]");
+  assert.equal(run("plan().dag"), run("OPEN[0]"));
   assert.equal(run("planTip(plan())"), null);
-  run('PDAG = ""; S.dagen = [WEEKDAG[datumVan(dagPlus(TODAY, 3)).getDay()]]');
-  assert.equal(run("plan().dag"), run("dagPlus(TODAY, 3)"));
+  run('PDAG = ""; S.dagen = [WEEKDAG[datumVan(OPEN[1]).getDay()]]');
+  assert.equal(run("plan().dag"), run("OPEN[1]"));
+  assert.deepEqual([...run('["2026-12-25", "2027-01-01", "2026-12-24"].map(winkelsDicht)')], [true, true, false]);
   run('S.dagen = []; S.mode = "fiets"; S.park = ""; S.doel = ""');
 });

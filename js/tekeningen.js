@@ -36,7 +36,9 @@ const TEKENING = {
 const TEKENRE = [
   ["baby", /luier|pampers|billendoek|\bbaby/],
   ["papier", /toiletpapier|keukenpapier|keukenrol|tissue|zakdoek/],
-  ["kaas", /kaas(?!stengel|broodje|saus)/],
+  ["kaas", /(?<!pinda)kaas(?!stengel|broodje|saus)/],
+  ["vlees", /filet americain|salami|leverworst|\bham\b|\bpate\b|vleeswaren/],
+  ["ontbijt", /pindakaas/],
   ["koffie", /koffie|espresso|cappuccino|senseo/],
   ["ei", /\beieren\b|\bei\b/],
   ["garnaal", /garnal/],

@@ -34,7 +34,7 @@ function planTip(nu) {
   let beste = null;
   for (let i = 0; i < 7; i++) {
     const d = dagPlus(TODAY, i);
-    if (d === nu.dag) continue;
+    if (d === nu.dag || winkelsDicht(d)) continue;
     const t = planTotaal(plan(S.doel, d)),
       extra = r2(t.netto - t0.netto);
     if (extra >= TIPVANAF && (!beste || extra > beste.extra + 0.005)) beste = { dag: d, extra, winkels: t.winkels };
