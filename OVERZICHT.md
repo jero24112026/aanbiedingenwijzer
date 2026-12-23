@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- De vier logo's voor Mazzelkar staan met beeld in het logboek, met de gekozen M-kar vooraan. ([#51](https://github.com/jero24112026/aanbiedingenwijzer/pull/51))
 - De app heet nu Mazzelkar en heeft een nieuw logo: de letter M als winkelwagen, ook op het openingsscherm en als app-icoon. ([#50](https://github.com/jero24112026/aanbiedingenwijzer/pull/50))
 - Je kunt nu ook lactosevrij, plantaardig, halal, geen noten of pinda's en zonder toegevoegde suiker kiezen, en je boodschappen en gerechten houden daar rekening mee. ([#49](https://github.com/jero24112026/aanbiedingenwijzer/pull/49))
 - Bij acties die we zeker herkennen, staat nu de Nutri-Score en welke allergenen erin zitten, met altijd de verwijzing naar het etiket. ([#48](https://github.com/jero24112026/aanbiedingenwijzer/pull/48))
@@ -42,7 +43,7 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (23 dec 2026 21:09) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (23 dec 2026 21:15) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 

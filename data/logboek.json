@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-23T20:09:28Z",
+  "Jelle": "2026-12-23T20:15:36Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 51,
+   "wie": "Jelle",
+   "titel": "Logo's van Mazzelkar in het logboek",
+   "tekst": "De vier logo's voor Mazzelkar staan met beeld in het logboek, met de gekozen M-kar vooraan.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/51",
+   "op": "2026-12-23T20:15:36Z"
+  },
   {
    "nr": 50,
    "wie": "Jelle",
