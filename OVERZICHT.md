@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Het logboek is nu een pagina: kies of je Jelle of Martijn bent en je ziet wat de ander deed, met ook de ontwerpen erbij. ([#41](https://github.com/jero24112026/aanbiedingenwijzer/pull/41))
 - De tab Winkels heet nu Plan: je kiest tussen beste deal, balans en snelst, ziet wat je overhoudt na de rit, en krijgt een tip als een andere dag voordeliger is. ([#39](https://github.com/jero24112026/aanbiedingenwijzer/pull/39))
 - Bij de eerste keer openen stelt de app een paar korte vragen (woonplaats, winkels, vervoer, afstand, wat je belangrijk vindt en voor hoeveel personen je kookt), je plan houdt daar meteen rekening mee, en het lijstje heeft een rustig scherm met foto, schermafdruk en tekst plakken bij elkaar. ([#38](https://github.com/jero24112026/aanbiedingenwijzer/pull/38))
 - De app opent met een paars scherm met de naam "pakkel"; het winkelmandje is nu een klein laadpictogram. ([#37](https://github.com/jero24112026/aanbiedingenwijzer/pull/37))
@@ -31,11 +32,10 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (23 dec 2026 10:10) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (23 dec 2026 10:18) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- Het logboek is nu een pagina: kies of je Jelle of Martijn bent en je ziet wat de ander deed, met ook de ontwerpen erbij. ([#41](https://github.com/jero24112026/aanbiedingenwijzer/pull/41)), van Jelle
 - De tab Eten toont je week als rustige lijst; per dag kies je een gerecht op soort, met of zonder pakje, of stel je zelf iets samen met de acties van nu. ([#40](https://github.com/jero24112026/aanbiedingenwijzer/pull/40)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn
