@@ -36,6 +36,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/gerechten.js` | Gerechten zoeken op wens, varianten, hoeveelheden, historie en favorieten (zonder scherm) |
 | `js/gerechtscherm.js` | Tab Eten: gerechten voorstellen met vervolgvragen |
 | `js/weekplan.js` | Tab Eten: weekplanner op wens, tijd en budget, met zon- en feestdagen |
+| `js/agenda.js` | Het weekmenu koppelen aan Google, Apple of Outlook via een geheime link; verborgen zolang inloggen uit staat |
 | `js/ingredienten.js` | Receptregels omzetten naar winkelproducten ("1 el kaneel" wordt een potje kaneelpoeder) |
 | `js/inhuis.js` | Pop-up "Wat heb je al in huis?", voor elk onderdeel dat ingrediënten toevoegt |
 | `js/recept.js` | Lijstje of recept inlezen uit geplakte tekst, een schermafdruk of een foto |
@@ -67,7 +68,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `OVERZICHT.md`, `scripts/overzicht.py`, `data/overzicht.json` | Overzicht van wat Jelle en Martijn hebben gewijzigd, na elke merge bijgewerkt door **Overzicht bijwerken** |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties |
 | `tests/` | Tests voor de rekenlogica (`node --test tests/*.test.js`, zonder npm) |
-| `supabase/` | De server voor accounts en pakketten: database en vijf kleine functies |
+| `supabase/` | De server voor accounts en pakketten: database en zes kleine functies |
 | `.github/workflows/update-offers.yml` | Haalt elke ochtend de acties op |
 | `.github/workflows/na-bijwerken.yml` | Daarna: prijsverloop en producten bijwerken, en een issue bij een winkel die niets oplevert |
 | `.github/workflows/filialen.yml` | Eens per maand de filialen uit OpenStreetMap |
@@ -182,16 +183,25 @@ Zonder account bewaart de app het lijstje en de instellingen alleen in de browse
 
 ## Inloggen en pakketten aanzetten
 
-De code is klaar, maar staat uit: zolang `ACCOUNT` in `js/account.js` leeg is, ziet niemand iets van accounts. Aanzetten gaat zo:
+De code is klaar, maar staat uit: zolang `ACCOUNT` in `js/account.js` leeg is, ziet niemand iets van accounts. Inloggen kan aan zonder pakketten; Stripe komt pas als jullie iets willen verkopen.
 
-1. **Voorwaarden.** Een KvK-nummer en contactgegevens op de site (Stripe eist dat voor iDEAL), een privacyverklaring (concept in `docs/privacyverklaring.md`) en verwerkersovereenkomsten met Supabase en Stripe (beide bieden een standaard DPA).
-2. **Supabase.** Maak een project in de regio Frankfurt (eu-central-1). Draai `supabase/migrations/20261221000000_accounts.sql` en daarna `20261221120000_gebruikers.sql` in de SQL-editor. Je ziet je gebruikers (e-mail, Google, aanmelddatum, laatst ingelogd, instellingen) in Supabase → Table Editor → view `gebruikers`; ook Authentication → Users toont ze. Zet onder Authentication → URL Configuration de site-URL en de redirect-URL op het adres van de app.
-3. **Google.** Maak in Google Cloud een OAuth-client (type Web) met als redirect-URL `<supabase-adres>/auth/v1/callback`. Vul client-ID en geheim in bij Supabase → Authentication → Providers → Google.
-4. **Apple.** Voorlopig niet: Sign in with Apple vraagt een Apple Developer-lidmaatschap (circa € 99 per jaar). Later toe te voegen met een knop en de provider in Supabase.
-5. **Stripe.** Zet iDEAL \| Wero, kaart, Apple Pay en Google Pay aan bij de betaalmethoden. Maak onder Productcatalogus → Features de functies (de eerste die de app kent is `lijst_sync`), maak een product per pakket met een maandprijs en hang de functies eraan. Zet het klantportaal aan (opzeggen en van pakket wisselen toestaan).
-6. **Serverfuncties.** Met de Supabase CLI: `supabase secrets set STRIPE_SECRET_KEY=… STRIPE_WEBHOOK_SECRET=… APP_URL=<adres van de app>` en `supabase functions deploy` vanuit deze map.
-7. **Webhook.** In Stripe → Developers → Webhooks: het adres `<supabase-adres>/functions/v1/stripe-webhook`, met de gebeurtenissen `entitlements.active_entitlement_summary.updated` en `customer.deleted`. Het ondertekeningsgeheim is `STRIPE_WEBHOOK_SECRET`.
-8. **App.** Vul in `js/account.js` het Supabase-adres en de publieke anon-sleutel in, en zet het Supabase-adres achter `connect-src` in de Content Security Policy in `index.html`.
+### Alleen inloggen (en het weekmenu in de agenda)
+
+1. **Supabase-project.** Maak op supabase.com een project in de regio Frankfurt (eu-central-1).
+2. **Database en functies.** Koppel in Supabase, onder Project Settings → Integrations, deze GitHub-repository: werkmap `.`, productiebranch `main`, en zet "Deploy to production" aan. Bij de volgende merge naar `main` zet Supabase de bestanden uit `supabase/migrations` en de functies uit `supabase/config.toml` klaar. Zonder koppeling: draai de bestanden uit `supabase/migrations` op volgorde in de SQL-editor en zet de functies online met de Supabase CLI (`supabase functions deploy`).
+3. **Google.** Maak in Google Cloud (Google Auth Platform) een OAuth-client van het type Web. JavaScript-origin: `https://jero24112026.github.io`. Redirect-URL: `<supabase-adres>/auth/v1/callback`. Zet de app onder Audience op "External" en op "In production". Vul client-ID en geheim in bij Supabase → Authentication → Providers → Google.
+4. **Terug naar de app.** Zet in Supabase onder Authentication → URL Configuration de site-URL en de redirect-URL op het adres van de app.
+5. **Privacy.** Vul de privacyverklaring in (concept in `docs/privacyverklaring.md`) met wie jullie zijn en een contactadres, zet hem online en sluit de verwerkersovereenkomst (DPA) van Supabase.
+6. **App.** Vul in `js/account.js` het Supabase-adres en de publieke sleutel in ("publishable", begint met `sb_publishable_`), en zet het Supabase-adres achter `connect-src` in de Content Security Policy in `index.html`.
+
+Je gebruikers (e-mail, aanmelddatum, laatst ingelogd, instellingen) staan in Supabase → Table Editor → view `gebruikers`. Een gratis project gaat op pauze na een week zonder gebruik. Apple komt later: dat vraagt een Apple Developer-lidmaatschap (circa € 99 per jaar).
+
+### Pakketten erbij
+
+1. **Voorwaarden.** Een KvK-nummer en contactgegevens op de site (Stripe eist dat voor iDEAL) en de verwerkersovereenkomst van Stripe.
+2. **Stripe.** Zet iDEAL \| Wero, kaart, Apple Pay en Google Pay aan bij de betaalmethoden. Maak onder Productcatalogus → Features de functies (de eerste die de app kent is `lijst_sync`), maak een product per pakket met een maandprijs en hang de functies eraan. Zet het klantportaal aan (opzeggen en van pakket wisselen toestaan).
+3. **Webhook.** In Stripe → Developers → Webhooks: het adres `<supabase-adres>/functions/v1/stripe-webhook`, met de gebeurtenissen `entitlements.active_entitlement_summary.updated` en `customer.deleted`.
+4. **Geheimen.** Zet in Supabase onder Edge Functions → Secrets `STRIPE_SECRET_KEY` en `STRIPE_WEBHOOK_SECRET` (het ondertekeningsgeheim van de webhook). `APP_URL` is alleen nodig als de app op een ander adres komt.
 
 Daarna bepaal je alles in Stripe: welke pakketten er zijn, wat ze kosten en welke functies erin zitten. De app toont de pakketten zoals ze in Stripe staan, en een functie is aan zodra Stripe hem doorgeeft. Een nieuwe betaalde functie in de app is één controle in de code: `heeft("naam_van_de_functie")`.
 

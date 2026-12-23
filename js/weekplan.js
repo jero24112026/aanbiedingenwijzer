@@ -183,7 +183,10 @@ const WP = Object.assign({ wens: "", personen: 2, budget: 12, dagen: [] }, lees(
 let wpGemist = [],
   wpBezig = false;
 if (!WP.dagen.length || WP.dagen[WP.dagen.length - 1].d < TODAY) WP.dagen = wpDagen(TODAY);
-const wpBewaar = () => bewaar("weekplan", WP);
+const wpBewaar = () => {
+  bewaar("weekplan", WP);
+  naWeek();
+};
 const wpKlaar = () => WP.dagen.some(d => d.id);
 // De gerechten van een dag, met de gekozen antwoorden en voor het juiste aantal personen.
 const wpGerechten = d =>
@@ -274,6 +277,7 @@ function wpTekenen() {
     `<h2>Wat eten we?</h2><p class="wpsub"><span>Voor ${WP.personen} ${WP.personen === 1 ? "persoon" : "personen"}</span>${wpKlaar() ? '<button class="lbtn" data-wpa="maak">Nieuw voorstel</button>' : ""}</p>` +
     (wpKlaar() ? "" : '<button class="start" data-wpa="maak">Stel mijn week voor</button>') +
     (wpGemist.length ? `<p class="kaartmeld" role="status">Dit paste niet in je week: ${esc(wpGemist.join(", "))}. Kies op een dag meer tijd, of verhoog je budget.</p>` : "") +
+    agendaKaart() +
     `<ul class="wprijen">${WP.dagen.map(wpRijHtml).join("")}</ul>` +
     (koken.length
       ? (nieuw
@@ -335,6 +339,7 @@ function wpKnop(actie, i) {
     return wpVoorstel([i]);
   }
   if (actie === "toon") return dagOpen(i);
+  if (actie === "agenda") return agendaOpen();
   if (actie === "lijst") return wpOpLijst();
   if (actie === "weer") {
     // Bijvoorbeeld na het leegmaken van het lijstje.
