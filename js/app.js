@@ -289,7 +289,6 @@ const json = (url, opt) =>
     if (!r.ok) throw 0;
     return r.json();
   });
-mandjeStart("Aanbiedingen laden…");
 Promise.all([
   json("data/offers.json", { cache: "no-store" }).catch(() => {
     $("src").textContent = "De aanbiedingen konden niet worden geladen.";
@@ -302,8 +301,8 @@ Promise.all([
   try {
     start(data);
   } finally {
-    // Pas daarna het welkomstscherm of de rondleiding, anders lopen ze door het mandje heen.
-    mandjeKlaar().then(naStart);
+    // Pas daarna het welkomstscherm of de rondleiding, anders lopen ze door het openingsscherm heen.
+    openingKlaar().then(naStart);
   }
 });
 

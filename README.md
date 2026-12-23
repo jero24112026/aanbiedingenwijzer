@@ -20,7 +20,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
 | `js/winkelslijst.js` | Tab Winkels: vaste winkels kiezen; en de besparing per winkel bovenaan het lijstje |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
-| `js/mandje.js` | Laadanimatie: een winkelmandje dat zich vult met producten van je lijstje |
+| `js/mandje.js` | Openingsscherm met de naam van de app, en een klein winkelmandje dat zich vult als laadpictogram |
 | `js/kaartscan.js` | Streepjescode van een klantenkaart lezen met de camera of uit een foto of schermafdruk, zonder bibliotheek |
 | `js/klantenkaart.js` | Klantenkaart per winkel (zoals de Bonuskaart) tonen, ook vanzelf als alles is afgevinkt. Blijft alleen op het toestel |
 | `js/bijwinkel.js` | Opent het lijstje van de winkel waar je bent, met een keuze bij meer winkels naast elkaar. De locatie blijft op het toestel |

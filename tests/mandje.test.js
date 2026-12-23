@@ -1,4 +1,4 @@
-// De laadanimatie: het mandje vult zich, met de producten van het lijstje eerst.
+// Openingsscherm en laadpictogram: het mandje vult zich, met de producten van het lijstje eerst.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -7,21 +7,16 @@ const path = require("node:path");
 const vm = require("node:vm");
 const lees = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 
-function laad({ list = [], rustig = true, animaties = [] } = {}) {
-  const klik = [];
-  const laden = {
-    hidden: true, innerHTML: "", klassen: new Set(),
-    classList: { add: k => laden.klassen.add(k), remove: k => laden.klassen.delete(k) },
-    addEventListener: (_, f) => klik.push(f),
-    getAnimations: () => animaties,
-  };
+function laad({ list = [], rustig = true, nu = 0 } = {}) {
+  const maak = hidden => ({ hidden, innerHTML: "", classList: { add() {} } });
+  const els = { laden: maak(true), opening: maak(false), openingMandje: maak(false) };
   const ctx = vm.createContext({
-    document: { getElementById: id => (id === "laden" ? laden : null) },
-    S: { list }, rustig: () => rustig, clearTimeout,
+    document: { getElementById: id => els[id] || null },
+    S: { list }, rustig: () => rustig, clearTimeout, performance: { now: () => nu },
     setTimeout: (f, ms) => { const t = setTimeout(f, ms); if (ms > 5000) t.unref(); return t; },
   });
   for (const f of ["js/basis.js", "js/tekeningen.js", "js/mandje.js"]) vm.runInContext(lees(f), ctx);
-  return { laden, klik, run: c => vm.runInContext(c, ctx) };
+  return { els, run: c => vm.runInContext(c, ctx) };
 }
 
 test("producten van het lijstje liggen onderin, daarna wordt het mandje aangevuld", () => {
@@ -45,22 +40,31 @@ test("elke tekening waar een product naar verwijst bestaat", () => {
   assert.ok(a.run("MANDRE.every(([n]) => MANDVORM[n])"));
 });
 
-test("bij minder beweging verdwijnt het mandje meteen, en tikken slaat het over", async () => {
+test("het laadpictogram is klein en verdwijnt als het laden klaar is", () => {
   const a = laad();
-  a.run('mandjeStart("Laden")');
-  assert.equal(a.laden.hidden, false);
-  await a.run("mandjeKlaar()");
-  assert.equal(a.laden.hidden, true);
-  a.run('mandjeStart("Laden")');
-  a.klik[0]();
-  assert.equal(a.laden.hidden, true);
+  a.run('mandjeStart("Producten ophalen…")');
+  assert.equal(a.els.laden.hidden, false);
+  assert.match(a.els.laden.innerHTML, /Producten ophalen/);
+  a.run("mandjeWeg()");
+  assert.equal(a.els.laden.hidden, true);
+  assert.doesNotMatch(lees("css/app.css").match(/\.laden\{[^}]*\}/)[0], /inset:0/);
 });
 
-test("is het laden klaar, dan valt de rest versneld", async () => {
-  const an = { effect: { getComputedTiming: () => ({ endTime: 3200 }) }, currentTime: 0, playbackRate: 1, finished: Promise.resolve() };
-  const a = laad({ rustig: false, animaties: [an] });
-  a.run('mandjeStart("Laden")');
-  await a.run("mandjeKlaar()");
-  assert.equal(an.playbackRate, 4);
-  assert.equal(a.laden.hidden, true);
+test("de app opent met de naam beeldvullend, niet met het mandje", () => {
+  assert.match(lees("index.html"), /<body>\s*<div id="opening" class="opening"><span class="logo">pakkel<\/span>/);
+  assert.doesNotMatch(lees("js/app.js"), /mandjeStart/);
+});
+
+test("het openingsscherm blijft kort staan en verdwijnt dan", async () => {
+  const a = laad({ rustig: false, nu: 700 });
+  const klaar = a.run("openingKlaar()");
+  assert.equal(a.els.opening.hidden, false);
+  await klaar;
+  assert.equal(a.els.opening.hidden, true);
+});
+
+test("bij minder beweging verdwijnt het openingsscherm zodra alles geladen is", async () => {
+  const a = laad();
+  await a.run("openingKlaar()");
+  assert.equal(a.els.opening.hidden, true);
 });
