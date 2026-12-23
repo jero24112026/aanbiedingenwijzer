@@ -179,12 +179,12 @@ body.vast{overflow:hidden}
 .kop h1{font-size:24px}.kop{min-height:44px}.acc{white-space:nowrap;font-size:14px}
 .dlg label{display:block;margin:10px 0}.dlg label select,.dlg label input{display:block;width:100%;margin-top:4px}.prof{margin:12px 0}.dlg .start{width:auto}
 
-/* Pakkel-stijl: wit en rustig, met paars en geel. Staat onderaan zodat het de basis overschrijft. */
+/* Mazzelkar-stijl: wit en rustig, met paars en geel. Staat onderaan zodat het de basis overschrijft. */
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 body.wm{padding-bottom:0}
 h1,h2,h3{letter-spacing:-.01em}
-.logo{display:inline-flex;align-items:center;gap:4px;font-weight:700;letter-spacing:-.03em;text-transform:lowercase}
-.logo svg{flex:none;margin-top:4px}
+.logo{--kar:var(--acc);--wiel:light-dark(#4b22b8,#fff);display:block}
+.logo svg{display:block;height:34px}header .logo svg{height:28px}
 header{background:var(--bg);color:var(--ink);padding:calc(14px + env(safe-area-inset-top)) 0 0}
 .acc{background:var(--acc);color:var(--on);box-shadow:var(--sh)}
 .inst>summary{background:var(--bg);box-shadow:var(--sh);border-radius:16px}
@@ -304,7 +304,7 @@ nav .n:empty{display:none}
 @keyframes mandop{from{opacity:0}}
 .laden{--wacht:.3s;position:fixed;left:50%;top:50%;z-index:18;transform:translate(-50%,-50%);background:var(--bg);border-radius:20px;padding:26px 22px 8px;box-shadow:0 8px 30px #0003;pointer-events:none;animation:mandop .2s .3s both}
 .opening{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:#4b22b8;color:#fff;transition:opacity .25s}.opening.uit{opacity:0}
-.opening .logo{font-size:min(27vw,220px);line-height:1}
+.opening .logo{--kar:#ffd21e;--wiel:#fff}.opening .logo svg{width:min(72vw,560px);height:auto}
 #openingMandje{--wacht:1s;position:absolute;left:0;right:0;top:calc(50% + min(22vw,180px));animation:mandop .3s 1s both}
 .opening .mandje{--mand:#ffd21e;--mand-rand:#ffe58a;--mand-binnen:#2d1761}
 

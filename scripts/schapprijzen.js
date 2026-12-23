@@ -126,7 +126,7 @@ function aldiPagina(html) {
     .map(h => ({ n: h.name, s: (h.salesUnit || "").replace(/\.$/, ""), p: ((h.currentPrice || {}).strikePrice || {}).strikePriceValue || (h.currentPrice || {}).priceValue }));
 }
 async function haal(url) {
-  const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Pakkel; wekelijks)" }, signal: AbortSignal.timeout(60000) });
+  const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Mazzelkar; wekelijks)" }, signal: AbortSignal.timeout(60000) });
   if (!r.ok) throw new Error(`${url} gaf ${r.status}`);
   return r;
 }

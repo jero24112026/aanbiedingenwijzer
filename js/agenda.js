@@ -120,7 +120,7 @@ function agendaTekenen() {
       : !vast
         ? `<button class="start" data-ag="koppel"${agBezig ? " disabled" : ""}>Koppel mijn agenda</button>`
         : `<p><b>Nog één stap:</b> voeg het weekmenu toe in ${AGENDAS[AG.app]}. Heb je dat al gedaan, dan ben je klaar.</p>` +
-          (AG.app === "google" ? '<p class="hint">Google laat dit alleen toe in een browser op een computer. Daarna zie je het ook op je telefoon. Open Pakkel op je computer, of stuur de link naar jezelf.</p>' : "") +
+          (AG.app === "google" ? '<p class="hint">Google laat dit alleen toe in een browser op een computer. Daarna zie je het ook op je telefoon. Open Mazzelkar op je computer, of stuur de link naar jezelf.</p>' : "") +
           `<a class="start aglink" href="${esc(agOpenen(AG.app, link))}" target="_blank" rel="noopener noreferrer">Open ${AGENDAS[AG.app]}</a>` +
           '<p class="knoppen"><button class="cp" data-ag="kopie">Kopieer de geheime link</button><button class="cp" data-ag="los">Ontkoppelen</button></p>');
 }
