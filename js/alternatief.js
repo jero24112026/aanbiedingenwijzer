@@ -148,7 +148,7 @@ function inhoud(o) {
 const GROOT = /tray|krat|\bset\b|pack|\d+\s*(x|blik|fles)/i;
 // Wat scheelt b (elders) per stuk van a (hier)? Bij bekende inhoud omgerekend; null = niet te vergelijken.
 function scheelt(a, b) {
-  if (!a.e.p || !b.e.p) return null;
+  if (!a.e.p || !b.e.p || a.v || b.v) return null; // v: de prijs van alleen een voorbeeld
   const x = inhoud(a),
     y = inhoud(b);
   if (x && y) {
@@ -281,7 +281,7 @@ const merkKeuze = () =>
 const actieRegel = a =>
   a.s
     ? `${esc(a.n)} ${esc(a.s.f)}${merkTxt(a)}<br>gewone prijs, ongeveer ${eur(a.e.p)}`
-    : `${esc(a.n)} ${esc(a.f)}${merkTxt(a)}<br><span class="stk">${esc(a.d)}</span> ${a.e.p ? eur(a.e.p) + " p.st." : "prijs verschilt per product"}`;
+    : `${esc(a.n)} ${esc(a.f)}${merkTxt(a)}<br><span class="stk">${esc(a.d)}</span> ${esc(stukTekst(a))}`;
 const wegKnop = key => `<button class="lbtn weg" data-weg="${esc(key)}">Niet aanwezig</button>`;
 function wegHtml(x, was, c, w, R) {
   const key = norm(x.it.t);

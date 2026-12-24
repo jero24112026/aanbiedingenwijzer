@@ -86,17 +86,17 @@ const BEWERKT = [
   ["snack", /kroket|bitterbal|frikandel|saucijzen|schnitzel|nugget|loempia|snack(?:s|bal)?\b|hapjes|kaasstengel|sticks\b|borrelstuk|kaassouffle|beignet|bapao/, /\bmora\b/],
   ["burger", /burgers?\b/],
   ["kauwgom", /kauwgom/, /stimorol|mentos|sportlife|xylifresh/],
-  ["snoep", /snoep(?!groente|tomat|paprika|komkommer)|(?<!soul|water)drop\b|dropfruit|winegum|lollys|lolly|nougat|marshmallow|pastille|zuurtjes|spekjes snoep|suikerspin|suikerdecoratie|toffee|fudge/, /haribo|autodrop|chupa chups|\bklene\b|\bvenco\b|\bredband\b|smakkers/],
+  ["snoep", /snoep(?!groente|tomat|paprika|komkommer)|(?<!soul|water)drop\b|dropfruit|winegum|lollys|lolly|nougat|marshmallow|pastille|zuurtjes|spekjes snoep|suikerspin|suikerdecoratie|toffee|fudge|gumm(?:y|ies)\b|peelerz/, /haribo|autodrop|chupa chups|\bklene\b|\bvenco\b|\bredband\b|smakkers/],
   ["ijs", /\bijs\b|\w+ijsje|roomijs|schepijs|handijs|waterijs|ijsjes|sorbet|mochi/, /magnum|\bola\b|ben & jerry|viennetta/],
   ["toetje", /milkshake|mullermilk|mousse|dessert|toetje|pudding|tiramisu|cheesecake|brulee|panna cotta|trifle|tompouce|monchou/],
   ["gebak", /taart|vlaai|stol\b|stolle|cakes?\b|cakejes|muffin|gebak(?!ken)|slof|banket|scones|donut|staaf\b|kerststaaf|suikerbrood|krentenbrood|rozijnen ?brood|appeltjesbrood|kaneelbrood|karamelbrood|oliebol|appelflap|vlechtbrood|chinois|suikerschelp|brownie|kransjes|tulband|tartelette|pasteibak/],
   ["koek", /sprits|romeo\b|koek(?!en ?pan)|cookie|biscuit|speculaas|stroopwafel|wafels?\b|kruidnoten|pepernoten|krakeling|\breep\b|repen\b|mueslireep/, /\boreo\b|\blu\b/],
   ["croissant", /croissant/],
-  ["cracker", /cracker|toast|beschuit|knackebrod|soepstengel/],
+  ["cracker", /cracker|toast|beschuit|knackebrod|soepstengel|twiggles/],
   ["pindakaas", /pindakaas|notenpasta|chocopasta|broodbeleg|boterhampasta/],
   ["hagelslag", /hagelslag|vlokken(?!.*haver)/],
   ["chocolademelk", /chocolademelk|chocomel/],
-  ["chocolade", /choco|bonbon|truffels\b/, /milka|toblerone|\blindt\b|merci\b/],
+  ["chocolade", /choco(?!\w* slagroom)|bonbon|truffels\b/, /milka|toblerone|\blindt\b|merci\b/],
   ["broodje", /broodje|bolletjes|bollen\b|pistolet|bagel/],
   ["stokbrood", /stokbrood|breekbrood|baguette|ciabatta|focaccia/],
   ["brood", /brood/],
@@ -134,7 +134,7 @@ const BEWERKT = [
   ["rosbief", /rosbief|carpaccio|rookvlees/],
   ["gehaktbal", /gehaktbal|soepbal/],
   ["friet", /friet|frites|patat\b/],
-  ["olie", /\w*olie\b|vet\b/],
+  ["olie", /\w*olie(?:spray)?\b|vet\b/],
   ["noten", /noten\b|pindas?\b|pinda s\b|cashew|amandelen|pistache|walno/, /duyvis/],
   ["pasta", /(?<!tand)pasta\b|tortell|ravioli|cannelloni|gnocchi|spaghetti|macaroni|penne|fusilli|tagliatelle|rigatoni|farfalle|noedel|noodle/],
   ["rijst", /rijst\b/],
@@ -145,7 +145,7 @@ const BEWERKT = [
 // Gewone boodschappen zonder bewerking. Staat zo'n woord op het lijstje, dan moet de actie dat product zelf zijn.
 const GEWOON = new RegExp(
   "(?:" +
-    "uien|ui|sjalot|knoflook|gember|prei|wortel|peen|paprika|peper|tomat|tomaat|komkommer|courgette|aubergine|broccoli|bloemkool|kool|spinazie|andijvie|spruitje|bonen|boon|erwt|linze|sugarsnap|sugar snap|peultje|paksoi|witlof|venkel|selderij|biet|asperge|champignon|paddenstoel|portobello|mais|tauge|sla|rucola|pompoen|radijs|avocado|aardappel|kriel|krieltje|olijven|olijf|kastanje|augurk|" +
+    "uien|ui|sjalot|knoflook|gember|prei|wortel|(?<!s)peen|paprika|peper|tomat|tomaat|komkommer|courgette|aubergine|broccoli|bloemkool|kool|spinazie|andijvie|spruitje|bonen|boon|erwt|linze|sugarsnap|sugar snap|peultje|paksoi|witlof|venkel|selderij|biet|asperge|champignon|paddenstoel|portobello|mais|tauge|sla|rucola|pompoen|radijs|avocado|aardappel|kriel|krieltje|olijven|olijf|kastanje|augurk|" +
     "citroen|limoen|sinaasappel|mandarijn|appel|elstar|peer|peren|banaan|banan|aardbei|framboos|framboz|bessen|bosbes|druif|druiven|mango|ananas|kiwi|meloen|perzik|abrikoos|abrikoz|pruim|rozijn|granaatappel|kers|dadel|vijg|grapefruit|" +
     "peterselie|bieslook|basilicum|koriander|munt|dille|rozemarijn|tijm|kaneel|vanille|zout|kerrie|jalapen\\w*|jalapeno|karamel|cranberry|cranberries|kokos|sesam|truffel|kurkuma|kruidnagel|pompoenpit|zonnebloempit|ricotta|quinoa|bulgur|couscous|suiker|honing|bloem|meel|gist|zetmeel|" +
     "gehakt|kipfilet|kip|kippen\\w*|kalkoen\\w*|biefstuk|bavette|ossenhaas|entrecote|varkenshaas|karbonade|procureur|spareribs?|rib|lap|rund|rundvlees|varkensvlees|lams\\w*|eend\\w*|zalm|zalmfilet|kabeljauw|pangasius|garna\\w*|tonijn|ansjovis|haring|mossel|makreel|forel|vis|vlees|groente|fruit|tofu|ei|eier|eieren|water" +
@@ -188,7 +188,7 @@ function actieDelen(o) {
 }
 // Echt een ander product, tenzij je er zelf om vraagt: [wat je zoekt, wat het dan niet is].
 const NIET = [
-  [/^(aardappels?|aardappelen)$/, /zoete aardappel|schijfjes/],
+  [/^(aardappels?|aardappelen)$/, /zoete aardappel|schijfjes|kriel|hasselback/],
   [/^(peer|peren)$/, /stoof|gieser/],
   [/^(ui|uien)$/, /bosui|lente|zilverui|gebakken|knoflook/],
   [/^(bonen|boon)$/, /koffie/],
@@ -202,6 +202,12 @@ const NIET = [
   [/^sap$/, /op sap|diksap/],
   [/^honing$/, /strepsils|ricola|pomelo/],
   [/stroop$/, /hoest|laxeer|bronch|hedera|lactulose|kaneel/],
+  [/^siroop$/, /hoest|bitter|gember|ahorn|op siroop/],
+  [/^krokett?en$|^kroket$/, /aviko|rosti|duchesse|aardappel/],
+  [/^matcha$/, /chips|choco|koek|reep/],
+  [/^donuts?$/, /schnitzel|\bkip\b/],
+  [/^sun$/, /capri/],
+  [/^magnum$/, /prosecco|cava|wijn|champagne/],
   [/^pizzas?$/, /kruiden|\bkaas 40|crust|spice/],
   [/^(druif|druiven)$/, /citroen|drank|blauwe bes appel/],
   [/^appels?$/, /moes|gedroogd/],
@@ -241,6 +247,7 @@ const NIET = [
   [/^vis$/, /gebakken|marine|tales/],
   [/^fruit$/, /knijp|passie|\bspa\b/],
   [/^noten$/, /borrel|tijger/],
+  [/^rose$/, /cava|prosecco|sparkling|brut/],
   [/^(wijn|rode wijn|witte wijn|rose|prosecco|champagne)$/, /alcoholvrij|\b0 0\b|glazen|\bbier/],
   [/^room$/, /tokkel/],
   [/^taart$/, /ijstaart/],
@@ -249,7 +256,7 @@ const NIET = [
   [/^tandenborstels?$/, /philips|sonicare|elektrisch|opzet/],
   [/^kaars(en|je|jes)?$/, /\bled\b/],
   [/^gourmet$/, /\blay s\b|tristar/],
-  [/^knoflook$/, /uien|garnalen|roerbak/],
+  [/^knoflook$/, /uien|garnalen|roerbak|olijven/],
   [/^toiletpapier$|^wc papier$/, /vochtig/],
 ];
 const VEGA = /\bveg(a|et)|plantaardig|redefine|vivera|garden gourmet|valess|beyond meat/;
@@ -290,7 +297,8 @@ function past(t, o, { mag, vega } = {}) {
     delen = actieDelen(o);
   if (!v)
     // Een merk, of een woord dat we niet kennen: alleen niet als het om een ingrediënt gaat ("met cranberries").
-    return delen.some(d => wq(w, d.ws)) || !!wq(w, o.fw) || !!wq(w, norm(o.w).split(" "));
+    // Een kort woord moet er echt staan ("port" is geen "passport"), en de naam van de winkel telt alleen als je die intikt.
+    return [...delen.map(d => d.ws), o.fw].some(ws => (w.length > 4 ? wq(w, ws) : ws.some(x => x === w || stem(x) === stem(w)))) || norm(o.w).split(" ").includes(w);
   if (v.eten && (NIETETEN.test(o.c) || DIERMERK.test(kn))) return false;
   if (!v.f && /smaak\b/.test(kn)) return false; // "jalapeñosmaak"
   // Iets onbewerkts zoals paprika of suiker: dan mag er niets bewerkts in de naam staan.
@@ -325,49 +333,3 @@ function matches(txt, pool, ruim) {
 }
 
 const HUIS = /^(ah|jumbo|plus|1 de beste|hoogvliet|g woon|deka|poiesz|kruidvat|etos|da|lidl|aldi)\b/;
-function est(o) {
-  let p = o.p,
-    old = o.o,
-    pct = null,
-    m,
-    eurOff = 0;
-  const d = o.d.toLowerCase();
-  if (!(p && old && old > p)) {
-    if ((m = d.match(/(\d+)\s*\+\s*(\d+)/))) pct = +m[2] / (+m[1] + +m[2]);
-    else if (/2e\s*gratis/.test(d)) pct = 0.5;
-    else if (/2e\s*halve/.test(d)) pct = 0.25;
-    else if ((m = d.match(/€\s*(\d+)(?:[,.](\d{2}))?\s*korting/))) {
-      eurOff = +m[1] + (m[2] ? +("0." + m[2]) : 0);
-      if (o.o) pct = eurOff / o.o;
-    } else if ((m = d.match(/(\d+)\s*%/))) pct = +m[1] / 100;
-    if (!p && (m = d.match(/(\d+)\s*voor\s*(\d+)(?:[,.](\d{1,2}))?/)))
-      p = (+m[2] + (m[3] ? +("0." + m[3].padEnd(2, "0")) : 0)) / +m[1];
-    else if (!p && (m = d.match(/(?:^|\s)voor\s*(\d+)[,.](\d{2})/))) p = +(m[1] + "." + m[2]);
-    if (p && pct && !old) old = r2(p / (1 - pct));
-  }
-  if (p && old && old > p) pct = 1 - p / old;
-  const sav = p && old ? old - p : eurOff ? eurOff : pct ? pct * 2.5 : 0;
-  return { p: p ? r2(p) : null, o: old ? r2(old) : null, pct, sav: r2(sav), approx: !(p && old), eurOff };
-}
-// Zonder prijs (vaak acties op een hele reeks, "Alle Axe") schatten we het voordeel per stuk met
-// het onderste kwartiel van de normale prijzen uit de folders in dezelfde categorie: liever te laag dan te hoog.
-function fillBase(L) {
-  const q1 = a => {
-    a = [...a].sort((x, y) => x - y);
-    return a[Math.floor((a.length - 1) / 4)];
-  };
-  const by = {},
-    all = [];
-  for (const o of L)
-    if (o.o) {
-      (by[o.c] = by[o.c] || []).push(o.o);
-      all.push(o.o);
-    }
-  const fb = all.length >= 10 ? q1(all) : 2.5;
-  for (const o of L)
-    if (!o.e.p && o.e.pct && !o.e.eurOff) {
-      const b = (by[o.c] || []).length >= 30 ? q1(by[o.c]) : fb;
-      o.e.base = r2(b);
-      o.e.sav = r2(o.e.pct * b);
-    }
-}

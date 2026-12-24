@@ -95,9 +95,11 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 ]}
 ```
 
-`w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs (optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
+`w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs per stuk (optioneel) · `r` laagste en hoogste normale prijs, als de producten in de actie verschillen (dan geen `o`) · `v` voorbeeldproduct waar `p` en `o` alleen bij horen · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
-Zonder `p` en `o` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+Met `r` toont de app "vanaf" en rekent met het goedkoopste product, dus nooit met te veel voordeel. `scripts/aanbiedingen/keuring.py` keurt elke actie bij het ophalen: een prijs die niet bij de actietekst past, gaat eruit.
+
+Zonder `p`, `o` en `r` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
 
 ## Formaat van `data/gerechten.json`
 
@@ -170,11 +172,11 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Poiesz | webwinkel.poiesz-supermarkten.nl/aanbiedingen |
 | Albert Heijn en Etos | De bonuspagina uit de API van de Appie-app (api.ah.nl), met een anoniem token zonder account. ah.nl zelf weigert de servers van GitHub, de app-API niet. Etos staat in dezelfde API |
 | Aldi | aldi.nl/aanbiedingen.html (en volgende week, zodra die er staat). Non-food (lampen, kleding, pannen) gaat eruit |
-| Lidl | lidl.nl/c/aanbiedingen: de tegels in de HTML (de eerste 30 acties). Acties die alleen met Lidl Plus gelden staan erbij als "Met Lidl Plus" |
+| Lidl | lidl.nl/c/aanbiedingen: de tegels in de HTML (de eerste 30 acties; de rest sluit robots.txt af), aangevuld met de acties op de afdelingspagina's lidl.nl/h/... (hoogstens 48 producten per afdeling). Acties die alleen met Lidl Plus gelden staan erbij als "Met Lidl Plus" |
 | Action | action.com/nl-nl/weekactie (alle pagina's). Alleen boodschappen, drogist, huishouden en dier; de rest van de weekactie is non-food |
-| Kruidvat en Trekpleister | De folders op folder.kruidvat.nl en folder.trekpleister.nl (Publitas): de acties die naar een actiepagina linken, zonder prijs. kruidvat.nl en trekpleister.nl zelf weigeren GitHub |
+| Kruidvat en Trekpleister | De folders op folder.kruidvat.nl en folder.trekpleister.nl (Publitas): de acties die naar een actiepagina linken, zonder prijs. Volledige naam en voorwaarden ("M.u.v. ...", "Alleen met klantenkaart.") komen uit de foldertekst, zie `foldertekst.py`. kruidvat.nl en trekpleister.nl zelf weigeren GitHub |
 | Die Grenze | De folder in pdf op diegrenze.nl/folder. De doorgestreepte prijs is de prijs "elders" uit de folder, niet de eigen normale prijs; bij "5 voor 1,00" gedeeld door het aantal. Gebruiksvoorwerpen gaan eruit |
-| Vomar | Nog niet automatisch: de acties staan alleen als losse tekst in de bladerfolder |
+| Vomar | De weekfolder in pdf (view.publitas.com, dezelfde als op vomar.nl/acties). Elk woord heeft daar een plek, dus prijs en product horen bij elkaar op afstand. Past een ander product bijna even goed, klopt de prijs niet met de doorgestreepte prijs en de actie, of staat er een onbekend teken in, dan vervalt de actie. Acties met een voucher uit de app van Vomar staan erbij als "Met KIK-voucher". Dagknallers gelden alleen op hun eigen dag; welke dag dat is, staat in `KNALLERS` in `vomar.py` |
 | Nettorama | Nog niet automatisch: nettorama.nl/actiefolder toont een Publitas-folder zonder klikbare acties of pdf. De tekst van een pagina staat los van de plek, dus prijzen zijn niet betrouwbaar aan producten te koppelen. Hun voorwaarden vragen bovendien toestemming voor het overnemen van informatie |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
@@ -185,7 +187,7 @@ Zet in [`data/winkels.json`](https://github.com/jero24112026/aanbiedingenwijzer/
 
 Etos komt uit dezelfde bron als Albert Heijn (api.ah.nl): zet je die bron stil, zet ze dan allebei uit.
 
-Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`, voor Die Grenze `pip install pdfplumber`):
+Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`, voor Die Grenze en Vomar `pip install pdfplumber`):
 
 ```bash
 python3 scripts/update_offers.py             # alles

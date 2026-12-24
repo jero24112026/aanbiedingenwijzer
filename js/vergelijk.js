@@ -190,7 +190,7 @@ function vergelijk(hier, N) {
     const tekst = `${a.n} ${norm(a.n).endsWith(norm(a.f)) ? "" : a.f}`,
       inh = hoeveel(tekst, a.d, hier.t),
       l = lagen(tekst);
-    return { a, m: inh, per: a.e.p && inh ? perPrijs(a.e.p, inh) : null, laag: l, anders: !!(laag && l && l !== laag) };
+    return { a, m: inh, per: a.e.p && !a.v && inh ? perPrijs(a.e.p, inh) : null, laag: l, anders: !!(laag && l && l !== laag) };
   });
   // Zonder eigen inhoud vergelijken we in de eenheid die het vaakst voorkomt.
   const tel = {};

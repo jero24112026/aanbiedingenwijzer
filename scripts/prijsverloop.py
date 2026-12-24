@@ -25,20 +25,22 @@ def sleutel(o: dict) -> str:
 def main() -> None:
     offers = json.loads(OFFERS.read_text(encoding="utf-8"))["offers"]
     try:
-        prijzen = json.loads(PRIJZEN.read_text(encoding="utf-8"))["prijzen"]
+        oud = json.loads(PRIJZEN.read_text(encoding="utf-8"))
+        # Versie 1 (tot 24 december 2026) bevatte bij sommige winkels de prijs van het setje als prijs per stuk.
+        prijzen = oud["prijzen"] if oud.get("versie") == 2 else {}
     except (OSError, ValueError, KeyError):
         prijzen = {}
     for o in offers:
-        if not o.get("p"):
-            continue
-        reeks = prijzen.setdefault(sleutel(o), [])
-        if not any(a == o["a"] for a, _ in reeks):
+        # 'v': de prijs hoort alleen bij een voorbeeld, dus daar valt niets mee te vergelijken.
+        reeks = [x for x in prijzen.get(sleutel(o), []) if x[0] != o["a"]]
+        if o.get("p") and not o.get("v"):
             reeks.append([o["a"], o["p"]])
+        prijzen[sleutel(o)] = reeks
     grens = (dt.date.today() - dt.timedelta(days=BEWAAR_DAGEN)).isoformat()
     prijzen = {k: sorted(v for v in r if v[0] >= grens) for k, r in prijzen.items()}
     prijzen = {k: r for k, r in sorted(prijzen.items()) if r and not staat_uit(k.split("|")[0])}
     regels = [f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(r, separators=(',', ':'))}" for k, r in prijzen.items()]
-    PRIJZEN.write_text('{"prijzen":{\n' + ",\n".join(regels) + "\n}}\n", encoding="utf-8")
+    PRIJZEN.write_text('{"versie":2,"prijzen":{\n' + ",\n".join(regels) + "\n}}\n", encoding="utf-8")
     print(f"{len(prijzen)} producten in het prijsverloop.")
 
 

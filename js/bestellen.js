@@ -28,25 +28,14 @@ const BUIT = new Set(); // uitgevinkte regels (genormaliseerde tekst)
 function betaal(q, normaal, o) {
   const vol = normaal * q;
   if (!o) return vol;
-  const d = o.d.toLowerCase(),
-    getal = s => +s.replace(",", ".");
-  let m;
-  if ((m = d.match(/(\d+)\s*\+\s*(\d+)\s*gratis/))) {
-    const koop = +m[1],
-      set = koop + +m[2];
-    return normaal * (Math.floor(q / set) * koop + Math.min(q % set, koop));
-  }
-  if (/2e\s*gratis/.test(d)) return normaal * Math.ceil(q / 2);
-  if (/2e\s*halve/.test(d)) return vol - Math.floor(q / 2) * normaal * 0.5;
-  if ((m = d.match(/2e\s*(\d+)\s*%/))) return vol - (Math.floor(q / 2) * normaal * +m[1]) / 100;
-  if ((m = d.match(/(\d+)\s*voor\s*€?\s*(\d+(?:[.,]\d+)?)/))) {
-    const n = +m[1];
-    return Math.min(vol, Math.floor(q / n) * getal(m[2]) + (q % n) * normaal);
-  }
-  if ((m = d.match(/^voor\s*€?\s*(\d+(?:[.,]\d+)?)/))) return Math.min(vol, getal(m[1]) * q);
-  if ((m = d.match(/^(\d+)\s*%\s*korting/))) return vol * (1 - +m[1] / 100);
-  if ((m = d.match(/^€\s*(\d+(?:[.,]\d+)?)\s*korting/))) return Math.max(0, vol - getal(m[1]) * q);
-  if (o.p && /^actieprijs/.test(d)) return Math.min(vol, o.p * q);
+  const g = dealLezen(o.d),
+    sets = Math.floor(q / g.n) * g.n; // zoveel stuks vallen onder de actie
+  if (g.per) return vol;
+  if (g.pct) return vol - sets * normaal * g.pct;
+  if (g.tweede != null) return Math.min(vol, vol - (sets / 2) * (normaal - g.tweede));
+  if (g.stuk) return Math.min(vol, sets * g.stuk + (q - sets) * normaal);
+  if (g.af) return Math.max(0, vol - g.af * sets);
+  if (o.p && !o.v) return Math.min(vol, o.p * q);
   return vol; // onbekende actie: liever te hoog geschat dan te laag
 }
 
@@ -55,7 +44,8 @@ function bestelProduct(it, winkel, acties) {
   const b = bedoeld(it.t),
     t = norm(b.t),
     tk = t.split(" ").filter(Boolean);
-  const actie = o => PROD.acties[`${o.w}|${o.n}|${o.f}`.toLowerCase()];
+  // De inhoud kan later zijn aangevuld uit de producten in de actie: zoek dan zonder.
+  const actie = o => PROD.acties[`${o.w}|${o.n}|${o.f}`.toLowerCase()] || PROD.acties[`${o.w}|${o.n}|`.toLowerCase()];
   const maak = (p, o) => ({ id: p[0], n: p[1], f: p[2], prijs: p[3], o });
   // Precies deze actie gekozen (uit de suggesties of met "+ Op mijn lijstje").
   const zelf = acties.find(o => norm(o.n) === norm(it.t) && actie(o));

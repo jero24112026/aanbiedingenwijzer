@@ -8,6 +8,8 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- De acties van Vomar komen nu elke ochtend vanzelf in de app, uit de weekfolder van Vomar zelf. ([#55](https://github.com/jero24112026/aanbiedingenwijzer/pull/55))
+- Prijzen en besparingen kloppen nu veel preciezer: de app haalt de normale prijs bij de winkel zelf, toont wat je echt betaalt bij 1+1, en houdt onmogelijke prijzen tegen. ([#53](https://github.com/jero24112026/aanbiedingenwijzer/pull/53))
 - De hele app is nagelopen en fouten zijn hersteld: geen verkeerd product meer bij de plusknop, geen veel te hoge besparing, betere dieetfilters en schermen die op een telefoon passen. ([#52](https://github.com/jero24112026/aanbiedingenwijzer/pull/52))
 - De vier logo's voor Mazzelkar staan met beeld in het logboek, met de gekozen M-kar vooraan. ([#51](https://github.com/jero24112026/aanbiedingenwijzer/pull/51))
 - De app heet nu Mazzelkar en heeft een nieuw logo: de letter M als winkelwagen, ook op het openingsscherm en als app-icoon. ([#50](https://github.com/jero24112026/aanbiedingenwijzer/pull/50))
@@ -44,11 +46,11 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (23 dec 2026 23:42) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (24 dec 2026 08:51) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- Prijzen en besparingen kloppen nu veel preciezer: de app haalt de normale prijs bij de winkel zelf, toont wat je echt betaalt bij 1+1, en houdt onmogelijke prijzen tegen. ([#53](https://github.com/jero24112026/aanbiedingenwijzer/pull/53)), van Jelle
+- Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn
 

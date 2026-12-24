@@ -4,7 +4,7 @@ import datetime as dt
 import json
 import re
 
-from .common import TZ, classify, get, nice_deal, num, offer, per_stuk, unit_price
+from .common import TZ, bedragen, classify, get, met_normaal, nice_deal, num, offer, per_stuk, unit_price
 
 CHAINS = ["Hoogvliet"]
 URL = "https://hoogvliet.nl/aanbiedingen"
@@ -58,6 +58,7 @@ def fetch():
                 if size.lower() == label.lower():
                     size = size.lower()
                 name = it.get("display_name") or it.get("name") or ""
-                out.append(offer("Hoogvliet", name, size, d, _local_date(meta["valid_from"]),
-                                 _local_date(meta["valid_to"]), classify(name, dept), p, was))
+                reeks = [per_stuk(d, v) for v in bedragen(meta.get("prijs"))]
+                out.append(met_normaal(offer("Hoogvliet", name, size, d, _local_date(meta["valid_from"]),
+                                 _local_date(meta["valid_to"]), classify(name, dept), p, was), [(v, None) for v in reeks]))
     return out
