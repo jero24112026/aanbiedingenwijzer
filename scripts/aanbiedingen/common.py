@@ -271,7 +271,7 @@ def norm(s: str) -> str:
 
 
 KW = [
-    ("baby", r"luier|pampers|\bbaby|billendoek|waterwipes|huggies|difrax|\bkids\b"),
+    ("baby", r"luier|pampers|\bbaby|billendoek|waterwipes|huggies|difrax|opvolgmelk|peutermelk|fopspe|\bkids\b"),
     ("dier", r"\bkat\b|katten|\bhond|honden|catisfaction|whiskas|felix|sheba|pedigree|brokken|vogelzaad|konijn|dierenvoer"),
     ("drogist", r"deo|shampoo|conditioner|douchegel|showergel|tandpasta|tandenborstel|scheer|verband|inlegkruis|tampon|vitamine|lucovitaal|melatonine|omega 3|dagcreme|bodylotion|handzeep|make up|haarkleur|tissues|zakdoek|andrelon|head&shoulders|odorex|rexona|\bdove\b|\baxe\b|nivea|sensodyne|oral b|always|paracetamol"),
     ("huishouden", r"wasmiddel|wasverzachter|wasparfum|wascapsule|vaatwas|afwas|toiletblok|\bwc\b|luchtverfris|ambi pur|febreze|swiffer|glorix|bleek|reinig|keukenpapier|keukenrol|toiletpapier|vuilniszak|biotex|glansspoel|handwas|vloerdoek"),

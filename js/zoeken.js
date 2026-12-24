@@ -86,7 +86,7 @@ const BEWERKT = [
   ["snack", /kroket|bitterbal|frikandel|saucijzen|schnitzel|nugget|loempia|snack(?:s|bal)?\b|hapjes|kaasstengel|sticks\b|borrelstuk|kaassouffle|beignet|bapao/, /\bmora\b/],
   ["burger", /burgers?\b/],
   ["kauwgom", /kauwgom/, /stimorol|mentos|sportlife|xylifresh/],
-  ["snoep", /snoep(?!groente|tomat|paprika|komkommer)|(?<!soul|water)drop\b|dropfruit|winegum|lollys|lolly|nougat|marshmallow|pastille|zuurtjes|spekjes snoep|suikerspin|suikerdecoratie|toffee|fudge/, /haribo|autodrop|chupa chups|\bklene\b|\bvenco\b|\bredband\b|smakkers/],
+  ["snoep", /snoep(?!groente|tomat|paprika|komkommer)|(?<!soul|water)drop\b|dropfruit|winegum|lollys|lolly|nougat|marshmallow|pastille|zuurtjes|spekjes snoep|suikerspin|suikerdecoratie|toffee|fudge|gumm(?:y|ies)\b|peelerz/, /haribo|autodrop|chupa chups|\bklene\b|\bvenco\b|\bredband\b|smakkers/],
   ["ijs", /\bijs\b|\w+ijsje|roomijs|schepijs|handijs|waterijs|ijsjes|sorbet|mochi/, /magnum|\bola\b|ben & jerry|viennetta/],
   ["toetje", /milkshake|mullermilk|mousse|dessert|toetje|pudding|tiramisu|cheesecake|brulee|panna cotta|trifle|tompouce|monchou/],
   ["gebak", /taart|vlaai|stol\b|stolle|cakes?\b|cakejes|muffin|gebak(?!ken)|slof|banket|scones|donut|staaf\b|kerststaaf|suikerbrood|krentenbrood|rozijnen ?brood|appeltjesbrood|kaneelbrood|karamelbrood|oliebol|appelflap|vlechtbrood|chinois|suikerschelp|brownie|kransjes|tulband|tartelette|pasteibak/],
@@ -134,7 +134,7 @@ const BEWERKT = [
   ["rosbief", /rosbief|carpaccio|rookvlees/],
   ["gehaktbal", /gehaktbal|soepbal/],
   ["friet", /friet|frites|patat\b/],
-  ["olie", /\w*olie\b|vet\b/],
+  ["olie", /\w*olie(?:spray)?\b|vet\b/],
   ["noten", /noten\b|pindas?\b|pinda s\b|cashew|amandelen|pistache|walno/, /duyvis/],
   ["pasta", /(?<!tand)pasta\b|tortell|ravioli|cannelloni|gnocchi|spaghetti|macaroni|penne|fusilli|tagliatelle|rigatoni|farfalle|noedel|noodle/],
   ["rijst", /rijst\b/],
@@ -145,7 +145,7 @@ const BEWERKT = [
 // Gewone boodschappen zonder bewerking. Staat zo'n woord op het lijstje, dan moet de actie dat product zelf zijn.
 const GEWOON = new RegExp(
   "(?:" +
-    "uien|ui|sjalot|knoflook|gember|prei|wortel|peen|paprika|peper|tomat|tomaat|komkommer|courgette|aubergine|broccoli|bloemkool|kool|spinazie|andijvie|spruitje|bonen|boon|erwt|linze|sugarsnap|sugar snap|peultje|paksoi|witlof|venkel|selderij|biet|asperge|champignon|paddenstoel|portobello|mais|tauge|sla|rucola|pompoen|radijs|avocado|aardappel|kriel|krieltje|olijven|olijf|kastanje|augurk|" +
+    "uien|ui|sjalot|knoflook|gember|prei|wortel|(?<!s)peen|paprika|peper|tomat|tomaat|komkommer|courgette|aubergine|broccoli|bloemkool|kool|spinazie|andijvie|spruitje|bonen|boon|erwt|linze|sugarsnap|sugar snap|peultje|paksoi|witlof|venkel|selderij|biet|asperge|champignon|paddenstoel|portobello|mais|tauge|sla|rucola|pompoen|radijs|avocado|aardappel|kriel|krieltje|olijven|olijf|kastanje|augurk|" +
     "citroen|limoen|sinaasappel|mandarijn|appel|elstar|peer|peren|banaan|banan|aardbei|framboos|framboz|bessen|bosbes|druif|druiven|mango|ananas|kiwi|meloen|perzik|abrikoos|abrikoz|pruim|rozijn|granaatappel|kers|dadel|vijg|grapefruit|" +
     "peterselie|bieslook|basilicum|koriander|munt|dille|rozemarijn|tijm|kaneel|vanille|zout|kerrie|jalapen\\w*|jalapeno|karamel|cranberry|cranberries|kokos|sesam|truffel|kurkuma|kruidnagel|pompoenpit|zonnebloempit|ricotta|quinoa|bulgur|couscous|suiker|honing|bloem|meel|gist|zetmeel|" +
     "gehakt|kipfilet|kip|kippen\\w*|kalkoen\\w*|biefstuk|bavette|ossenhaas|entrecote|varkenshaas|karbonade|procureur|spareribs?|rib|lap|rund|rundvlees|varkensvlees|lams\\w*|eend\\w*|zalm|zalmfilet|kabeljauw|pangasius|garna\\w*|tonijn|ansjovis|haring|mossel|makreel|forel|vis|vlees|groente|fruit|tofu|ei|eier|eieren|water" +
@@ -204,6 +204,7 @@ const NIET = [
   [/stroop$/, /hoest|laxeer|bronch|hedera|lactulose|kaneel/],
   [/^siroop$/, /hoest|bitter|gember|ahorn|op siroop/],
   [/^krokett?en$|^kroket$/, /aviko|rosti|duchesse|aardappel/],
+  [/^matcha$/, /chips|choco|koek|reep/],
   [/^donuts?$/, /schnitzel|\bkip\b/],
   [/^sun$/, /capri/],
   [/^magnum$/, /prosecco|cava|wijn|champagne/],

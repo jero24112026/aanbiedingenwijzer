@@ -349,3 +349,20 @@ test("losse woorden staan bij de goede afdeling, met een passende tekening", () 
   assert.equal(run('tekenNaam("salami")'), "vlees");
   assert.equal(run('cls("chocolade")'), "boodschappen");
 });
+
+test("drogisterij en Action: geen snoep bij mango, wel de fopspeen en opvolgmelk", () => {
+  wis();
+  const hoort = (t, n, w = "Kruidvat") => ((ctx.O = [actie(n, "", w)]), run(`!!hoortBij(${JSON.stringify(t)}, O[0])`));
+  assert.equal(hoort("mango", "Amos Peelerz mango", "Action"), false);
+  assert.equal(hoort("truffel", "Oliespray Truffel", "Action"), false);
+  assert.equal(hoort("olijfolie", "Olijfolie spray", "Action"), true);
+  assert.equal(hoort("matcha", "Chazz chips Matcha", "Action"), false);
+  assert.equal(hoort("opzetborstels", "Philips Sonicare elektrische tandenborstel 5300 wit"), false);
+  assert.equal(hoort("opzetborstels", "Oral-B opzetborstels"), true);
+  assert.equal(hoort("elektrische tandenborstel", "Philips Sonicare elektrische tandenborstel 5300 wit"), true);
+  ctx.O = [{ ...actie("Philips Avent fopspeen", "2-pak", "Trekpleister"), c: "baby" }, { ...actie("Kruidvat opvolgmelk en peutermelk", "", "Kruidvat"), c: "baby" }];
+  assert.equal(run('!!hoortBij("fopspeen", O[0])'), true);
+  assert.equal(run('!!hoortBij("opvolgmelk", O[1])'), true);
+  assert.equal(run('!!hoortBij("melk", O[1])'), false);
+  wis();
+});

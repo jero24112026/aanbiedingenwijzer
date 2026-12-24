@@ -30,6 +30,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
 | `scripts/aanbiedingen/<winkel>.py` | Eén ophaler per winkel | Alleen de winkel waar het om gaat |
 | `scripts/aanbiedingen/keuring.py` | Keurt elke prijs bij het ophalen: wat niet bij de actietekst past, gaat eruit | Alleen bij werk daaraan |
+| `scripts/aanbiedingen/foldertekst.py` | Naam en voorwaarden uit de foldertekst van Kruidvat en Trekpleister | Alleen bij werk daaraan |
 | `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |
 | `scripts/producten.py`, `scripts/boodschappen.txt` | Productnummers voor Online bestellen: welke zoekterm hoort bij welke boodschap | Alleen bij werk daaraan |
 | `scripts/schapprijzen.js` | Gewone prijzen per winkel (Checkjebon.nl en aldi.nl) naar `data/schapprijzen.json`, met de zoekregels van de app zelf | Alleen bij werk daaraan |
