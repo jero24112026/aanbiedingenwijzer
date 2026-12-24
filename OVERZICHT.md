@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Onderaan de app staat nu welke winkels we vergelijken, met het aantal acties per winkel en de winkels waarvan we nog geen acties hebben. ([#58](https://github.com/jero24112026/aanbiedingenwijzer/pull/58))
 - Het ophalen van de acties mislukt niet meer als er op hetzelfde moment iets anders wordt opgeslagen. ([#59](https://github.com/jero24112026/aanbiedingenwijzer/pull/59))
 - De acties van Vomar komen nu elke ochtend vanzelf in de app, uit de weekfolder van Vomar zelf. ([#55](https://github.com/jero24112026/aanbiedingenwijzer/pull/55))
 - Prijzen en besparingen kloppen nu veel preciezer: de app haalt de normale prijs bij de winkel zelf, toont wat je echt betaalt bij 1+1, en houdt onmogelijke prijzen tegen. ([#53](https://github.com/jero24112026/aanbiedingenwijzer/pull/53))
@@ -47,11 +48,10 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (24 dec 2026 09:09) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (24 dec 2026 09:10) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- Onderaan de app staat nu welke winkels we vergelijken, met het aantal acties per winkel en de winkels waarvan we nog geen acties hebben. ([#58](https://github.com/jero24112026/aanbiedingenwijzer/pull/58)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn

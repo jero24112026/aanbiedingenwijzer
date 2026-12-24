@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-24T08:09:18Z",
+  "Jelle": "2026-12-24T08:10:00Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 58,
+   "wie": "Jelle",
+   "titel": "Laten zien welke winkels we vergelijken",
+   "tekst": "Onderaan de app staat nu welke winkels we vergelijken, met het aantal acties per winkel en de winkels waarvan we nog geen acties hebben.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/58",
+   "op": "2026-12-24T08:10:00Z"
+  },
   {
    "nr": 59,
    "wie": "Jelle",
@@ -406,13 +414,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 58,
-   "wie": "Jelle",
-   "titel": "Laten zien welke winkels we vergelijken",
-   "tekst": "Onderaan de app staat nu welke winkels we vergelijken, met het aantal acties per winkel en de winkels waarvan we nog geen acties hebben.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/58"
-  },
   {
    "nr": 54,
    "wie": "Jelle",
