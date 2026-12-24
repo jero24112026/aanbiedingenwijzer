@@ -45,7 +45,7 @@ const FOUT = {
   zout: ["Klene Drop Zout & Salmiak of Dropfruit Smakkers", "Rijstwafels Zeezout", "Neusspoelzout of -set"],
   bloem: ["Wortel bloemkool broccoli mix"],
   honing: ["Varkenshaas culinair"],
-  kaas: ["Pindakaas", "Kaasfondue met Zwitserse kaas", "Kaas breekbrood", "Mini-rook- of grillworst kaas", "Uit de keuken van PLUS Lunchsalade Geitenkaas"],
+  kaas: ["Pindakaas", "Kaasfondue met Zwitserse kaas", "Kaas breekbrood", "Mini-rook- of grillworst kaas", "Uit de keuken van PLUS Lunchsalade Geitenkaas", "Twiggles Kaas of Gezouten"],
   melk: ["Biologische kokosmelk", "Kruidvat Opvolgmelk", "Melkan koffiemelk", "Choco fruits chocoladedruiven"],
   boter: ["Roomboter croissants", "Stokbrood met kruidenboter", "Luxe roomboter kaaszoutjes", "Noordertrots luxe roomboter stol"],
   kwark: ["Dr. Oetker kwark- of monchoutaart"],
@@ -53,7 +53,7 @@ const FOUT = {
   pasta: ["Colgate Tandpasta", "Uit de Keuken van PLUS Pasta salades", "Pasta in glazen voorraadpot"],
   pesto: ["Soletti Brezel Tomaten Pesto"],
   pizza: ["Doritos Nacho Cheese, Pizza Pepperoni of Honey BBQ"],
-  chocolade: ["Milka Chocolademelk Chocolade of Caramelsmaak", "Danerolles croissants pistache of chocolade", "Van 't Huijs Witte chocolade -of kaneelijs"],
+  chocolade: ["Milka Chocolademelk Chocolade of Caramelsmaak", "Danerolles croissants pistache of chocolade", "Van 't Huijs Witte chocolade -of kaneelijs", "Chocolade Slagroom"],
   cola: ["Jonge bladsla met rucola", "Chupa Chups Popcorn Apple of Cola"],
   water: ["Garnier micellair water", "Kruidvat mondwater", "Champagne, water of wijnglazen"],
   ijs: ["Van 't Huijs Bavette"],
@@ -71,6 +71,7 @@ const FOUT = {
   magnum: ["Corvezzo Magnum Prosecco Biologisch DOC"],
   aardappelen: ["Culinaire rode krielaardappelen", "Van 't Huijs Hasselback aardappelen of truffelgratin"],
   rose: ["Vida Cava", "Prosecco Grande Alberone Rosè, Italië"],
+  knoflook: ["Olijven Knoflook"],
   houtskool: ["Oral-B Tandpasta 3D White, met houtskool"],
 };
 const GOED = {
@@ -105,6 +106,8 @@ const GOED = {
   port: ["Offley port Ruby"],
   siroop: ["Limonadesiroop"],
   krieltjes: ["Krielaardappelen"],
+  knoflook: ["Solo Knoflook"],
+  slagroom: ["Chocolade Slagroom"],
   donuts: ["Feestdonuts", "Kerstdonuts"],
 };
 for (const [t, l] of Object.entries(FOUT)) test(`${t}: geen ander product`, () => l.forEach(n => assert.equal(hoort(t, n), false, n)));
