@@ -178,7 +178,7 @@ function vergBronnen(term) {
   }
   const w = vergWoord(term);
   for (const [c, l] of Object.entries((w && SCHAPP.woorden[w]) || {}))
-    if (CHM[c]) for (const [n, f, p] of l) uit.push({ n, f, w: CHM[c].n, ch: c, d: "", k: norm(n), e: { p }, s: { n, f, p } });
+    if (CHM[c] && !WUIT.has(c)) for (const [n, f, p] of l) uit.push({ n, f, w: CHM[c].n, ch: c, d: "", k: norm(n), e: { p }, s: { n, f, p } });
   return uit;
 }
 // hier = { t, prijs, inhoud, laag, winkel }. N = winkels binnen je reisafstand (van near()).

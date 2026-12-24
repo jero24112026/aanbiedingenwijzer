@@ -185,7 +185,7 @@ function merk(a) {
 
 // Gewone producten uit het schap (data/producten.json, alleen AH en Jumbo), in de vorm van een actie.
 function schap(c, t) {
-  const w = PROD && PROD.woorden && PROD.woorden[c];
+  const w = !WUIT.has(c) && PROD && PROD.woorden && PROD.woorden[c];
   if (!w) return [];
   const k = norm(t),
     zelf = w[k] || w[k.split(" ").map(stem).join(" ")];

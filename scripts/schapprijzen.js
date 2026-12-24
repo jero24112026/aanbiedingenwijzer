@@ -29,7 +29,7 @@ function regels() {
   };
   vm.createContext(ctx);
   for (const f of ["basis", "winkels", "status", "zoeken", "plan", "alternatief", "vergelijk"]) vm.runInContext(fs.readFileSync(path.join(ROOT, "js", f + ".js"), "utf8"), ctx, { filename: f });
-  return vm.runInContext("({ norm, cls, soort, vergPast, hoeveel, perPrijs, lagen })", ctx);
+  return vm.runInContext("({ norm, uitLezen, cls, soort, vergPast, hoeveel, perPrijs, lagen })", ctx);
 }
 function boodschappen(norm) {
   let afd = "";
@@ -165,17 +165,30 @@ const regel = d =>
   Object.entries(d.woorden).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n") +
   "\n}}\n";
 
+// Winkels die uit staan in data/winkels.json gaan er meteen uit, ook als de rest nog geen week oud is.
+function zonder(d, uit) {
+  const op = Object.fromEntries(Object.entries(d.op).filter(([c]) => !uit.has(c))),
+    woorden = {};
+  for (const [k, w] of Object.entries(d.woorden)) {
+    const over = Object.entries(w).filter(([c]) => !uit.has(c));
+    if (over.length) woorden[k] = Object.fromEntries(over);
+  }
+  return { ...d, op, ook: Object.fromEntries(Object.entries(d.ook).filter(([, k]) => woorden[k])), woorden };
+}
 async function main() {
-  const oud = fs.existsSync(UIT) ? JSON.parse(fs.readFileSync(UIT, "utf8")) : null,
+  const uit = regels().uitLezen(JSON.parse(fs.readFileSync(path.join(ROOT, "data", "winkels.json"), "utf8"))),
+    was = fs.existsSync(UIT) ? JSON.parse(fs.readFileSync(UIT, "utf8")) : null,
+    oud = was && zonder(was, uit),
     vandaag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
+  if (was && Object.keys(oud.op).length < Object.keys(was.op).length) fs.writeFileSync(UIT, regel(oud));
   // De nieuwste datum telt: een winkel die niets oplevert, laat de rest niet elke dag opnieuw ophalen.
   if (oud && !process.argv.includes("--nu") && (new Date(vandaag) - new Date(Object.values(oud.op).sort().pop())) / 864e5 < 7) return console.log("Nog geen week oud.");
-  const bronnen = await Promise.allSettled([haal(BRON).then(r => r.json()), aldi().then(a => [a])]);
+  const bronnen = await Promise.allSettled([haal(BRON).then(r => r.json()), uit.has("aldi") ? [] : aldi().then(a => [a])]);
   for (const b of bronnen) if (b.status === "rejected") console.error(b.reason.message);
-  const { d, gemist } = samen(oud, maak(bronnen.flatMap(b => b.value || [])), vandaag);
+  const { d, gemist } = samen(oud, maak(bronnen.flatMap(b => b.value || []).filter(s => !uit.has(WINKELS[s.n]))), vandaag);
   if (Object.values(d.op).includes(vandaag)) fs.writeFileSync(UIT, regel(d));
   console.log(`${Object.keys(d.woorden).length} boodschappen. Per winkel: ${JSON.stringify(perWinkel(d.woorden))}`);
   if (gemist.length) throw new Error(`Te weinig prijzen, oude blijven staan: ${gemist.join(", ")}`);
 }
-module.exports = { maak, regel, samen, aldiPagina, aldi };
+module.exports = { zonder, maak, regel, samen, aldiPagina, aldi };
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from update_offers import FETCHERS  # noqa: E402
-from update_vakantie import LANDEN, bestand  # noqa: E402
+from update_vakantie import LANDEN, LANDNAAM, bestand  # noqa: E402
+from aanbiedingen.schakelaar import staat_uit  # noqa: E402
 
 
 def main() -> None:
@@ -24,13 +25,13 @@ def main() -> None:
     actief = {o["w"] for o in offers if o.get("b", "") >= vandaag}
     for _, winkels, _ in FETCHERS:
         for w in winkels:
-            if w not in actief:
+            if w not in actief and not staat_uit(w):
                 print(w)
     for land, winkels in LANDEN.items():
         pad = bestand(land)
         acties = json.loads(pad.read_text(encoding="utf-8"))["offers"] if pad.exists() else []
         for w in winkels:
-            if not any(o["w"] == w and o["b"] >= vandaag for o in acties):
+            if not staat_uit(f"{w} {LANDNAAM[land]}") and not any(o["w"] == w and o["b"] >= vandaag for o in acties):
                 print(f"{w} ({land})")
 
 

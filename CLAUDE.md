@@ -18,6 +18,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `data/plaatsen.js` | 1.401 woonplaatsen: `naam,breedte,lengte,grootte` per regel | Nee. Zoek met grep als je één plaats nodig hebt |
 | `data/offers.json` | De acties (circa 200 KB), elke ochtend door de Action bijgewerkt | Nee. Formaat staat in `README.md`; filter met `python3 -c` of `grep` |
 | `data/prijzen.json`, `data/filialen.json`, `data/producten.json` | Prijsverloop, filialen en producten van AH en Jumbo, door Actions bijgewerkt | Nee |
+| `data/winkels.json` | Schakelaar per winkel: `"uit"` haalt alle acties en prijzen van die winkel uit de app en stopt het ophalen (`scripts/aanbiedingen/schakelaar.py`, `WUIT` in `js/winkels.js`); met de hand bijgehouden. Nieuwe winkel? Zet hem er ook in | Ja, klein |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand, één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten voor de tab Eten, één gerecht per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
 | `data/varianten.json` | Soorten per boodschap voor de pop-up "Welke bedoel je?", één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |

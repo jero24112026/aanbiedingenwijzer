@@ -22,8 +22,9 @@ function renderWinkels() {
   el.innerHTML = ids
     .map(c => {
       const n = OFF.filter(o => o.ch === c && isNow(o)).length;
+      const tel = OFF.some(o => o.ch === c) ? `${n} acties nu` : "nu geen acties in de app";
       const vast = S.vast.includes(c);
-      return `<div class="wk"><div><b class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</b><small>${km1(N[c].d)}, ${n} acties nu</small></div><button class="cp${vast ? " aan" : ""}" data-vast="${esc(c)}" aria-pressed="${vast}">${vast ? "✓ Vaste winkel" : "Maak vast"}</button></div>`;
+      return `<div class="wk"><div><b class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</b><small>${km1(N[c].d)}, ${tel}</small></div><button class="cp${vast ? " aan" : ""}" data-vast="${esc(c)}" aria-pressed="${vast}">${vast ? "✓ Vaste winkel" : "Maak vast"}</button></div>`;
     })
     .join("") || '<p class="empty">Geen winkels binnen je reisafstand.</p>';
 }

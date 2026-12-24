@@ -17,6 +17,7 @@ from pathlib import Path
 
 from aanbiedingen import ah, jumbo
 from aanbiedingen.common import clean, norm, today
+from aanbiedingen.schakelaar import staat_uit
 
 ROOT = Path(__file__).resolve().parent.parent
 UIT = ROOT / "data" / "producten.json"
@@ -92,10 +93,12 @@ def sleutel(o):
 
 def woorden():
     lijst = lees_woorden()
-    kop = ah._headers(ah._token())
-    with ThreadPoolExecutor(4) as ex:
-        ah_prods = list(ex.map(lambda r: [p for z in r[1] for p in ah.zoek(z, kop)], lijst))
-    jumbo_prods = jumbo.assortiment()
+    ah_prods = [[] for _ in lijst]
+    if not staat_uit("Albert Heijn"):
+        kop = ah._headers(ah._token())
+        with ThreadPoolExecutor(4) as ex:
+            ah_prods = list(ex.map(lambda r: [p for z in r[1] for p in ah.zoek(z, kop)], lijst))
+    jumbo_prods = [] if staat_uit("Jumbo") else jumbo.assortiment()
     uit = {"albert heijn": {}, "jumbo": {}}
     for (namen, zoek, niet, afd), prods in zip(lijst, ah_prods):
         for winkel, pool in (("albert heijn", prods), ("jumbo", jumbo_prods)):
@@ -108,10 +111,12 @@ def woorden():
 
 def acties(oud):
     """Producten bij de acties van nu. Wat al bekend is, wordt niet opnieuw opgehaald."""
-    kop = ah._headers(ah._token())
     bron_ah, bron_jumbo = [], []
-    ah.fetch(bron_ah)
-    jumbo.fetch(bron_jumbo)
+    if not staat_uit("Albert Heijn"):
+        kop = ah._headers(ah._token())
+        ah.fetch(bron_ah)
+    if not staat_uit("Jumbo"):
+        jumbo.fetch(bron_jumbo)
     werk = [(o, it, lambda x: ah.actieproduct(x, kop)) for o, it in bron_ah if o["w"] == "Albert Heijn"]
     werk += [(o, it, jumbo.actieproduct) for o, it in bron_jumbo]
 
@@ -143,6 +148,7 @@ def main():
             if len(w) >= 0.6 * len(nieuw["woorden"].get(winkel, {})):
                 nieuw["woorden"][winkel] = w
         nieuw["woorden_op"] = today()
+    nieuw["woorden"] = {k: v for k, v in nieuw["woorden"].items() if not staat_uit(k)}
     # Eén product per regel: kleine verschillen in git.
     kort = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
     blok = lambda d: "{\n" + ",\n".join(f"{kort(k)}:{kort(d[k])}" for k in sorted(d)) + "\n}"  # noqa: E731

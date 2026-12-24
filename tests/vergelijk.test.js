@@ -132,3 +132,9 @@ test("snelknop en venster staan in de pagina", () => {
   assert.ok(v.indexOf("fotolet") < v.indexOf('id="vergCamera"'));
   assert.match(v, /id="vergCamera" accept="image\/\*" capture="environment"/);
 });
+
+test("schapprijzen: een winkel die uit staat, gaat eruit", () => {
+  const { zonder } = require("../scripts/schapprijzen.js");
+  const d = { op: { aldi: "2026-12-20", plus: "2026-12-20" }, ook: { "wc papier": "toiletpapier", peen: "wortel" }, woorden: { toiletpapier: { aldi: [["a", "", 1]] }, wortel: { aldi: [["b", "", 1]], plus: [["c", "", 1]] } } };
+  assert.deepEqual(zonder(d, new Set(["aldi"])), { op: { plus: "2026-12-20" }, ook: { peen: "wortel" }, woorden: { wortel: { plus: [["c", "", 1]] } } });
+});

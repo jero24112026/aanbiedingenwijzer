@@ -139,7 +139,7 @@ async function bestelOpen() {
     }
   }
   BUIT.clear();
-  if (!WEBWINKELS[BW]) BW = S.vast.find(c => WEBWINKELS[c]) || "albert heijn";
+  if (!WEBWINKELS[BW]) BW = S.vast.find(c => WEBWINKELS[c]) || Object.keys(WEBWINKELS)[0];
   renderBestel();
   $("bestelDlg").showModal();
 }

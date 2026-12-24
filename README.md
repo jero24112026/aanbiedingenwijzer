@@ -60,6 +60,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct |
 | `ocr/` | Leesprogramma voor schermafdrukken (Tesseract, circa 7 MB), draait op het toestel en laadt pas bij de eerste foto |
 | `cloudflare/handschrift/` | Het programma bij Cloudflare dat briefjes leest, met uitleg om het aan te zetten |
+| `data/winkels.json` | Per winkel `"aan"` of `"uit"`, zie [Een winkel uitzetten](#een-winkel-uitzetten) |
 | `data/acties-fr.json` | Acties van Aldi Frankrijk voor de vakantiestand, zelfde formaat als `offers.json` |
 | `fonts/` | Het lettertype Sora, lokaal zodat er niets naar Google gaat |
 | `scripts/update_offers.py` | Haalt de acties op en werkt `data/offers.json` bij |
@@ -179,6 +180,12 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Nettorama | Nog niet automatisch: nettorama.nl/actiefolder toont een Publitas-folder zonder klikbare acties of pdf. De tekst van een pagina staat los van de plek, dus prijzen zijn niet betrouwbaar aan producten te koppelen. Hun voorwaarden vragen bovendien toestemming voor het overnemen van informatie |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
+
+### Een winkel uitzetten
+
+Zet in [`data/winkels.json`](https://github.com/jero24112026/aanbiedingenwijzer/edit/main/data/winkels.json) achter de winkel `"uit"` in plaats van `"aan"` en sla op naar `main`. Binnen een paar minuten toont de app geen acties, gewone prijzen en Online bestellen van die winkel meer. Vanaf de volgende run halen de scripts er niets meer op en verdwijnen de gegevens ook uit `data/`. De winkel zelf en de filialen blijven te kiezen. Weer aanzetten gaat net zo; de acties zijn er dan na de volgende run van **Acties bijwerken**, de gewone prijzen binnen een week.
+
+Etos komt uit dezelfde bron als Albert Heijn (api.ah.nl): zet je die bron stil, zet ze dan allebei uit.
 
 Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`, voor Die Grenze en Vomar `pip install pdfplumber`):
 

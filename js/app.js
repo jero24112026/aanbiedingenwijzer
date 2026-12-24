@@ -236,7 +236,7 @@ $("q").value = S.q;
 function start(data) {
   META = data || {};
   OFF = (META.offers || [])
-    .filter(o => o && o.w && o.n && o.a && o.b)
+    .filter(o => o && o.w && o.n && o.a && o.b && !WUIT.has(norm(o.w)))
     .filter(o => String(o.b) >= TODAY) // eerst verlopen acties eruit: het id is de plek in OFF
     .map((o, i) => ({
       w: String(o.w),
@@ -310,6 +310,11 @@ Promise.all([
   prijzenLaden(),
   json("data/varianten.json").then(variantenZetten).catch(() => null),
   json("data/voeding.json").then(voedingZetten).catch(() => null),
+  json("data/winkels.json").then(d => {
+    WUIT = uitLezen(d);
+    for (const c of WUIT) delete WEBWINKELS[c]; // geen Online bestellen
+    if (!Object.keys(WEBWINKELS).length) $("bestelKnop").style.display = "none";
+  }).catch(() => null),
 ]).then(([data, fil]) => {
   FIL = fil;
   try {
