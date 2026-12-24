@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from aanbiedingen.schakelaar import staat_uit  # noqa: E402
 from aanbiedingen import action, ah, aldi, detailresult, diegrenze, hoogvliet, jumbo, kruidvat, lidl, plus, poiesz  # noqa: E402
 from aanbiedingen.common import TZ, today  # noqa: E402
 
@@ -79,15 +80,19 @@ def main() -> int:
 
     old = json.loads(OFFERS.read_text(encoding="utf-8"))
     day = today()
-    current = [o for o in old.get("offers", []) if o.get("b", "") >= day]
+    current = [o for o in old.get("offers", []) if o.get("b", "") >= day and not staat_uit(o["w"])]
     report, fresh_by_chain, failed = [], {}, []
 
     for name, chains, fn in FETCHERS:
         if args.only and name not in args.only and not set(chains) & set(args.only):
             continue
+        chains = [c for c in chains if not staat_uit(c)]
+        if not chains:  # uitgezet in data/winkels.json: niet eens ophalen
+            report.append((name, 0, None, "uitgezet"))
+            continue
         before = sum(1 for o in current if o.get("w") in chains)
         try:
-            got = [o for o in fn() if valid(o) and o["b"] >= day]
+            got = [o for o in fn() if valid(o) and o["b"] >= day and o["w"] in chains]
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             report.append((name, before, None, f"mislukt: {e}"[:160]))

@@ -9,6 +9,8 @@ import datetime as dt
 import json
 from pathlib import Path
 
+from aanbiedingen.schakelaar import staat_uit
+
 ROOT = Path(__file__).resolve().parent.parent
 OFFERS = ROOT / "data" / "offers.json"
 PRIJZEN = ROOT / "data" / "prijzen.json"
@@ -34,7 +36,7 @@ def main() -> None:
             reeks.append([o["a"], o["p"]])
     grens = (dt.date.today() - dt.timedelta(days=BEWAAR_DAGEN)).isoformat()
     prijzen = {k: sorted(v for v in r if v[0] >= grens) for k, r in prijzen.items()}
-    prijzen = {k: r for k, r in sorted(prijzen.items()) if r}
+    prijzen = {k: r for k, r in sorted(prijzen.items()) if r and not staat_uit(k.split("|")[0])}
     regels = [f"{json.dumps(k, ensure_ascii=False)}:{json.dumps(r, separators=(',', ':'))}" for k, r in prijzen.items()]
     PRIJZEN.write_text('{"prijzen":{\n' + ",\n".join(regels) + "\n}}\n", encoding="utf-8")
     print(f"{len(prijzen)} producten in het prijsverloop.")

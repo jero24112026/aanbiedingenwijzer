@@ -26,6 +26,11 @@ let CH = [],
   BR = [],
   OFF = [],
   META = {};
+// Winkels die uit staan (data/winkels.json): hun acties en prijzen tonen we niet. De winkel zelf blijft te kiezen.
+// Alles behalve "aan" telt als uit, net als in scripts/aanbiedingen/schakelaar.py.
+let WUIT = new Set();
+const uitLezen = d =>
+  new Set(Object.entries(d || {}).filter(([, v]) => String(v).trim().toLowerCase() !== "aan").map(([n]) => norm(n)));
 const TW = PLAATSEN.trim()
   .split("\n")
   .map(s => {

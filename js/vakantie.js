@@ -94,7 +94,7 @@ function vakLaden() {
       // Zonder acties werkt de vertaling gewoon door.
       return vakJson(`data/acties-${land}.json`)
         .catch(() => ({ offers: [] }))
-        .then(d => (VAKACT[land] = d.offers.map(o => ({ ...o, vp: vakActieProduct(o, land) }))));
+        .then(d => (VAKACT[land] = d.offers.filter(o => !WUIT.has(norm(o.w + " " + VAK.landen[land].naam))).map(o => ({ ...o, vp: vakActieProduct(o, land) }))));
     })
     .catch(() => (vakFout = true))
     .then(() => {

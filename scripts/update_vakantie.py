@@ -12,8 +12,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aanbiedingen import aldi_fr  # noqa: E402
 from aanbiedingen.common import today  # noqa: E402
+from aanbiedingen.schakelaar import staat_uit  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+LANDNAAM = {"fr": "Frankrijk"}  # zo staan ze in data/winkels.json: "Aldi Frankrijk"
 LANDEN = {"fr": {"Aldi": aldi_fr.fetch}}  # land -> winkel -> ophaler
 MIN_ACTIES = 5
 
@@ -30,6 +32,9 @@ def main() -> None:
         oud = json.loads(pad.read_text(encoding="utf-8"))["offers"] if pad.exists() else []
         nieuw = []
         for winkel, fetch in winkels.items():
+            if staat_uit(f"{winkel} {LANDNAAM[land]}"):
+                print(f"{land} {winkel}: uitgezet")
+                continue
             try:
                 got = [o for o in fetch() if valid(o) and o["b"] >= dag]
             except Exception as e:  # noqa: BLE001

@@ -394,3 +394,27 @@ test("typen en op Enter drukken: je eigen woord staat vooraan", async () => {
   assert.equal(a.run("sug[0]"), "kauwgom");
   a.klaar();
 });
+
+test("data/winkels.json noemt elke winkel, met aan of uit", async () => {
+  const d = JSON.parse(lees("data/winkels.json")),
+    a = await app();
+  assert.deepEqual(Object.keys(d).sort(), [...a.run("KNOWN.map(k => k[0])"), "Aldi Frankrijk"].sort());
+  for (const [w, stand] of Object.entries(d)) assert.match(stand, /^(aan|uit)$/, w);
+  a.klaar();
+});
+
+test("een winkel die uit staat: geen acties, prijzen of bestellen, wel nog te kiezen", async () => {
+  const uit = { Jumbo: "uit", "Albert Heijn": "UIT", Lidl: "aan", "Aldi Frankrijk": "uit" },
+    offers = ["Jumbo", "Lidl"].map(w => ({ w, n: "Jonge kaas", f: "", d: "1+1 gratis", a: "2000-01-01", b: "2999-01-01", c: "boodschappen" })),
+    a = await app(v2({ vast: ["jumbo", "lidl"] }), { "data/winkels.json": uit, "data/offers.json": { offers } });
+  assert.deepEqual([...a.run("OFF.map(o => o.w)")], ["Lidl"]);
+  assert.equal(a.run('schap("jumbo", "melk").length'), 0);
+  assert.equal(a.run('SCHAPP = { op: {}, ook: {}, woorden: { melk: { jumbo: [["Jumbo melk", "1 l", 1]], plus: [["Plus melk", "1 l", 1]] } } }; vergBronnen("melk").map(x => x.ch).join()'), "plus");
+  assert.equal(a.els.bestelKnop.style.display, "none");
+  a.run('tab("winkels")');
+  assert.match(a.els.wlijst.innerHTML, /Jumbo<\/b><small>[^<]*nu geen acties in de app/);
+  assert.match(a.els.wlijst.innerHTML, /Lidl<\/b><small>[^<]*1 acties nu/);
+  await a.run('S.land = "fr"; vakLaden()');
+  assert.equal(a.run("VAKACT.fr.length"), 0);
+  a.klaar();
+});
