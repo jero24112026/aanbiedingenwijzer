@@ -48,6 +48,7 @@ Sinds jouw laatste upload (23 dec 2026 23:42) heeft Martijn niets nieuws live ge
 
 ## Nog niet live
 
+- Prijzen en besparingen kloppen nu veel preciezer: de app haalt de normale prijs bij de winkel zelf, toont wat je echt betaalt bij 1+1, en houdt onmogelijke prijzen tegen. ([#53](https://github.com/jero24112026/aanbiedingenwijzer/pull/53)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn
 

@@ -383,6 +383,13 @@
  ],
  "open": [
   {
+   "nr": 53,
+   "wie": "Jelle",
+   "titel": "Prijzen en producten heel precies",
+   "tekst": "Prijzen en besparingen kloppen nu veel preciezer: de app haalt de normale prijs bij de winkel zelf, toont wat je echt betaalt bij 1+1, en houdt onmogelijke prijzen tegen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/53"
+  },
+  {
    "nr": 29,
    "wie": "Jelle",
    "titel": "Groothandels met toegangspas toevoegen",
