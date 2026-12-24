@@ -24,6 +24,15 @@ body.wm #winkels>h2{display:none}
 .vrd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
 .vrd button{min-height:52px;padding:0;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-weight:600;font-size:15px}
 .vrd button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+/* Profiel: drie tabbladen met de velden onder elkaar, allemaal even hoog */
+.pftabs{display:flex;gap:4px;margin:14px 0 18px;padding:4px;border-radius:18px;background:var(--tint)}
+.pftabs button{flex:1;min-height:46px;padding:0 6px;border:0;border-radius:14px;background:none;font-size:15px;font-weight:600}
+.pftabs [aria-pressed=true]{background:var(--acc);color:var(--on)}
+#profiel .ctl{grid-template-columns:1fr;gap:16px}#townErr:empty{display:none}#profiel .ctl>*{margin:0}#profiel .ctl>label,#profiel .veld{gap:6px;font-size:15px}
+#profiel select,#town,#vast summary,#vragenOpnieuw{min-height:52px;border-radius:16px;padding:0 16px;font-weight:400}
+#profiel select,#vast summary{appearance:none;background:linear-gradient(45deg,#0000 50%,currentColor 50%) right 21px center/6px 6px no-repeat,linear-gradient(-45deg,#0000 50%,currentColor 50%) right 15px center/6px 6px no-repeat,var(--bg);padding-right:40px}
+#vast .kies{border-radius:16px}#vast summary{display:flex;align-items:center;list-style:none}#vast summary::-webkit-details-marker{display:none}
+.pfkm{display:flex;justify-content:space-between;gap:10px}#vragenOpnieuw{font-size:16px;font-weight:600;text-align:left;color:var(--acc)}
 /* Gangpad kiezen */
 .rijk{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 18px}.lbtn.gang{min-height:40px;font-size:14px}.row.dn .gang{display:none}
 #gangNrs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}#gangNrs .cp{min-height:48px;padding:0}

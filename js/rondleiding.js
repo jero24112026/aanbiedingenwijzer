@@ -3,9 +3,9 @@
 // Wat iemand gezien heeft, staat in localStorage onder aanbiedingenwijzer.rondleiding.
 "use strict";
 const STAPPEN = [
-  { doel: "#town", tab: "profiel", titel: "Je woonplaats", tekst: "Vul je woonplaats in. Daarmee zoekt de app winkels bij jou in de buurt." },
-  { doel: "#km", tab: "profiel", titel: "Reisafstand en vervoer", tekst: "Hoe ver wil je reizen, en hoe? Met de auto tellen we de parkeerkosten mee." },
-  { doel: "#vast", tab: "profiel", titel: "Je vaste winkels", tekst: "Kies één of meer winkels waar je altijd komt, bijvoorbeeld Albert Heijn en Lidl. Een extra winkel alleen als je daar genoeg bespaart." },
+  { doel: "#town", tab: "profiel", deel: "reis", titel: "Je woonplaats", tekst: "Vul je woonplaats in. Daarmee zoekt de app winkels bij jou in de buurt." },
+  { doel: "#km", tab: "profiel", deel: "reis", titel: "Reisafstand en vervoer", tekst: "Hoe ver wil je reizen, en hoe? Met de auto tellen we de parkeerkosten mee." },
+  { doel: "#vast", tab: "profiel", deel: "winkels", titel: "Je vaste winkels", tekst: "Kies één of meer winkels waar je altijd komt, bijvoorbeeld Albert Heijn en Lidl. Een extra winkel alleen als je daar genoeg bespaart." },
   { doel: "#addIn", tab: "lijst", titel: "Zet iets op je lijstje", tekst: "Typ wat je nodig hebt. ‘Kaas’ vindt alle kaasacties; kies je een suggestie, dan vergelijk je precies dat product." },
   { doel: ".invoerk", tab: "lijst", titel: "Lijstje of recept inlezen", tekst: "Maak een foto, kies een schermafdruk of plak de tekst. De app haalt de boodschappen eruit en vraagt wat je al in huis hebt." },
   { doel: "#plan", tab: "winkels", titel: "Waar haal je wat", tekst: "Per winkel zie je wat je daar in de aanbieding haalt, met reistijd en parkeren. Vink af terwijl je winkelt." },
@@ -40,7 +40,7 @@ function rlNaar(i, richting) {
   while (i >= 0 && i < STAPPEN.length) {
     const s = STAPPEN[i];
     if (s.tab && S.tab !== s.tab) tab(s.tab);
-    if (typeof instellingenOpen === "function" && s.doel.match(/town|km|vast/)) instellingenOpen(true);
+    if (s.deel) profielTab(s.deel);
     if (rlDoel(s)) break;
     i += richting;
   }

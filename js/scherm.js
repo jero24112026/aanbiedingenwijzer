@@ -251,11 +251,11 @@ function tab(t) {
     tipsNaPlan();
   }
   if (t === "eten") etenOpen();
-  if (t === "profiel") instellingenOpen(true);
+  if (t === "profiel") profielTab();
+  else voetTonen();
   save();
 }
 function all() {
-  instSamenvatting();
   $("kmV").textContent = S.km + " km";
   renderList();
   if (S.tab === "aanb") renderAanb();
