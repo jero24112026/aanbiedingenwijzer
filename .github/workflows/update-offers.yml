@@ -45,6 +45,7 @@ jobs:
             exit 0
           fi
           git commit -m "Acties bijgewerkt $(TZ=Europe/Amsterdam date +'%Y-%m-%d %H:%M')"
+          git pull --rebase --quiet
           git push
 
       - name: Melding maken bij mislukken
