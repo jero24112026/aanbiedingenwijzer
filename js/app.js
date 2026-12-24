@@ -326,5 +326,19 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && isoDag(new Date()) !== TODAY && !WM && !document.querySelector("dialog[open]")) location.reload();
 });
 
-// Installeerbare app en offline gebruik.
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+// Installeerbare app en offline gebruik. Staat er een nieuwe versie klaar, dan laadt de app zichzelf één keer opnieuw:
+// meteen als je hem net opent, anders pas als je hem weglegt.
+function verversen() {
+  const sw = navigator.serviceWorker;
+  let had = !!sw.controller; // bij het allereerste bezoek is er niets te verversen
+  const bezig = () => performance.now() > 10000 || WM || document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  sw.addEventListener("controllerchange", () => {
+    if (!had) return (had = true);
+    if (!bezig()) return location.reload();
+    document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && !WM && location.reload());
+  });
+  sw.register("sw.js", { updateViaCache: "none" })
+    .then(r => document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && r.update().catch(() => {})))
+    .catch(() => {});
+}
+if ("serviceWorker" in navigator && location.protocol === "https:") verversen();
