@@ -81,6 +81,20 @@ test("een bestaande gebruiker houdt lijstje en vaste winkel", async () => {
   a.klaar();
 });
 
+test("profiel: één tabblad tegelijk, en de voettekst alleen bij App", async () => {
+  const a = await app(v2({}));
+  const dicht = () => ["pfReis", "pfWinkels", "pfApp", "voet"].filter(id => a.els[id].hidden).join(" ");
+  a.run('tab("profiel")');
+  assert.equal(dicht(), "pfWinkels pfApp voet");
+  a.run('profielTab("winkels")');
+  assert.equal(dicht(), "pfReis pfApp voet");
+  a.run('profielTab("app")');
+  assert.equal(dicht(), "pfReis pfWinkels");
+  a.run('profielTab("reis"); tab("lijst")');
+  assert.equal(a.els.voet.hidden, false);
+  a.klaar();
+});
+
 test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen na elkaar", async () => {
   const a = await app(v2({ vast: ["jumbo", "lidl"] }));
   for (const t of ["eten", "aanb", "winkels", "profiel", "lijst"]) a.run(`tab("${t}")`);

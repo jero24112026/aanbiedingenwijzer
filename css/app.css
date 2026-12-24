@@ -117,11 +117,6 @@ footer summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align
 header{padding-top:calc(22px + env(safe-area-inset-top))}
 .kop{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .acc{background:#fff;color:#1d0b45;border:0;border-radius:99px;min-height:40px;padding:0 16px;font-weight:700}
-.inst>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0002;border-radius:10px;padding:8px 12px;min-height:48px;cursor:pointer;font-weight:600}
-.inst>summary::-webkit-details-marker{display:none}
-.inst .wijzig{background:#fff;color:#1d0b45;border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap}
-.inst[open]>summary{margin-bottom:10px}
-.inst[open] .wijzig::after{content:" ▲"}.inst:not([open]) .wijzig::after{content:" ▼"}
 
 /* Favorieten */
 .fav{background:none;border:0;color:var(--acc);font-size:20px;line-height:1;padding:0 6px 0 0;min-width:32px;min-height:32px;vertical-align:-2px}
@@ -187,8 +182,6 @@ h1,h2,h3{letter-spacing:-.01em}
 .logo svg{display:block;height:34px}header .logo svg{height:28px}
 header{background:var(--bg);color:var(--ink);padding:calc(14px + env(safe-area-inset-top)) 0 0}
 .acc{background:var(--acc);color:var(--on);box-shadow:var(--sh)}
-.inst>summary{background:var(--bg);box-shadow:var(--sh);border-radius:16px}
-.inst .wijzig{background:var(--acc);color:var(--on);border-radius:99px}
 .ctl input,.ctl select{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .ctl input[type=range]{border:0;accent-color:var(--acc)}
 .ctl .err{color:#b4472f}
@@ -250,7 +243,6 @@ button{transition:transform .1s,background .2s}
 .wk small{display:block;color:var(--mute);margin-top:2px}
 .wlabel{background:light-dark(hsl(var(--h,160) 70% 90%),hsl(var(--h,160) 25% 28%));border-radius:99px;padding:1px 12px;font-weight:700}
 .wk .cp.aan{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
-#profiel .inst>summary{pointer-events:none}#profiel .inst .wijzig{display:none}
 .karretje{position:fixed;z-index:30;width:28px;height:28px;pointer-events:none;transition:transform .6s cubic-bezier(.5,-.3,.7,1),opacity .6s}
 .konf{position:fixed;z-index:30;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:konf .8s ease-out forwards}
 @keyframes konf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}

@@ -1,16 +1,23 @@
-// Instellingen inklappen, thema, winkelmodus, favorieten en prijsverloop.
+// Tabbladen in het profiel, thema, winkelmodus, favorieten en prijsverloop.
 "use strict";
 
-// --- Instellingen: na de eerste keer ingeklapt tot één regel ---
-function instSamenvatting() {
-  $("instSam").textContent = [S.town, S.km + " km", { lopen: "lopen", fiets: "fiets", auto: "auto" }[S.mode], vastNamen(S.vast)]
-    .filter(Boolean)
-    .join(" · ");
+// --- Profiel: de instellingen soort bij soort, onder de tabbladen Reis, Winkels en App ---
+const PFTABS = { reis: "pfReis", winkels: "pfWinkels", app: "pfApp" };
+let PFTAB = "reis";
+function profielTab(t = PFTAB) {
+  PFTAB = t;
+  for (const k in PFTABS) $(PFTABS[k]).hidden = k !== t;
+  for (const b of document.querySelectorAll("[data-pftab]")) b.setAttribute("aria-pressed", b.dataset.pftab === t);
+  voetTonen();
 }
-function instellingenOpen(open) {
-  $("inst").open = open;
+// De voettekst met uitleg en privacy hoort in het profiel bij het tabblad App; op de andere schermen staat hij altijd.
+function voetTonen() {
+  $("voet").hidden = S.tab === "profiel" && PFTAB !== "app";
 }
-$("inst").open = !lees("welkom", 0);
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-pftab]");
+  if (b && b.dataset.pftab) profielTab(b.dataset.pftab);
+});
 
 // --- Vaste winkels: een uitklaplijst met vinkjes, in de instellingen en in het profiel ---
 const vastNamen = l => (l.length > 3 ? l.length + " vaste winkels" : l.map(c => (CHM[c] ? CHM[c].n : c)).join(" + "));
@@ -32,7 +39,7 @@ document.addEventListener("change", e => {
   save();
   all();
 });
-// Zet de bewaarde instellingen in de velden bovenaan de app.
+// Zet de bewaarde instellingen in de velden van het profiel.
 function instellingenTonen() {
   S.vast = vastLijst(S.vast);
   $("vast").innerHTML = vastHtml(S.vast);

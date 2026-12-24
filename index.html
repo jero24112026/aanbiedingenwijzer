@@ -136,7 +136,22 @@
 
 <section id="profiel" class="wrap" aria-label="Profiel" hidden>
  <h2>Profiel</h2>
- <button class="cp" id="vragenOpnieuw">Vragen opnieuw invullen</button>
+ <div class="pftabs" role="group" aria-label="Soort instellingen"><button data-pftab="reis" aria-pressed="true">Reis</button><button data-pftab="winkels" aria-pressed="false">Winkels</button><button data-pftab="app" aria-pressed="false">App</button></div>
+ <div class="ctl" id="pfReis">
+  <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
+  <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
+  <label><span class="pfkm">Hoe ver wil je reizen?<b id="kmV"></b></span><input id="km" type="range" min="1" max="25" step="1"></label>
+  <label id="parkVeld">Parkeren<select id="park"><option value="">Meetellen in de kosten</option><option value="vermijd">Betaald parkeren vermijden</option><option value="maakt">Maakt niet uit</option></select></label>
+ </div>
+ <div class="ctl" id="pfWinkels" hidden>
+  <div class="veld" role="group" aria-label="Vaste winkels"><span>Vaste winkels</span><div id="vast"></div></div>
+  <label>Belangrijk in je plan<select id="doel"><option value="deal">Altijd de beste deal</option><option value="balans">Goede balans, hoogstens 2 winkels</option><option value="snel">Zo snel klaar, 1 winkel</option><option value="">Zelf instellen</option></select></label>
+  <label id="maxVeld">Extra winkels naast je vaste winkels<select id="max"><option value="0">Alleen vaste winkels</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
+  <label id="stopVeld">Een extra winkel pas bij<select id="stop"><option value="0">Elke besparing</option><option value="1">Minstens € 1 besparing</option><option value="1.5">Minstens € 1,50 besparing</option><option value="3">Minstens € 3 besparing</option><option value="5">Minstens € 5 besparing</option></select></label>
+ </div>
+ <div class="ctl" id="pfApp" hidden>
+  <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
+  <button class="cp" id="vragenOpnieuw">Vragen opnieuw invullen</button>
  <details class="opscherm" id="opScherm"><summary>Zet Mazzelkar op je beginscherm</summary>
   <p>Dan open je Mazzelkar met een eigen pictogram, net als een gewone app.</p>
   <h3>iPhone of iPad</h3>
@@ -145,19 +160,7 @@
   <h3>Android</h3>
   <ol><li>Open deze pagina in Chrome.</li><li>Tik rechtsboven op de drie puntjes.</li><li>Kies <b>Installeren en snelkoppeling maken</b> en daarna <b>Installeren</b>. Op oudere telefoons heet het <b>Toevoegen aan startscherm</b>.</li></ol>
  </details>
-  <details class="inst" id="inst"><summary><span id="instSam"></span><span class="wijzig">Instellingen</span></summary>
-  <div class="ctl">
-   <label>Woonplaats<input id="town" list="towns" autocomplete="off"><span class="err" id="townErr"></span></label>
-   <label>Max. reisafstand: <span id="kmV"></span><input id="km" type="range" min="1" max="25" step="1"></label>
-   <label>Vervoer<select id="mode"><option value="lopen">Lopen</option><option value="fiets">Fiets</option><option value="auto">Auto</option></select></label>
-   <div class="veld" role="group" aria-label="Vaste winkels"><span>Vaste winkels</span><div id="vast"></div></div>
-   <label id="parkVeld">Parkeren<select id="park"><option value="">Meetellen in de kosten</option><option value="vermijd">Betaald parkeren vermijden</option><option value="maakt">Maakt niet uit</option></select></label>
-   <label>Belangrijk in je plan<select id="doel"><option value="deal">Altijd de beste deal</option><option value="balans">Goede balans, hoogstens 2 winkels</option><option value="snel">Zo snel klaar, 1 winkel</option><option value="">Zelf instellen</option></select></label>
-   <label id="maxVeld">Extra winkels<select id="max"><option value="0">Alleen vaste winkels</option><option value="1">+ 1 winkel</option><option value="2">+ 2 winkels</option><option value="3">+ 3 winkels</option></select></label>
-   <label id="stopVeld">Extra winkel waard vanaf<select id="stop"><option value="0">€ 0 besparing</option><option value="1">€ 1 besparing</option><option value="1.5">€ 1,50 besparing</option><option value="3">€ 3 besparing</option><option value="5">€ 5 besparing</option></select></label>
-   <label>Thema<select id="thema"><option value="">Zoals mijn toestel</option><option value="licht">Licht</option><option value="donker">Donker</option></select></label>
-  </div>
-  </details>
+ </div>
 </section>
 </main>
 
@@ -227,7 +230,7 @@
  <div id="gangNrs" role="group" aria-label="Kies het gangpad"></div>
  <form id="gangForm"><label>Of typ zelf<input id="gangAnders" maxlength="20" autocomplete="off" placeholder="Bijvoorbeeld 21 of achterin"></label><button class="cp">Bewaar</button></form>
  <button class="lbtn" id="gangWeg">Gangpad weghalen</button></dialog>
-<footer><div class="wrap">
+<footer id="voet"><div class="wrap">
  <p>Actieprijzen komen uit de online folders en worden elke ochtend bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
  <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
  <p>Nutri-Score en allergenen komen van <a href="https://openfoodfacts.org" rel="noopener">Open Food Facts</a> en vallen onder de <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License</a>. Vrijwilligers vullen ze in, dus er kunnen fouten in zitten.</p>

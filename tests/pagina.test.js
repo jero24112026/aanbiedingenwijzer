@@ -125,10 +125,9 @@ test("nergens staat nog het oude logo, en een nieuwe versie komt meteen door", (
 });
 
 test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina", () => {
-  for (const id of ["winkels", "profiel", "wlijst", "spaar", "spaarBedrag", "tabWinkels", "tabProfiel", "inst"]) {
+  for (const id of ["winkels", "profiel", "wlijst", "spaar", "spaarBedrag", "tabWinkels", "tabProfiel", "pfReis", "pfWinkels", "pfApp"]) {
     assert.ok(html.includes(`id="${id}"`), `id ${id} ontbreekt`);
   }
-  assert.ok(html.indexOf('id="profiel"') < html.indexOf('id="inst"'), "instellingen staan in het profiel");
   for (const f of ["js/winkelslijst.js", "js/effecten.js"]) {
     assert.ok(scripts.includes(f), `${f} niet geladen`);
     assert.match(lees("sw.js"), new RegExp(f.replace(".", "\\.")));
@@ -166,4 +165,16 @@ test("profiel legt uit hoe je de app op je beginscherm zet", () => {
   assert.ok(html.indexOf('id="profiel"') < html.indexOf(uitleg));
   for (const t of ["iPhone", "Zet op beginscherm", "Android", "Toevoegen aan startscherm"]) assert.ok(uitleg.includes(t), t);
   assert.match(lees("css/plan.css"), /display-mode:standalone\)\{\.opscherm\{display:none/);
+});
+
+test("profiel: elke instelling staat onder het tabblad waar hij bij hoort", () => {
+  const profiel = html.match(/<section id="profiel"[\s\S]*?<\/section>/)[0];
+  const deel = id => profiel.split(/(?=<div class="ctl" id=")/).find(d => d.includes(`id="${id}"`));
+  for (const [id, velden] of Object.entries({
+    pfReis: ["town", "mode", "km", "park"],
+    pfWinkels: ["vast", "doel", "max", "stop"],
+    pfApp: ["thema", "vragenOpnieuw", "opScherm"],
+  }))
+    for (const v of velden) assert.ok(deel(id).includes(`id="${v}"`), `${v} hoort bij ${id}`);
+  for (const t of ["reis", "winkels", "app"]) assert.ok(profiel.includes(`data-pftab="${t}"`), t);
 });
