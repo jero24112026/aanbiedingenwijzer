@@ -11,7 +11,7 @@ function planTotaal(R) {
   const B = R.best,
     w = [...new Set(B.waar || B.pick.map(o => (o ? o.ch : B.basis)))].filter(c => c && CHM[c]);
   let korting = 0;
-  B.pick.forEach((o, j) => o && (korting += o.e.sav * R.its[j].it.q));
+  B.pick.forEach((o, j) => o && (korting += kort(o, R.its[j].it.q)));
   // Rondje van huis langs de winkels, steeds naar de dichtstbijzijnde.
   const huis = TWM.get(norm(S.town));
   let hier = huis,

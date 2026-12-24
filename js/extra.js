@@ -149,13 +149,15 @@ document.addEventListener("click", e => {
 let PRIJZEN = {};
 const MAAND = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
 function prijsInfo(o) {
-  if (!o.p) return "";
+  if (!o.p || o.v) return "";
   const h = PRIJZEN[`${o.w}|${o.n}|${o.f}`.toLowerCase()];
   if (!h) return "";
-  const eerder = h.filter(([a]) => a < o.a);
+  const eerder = h.filter(([a]) => a < o.a).sort();
   if (!eerder.length) return "";
   const min = Math.min(...eerder.map(x => x[1])),
     [y, m] = eerder[0][0].split("-").map(Number);
+  // Met een paar weken geschiedenis zegt 'laagste' nog niets.
+  if (o.p <= min && eerder[0][0] > dagPlus(o.a, -56)) return "";
   if (o.p <= min) return ` · <span class="pv-goed">Laagste actieprijs sinds ${MAAND[m - 1]} ${y}</span>`;
   return ` · Eerder al voor ${eur(min)}`;
 }

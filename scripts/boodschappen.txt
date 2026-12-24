@@ -35,7 +35,7 @@ spekreepjes, spekjes = spekreepjes ! vegan plantaardige
 hamburgers = hamburger | runderhamburger ! vegan vega mini plantaardige
 rookworst ! vegetarisch vegan vega mager plantaardige kip
 zalm, zalmfilet = zalmfilet ! gerookte warmgerookt
-garnalen
+garnalen ! knoflook
 [vis|vlees|conserven]
 tonijn = tonijnstukken in water | tonijn stukken in water
 [vleeswaren]
@@ -81,12 +81,12 @@ sla, ijsbergsla = ijsbergsla ! gesneden
 uien = gele uien
 rode uien ! gesneden
 knoflook
-wortels, wortel = winterpeen
+wortels, wortel = wortelen | winterpeen ! regenboog geraspte julienne snack snackworteltjes doperwten
 broccoli
 bloemkool
 courgette
-champignons
-spinazie ! creme
+champignons ! kastanje kastanjechampignons gesneden gemengde
+spinazie ! creme babyspinazie
 sperziebonen
 prei
 aardappelen, aardappels = kruimige aardappelen | aardappelen kruimig ! groot
@@ -154,15 +154,15 @@ witte wijn = chardonnay
 [diepvries|groente|aardappel]
 friet, patat = extra krokante friet | friet | patat ! verse visfriet
 [diepvries]
-pizza = pizza margherita
+pizza = pizza margherita ! piccola 2
 ijs = roomijs vanille | vanille ijs ! vegan plantaardig
 [vis|diepvries]
 vissticks ! plantaardige glutenvrij
 [drogist|verzorging|gezond]
-shampoo ! baby droog luizen
-conditioner
+shampoo ! zilver baby droog luizen blond kleur
+conditioner ! zilver blond kleur
 douchegel
-tandpasta ! kind kids
+tandpasta ! 5 kind kids 3 2
 deodorant = deodorant spray | deodorant
 handzeep
 paracetamol
@@ -197,7 +197,7 @@ roomboter ongezouten = roomboter ongezouten ! croissant smeerbaar gezouten met
 roomboter gezouten = roomboter gezouten ! croissant ongezouten
 halvarine
 kruidenboter
-magere melk ! chocolade langlekker houdbare geiten lactosevrij
+magere melk ! chocolade langlekker houdbare geiten lactosevrij biologische
 haverdrink
 sojadrink
 drinkyoghurt
@@ -206,7 +206,7 @@ volle yoghurt ! halfvolle aardbei vanille
 magere yoghurt ! aardbei perzik bosvruchten vanille
 volle kwark ! halfvolle aardbei stracciatella sinaasappel
 smeerkaas
-roomkaas ! knoflook ananas kruiden ricotta avocado
+roomkaas = roomkaas naturel ! wraphapje knoflook ananas kruiden ricotta avocado serranoham rolletje bieslook
 geitenkaas ! dadels gevulde
 zure room
 [vlees|vis]
@@ -217,7 +217,7 @@ mager rundergehakt
 rundergehakt gewoon = rundergehakt ! mager gekruid
 kipgehakt ! gekruid
 biefstuk heel = biefstuk ! duitse mini gemarineerd hertenbiefstuk
-biefstukpuntjes
+biefstukpuntjes ! oosterse
 gerookte zalm
 [vleeswaren|vlees]
 kipfilet plakjes = gerookte kipfilet | kipfilet gerookt

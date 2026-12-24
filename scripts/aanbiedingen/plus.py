@@ -4,7 +4,7 @@ de lopende week en 2 de volgende."""
 import json
 import re
 
-from .common import classify, get, get_json, nice_deal, num, offer, unit_price
+from .common import classify, get, get_json, met_normaal, nice_deal, num, offer, per_stuk, unit_price
 
 CHAINS = ["Plus"]
 BASE = "https://www.plus.nl"
@@ -78,6 +78,12 @@ def fetch():
                 if size.lower().startswith(("op=op", "bijv")):
                     size = ""
                 d, p, was = _deal_and_price(o)
-                out.append(offer("Plus", name, size, d, o["StartDate"], o["EndDate"],
-                                 classify(name, dept), p, was))
+                r = offer("Plus", name, size, d, o["StartDate"], o["EndDate"], classify(name, dept), p, was)
+                laag, hoog = num(o.get("PriceOriginal_Lowest")), num(o.get("PriceOriginal_Highest"))
+                vb = re.sub(r"^bijv\.?\s*", "", o.get("Example") or "", flags=re.I)
+                if laag and hoog:
+                    r = met_normaal(r, [(per_stuk(d, laag), None), (per_stuk(d, hoog), None)])
+                elif laag and vb != (o.get("Example") or ""):
+                    r["v"] = vb  # de prijs hoort bij dit ene voorbeeld, niet bij alles in de actie
+                out.append(r)
     return out

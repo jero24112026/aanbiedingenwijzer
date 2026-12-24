@@ -16,7 +16,7 @@ const ctx = {
   document: { getElementById: id => (els[id] = els[id] || el()) },
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "plan", "bestellen"])
+for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "bestellen"])
   vm.runInContext(lees(`js/${f}.js`), ctx, { filename: `js/${f}.js` });
 const run = code => vm.runInContext(code, ctx);
 
@@ -49,6 +49,11 @@ test("betaal: een actie telt pas bij genoeg stuks", () => {
   assert.equal(b(2, "25% korting"), 3);
   assert.equal(b(2, "€0,50 korting"), 3);
   assert.equal(b(2, "Actieprijs", "{ p: 1.5 }"), 3);
+  assert.equal(b(2, "1,50 euro korting"), 1);
+  assert.equal(b(2, "0,50 korting"), 3);
+  assert.equal(b(3, "2e voor 1,00"), 5);
+  assert.equal(b(1, "20% korting per 2 stuks"), 2);
+  assert.equal(b(2, "100 gram voor 1,00"), 4); // geen prijs per stuk
   assert.equal(b(2, "Iets onbekends"), 4);
   assert.equal(run("betaal(3, 2, undefined)"), 6);
 });

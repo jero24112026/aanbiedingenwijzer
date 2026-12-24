@@ -4,7 +4,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
-from .common import classify, get, nice_deal, nuxt_data, offer, unit_price
+from .common import classify, get, met_normaal, nice_deal, nuxt_data, offer, unit_price, zelfde_maat
 
 CHAINS = ["Jumbo"]
 SITE = "https://www.jumbo.com"
@@ -15,7 +15,7 @@ def fetch(bron=None):
     """De acties. Met een lijst als `bron` komt daar per actie (actie, promotie) in, voor scripts/producten.py."""
     data = nuxt_data(get(URL))["data"]
     tab = data["nuTab"]["activeTab"]
-    seen, out = set(), []
+    seen, out, paren = set(), [], []
     for rt in tab.get("runtimes") or []:
         for sec in rt.get("sections") or []:
             groups = [(c.get("title") or "", c.get("promotions") or []) for c in sec.get("categories") or []]
@@ -42,9 +42,33 @@ def fetch(bron=None):
                     title = p.get("title") or ""
                     out.append(offer("Jumbo", title, p.get("subtitle") or "", d, a, b,
                                      classify(title, dept), pu))
-                    if bron is not None:
-                        bron.append((out[-1], p))
+                    paren.append((out[-1], p))
+    if bron is None:
+        with ThreadPoolExecutor(5) as ex:
+            list(ex.map(lambda t: _normaal(*t), paren))
+    else:
+        bron.extend(paren)
     return out
+
+
+def groep(promo):
+    """Alle producten van een promotie."""
+    data = nuxt_data(get(SITE + quote(promo["url"])))["data"]
+    return (data.get(f'promotion-products:{promo["id"]}') or {}).get("products") or []
+
+
+def _normaal(o, promo):
+    """De normale prijzen van alle producten in de actie. Bij 'per 100 gram' is er geen prijs per stuk."""
+    if "per " in o["d"].lower():
+        return
+    try:
+        prods = groep(promo)
+    except Exception as e:  # noqa: BLE001 - zonder deze prijzen blijft de actie gewoon staan
+        print(f"  geen producten bij {o['n']}: {e}")
+        return
+    zelfde_maat(o, [p.get("subtitle") or "" for p in prods])
+    prijzen = [p.get("price") or {} for p in prods]
+    met_normaal(o, [((x.get("price") or 0) / 100, (x.get("promoPrice") or 0) / 100) for x in prijzen])
 
 
 def _product(p):
@@ -75,6 +99,4 @@ def assortiment(paginas=16):
 
 def actieproduct(promo):
     """Het eerste bestelbare product van een promotie."""
-    data = nuxt_data(get(SITE + quote(promo["url"])))["data"]
-    prods = (data.get(f'promotion-products:{promo["id"]}') or {}).get("products") or []
-    return next((r for p in prods if (r := _product(p))), None)
+    return next((r for p in groep(promo) if (r := _product(p))), None)
