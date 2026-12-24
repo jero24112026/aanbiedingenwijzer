@@ -1,7 +1,7 @@
 // Service worker: maakt de app installeerbaar en bruikbaar zonder internet.
 // Alleen bestanden van deze site zelf; er gaat niets naar andere domeinen.
 "use strict";
-const CACHE = "mazzelkar-20";
+const CACHE = "mazzelkar-21";
 const SCHIL = [
   "./",
   "index.html",
@@ -60,7 +60,8 @@ self.addEventListener("install", e => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then(c => c.addAll(SCHIL))
+      // Rechtstreeks van de server: anders komt er een oude versie uit het geheugen van de browser mee.
+      .then(c => c.addAll(SCHIL.map(u => new Request(u, { cache: "reload" }))))
       .then(() => self.skipWaiting()),
   );
 });

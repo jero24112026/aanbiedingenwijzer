@@ -116,6 +116,14 @@ test("de app heet Mazzelkar en het lettertype staat lokaal", () => {
   assert.doesNotMatch(lees("css/app.css"), /https?:\/\//);
 });
 
+test("nergens staat nog het oude logo, en een nieuwe versie komt meteen door", () => {
+  assert.doesNotMatch(html + lees("js/effecten.js") + lees("logboek.html"), /M5 9h14l-1\.2 11|icons\/start-|icons\/apple-touch/);
+  for (const m of html.matchAll(/icons\/[\w.-]+/g)) assert.ok(fs.existsSync(path.join(root, m[0])), `${m[0]} ontbreekt`);
+  assert.match(lees("js/effecten.js"), /href="#mkKar"/);
+  assert.match(lees("sw.js"), /cache: "reload"/);
+  assert.match(lees("js/app.js"), /controllerchange/);
+});
+
 test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina", () => {
   for (const id of ["winkels", "profiel", "wlijst", "spaar", "spaarBedrag", "tabWinkels", "tabProfiel", "inst"]) {
     assert.ok(html.includes(`id="${id}"`), `id ${id} ontbreekt`);

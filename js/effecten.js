@@ -1,20 +1,20 @@
-// Kleine animaties: een tasje dat naar je lijstje vliegt en confetti bij afstrepen.
+// Kleine animaties: een karretje dat naar je lijstje rijdt en confetti bij afstrepen.
 // Alleen DOM en CSS. Bij "minder beweging" gebeurt er niets.
 "use strict";
 const rustig = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const TASJE = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2z" fill="#FFD21E" stroke="#1D0B45" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="#1D0B45" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const KARRETJE = '<svg viewBox="0 25 182 168" width="28" height="28" aria-hidden="true" class="logo"><use href="#mkKar"/></svg>'; // de M-kar uit index.html
 const KONF = ["#ffd21e", "#8b5cf6", "#4b22b8", "#ff6f91"];
 function midden(el) {
   const r = el.getBoundingClientRect();
   return [r.left + r.width / 2, r.top + r.height / 2];
 }
-function tasjeVliegt(van) {
+function karretjeRijdt(van) {
   const naar = $("tabLijst");
   const [x, y] = midden(van);
   const [x2, y2] = midden(naar);
   const t = document.createElement("div");
-  t.className = "tasje";
-  t.innerHTML = TASJE;
+  t.className = "karretje";
+  t.innerHTML = KARRETJE;
   t.style.left = x - 14 + "px";
   t.style.top = y - 14 + "px";
   document.body.append(t);
@@ -45,7 +45,7 @@ document.addEventListener(
   e => {
     if (rustig()) return;
     const add = e.target.closest("[data-add]");
-    if (add) tasjeVliegt(add);
+    if (add) karretjeRijdt(add);
     else if (e.target.matches(".ck input") && e.target.checked) confetti(e.target);
   },
   true,
