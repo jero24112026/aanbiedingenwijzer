@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-24T08:10:00Z",
+  "Jelle": "2026-12-24T15:56:19Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 60,
+   "wie": "Jelle",
+   "titel": "Oude logo overal weg en nieuwe versies meteen zichtbaar",
+   "tekst": "Het oude logo is nu overal weg, en een nieuwe versie van de app is meteen te zien in plaats van pas de tweede keer dat je hem opent.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/60",
+   "op": "2026-12-24T15:56:19Z"
+  },
   {
    "nr": 58,
    "wie": "Jelle",

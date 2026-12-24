@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Het oude logo is nu overal weg, en een nieuwe versie van de app is meteen te zien in plaats van pas de tweede keer dat je hem opent. ([#60](https://github.com/jero24112026/aanbiedingenwijzer/pull/60))
 - Onderaan de app staat nu welke winkels we vergelijken, met het aantal acties per winkel en de winkels waarvan we nog geen acties hebben. ([#58](https://github.com/jero24112026/aanbiedingenwijzer/pull/58))
 - Het ophalen van de acties mislukt niet meer als er op hetzelfde moment iets anders wordt opgeslagen. ([#59](https://github.com/jero24112026/aanbiedingenwijzer/pull/59))
 - De acties van Vomar komen nu elke ochtend vanzelf in de app, uit de weekfolder van Vomar zelf. ([#55](https://github.com/jero24112026/aanbiedingenwijzer/pull/55))
@@ -48,7 +49,7 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (24 dec 2026 09:10) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (24 dec 2026 16:56) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
