@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-24T07:49:06Z",
+  "Jelle": "2026-12-24T07:51:35Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 55,
+   "wie": "Jelle",
+   "titel": "Acties van Vomar uit de weekfolder",
+   "tekst": "De acties van Vomar komen nu elke ochtend vanzelf in de app, uit de weekfolder van Vomar zelf.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/55",
+   "op": "2026-12-24T07:51:35Z"
+  },
   {
    "nr": 53,
    "wie": "Jelle",
@@ -390,13 +398,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 55,
-   "wie": "Jelle",
-   "titel": "Acties van Vomar uit de weekfolder",
-   "tekst": "De acties van Vomar komen nu elke ochtend vanzelf in de app, uit de weekfolder van Vomar zelf.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/55"
-  },
   {
    "nr": 54,
    "wie": "Jelle",
