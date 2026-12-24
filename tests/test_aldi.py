@@ -6,6 +6,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from aanbiedingen import aldi  # noqa: E402
+from aanbiedingen.common import SPULLEN, norm  # noqa: E402
 
 
 def item(naam, merk, p):
@@ -31,6 +32,10 @@ class Aldi(unittest.TestCase):
 
     def test_kleding_gaat_eruit(self):
         self.assertEqual(self.namen(item("Jeans", "UP2FASHION", 9.99), item("Snoep", "KATJA", 1.99)), ["Snoep (Katja)"])
+
+    def test_airfryersnack_is_geen_apparaat(self):
+        self.assertIsNone(SPULLEN.search(norm("Mora Oven & Airfryer mini frikandellen")))
+        self.assertIsNotNone(SPULLEN.search(norm("Philips airfryer XXL")))
 
 
 if __name__ == "__main__":

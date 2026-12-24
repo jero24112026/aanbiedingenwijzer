@@ -238,7 +238,7 @@ def zelfde_maat(o: dict, maten) -> None:
 
 # Spullen tussen de boodschappen: apparaten, kleding, spelletjes en vuurwerk horen niet in een boodschappen-app.
 SPULLEN = re.compile(
-    r"stofzuiger|steelstof|robotstof|kookplaat|koffiecupmachine|pannenset|airfryer|teppanyaki|fondueset|fondue set|"
+    r"stofzuiger|steelstof|robotstof|kookplaat|koffiecupmachine|pannenset|(?<!oven & )(?<!oven en )airfryer|teppanyaki|fondueset|fondue set|"
     r"\b999 games\b|\bjenga\b|nintendo|beer pong|karaoke|diffuser|kledingstomer|\bblazer\b|\btafel\b|afvalbak|\bmet sensor\b|"
     r"\bdab radio|weerstation|ventilatorkachel|verwarming\b|powerbank|power adapter|sneakers|\bjeans\b|sweater|longsleeve|"
     r"laarzen|clogs|vacuumzak|kledinghanger|strijkplank|afdruiprek|multifunctioneel rek|badkamerrek|saladekom|mengkommen|"
