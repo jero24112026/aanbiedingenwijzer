@@ -263,6 +263,7 @@ function start(data) {
       .map(c => `<option value="${c.id}">${esc(c.n)}</option>`)
       .join("");
   instellingenTonen();
+  welkeWinkels();
   const nc = new Set(OFF.map(o => o.ch)).size;
   $("src").textContent = OFF.length
     ? `${OFF.length} echte folderacties van ${nc} winkels, bijgewerkt ${META.updated ? new Date(META.updated).toLocaleString("nl-NL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "onbekend"}${META.bron ? " (bron: " + META.bron + ")" : ""}. ${echteFilialen() ? "Filialen uit OpenStreetMap (© OpenStreetMap-bijdragers); parkeertarieven zijn schattingen." : "Filiaallocaties en parkeertarieven zijn schattingen."}`

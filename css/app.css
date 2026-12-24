@@ -111,7 +111,7 @@ h2{font-size:clamp(24px,3.5vw,32px);margin-bottom:12px}
 #toast button{background:none;border:0;color:var(--sun);font-weight:700;min-height:36px}
 footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--mute);font-size:14px}
 footer p{margin:0 0 6px;max-width:80ch}
-.priv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 
 /* Kop: accountknop en ingeklapte instellingen */
 header{padding-top:calc(22px + env(safe-area-inset-top))}
