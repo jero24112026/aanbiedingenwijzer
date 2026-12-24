@@ -7,9 +7,10 @@ ah.nl zelf weigert de servers van GitHub, de app-API niet. Werkwijze, zoals de a
 Etos-acties staan in dezelfde API, als sectie van het type ETOS.
 """
 import json
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
-from .common import classify, get, get_json, nice_deal, num, offer, per_stuk, unit_price
+from .common import classify, get, get_json, met_normaal, nice_deal, num, offer, per_stuk, unit_price, zelfde_maat
 
 CHAINS = ["Albert Heijn", "Etos"]
 API = "https://api.ah.nl"
@@ -76,7 +77,7 @@ def fetch(bron=None):
     """De acties. Met een lijst als `bron` komt daar per actie (actie, ruwe gegevens) in, voor scripts/producten.py."""
     token = _token()
     meta = get_json(API + "/mobile-services/bonuspage/v3/metadata", headers=_headers(token))
-    seen, out = set(), []
+    seen, out, paren = set(), [], []
     for period in meta.get("periods") or []:
         for tab in period.get("tabs") or []:
             for m in tab.get("urlMetadataList") or []:
@@ -91,7 +92,31 @@ def fetch(bron=None):
                         out.append(r[1])
                         if bron is not None:
                             bron.append((r[1], it))
+                        paren.append((r[1], it))
+    if bron is None:  # scripts/producten.py zoekt zelf producten op
+        with ThreadPoolExecutor(4) as ex:
+            list(ex.map(lambda t: _normaal(*t, _headers(token)), paren))
     return out
+
+
+def groep(it, headers):
+    """Alle producten in een bonusgroep."""
+    g = it["bonusGroup"]
+    url = f'{API}/mobile-services/bonuspage/v2/segment?segmentId={g["id"]}&date={g["bonusStartDate"]}'
+    return get_json(url, headers=headers).get("products") or []
+
+
+def _normaal(o, it, headers):
+    """De normale prijzen van alle producten in de actie. 'Per 100 gram' slaan we over: dat is geen prijs per stuk."""
+    if not it.get("bonusGroup") or "gram voor" in o["d"].lower():
+        return
+    try:
+        prods = groep(it, headers)
+    except Exception as e:  # noqa: BLE001 - zonder deze prijzen blijft de actie gewoon staan
+        print(f"  geen producten bij {o['n']}: {e}")
+        return
+    zelfde_maat(o, [p.get("salesUnitSize") or "" for p in prods])
+    met_normaal(o, [(num(p.get("priceBeforeBonus")), num(p.get("currentPrice"))) for p in prods])
 
 
 def _product(p):
@@ -112,7 +137,4 @@ def actieproduct(it, headers):
     """Eén bestelbaar product bij een actie: het product zelf, of het eerste uit de bonusgroep."""
     if it.get("product"):
         return _product(it["product"])
-    g = it["bonusGroup"]
-    url = f'{API}/mobile-services/bonuspage/v2/segment?segmentId={g["id"]}&date={g["bonusStartDate"]}'
-    prods = get_json(url, headers=headers).get("products") or []
-    return next((r for p in prods if (r := _product(p))), None)
+    return next((r for p in groep(it, headers) if (r := _product(p))), None)

@@ -48,7 +48,7 @@ const CAT = [
 ];
 const CATN = Object.fromEntries(CAT);
 const KW = [
-  ["baby", /luier|pampers|\bbaby|billendoek|waterwipes|huggies|difrax|\bkids\b/],
+  ["baby", /luier|pampers|\bbaby|billendoek|waterwipes|huggies|difrax|opvolgmelk|peutermelk|fopspe|\bkids\b/],
   [
     "dier",
     /\bkat|katten|\bhond|honden|catisfaction|whiskas|felix|sheba|pedigree|brokken|vogelzaad|konijn|dierenvoer/,

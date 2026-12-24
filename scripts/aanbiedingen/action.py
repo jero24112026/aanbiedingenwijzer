@@ -13,7 +13,9 @@ from .common import classify, json_at, next_flight, norm, num, offer, today, get
 CHAINS = ["Action"]
 URL = "https://www.action.com/nl-nl/weekactie/?page={}"
 FOOD = re.compile(r"snoep|lolly|lollies|zuurstok|bonbon|chocola|koek|chips|drop\b|winegum|kauwgom|"
-                  r"noten|pinda|marshmallow|speklolly|candy|thee\b|koffie")
+                  r"noten|pinda|marshmallow|speklolly|candy|thee\b|koffie|celebrations|gummy|peelerz|wafel|snacks?\b|"
+                  r"cake\b|haribo|smarties|kinder bueno|^lion\b|^tuc\b|bifi|jerky|hershey|lentilky|"
+                  r"olijfolie|oliespray")
 NONFOOD = re.compile(r"\bpan\b|koekenpan|bord\b|schaal\b|lepel|vork|mes\b|messen|puzzel|tafel|lamp|"
                      r"verlichting|sokken|panty|pyjama|kleding|speelgoed|verrassingsbal|batterij|kaars|"
                      r"decoratie|glazen|koeler|apparaat|massage")
@@ -55,7 +57,7 @@ def fetch():
             size = (p.get("description") or "").split("|")[0].strip()
             if NONFOOD.search(k) or NONFOOD_SIZE.search(norm(p.get("description") or "")):
                 continue
-            c = classify(name, "", "")
+            c = "drogist" if "micellair" in k else classify(name, "", "")  # geen drank
             if not c:
                 if not FOOD.search(k):
                     continue

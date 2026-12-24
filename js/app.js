@@ -244,6 +244,8 @@ function start(data) {
       f: String(o.f || ""),
       o: +o.o || null,
       p: +o.p || null,
+      r: Array.isArray(o.r) && +o.r[0] > 0 && +o.r[1] >= +o.r[0] ? [+o.r[0], +o.r[1]] : null, // normale prijs verschilt per product
+      v: String(o.v || ""), // de prijs hoort alleen bij dit voorbeeld
       d: String(o.d || "Actie"),
       a: String(o.a),
       b: String(o.b),

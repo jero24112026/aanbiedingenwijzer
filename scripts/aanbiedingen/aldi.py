@@ -103,5 +103,9 @@ def fetch():
                 was = num((pr.get("strikePrice") or {}).get("strikePriceValue"))
                 if was and pu != p:
                     was = None  # bij '2 voor' is de doorgestreepte prijs ook voor 2 stuks
-                out.append(offer("Aldi", name, (it.get("salesUnit") or "").rstrip("."), d, a, b, c, pu, was))
+                maat = (it.get("salesUnit") or "").rstrip(".")
+                los = re.match(r"per stuk (\d+[.,]\d{2})", (it.get("longDescription") or "").strip(), re.I)
+                if pu != p and los:  # '6 voor 2,00' en los 0,39: het gaat om stuks, niet om pakken van tien
+                    maat, was = "Per stuk", num(los.group(1))
+                out.append(offer("Aldi", name, maat, d, a, b, c, pu, was))
     return out

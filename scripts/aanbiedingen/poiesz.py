@@ -1,8 +1,9 @@
 """Poiesz: de webwinkel (webwinkel.poiesz-supermarkten.nl/aanbiedingen) is een Nuxt-pagina
 met de weekacties per afdeling. validUntil is exclusief (de dag na de laatste actiedag)."""
 import datetime as dt
+from concurrent.futures import ThreadPoolExecutor
 
-from .common import classify, get, nice_deal, nuxt_data, num, offer, unit_price
+from .common import classify, get, met_normaal, nice_deal, nuxt_data, num, offer, unit_price
 
 CHAINS = ["Poiesz"]
 URL = "https://webwinkel.poiesz-supermarkten.nl/aanbiedingen"
@@ -15,9 +16,20 @@ def _until(s: str) -> str:
     return d.date().isoformat()
 
 
+def _producten(o):
+    """De producten in de actie. Op de lijst staan ze bij de helft; anders op de pagina van de actie."""
+    if o.get("overviewProducts") or not o.get("productIDs"):
+        return o.get("overviewProducts") or []
+    try:
+        return nuxt_data(get(f'{URL}/{o["id"]}'))["data"][f'offer-{o["id"]}'].get("overviewProducts") or []
+    except Exception as e:  # noqa: BLE001 - zonder deze prijzen blijft de actie gewoon staan
+        print(f'  geen producten bij {o.get("commercialTextLine1")}: {e}')
+        return []
+
+
 def fetch():
     data = nuxt_data(get(URL))["data"]["offers"]["offers"]
-    seen, out = set(), []
+    seen, out, paren = set(), [], []
     for cat in data.get("categories") or []:
         dept = cat.get("name") or ""
         for o in cat.get("offers") or []:
@@ -44,4 +56,9 @@ def fetch():
             name = " ".join(x for x in (o.get("commercialTextLine1"), o.get("commercialTextLine2")) if x)
             out.append(offer("Poiesz", name, size, d, o["validFrom"][:10], _until(o["validUntil"]),
                              classify(name, dept), p))
+            paren.append((out[-1], o))
+    with ThreadPoolExecutor(4) as ex:
+        for (actie, _), prods in zip(paren, ex.map(lambda t: _producten(t[1]), paren)):
+            # Met een doorgestreepte prijs is 'price' de actieprijs, anders de normale prijs.
+            met_normaal(actie, [(num(p.get("strikeThroughPrice")) or num(p.get("price")), num(p.get("price"))) for p in prods])
     return out

@@ -178,13 +178,73 @@ def unit_price(deal: str, was: float | None, now: float | None = None) -> float 
         m = re.search(r"(\d+)\s*%\s*korting", d)
         if m and "2e" not in d:
             return was * (1 - int(m.group(1)) / 100)
-        m = re.search(r"€\s*(\d+(?:[.,]\d+)?)\s*korting", d)
+        m = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:euro\s*)?korting", d)  # '€2 korting', '1,50 euro korting' of '1,00 korting'
         if m:
             return max(was - float(m.group(1).replace(",", ".")), 0)
     m = re.match(r"voor\s*€?\s*(\d+(?:[.,]\d+)?)$", d)
     if m:
         return float(m.group(1).replace(",", "."))
     return now
+
+
+def bedragen(s) -> list[float]:
+    """Alle bedragen in een tekst: '1.99 - 2.95' -> [1.99, 2.95]."""
+    return [float(x.replace(",", ".")) for x in re.findall(r"\d+(?:[.,]\d+)?", str(s or ""))]
+
+
+VARIABEL = re.compile(r"%|gratis|halve|korting|\b2e\b", re.I)  # de prijs hangt af van het product; anders is hij voor alles gelijk
+
+
+def met_normaal(o: dict, producten) -> dict:
+    """Zet de normale prijs per stuk bij een actie, uit de prijzen die de winkel zelf bij de producten in de actie geeft.
+
+    producten: [(normale prijs, actieprijs of None)]. Kost alles normaal hetzelfde, dan komt die prijs in 'o'.
+    Verschilt het, dan zou één prijs niet kloppen: dan komt in 'r' de laagste en de hoogste, en vervalt een actieprijs
+    die van het product afhangt. De app toont dan 'vanaf' en rekent met de laagste, dus nooit met te veel voordeel.
+    """
+    vast = not VARIABEL.search(o["d"]) and o.get("p")
+    enkel = vast and not re.match(r"\d", o["d"])
+    los = set()
+    for normaal, actie in producten:
+        if not normaal or normaal <= 0:
+            continue
+        if enkel and actie and actie > o["p"] + 0.011:
+            normaal = normaal * o["p"] / actie  # de winkel rekent hier per kilo, de actie per 500 gram
+        los.add(round(normaal + 1e-9, 2))
+    if not los:
+        return o
+    c, laag, hoog = o.pop("c"), min(los), max(los)
+    o.pop("o", None)
+    if laag == hoog:
+        p = o["p"] if vast else r3(unit_price(o["d"], laag))
+        if p:
+            o["p"] = p
+        if not p or laag > p + 0.004:
+            o["o"] = laag
+    else:
+        if not vast:
+            o.pop("p", None)
+        o["r"] = [laag, hoog]
+    o["c"] = c
+    return o
+
+
+def zelfde_maat(o: dict, maten) -> None:
+    """Noemt de actie geen inhoud, maar hebben alle producten erin dezelfde, dan komt die erbij."""
+    los = {clean(m) for m in maten}
+    if not o.get("f") and len(los) == 1 and re.search(r"\d|per stuk", m := los.pop()):
+        o["f"] = m
+
+
+# Spullen tussen de boodschappen: apparaten, kleding, spelletjes en vuurwerk horen niet in een boodschappen-app.
+SPULLEN = re.compile(
+    r"stofzuiger|steelstof|robotstof|kookplaat|koffiecupmachine|pannenset|airfryer|teppanyaki|fondueset|fondue set|"
+    r"\b999 games\b|\bjenga\b|nintendo|beer pong|karaoke|diffuser|kledingstomer|\bblazer\b|\btafel\b|afvalbak|\bmet sensor\b|"
+    r"\bdab radio|weerstation|ventilatorkachel|verwarming\b|powerbank|power adapter|sneakers|\bjeans\b|sweater|longsleeve|"
+    r"laarzen|clogs|vacuumzak|kledinghanger|strijkplank|afdruiprek|multifunctioneel rek|badkamerrek|saladekom|mengkommen|"
+    r"broodtrommel|glazen schalen|plantenspuit|warmhoudmat|\bplaid\b|hoeslaken|vuurwerk|bengaalse|knetter(rotjes|sticks| king)|"
+    r"bombommetjes|fonteinen|aansteeklont|vonkenregen|pyro party|sierpakket|oud en nieuw pakket|knalpakket|"
+    r"(coupe|macchiato|wijn|bier|champagne) ?glas\b|dinerbord|ontbijtbord|voorraaddozen|opbergbox")
 
 
 def per_stuk(deal: str, was: float | None) -> float | None:
@@ -211,7 +271,7 @@ def norm(s: str) -> str:
 
 
 KW = [
-    ("baby", r"luier|pampers|\bbaby|billendoek|waterwipes|huggies|difrax|\bkids\b"),
+    ("baby", r"luier|pampers|\bbaby|billendoek|waterwipes|huggies|difrax|opvolgmelk|peutermelk|fopspe|\bkids\b"),
     ("dier", r"\bkat\b|katten|\bhond|honden|catisfaction|whiskas|felix|sheba|pedigree|brokken|vogelzaad|konijn|dierenvoer"),
     ("drogist", r"deo|shampoo|conditioner|douchegel|showergel|tandpasta|tandenborstel|scheer|verband|inlegkruis|tampon|vitamine|lucovitaal|melatonine|omega 3|dagcreme|bodylotion|handzeep|make up|haarkleur|tissues|zakdoek|andrelon|head&shoulders|odorex|rexona|\bdove\b|\baxe\b|nivea|sensodyne|oral b|always|paracetamol"),
     ("huishouden", r"wasmiddel|wasverzachter|wasparfum|wascapsule|vaatwas|afwas|toiletblok|\bwc\b|luchtverfris|ambi pur|febreze|swiffer|glorix|bleek|reinig|keukenpapier|keukenrol|toiletpapier|vuilniszak|biotex|glansspoel|handwas|vloerdoek"),
