@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-23T22:42:45Z",
+  "Jelle": "2026-12-24T07:49:06Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 53,
+   "wie": "Jelle",
+   "titel": "Prijzen en producten heel precies",
+   "tekst": "Prijzen en besparingen kloppen nu veel preciezer: de app haalt de normale prijs bij de winkel zelf, toont wat je echt betaalt bij 1+1, en houdt onmogelijke prijzen tegen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/53",
+   "op": "2026-12-24T07:49:06Z"
+  },
   {
    "nr": 52,
    "wie": "Jelle",
@@ -383,11 +391,18 @@
  ],
  "open": [
   {
-   "nr": 53,
+   "nr": 55,
    "wie": "Jelle",
-   "titel": "Prijzen en producten heel precies",
-   "tekst": "Prijzen en besparingen kloppen nu veel preciezer: de app haalt de normale prijs bij de winkel zelf, toont wat je echt betaalt bij 1+1, en houdt onmogelijke prijzen tegen.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/53"
+   "titel": "Acties van Vomar uit de weekfolder",
+   "tekst": "De acties van Vomar komen nu elke ochtend vanzelf in de app, uit de weekfolder van Vomar zelf.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/55"
+  },
+  {
+   "nr": 54,
+   "wie": "Jelle",
+   "titel": "Schakelaar om een winkel uit te zetten",
+   "tekst": "Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/54"
   },
   {
    "nr": 29,
