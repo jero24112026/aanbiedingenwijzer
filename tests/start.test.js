@@ -378,6 +378,22 @@ test("plus bij een actie zet dat product op het lijstje, ook als er acties verlo
   a.klaar();
 });
 
+test("voettekst: welke winkels we vergelijken volgt uit de geladen acties", async () => {
+  const o = (w, a) => ({ w, n: "Verse melk", f: "", d: "1+1 gratis", a, b: "2999-01-01", c: "boodschappen" });
+  const a = await app(v2({}), { "data/offers.json": { offers: [o("Jumbo", "2000-01-01"), o("Jumbo", "2998-01-01"), o("Etos", "2998-01-01"), o("Action", "2000-01-01")] } });
+  const h = a.els.welkeLijst.innerHTML;
+  assert.equal(a.els.welkeWinkels.hidden, false);
+  assert.match(h, /Supermarkten:<\/b> Jumbo \(1\)</);
+  assert.match(h, /Drogisten:<\/b> Etos \(0\)</);
+  assert.match(h, /Andere winkels:<\/b> Action \(1\)</);
+  assert.match(h, /Nu geen acties in de app:<\/b> Albert Heijn, .*Nettorama/);
+  assert.doesNotMatch(h, /doorgestreepte/);
+  a.klaar();
+  const leeg = await app(v2({}), { "data/offers.json": { offers: [] } });
+  assert.equal(leeg.els.welkeWinkels.hidden, true);
+  leeg.klaar();
+});
+
 test("een product dat je opnieuw op je lijstje zet, is niet meer afgevinkt", async () => {
   const a = await app(v2({ list: [{ t: "elstar appels", q: 1, w: true }], done: { "elstar appels": true, melk: true } }));
   a.run('lijstWeg(0); addT("elstar appels")');

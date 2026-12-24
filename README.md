@@ -24,7 +24,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/keuze.js` | Verpakking bij elk product en "Klopt niet" bij een verkeerde actie; alles blijft op het toestel |
 | `js/varianten.js` | Pop-up "Welke bedoel je?" als een boodschap er in soorten is, met wensen zoals lactosevrij en glutenvrij; onthoudt je keuze op het toestel |
 | `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
-| `js/winkelslijst.js` | Tab Winkels: vaste winkels kiezen; en de besparing per winkel bovenaan het lijstje |
+| `js/winkelslijst.js` | Tab Winkels: vaste winkels kiezen; de besparing per winkel bovenaan het lijstje; en onderaan de pagina welke winkels we vergelijken (`welkeWinkels`, volgt vanzelf uit de geladen acties) |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
 | `js/mandje.js` | Openingsscherm met de naam van de app, en een klein winkelmandje dat zich vult als laadpictogram |
 | `js/kaartscan.js` | Streepjescode van een klantenkaart lezen met de camera of uit een foto of schermafdruk, zonder bibliotheek |

@@ -38,3 +38,21 @@ document.addEventListener("click", e => {
   all();
   renderWinkels();
 });
+
+// Onderaan de pagina: welke winkels meedoen in de vergelijking. Volgt vanzelf uit de geladen acties.
+const WSOORT = { super: "Supermarkten", drogist: "Drogisten" };
+function welkeWinkels() {
+  $("welkeWinkels").hidden = !OFF.length;
+  const nu = {};
+  for (const o of OFF) nu[o.ch] = (nu[o.ch] || 0) + (isNow(o) ? 1 : 0);
+  const groep = {},
+    zonder = [];
+  for (const c of CH)
+    if (c.id in nu) (groep[WSOORT[c.k] || "Andere winkels"] ||= []).push(`${esc(c.n)} (${nu[c.id]})`);
+    else zonder.push(esc(c.n));
+  $("welkeLijst").innerHTML =
+    "<p>Tussen haakjes staat hoeveel acties er vandaag gelden.</p>" +
+    Object.entries(groep).map(([g, l]) => `<p><b>${g}:</b> ${l.join(", ")}</p>`).join("") +
+    ("die grenze" in nu ? "<p>Bij Die Grenze is de doorgestreepte prijs de prijs bij andere winkels, zoals die in hun folder staat.</p>" : "") +
+    (zonder.length ? `<p><b>Nu geen acties in de app:</b> ${zonder.join(", ")}</p>` : "");
+}
