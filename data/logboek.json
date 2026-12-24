@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-24T07:51:35Z",
+  "Jelle": "2026-12-24T08:09:18Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 59,
+   "wie": "Jelle",
+   "titel": "Acties bijwerken: niet meer mislukken door een gelijktijdige wijziging",
+   "tekst": "Het ophalen van de acties mislukt niet meer als er op hetzelfde moment iets anders wordt opgeslagen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/59",
+   "op": "2026-12-24T08:09:18Z"
+  },
   {
    "nr": 55,
    "wie": "Jelle",
@@ -398,6 +406,13 @@
   }
  ],
  "open": [
+  {
+   "nr": 58,
+   "wie": "Jelle",
+   "titel": "Laten zien welke winkels we vergelijken",
+   "tekst": "Onderaan de app staat nu welke winkels we vergelijken, met het aantal acties per winkel en de winkels waarvan we nog geen acties hebben.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/58"
+  },
   {
    "nr": 54,
    "wie": "Jelle",
