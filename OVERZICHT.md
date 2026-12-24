@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Het profielscherm is rustiger: je instellingen staan soort bij soort onder de tabbladen Reis, Winkels en App. ([#61](https://github.com/jero24112026/aanbiedingenwijzer/pull/61))
 - De app laat nu ook de acties van Nettorama zien. ([#63](https://github.com/jero24112026/aanbiedingenwijzer/pull/63))
 - Het oude logo is nu overal weg, en een nieuwe versie van de app is meteen te zien in plaats van pas de tweede keer dat je hem opent. ([#60](https://github.com/jero24112026/aanbiedingenwijzer/pull/60))
 - Onderaan de app staat nu welke winkels we vergelijken, met het aantal acties per winkel en de winkels waarvan we nog geen acties hebben. ([#58](https://github.com/jero24112026/aanbiedingenwijzer/pull/58))
@@ -50,12 +51,11 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (24 dec 2026 18:01) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (24 dec 2026 18:02) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
 - Bij Aldi staat het merk nu in de naam, zodat je acties van bijvoorbeeld Lay's, Pringles en Robijn ook op merk vindt. ([#62](https://github.com/jero24112026/aanbiedingenwijzer/pull/62)), van Jelle
-- Het profielscherm is rustiger: je instellingen staan soort bij soort onder de tabbladen Reis, Winkels en App. ([#61](https://github.com/jero24112026/aanbiedingenwijzer/pull/61)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn

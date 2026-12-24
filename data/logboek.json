@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-24T17:01:43Z",
+  "Jelle": "2026-12-24T17:02:12Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 61,
+   "wie": "Jelle",
+   "titel": "Profielscherm rustig met tabbladen Reis, Winkels en App",
+   "tekst": "Het profielscherm is rustiger: je instellingen staan soort bij soort onder de tabbladen Reis, Winkels en App.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/61",
+   "op": "2026-12-24T17:02:12Z"
+  },
   {
    "nr": 63,
    "wie": "Jelle",
@@ -436,13 +444,6 @@
    "titel": "Aldi: merknaam bij A-merken",
    "tekst": "Bij Aldi staat het merk nu in de naam, zodat je acties van bijvoorbeeld Lay's, Pringles en Robijn ook op merk vindt.",
    "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/62"
-  },
-  {
-   "nr": 61,
-   "wie": "Jelle",
-   "titel": "Profielscherm rustig met tabbladen Reis, Winkels en App",
-   "tekst": "Het profielscherm is rustiger: je instellingen staan soort bij soort onder de tabbladen Reis, Winkels en App.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/61"
   },
   {
    "nr": 54,
