@@ -92,11 +92,11 @@ const BEWERKT = [
   ["gebak", /taart|vlaai|stol\b|stolle|cakes?\b|cakejes|muffin|gebak(?!ken)|slof|banket|scones|donut|staaf\b|kerststaaf|suikerbrood|krentenbrood|rozijnen ?brood|appeltjesbrood|kaneelbrood|karamelbrood|oliebol|appelflap|vlechtbrood|chinois|suikerschelp|brownie|kransjes|tulband|tartelette|pasteibak/],
   ["koek", /sprits|romeo\b|koek(?!en ?pan)|cookie|biscuit|speculaas|stroopwafel|wafels?\b|kruidnoten|pepernoten|krakeling|\breep\b|repen\b|mueslireep/, /\boreo\b|\blu\b/],
   ["croissant", /croissant/],
-  ["cracker", /cracker|toast|beschuit|knackebrod|soepstengel/],
+  ["cracker", /cracker|toast|beschuit|knackebrod|soepstengel|twiggles/],
   ["pindakaas", /pindakaas|notenpasta|chocopasta|broodbeleg|boterhampasta/],
   ["hagelslag", /hagelslag|vlokken(?!.*haver)/],
   ["chocolademelk", /chocolademelk|chocomel/],
-  ["chocolade", /choco|bonbon|truffels\b/, /milka|toblerone|\blindt\b|merci\b/],
+  ["chocolade", /choco(?!\w* slagroom)|bonbon|truffels\b/, /milka|toblerone|\blindt\b|merci\b/],
   ["broodje", /broodje|bolletjes|bollen\b|pistolet|bagel/],
   ["stokbrood", /stokbrood|breekbrood|baguette|ciabatta|focaccia/],
   ["brood", /brood/],
@@ -256,7 +256,7 @@ const NIET = [
   [/^tandenborstels?$/, /philips|sonicare|elektrisch|opzet/],
   [/^kaars(en|je|jes)?$/, /\bled\b/],
   [/^gourmet$/, /\blay s\b|tristar/],
-  [/^knoflook$/, /uien|garnalen|roerbak/],
+  [/^knoflook$/, /uien|garnalen|roerbak|olijven/],
   [/^toiletpapier$|^wc papier$/, /vochtig/],
 ];
 const VEGA = /\bveg(a|et)|plantaardig|redefine|vivera|garden gourmet|valess|beyond meat/;

@@ -175,12 +175,12 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Action | action.com/nl-nl/weekactie (alle pagina's). Alleen boodschappen, drogist, huishouden en dier; de rest van de weekactie is non-food |
 | Kruidvat en Trekpleister | De folders op folder.kruidvat.nl en folder.trekpleister.nl (Publitas): de acties die naar een actiepagina linken, zonder prijs. Volledige naam en voorwaarden ("M.u.v. ...", "Alleen met klantenkaart.") komen uit de foldertekst, zie `foldertekst.py`. kruidvat.nl en trekpleister.nl zelf weigeren GitHub |
 | Die Grenze | De folder in pdf op diegrenze.nl/folder. De doorgestreepte prijs is de prijs "elders" uit de folder, niet de eigen normale prijs; bij "5 voor 1,00" gedeeld door het aantal. Gebruiksvoorwerpen gaan eruit |
-| Vomar | Nog niet automatisch: de acties staan alleen als losse tekst in de bladerfolder |
+| Vomar | De weekfolder in pdf (view.publitas.com, dezelfde als op vomar.nl/acties). Elk woord heeft daar een plek, dus prijs en product horen bij elkaar op afstand. Past een ander product bijna even goed, klopt de prijs niet met de doorgestreepte prijs en de actie, of staat er een onbekend teken in, dan vervalt de actie. Acties met een voucher uit de app van Vomar staan erbij als "Met KIK-voucher". Dagknallers gelden alleen op hun eigen dag; welke dag dat is, staat in `KNALLERS` in `vomar.py` |
 | Nettorama | Nog niet automatisch: nettorama.nl/actiefolder toont een Publitas-folder zonder klikbare acties of pdf. De tekst van een pagina staat los van de plek, dus prijzen zijn niet betrouwbaar aan producten te koppelen. Hun voorwaarden vragen bovendien toestemming voor het overnemen van informatie |
 
 Mislukt een winkel, of komen er verdacht weinig acties terug, dan blijven de bestaande acties van die winkel staan tot ze verlopen. Verandert een winkel zijn website, dan moet alleen het bestand van die winkel in `scripts/aanbiedingen/` worden aangepast.
 
-Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`, voor Die Grenze `pip install pdfplumber`):
+Lokaal draaien kan met Python 3.10 of nieuwer (voor Plus ook `pip install brotli`, voor Die Grenze en Vomar `pip install pdfplumber`):
 
 ```bash
 python3 scripts/update_offers.py             # alles
