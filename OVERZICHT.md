@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- De app toont nu ook de acties uit de digitale folder van Etos, zoals Pampers, Oral-B en Axe. ([#71](https://github.com/jero24112026/aanbiedingenwijzer/pull/71))
 - Van bijna alle nieuwe acties van volgende week staat er nu ook bij wat het is, zoals "Park Villa (wijn)" en "Kwartponders royaal (hamburgers)". ([#70](https://github.com/jero24112026/aanbiedingenwijzer/pull/70))
 - De app toont nu ook de acties uit de digitale folder van Lidl, die Claude elke week leest. ([#69](https://github.com/jero24112026/aanbiedingenwijzer/pull/69))
 - De app zegt er nu bij wat een product is als de winkel dat niet in de naam zet, zoals "Tunupa Estate (wijn)", en vindt het ook als je daarop zoekt. ([#67](https://github.com/jero24112026/aanbiedingenwijzer/pull/67))
@@ -57,11 +58,10 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (25 dec 2026 09:53) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (25 dec 2026 10:28) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- De app toont nu ook de acties uit de digitale folder van Etos, zoals Pampers, Oral-B en Axe. ([#71](https://github.com/jero24112026/aanbiedingenwijzer/pull/71)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn

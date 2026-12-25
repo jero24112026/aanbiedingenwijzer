@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-25T08:53:15Z",
+  "Jelle": "2026-12-25T09:28:06Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 71,
+   "wie": "Jelle",
+   "titel": "Etos: acties uit de digitale folder toevoegen",
+   "tekst": "De app toont nu ook de acties uit de digitale folder van Etos, zoals Pampers, Oral-B en Axe.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/71",
+   "op": "2026-12-25T09:28:06Z"
+  },
   {
    "nr": 70,
    "wie": "Jelle",
@@ -486,13 +494,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 71,
-   "wie": "Jelle",
-   "titel": "Etos: acties uit de digitale folder toevoegen",
-   "tekst": "De app toont nu ook de acties uit de digitale folder van Etos, zoals Pampers, Oral-B en Axe.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/71"
-  },
   {
    "nr": 54,
    "wie": "Jelle",
