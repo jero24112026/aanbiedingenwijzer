@@ -53,6 +53,7 @@ DUIDELIJK = re.compile(r"sap\b|juice|smoothie|frisdrank|limonade|water\b|thee\b|
                        r"rivella|royal club|sinas|cassis|spritz|\bspa\b|dubbelfris|taksi|capri sun|crystal clear|appelsientje|coolbest|"
                        r"breezer|crodino|aperol|berentzen|flugel")
 DROGISTEN = {"Etos", "Kruidvat", "Trekpleister"}
+SPULLEN = {"voordeelpakkers"}  # de afdeling van Hoogvliet met dekbedden en bekers: daar zegt de naam het al
 STERK = {"whisky", "wodka", "rum", "gin", "jenever", "likeur"}
 MIXBLIK = re.compile(r"\bblik|multipack|\b(2[05]0|275|330) ?ml|0 (2[05]|275|33) ?(l|liter)\b")  # Bacardi in een blikje is een mixdrankje, geen rum
 ALCOHOLVRIJ = re.compile(r"\b0 0\b|alcoholvrij|alcohol free|\bfree\b")
@@ -230,7 +231,7 @@ def verwerk(offers: list[dict], herkend: dict, woorden: set[str]) -> list[dict]:
             if not s and onduidelijk(o, woorden):
                 m = merk(o, herkend["merken"])
                 s = m or gedeeld({**o, "_h": h})
-                r = {} if m is not None or sleutel(o) in herkend["gezien"] else None
+                r = {} if m is not None or SPULLEN & {norm(t) for t in h["t"]} or sleutel(o) in herkend["gezien"] else None
         if s == "wijn":
             s = kleur({**o, "_h": h})
         if c:

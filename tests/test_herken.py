@@ -65,6 +65,9 @@ class Herkend(unittest.TestCase):
         self.assertEqual(herken.verwerk([o], {**LEEG, "gezien": ["dirk|zoefie"]}, WOORDEN), [])
         self.assertNotIn("_h", o)
 
+    def test_afdeling_met_spullen(self):
+        self.assertEqual(soort("Zoefie", c="boodschappen", t=["Voordeelpakkers"]), "")
+
     def test_oude_actie_blijft(self):
         o = {"w": "Dirk", "n": "Tunupa Estate", "f": "", "c": "dranken", "s": "wijn"}
         self.assertEqual(herken.verwerk([o], LEEG, WOORDEN), [])
