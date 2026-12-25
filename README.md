@@ -49,6 +49,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
+| `data/lidl-folder.json` | Acties uit de folder van Lidl, elke week door Claude gelezen |
 | `data/herkend.json`, `data/twijfel.json` | Wat een product is als de folder dat niet zegt (met de hand), en wat nog onduidelijk is (automatisch) |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
@@ -100,6 +101,22 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 Met `r` toont de app "vanaf" en rekent met het goedkoopste product, dus nooit met te veel voordeel. `scripts/aanbiedingen/keuring.py` keurt elke actie bij het ophalen: een prijs die niet bij de actietekst past, gaat eruit.
 
 Zonder `p`, `o` en `r` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+
+## Formaat van `data/lidl-folder.json`
+
+In de folder van Lidl staan de prijzen alleen in afbeeldingen. Claude leest hem elke week; de ochtendrun voegt de acties samen met die van lidl.nl. Per folder `folder` (naam bij Lidl), `tot` (laatste dag) en `acties`, één per regel:
+
+```json
+{"n":"WASA Crackers","f":"260 g","p":0.99,"o":1.79,"plus":1,"k":45,"a":"2026-12-28"}
+```
+
+`n` naam, `f` maat, `p` prijs, `o` doorgestreepte prijs, `plus` alleen met Lidl Plus, `k` het afgedrukte percentage, `a` eerste dag, `c` afdeling als de naam die niet verraadt. Verschilt de prijs per soort, dan is `p` of `o` een lijst `[laagste, hoogste]`. Staat er "tot -37%", laat `k` dan weg.
+
+Werkwijze, vanuit `scripts/`:
+
+1. `python3 -m aanbiedingen.lidlfolder haal /tmp/lidl` haalt de pagina's van de nieuwste folder op. Staat die folder al in het bestand, dan ben je klaar.
+2. Bekijk elke pagina. Neem alle boodschappen over, met de begindatum bovenaan de pagina, of die bij het product als daar een andere staat. Sla over: planten, vogelvoer, vuurwerk, spullen en de vaste prijsverlagingen achterin. Niet goed te lezen? Laat de actie weg.
+3. Zet de folder vooraan in `folders`, haal folders weg die voorbij zijn, en draai `python3 -m aanbiedingen.lidlfolder keur`. Kijk elke fout na op de pagina.
 
 ## Formaat van `data/herkend.json` en `data/twijfel.json`
 
@@ -182,7 +199,7 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 | Poiesz | webwinkel.poiesz-supermarkten.nl/aanbiedingen |
 | Albert Heijn en Etos | De bonuspagina uit de API van de Appie-app (api.ah.nl), met een anoniem token zonder account. ah.nl zelf weigert de servers van GitHub, de app-API niet. Etos staat in dezelfde API |
 | Aldi | aldi.nl/aanbiedingen.html (en volgende week, zodra die er staat). Non-food (lampen, kleding, pannen) gaat eruit. Een A-merk komt achter de naam: "Chips (Lay's)"; huismerken staan in `HUISMERK` in `aldi.py` |
-| Lidl | lidl.nl/c/aanbiedingen: de tegels in de HTML (de eerste 30 acties; de rest sluit robots.txt af), aangevuld met de acties op de afdelingspagina's lidl.nl/h/... (hoogstens 48 producten per afdeling). Acties die alleen met Lidl Plus gelden staan erbij als "Met Lidl Plus" |
+| Lidl | lidl.nl/c/aanbiedingen: de tegels in de HTML (de eerste 30 acties; de rest sluit robots.txt af), aangevuld met de acties op de afdelingspagina's lidl.nl/h/... (hoogstens 48 producten per afdeling). Aangevuld met de folder zelf, die Claude elke week leest (`data/lidl-folder.json`). Acties die alleen met Lidl Plus gelden staan erbij als "Met Lidl Plus" |
 | Action | action.com/nl-nl/weekactie (alle pagina's). Alleen boodschappen, drogist, huishouden en dier; de rest van de weekactie is non-food |
 | Kruidvat en Trekpleister | De folders op folder.kruidvat.nl en folder.trekpleister.nl (Publitas): de acties die naar een actiepagina linken, zonder prijs. Volledige naam en voorwaarden ("M.u.v. ...", "Alleen met klantenkaart.") komen uit de foldertekst, zie `foldertekst.py`. kruidvat.nl en trekpleister.nl zelf weigeren GitHub |
 | Die Grenze | De folder in pdf op diegrenze.nl/folder. De doorgestreepte prijs is de prijs "elders" uit de folder, niet de eigen normale prijs; bij "5 voor 1,00" gedeeld door het aantal. Gebruiksvoorwerpen gaan eruit |
