@@ -2,6 +2,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from aanbiedingen import nettorama  # noqa: E402
@@ -57,6 +58,38 @@ class Nettorama(unittest.TestCase):
         o = lees(tekst, [v(3.99, "2BAKKEN", 1000, 300), v(1.49, "PERZAK", 400, 700)],
                  R_HEKS + R_SPEK + [r("vanaf dinsdag!", 150, 600)])
         self.assertEqual((o["Ontbijtspek"]["a"], o["Heks’nkaas origineel"]["a"]), ("2026-12-22", "2026-12-21"))
+
+    def test_product_over_de_vouw(self):
+        """De tekst staat op pagina 4, de prijs op pagina 5. Alleen koppelen als de aantallen precies kloppen."""
+        links = (4, "Gegaarde spareribs\nsweet of spicy", [], [r("Gegaarde spareribs", 1200, 2060, True), r("sweet of spicy", 1200, 2088)])
+        rechts = (5, "500 G R A M\n\n3\n\n99", [v(3.99, "500GRAM", 268, 1912)], [])
+        voor = (1, DATUM, [], [])
+        self.assertEqual([(o["n"], o["p"]) for o in nettorama.acties([voor, links, rechts])], [("Gegaarde spareribs", 3.99)])
+        meer = (5, rechts[1], rechts[2] + [v(3.99, "500GRAM", 1384, 300)], [])
+        self.assertEqual(nettorama.acties([voor, links, meer]), [])
+
+    def test_vanaf_dinsdag_bij_product_ver_van_zijn_prijs(self):
+        tekst = SPEK + "Sneeuwster\nmet advocaat\n\nPER STU K\n\n4\n\n99\n\nvanaf dinsdag\nverkrijgbaar"
+        o = lees(tekst, [v(1.49, "PERZAK", 400, 700), v(4.99, "PERSTUK", 1380, 1400)],
+                 R_SPEK + [r("Sneeuwster", 685, 1500, True), r("met advocaat", 685, 1528, True), r("vanaf dinsdag", 662, 1200)])
+        self.assertEqual((o["Sneeuwster met advocaat"]["a"], o["Ontbijtspek"]["a"]), ("2026-12-22", "2026-12-21"))
+
+    def test_half_brood_en_vaste_bedragen(self):
+        self.assertEqual(nettorama.actie("HALFBROOD", 1.69, "500 gram")[2], "500 gram, half brood")
+        euros, centen = nettorama.tekstprijzen("099 099 099\n\n125\nl")
+        self.assertEqual((euros["0"], centen["99"], euros["1"], centen["25"]), (3, 3, 1, 1))
+
+    def test_twee_folders_tegelijk(self):
+        """Rond een wissel gelden er twee folders: een actie die doorloopt komt er één keer in."""
+        basis = nettorama.PUBLITAS + "/winkel/"
+        def o(n, a, b):
+            return {"n": n, "f": "zak 1 kilo", "d": "Actieprijs", "p": 1.0, "a": a, "b": b}
+        folders = {basis + "folder-52": [o("Friet", "2026-12-21", "2026-12-27")],
+                   basis + "folder-53": [o("Friet", "2026-12-25", "2027-01-03"), o("Mango", "2026-12-25", "2027-01-03")]}
+        with mock.patch.object(nettorama, "_folder", folders.get), \
+                mock.patch.object(nettorama, "get", lambda u: basis + ("folder-52" if u == nettorama.URL else "folder-53")):
+            uit = nettorama.fetch()
+        self.assertEqual([(q["n"], q["a"], q["b"]) for q in uit], [("Friet", "2026-12-21", "2027-01-03"), ("Mango", "2026-12-25", "2027-01-03")])
 
     def test_labels_uit_de_tekst(self):
         t = nettorama.tekstlabels("P E R SC H A A\n\nL\n\nZ\n\nAK 8 STUKS\n\n2 X L F L E SS E\n\n250/400 G R\n\nH E E L B ROO\n\nN E T 2 K I LO")

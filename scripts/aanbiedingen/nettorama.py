@@ -22,6 +22,7 @@ import subprocess
 import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from itertools import groupby
 
 from .common import SPULLEN, UA, classify, clean, eur, get, get_json, norm, offer
 from .vomar import looptijd
@@ -57,15 +58,15 @@ CIJFERS = {
 # Woorden op het gele label -> welke verpakking er in de tekst bij het product hoort.
 SOORT = {"PAK": "pak", "ZAK": "zak", "ZAKJE": "zak", "SCHAAL": "schaal", "BAK": "bak", "BAKJE": "bak", "FLES": "fles", "BLIK": "blik",
          "BLIKJE": "blik", "POT": "pot", "BEKER": "beker", "DOOS": "doos", "REEP": "reep", "TUBE": "tube", "KUIP": "kuip",
-         "SCHOTEL": "schotel", "BOS": "bos", "LITERFLES": "fles", "NET": "net"}
+         "SCHOTEL": "schotel", "BOS": "bos", "BUS": "bus", "LITERFLES": "fles", "NET": "net"}
 MEERVOUD = {"PAKKEN": "PAK", "ZAKKEN": "ZAK", "ZAKJES": "ZAKJE", "SCHALEN": "SCHAAL", "BAKKEN": "BAK", "BAKJES": "BAKJE",
             "FLESSEN": "FLES", "BLIKKEN": "BLIK", "BLIKJES": "BLIKJE", "POTTEN": "POT", "BEKERS": "BEKER", "DOZEN": "DOOS",
             "REPEN": "REEP", "TUBES": "TUBE", "KUIPJES": "KUIP", "NETTEN": "NET", "BOSSEN": "BOS", "STUKS": "STUK", "ROLLEN": "ROL"}
-VERPAKKING = re.compile(r"\b(?:\w*(pak|zak|schaal|bak|fles|blik|pot|beker|doos|reep|tube|kuip|net))(?:jes|je)?\s+(?:ca\. )?\d|\b(flacon|literpak)\b", re.I)
+VERPAKKING = re.compile(r"\b(?:\w*(pak|zak|schaal|bak|fles|blik|pot|beker|doos|reep|tube|kuip|net|bus))(?:jes|je)?\s+(?:ca\. )?\d|\b(flacon|literpak)\b", re.I)
 PER = "|".join(sorted(set(SOORT) | {"STUK", "ROL", "KRAT", "TRAY", "KILO"}, key=len, reverse=True))
 LABEL = re.compile(rf"PER({PER})|(\d+)(XL|XXL)?({'|'.join(MEERVOUD)})|(\d+(?:/\d+)?)(GRAM|KILO)|NET(\d+)KILO|(ZAK|PAK|DOOS|SCHAAL)(\d+)(?:STUKS|GRAM)"
-                   r"|(\d+)EIEREN|(\d+)-?PACK|HEELBROOD|LITERFLES|X+LFLES|X+LPAK")
-GEEN_PRODUCT = re.compile(r"geldig van|dag!$|voordelige|discount|prijzen|prijswijziging|suggestie|verkrijgbaar|niet in alle|goedkoopste|consumenten|"
+                   r"|(\d+)EIEREN|(\d+)-?PACK|HEELBROOD|HALFBROOD|LITERFLES|X+L(?:FLES|PAK|ZAK)")
+GEEN_PRODUCT = re.compile(r"geldig van|dag!$|^vanaf \w+dag$|voordelige|discount|prijzen|prijswijziging|suggestie|verkrijgbaar|niet in alle|goedkoopste|consumenten|"
                           r"openingstijden|peiling|peildatum|legitimatie|personen|per klant|download|allefolders|nettorama|merkendiscount|"
                           r"^(half |fruitig |robuust )?(droog|zoet|soepel|vol)$|instagram|facebook|combineren|pagina.s|^met gratis|^volg ons|^alle varianten!$|per stuk bij|bij \d stuks|korting", re.I)
 OMSCHRIJVING = re.compile(r"\s*(?:,\s*)?\b(?:alle varianten|diverse soorten|bijv\.|OP=OP|m\.u\.v|(?:pak|zak|schaal|bak|fles|blik|pot|beker|doos|reep|tube|"
@@ -74,6 +75,7 @@ HUIS = re.compile(r"lenor|ariel|finish|dreft|robijn")
 DRANK = re.compile(r"kip advocaat|lola luigi|lola \+ luigi|licor 43|brut dargent|chardonnay|sauvignon|merlot|pinot|spumante|moscatel|chianti|crianza|appassimento|"
                    r"chouffe|leffe|appelsientje|dubbelfrisss|taksi|sinaasappelsap")
 VER = 420  # verder uit elkaar horen tekst en prijsvak niet bij elkaar
+BREED = 1700  # ongeveer, van een paginaplaatje
 DROGIST = re.compile(r"\btena\b|studioline|\bwella\b|libresse|garnier|elvive|sanicur|aquafresh")
 DAGEN = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
 
@@ -279,7 +281,7 @@ def tekstlabels(tekst):
         elif m := re.fullmatch(r"(Z?AK|PAK)(\d+)(STUKS?|GR?A?M?)", r):
             uit[f"{'PAK' if m[1] == 'PAK' else 'ZAK'}{m[2]}{'STUKS' if m[3][0] == 'S' else 'GRAM'}"] += 1
         elif m := re.fullmatch(r"(PER|\d+(?:X*L)?)?([A-Z]{3,})", r):
-            woorden = PER.split("|") if m[1] == "PER" else MEERVOUD if m[1] else ["HEELBROOD", "LITERFLES", "XXLFLES"]
+            woorden = PER.split("|") if m[1] == "PER" else MEERVOUD if m[1] else ["HEELBROOD", "HALFBROOD", "LITERFLES", "XXLFLES"]
             af = [w for w in woorden if w.startswith(m[2])]
             if len(af) == 1:
                 uit[(m[1] or "") + af[0]] += 1
@@ -304,7 +306,9 @@ def kies_label(gelezen, labels, tekst=""):
 def tekstprijzen(tekst):
     """De bedragen op een pagina staan als losse getallen in de tekst: euro's en centen elk op een regel."""
     regels = [r.strip() for r in tekst.split("\n")]
-    return Counter(r for r in regels if re.fullmatch(r"\d{1,2}", r)), Counter(r for r in regels if re.fullmatch(r"\d\d", r))
+    vast = [p for r in regels if re.fullmatch(r"\d{3}( \d{3})*", r) for p in r.split()]  # '099 099': euro's en centen aan elkaar
+    return (Counter([r for r in regels if re.fullmatch(r"\d{1,2}", r)] + [p[0] for p in vast]),
+            Counter([r for r in regels if re.fullmatch(r"\d\d", r)] + [p[1:] for p in vast]))
 
 
 def tekstgroepen(tekst):
@@ -359,7 +363,8 @@ def blokken(tekst, regels):
         begin = _plat(t)[:3] in _plat(" ".join(regel["woorden"]))[:5]  # anders is het eerste woord niet gezien
         for b in samen:
             v = b["vak"]
-            if (abs(v[0] - x0) < 14 or not begin and 0 < x0 - v[0] < 160 or not b["begin"] and 0 < v[0] - x0 < 160) \
+            logo = re.match(r"[a-z]", b["stukken"][0][0]) and 0 < v[0] - x0 < 200  # 'salades' met het merk als plaatje ervoor
+            if (abs(v[0] - x0) < 14 or logo or not begin and 0 < x0 - v[0] < 160 or not b["begin"] and 0 < v[0] - x0 < 160) \
                     and -0.4 * r["h"] < y0 - v[3] < 1.1 * r["h"]:
                 b["stukken"] += r["stukken"]
                 b["vak"] = (min(v[0], x0), v[1], max(v[2], x1), y1)
@@ -417,7 +422,7 @@ def _naam(stukken):
 def _soort(label):
     """Welke verpakking zegt het label? None als het niets zegt ('PER STUK', '500 GRAM')."""
     m = LABEL.fullmatch(label)
-    return SOORT.get(m[1] or MEERVOUD.get(m[4] or "") or m[8] or ("NET" if m[7] else "") or ("FLES" if label.endswith("FLES") else ""))
+    return SOORT.get(m[1] or MEERVOUD.get(m[4] or "") or m[8] or ("NET" if m[7] else "") or next((s for s in ("FLES", "PAK", "ZAK") if re.fullmatch(rf"(X+L|LITER){s}", label)), ""))
 
 
 def past(label, oms):
@@ -472,8 +477,8 @@ def actie(label, prijs, oms):
         maat = f"{m[8].lower()} {m[9]} {'gram' if label.endswith('GRAM') else 'stuks'}"
     elif m[11]:
         maat = f"{m[11]}-pack"
-    elif label == "HEELBROOD":
-        maat = "heel brood"
+    elif label in ("HEELBROOD", "HALFBROOD"):
+        maat = f"{label[:4].lower()} brood"
     elif label == "LITERFLES":
         maat = "literfles"
     if maat and not re.search(re.escape(re.search(r"\d+|\w+$", maat)[0]), oms):
@@ -484,11 +489,15 @@ def actie(label, prijs, oms):
 
 
 def pagina(nr, tekst, vakken, regels):
-    """Eén pagina -> ([{naam, oms, d, p, dag, vak, blok}], [wat er mis ging])."""
+    """Eén pagina -> ([{naam, oms, d, p, dag, vak, blok}], [wat er mis ging], [blokken zonder vak], aantal blokken).
+    Een vak zonder product staat er ook tussen, met 'leeg': het product kan op de pagina ernaast staan."""
     euros, centen = tekstprijzen(tekst)
     labels, goed, mis = tekstlabels(tekst), [], []
-    for v in vakken:
-        label = kies_label(v["label"], labels, tekst)
+    gekozen = [kies_label(v["label"], labels, tekst) for v in vakken]
+    over = labels - Counter(gekozen)
+    if gekozen.count(None) == 1 and sum(labels.values()) == len(vakken) and sum(over.values()) == 1 and not vakken[gekozen.index(None)]["label"]:
+        gekozen[gekozen.index(None)] = next(iter(over))  # één label niet gelezen, en in de tekst is er precies één over
+    for v, label in zip(vakken, gekozen):
         if v["prijs"] is None:
             mis.append(f"pagina {nr}: prijs niet te lezen")
         elif not euros[str(int(v["prijs"]))] or not centen[f"{v['prijs']:.2f}"[-2:]]:
@@ -521,7 +530,7 @@ def pagina(nr, tekst, vakken, regels):
     out = []
     for i, v in enumerate(goed):
         if i not in wie:
-            mis.append(f"pagina {nr}: geen product bij {v['label']} {v['prijs'] or 0:.2f}")
+            out.append({"naam": "", "vak": v["vak"], "blok": v["vak"], "dag": None, "leeg": v})
             continue
         b = blok[wie[i]]
         o = {"naam": b["naam"], "vak": v["vak"], "blok": b["vak"], "dag": None}
@@ -538,20 +547,58 @@ def pagina(nr, tekst, vakken, regels):
             o["d"], o["p"], o["oms"] = actie(v["label"], v["prijs"], b["oms"])
         except ValueError as e:
             mis.append(f"pagina {nr}: {b['naam']}: {e}")
+    return out, mis, [b for j, b in enumerate(blok) if j not in wie.values()], len(blok)
+
+
+def dagen(regels, out):
+    """Zet 'dag' bij het product waar een ballon 'vanaf dinsdag' bij hoort."""
     for r in regels:  # 'Verkrijgbaar vanaf dinsdag!' staat los bij het product
         zin = norm(" ".join(r["woorden"]))
         dag = next((i for i, d in enumerate(DAGEN) if d in zin), None)
         if dag is None or "geldig" in zin or not out:
             continue
         heel = [(min(a, e), min(b, f), max(c, g), max(d, h)) for (a, b, c, d), (e, f, g, h) in ((o["blok"], o["vak"]) for o in out)]
-        onder = [(_ruimte(r["vak"], v), i) for i, v in enumerate(heel) if v[3] > r["vak"][1]]  # het pijltje wijst naar beneden
+        onder = [(_ruimte(r["vak"], v) + (100 if v[2] < r["vak"][0] or v[0] > r["vak"][2] else 0), i)
+                 for i, v in enumerate(heel) if v[3] > r["vak"][1]]  # het pijltje wijst naar beneden
         if onder:
             out[min(onder)[1]]["dag"] = dag
-    return [o for o in out if "d" in o], mis
+
+
+def buren(paren):
+    """Een product kan over de vouw lopen of ver van zijn prijs staan. Kloppen de aantallen op twee pagina's naast elkaar
+    precies en past er bij een vak zonder product maar één tekst op dezelfde hoogte, dan horen die bij elkaar."""
+    leeg = [(nr, o) for nr, (out, _, _, _) in paren for o in out if "leeg" in o]
+    los = [(nr, b) for nr, (_, _, over, _) in paren for b in over]
+    if sum(len(p[1][0]) for p in paren) == sum(p[1][3] for p in paren):
+        def kan(nr, o, mr, b):
+            x = (nr - mr) * BREED
+            v = o["vak"][0] + x, o["vak"][1], o["vak"][2] + x, o["vak"][3]
+            hoogte = max(v[1] - b["vak"][3], b["vak"][1] - v[3], 0)
+            return b["vak"][0] < v[0] and v[0] - b["vak"][2] < 650 and hoogte < 60 and past(o["leeg"]["label"], b["oms"]) and not b["half"]
+
+        mag = [(i, j) for i, (nr, o) in enumerate(leeg) for j, (mr, b) in enumerate(los) if kan(nr, o, mr, b)]
+        for i, j in mag:
+            v, b = leeg[i][1]["leeg"], los[j][1]
+            if not v.get("weg") and sum(p[0] == i for p in mag) == sum(p[1] == j for p in mag) == 1:
+                try:
+                    d, p, oms = actie(v["label"], v["prijs"], b["oms"])
+                except ValueError:
+                    continue
+                leeg[i][1].update(naam=b["naam"], d=d, p=p, oms=oms)
+                if leeg[i][0] == los[j][0]:
+                    leeg[i][1]["blok"] = b["vak"]
+    return [f"pagina {nr}: geen product bij {o['leeg']['label']} {o['leeg']['prijs'] or 0:.2f}" for nr, o in leeg if "d" not in o]
 
 
 def _ruimte(a, b):
     return max(a[0] - b[2], b[0] - a[2], 0) + max(a[1] - b[3], b[1] - a[3], 0)
+
+
+def _zelfde(a, b):
+    """Dezelfde actie, ook als er een komma anders staat of 'alle varianten bijv.' een ander voorbeeld noemt."""
+    def kern(o):
+        return o["n"], o["d"], o.get("p"), _plat(re.sub(r"bijv\.[^,]*", "", o.get("f") or ""))
+    return kern(a) == kern(b)
 
 
 def acties(paginas):
@@ -559,19 +606,21 @@ def acties(paginas):
     datum = next((t for _, t, _, _ in paginas if "geldig van" in t), "")
     a, b = looptijd(re.sub(r"\s+", " ", datum))
     out, mis = [], []
-    for nr, tekst, vakken, regels in paginas:
-        if re.search(r"kratten", tekst):
-            continue
-        goed, fout = pagina(nr, tekst, vakken, regels)
-        mis += fout
-        for g in goed:
+    gelezen = [(nr, pagina(nr, tekst, vakken, regels)) for nr, tekst, vakken, regels in paginas if "kratten" not in tekst]
+    for _, paar in groupby(gelezen, key=lambda g: g[0] // 2):  # 2 en 3 liggen naast elkaar, 4 en 5, enzovoort
+        paar = list(paar)
+        mis += [m for _, g in paar for m in g[1]] + buren(paar)
+        for nr, p in paar:
+            dagen(next(r for n, _, _, r in paginas if n == nr), p[0])
+        for g in (g for _, p in paar for g in p[0] if "d" in g):
+            g["naam"] = g["naam"][0].upper() + g["naam"][1:]
             k = norm(g["naam"])
-            if SPULLEN.search(k):
+            if SPULLEN.search(k.replace("airfryer mix", "")):
                 continue
             van = a if g["dag"] is None else next(a + dt.timedelta(i) for i in range(7) if (a + dt.timedelta(i)).weekday() == g["dag"])
             c = "drogist" if DROGIST.search(k) else "huishouden" if HUIS.search(k) else "dranken" if DRANK.search(norm(f"{k} {g['oms']}")) else classify(g["naam"])
             o = offer("Nettorama", g["naam"], g["oms"], g["d"], van.isoformat(), b.isoformat(), c, g["p"])
-            if not any((q["n"], q["d"], q.get("p")) == (o["n"], o["d"], o.get("p")) for q in out):
+            if not any(_zelfde(q, o) for q in out):
                 out.append(o)
     print(f"  Nettorama {a} t/m {b}: {len(out)} acties, {len(mis)} vakken weggelaten")
     for m in mis:
@@ -590,10 +639,29 @@ def _pagina_halen(p):
     return (p["number"], p["text"], *kijk(im))
 
 
+def _folder(url):
+    spreads = get_json(f"{url}/spreads.json")
+    with ThreadPoolExecutor(4) as pool:
+        return acties(list(pool.map(_pagina_halen, [p for s in spreads for p in s["pages"]])))
+
+
 def fetch():
+    """De folder van de website, en de nieuwste bij Publitas: rond een wissel gelden er twee tegelijk."""
     m = re.search(PUBLITAS + r"/[\w-]+/[\w-]+", get(URL))
     if not m:
         raise ValueError("geen folder op nettorama.nl/actiefolder")
-    spreads = get_json(f"{m[0]}/spreads.json")
-    with ThreadPoolExecutor(4) as pool:
-        return acties(list(pool.map(_pagina_halen, [p for s in spreads for p in s["pages"]])))
+    out = _folder(m[0])
+    try:
+        groep = m[0].rsplit("/", 1)[0]
+        nieuw = re.search(re.escape(groep) + r"/[\w-]*folder[\w-]*", get(groep + "/"))
+        extra = _folder(nieuw[0]) if nieuw and nieuw[0] != m[0] else []
+    except Exception as e:  # noqa: BLE001 - de folder van de website is er al
+        print(f"  Nettorama: nieuwste folder overgeslagen: {e}")
+        extra = []
+    for o in extra:  # loopt een actie door, dan is het er één met een langere looptijd
+        q = next((q for q in out if _zelfde(q, o) and o["a"] <= (dt.date.fromisoformat(q["b"]) + dt.timedelta(1)).isoformat()), None)
+        if q:
+            q["a"], q["b"] = min(q["a"], o["a"]), max(q["b"], o["b"])
+        else:
+            out.append(o)
+    return out
