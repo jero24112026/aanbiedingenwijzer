@@ -1,9 +1,25 @@
 {
  "laatste": {
-  "Jelle": "2026-12-25T07:17:21Z",
+  "Jelle": "2026-12-25T08:26:57Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 62,
+   "wie": "Jelle",
+   "titel": "Aldi: merknaam bij A-merken, Lidl: airfryersnacks blijven staan",
+   "tekst": "Bij Aldi staat het merk nu in de naam, zodat je acties van bijvoorbeeld Lay's, Pringles en Robijn ook op merk vindt, en airfryersnacks van Mora worden niet meer als apparaat weggelaten.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/62",
+   "op": "2026-12-25T08:26:57Z"
+  },
+  {
+   "nr": 66,
+   "wie": "Jelle",
+   "titel": "Hoogvliet en DekaMarkt: acties van volgende week ook ophalen",
+   "tekst": "De app haalt bij Hoogvliet en DekaMarkt nu ook de acties van volgende week op.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/66",
+   "op": "2026-12-25T08:26:44Z"
+  },
   {
    "nr": 64,
    "wie": "Jelle",
@@ -447,11 +463,11 @@
  ],
  "open": [
   {
-   "nr": 62,
+   "nr": 67,
    "wie": "Jelle",
-   "titel": "Aldi: merknaam bij A-merken, Lidl: airfryersnacks blijven staan",
-   "tekst": "Bij Aldi staat het merk nu in de naam, zodat je acties van bijvoorbeeld Lay's, Pringles en Robijn ook op merk vindt, en airfryersnacks van Mora worden niet meer als apparaat weggelaten.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/62"
+   "titel": "Herkennen wat een product is als de winkel het niet zegt",
+   "tekst": "De app zegt er nu bij wat een product is als de winkel dat niet in de naam zet, zoals \"Tunupa Estate (wijn)\", en vindt het ook als je daarop zoekt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/67"
   },
   {
    "nr": 54,

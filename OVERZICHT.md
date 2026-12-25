@@ -8,6 +8,8 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Bij Aldi staat het merk nu in de naam, zodat je acties van bijvoorbeeld Lay's, Pringles en Robijn ook op merk vindt, en airfryersnacks van Mora worden niet meer als apparaat weggelaten. ([#62](https://github.com/jero24112026/aanbiedingenwijzer/pull/62))
+- De app haalt bij Hoogvliet en DekaMarkt nu ook de acties van volgende week op. ([#66](https://github.com/jero24112026/aanbiedingenwijzer/pull/66))
 - De app neemt nu ook alvast de volgende folder van Nettorama mee, en leest daarin alle producten. ([#64](https://github.com/jero24112026/aanbiedingenwijzer/pull/64))
 - Het profielscherm is rustiger: je instellingen staan soort bij soort onder de tabbladen Reis, Winkels en App. ([#61](https://github.com/jero24112026/aanbiedingenwijzer/pull/61))
 - De app laat nu ook de acties van Nettorama zien. ([#63](https://github.com/jero24112026/aanbiedingenwijzer/pull/63))
@@ -52,11 +54,11 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (25 dec 2026 08:17) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (25 dec 2026 09:26) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- Bij Aldi staat het merk nu in de naam, zodat je acties van bijvoorbeeld Lay's, Pringles en Robijn ook op merk vindt, en airfryersnacks van Mora worden niet meer als apparaat weggelaten. ([#62](https://github.com/jero24112026/aanbiedingenwijzer/pull/62)), van Jelle
+- De app zegt er nu bij wat een product is als de winkel dat niet in de naam zet, zoals "Tunupa Estate (wijn)", en vindt het ook als je daarop zoekt. ([#67](https://github.com/jero24112026/aanbiedingenwijzer/pull/67)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
 - Voorstel voor een gedeeld takenbord op GitHub, waarbij elke taak een issue is. ([#4](https://github.com/jero24112026/aanbiedingenwijzer/pull/4)), van Martijn
