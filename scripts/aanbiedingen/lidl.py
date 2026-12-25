@@ -7,7 +7,8 @@ De pagina zet de eerste 30 tegels in de HTML; de rest laadt de browser later via
 sluit robots.txt af. Daarom lezen we ook de gewone afdelingspagina's (/h/groenten-fruit/...), die wel mogen: elk
 hoogstens 48 producten, met dezelfde tegels. Van een afdeling nemen we alleen een Lidl Plus-prijs met einddatum, of een
 prijs met dezelfde looptijd als de acties op de actiepagina: een einddatum alleen is nog geen actie. De folder zelf
-(endpoints.leaflets.schwarz) heeft de prijzen alleen in afbeeldingen, dus die gebruiken we niet.
+heeft de prijzen alleen in afbeeldingen. Die leest Claude elke week en zet ze in data/lidl-folder.json (lidlfolder.py);
+hier voegen we ze samen met de acties van de site.
 """
 import datetime as dt
 import html
@@ -16,6 +17,7 @@ import re
 import sys
 import time
 
+from . import lidlfolder
 from .common import TZ, classify, get, offer
 from .herken import bewijs
 
@@ -61,7 +63,7 @@ def _afdelingen(page: str) -> list:
 
 def fetch():
     page = get(URL)
-    return lees(_tegels(page), _afdelingen(page))
+    return lidlfolder.voeg_samen(lees(_tegels(page), _afdelingen(page)), lidlfolder.lees())
 
 
 def lees(acties: list, rest: list) -> list:
