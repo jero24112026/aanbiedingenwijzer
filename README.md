@@ -165,9 +165,9 @@ Elke ochtend rond 06:15 draait de GitHub Action **Acties bijwerken**. Die haalt 
 |---|---|
 | Jumbo | jumbo.com/aanbiedingen/nu |
 | Dirk | dirk.nl (de acties van de komende acht dagen) |
-| Dekamarkt | dekamarkt.nl/aanbiedingen |
+| Dekamarkt | dekamarkt.nl/aanbiedingen; de volgende week van dekamarkt.nl/aanbiedingen/volgende-week, en zolang die leeg is uit de folder-pdf (Publitas, `dekafolder.py`) |
 | Plus | plus.nl/aanbiedingen (deze en volgende week) |
-| Hoogvliet | hoogvliet.nl/aanbiedingen |
+| Hoogvliet | hoogvliet.nl/aanbiedingen; de volgende week per afdeling via hoogvliet.nl/api/promotion-group-products, zoals de site zelf doet |
 | Poiesz | webwinkel.poiesz-supermarkten.nl/aanbiedingen |
 | Albert Heijn en Etos | De bonuspagina uit de API van de Appie-app (api.ah.nl), met een anoniem token zonder account. ah.nl zelf weigert de servers van GitHub, de app-API niet. Etos staat in dezelfde API |
 | Aldi | aldi.nl/aanbiedingen.html (en volgende week, zodra die er staat). Non-food (lampen, kleding, pannen) gaat eruit |
