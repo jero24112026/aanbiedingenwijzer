@@ -4,12 +4,14 @@ ah.nl zelf weigert de servers van GitHub, de app-API niet. Werkwijze, zoals de a
 1. een anoniem token ophalen (geen account, geen gegevens van gebruikers);
 2. de metadata van de bonuspagina: per bonusperiode de lijst met secties;
 3. per sectie de bonusgroepen en producten, met begin- en einddatum en prijzen.
-Etos-acties staan in dezelfde API, als sectie van het type ETOS.
+Etos-acties staan in dezelfde API, als sectie van het type ETOS. Dat is maar een deel; de rest komt uit de folder van Etos
+(etosfolder.py).
 """
 import json
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
+from . import etosfolder
 from .common import classify, get, get_json, met_normaal, nice_deal, num, offer, per_stuk, unit_price, zelfde_maat
 from .herken import bewijs
 
@@ -100,6 +102,7 @@ def fetch(bron=None):
     if bron is None:  # scripts/producten.py zoekt zelf producten op
         with ThreadPoolExecutor(4) as ex:
             list(ex.map(lambda t: _normaal(*t, _headers(token)), paren))
+        out = etosfolder.voeg_samen(out, etosfolder.fetch())
     return out
 
 
