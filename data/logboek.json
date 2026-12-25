@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-25T08:26:57Z",
+  "Jelle": "2026-12-25T08:28:01Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 67,
+   "wie": "Jelle",
+   "titel": "Herkennen wat een product is als de winkel het niet zegt",
+   "tekst": "De app zegt er nu bij wat een product is als de winkel dat niet in de naam zet, zoals \"Tunupa Estate (wijn)\", en vindt het ook als je daarop zoekt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/67",
+   "op": "2026-12-25T08:28:01Z"
+  },
   {
    "nr": 62,
    "wie": "Jelle",
@@ -462,13 +470,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 67,
-   "wie": "Jelle",
-   "titel": "Herkennen wat een product is als de winkel het niet zegt",
-   "tekst": "De app zegt er nu bij wat een product is als de winkel dat niet in de naam zet, zoals \"Tunupa Estate (wijn)\", en vindt het ook als je daarop zoekt.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/67"
-  },
   {
    "nr": 54,
    "wie": "Jelle",
