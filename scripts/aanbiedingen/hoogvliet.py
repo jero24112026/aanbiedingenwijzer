@@ -5,6 +5,7 @@ import json
 import re
 
 from .common import TZ, bedragen, classify, get, met_normaal, nice_deal, num, offer, per_stuk, unit_price
+from .herken import bewijs
 
 CHAINS = ["Hoogvliet"]
 URL = "https://hoogvliet.nl/aanbiedingen"
@@ -59,6 +60,8 @@ def fetch():
                     size = size.lower()
                 name = it.get("display_name") or it.get("name") or ""
                 reeks = [per_stuk(d, v) for v in bedragen(meta.get("prijs"))]
+                wijn = any("wijn_codering" in (x.get("translation_key") or "") for x in it.get("product_flags") or [])
                 out.append(met_normaal(offer("Hoogvliet", name, size, d, _local_date(meta["valid_from"]),
                                  _local_date(meta["valid_to"]), classify(name, dept), p, was), [(v, None) for v in reeks]))
+                bewijs(out[-1], (it.get("thumbnail") or {}).get("url"), "groep wijn" if wijn else dept)
     return out

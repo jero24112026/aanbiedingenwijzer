@@ -281,7 +281,7 @@ const merkKeuze = () =>
 const actieRegel = a =>
   a.s
     ? `${esc(a.n)} ${esc(a.s.f)}${merkTxt(a)}<br>gewone prijs, ongeveer ${eur(a.e.p)}`
-    : `${esc(a.n)} ${esc(a.f)}${merkTxt(a)}<br><span class="stk">${esc(a.d)}</span> ${esc(stukTekst(a))}`;
+    : `${esc(actieNaam(a))} ${esc(a.f)}${merkTxt(a)}<br><span class="stk">${esc(a.d)}</span> ${esc(stukTekst(a))}`;
 const wegKnop = key => `<button class="lbtn weg" data-weg="${esc(key)}">Niet aanwezig</button>`;
 function wegHtml(x, was, c, w, R) {
   const key = norm(x.it.t);

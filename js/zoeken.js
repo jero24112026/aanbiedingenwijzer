@@ -2,6 +2,8 @@
 "use strict";
 const isNow = o => o.a <= TODAY && TODAY <= o.b,
   isSoon = o => o.a > TODAY;
+// De naam zoals je hem ziet: "Tunupa Estate (wijn)". De sleutel van een actie blijft de naam uit de folder.
+const actieNaam = o => o.n + (o.wat ? ` (${o.wat})` : "");
 const stem = t => (t.length > 4 ? t.replace(/(en|s|e)$/, "") : t);
 const BRANDW = /^(melkunie|melkan|kaasland)/;
 // Meervouden die niet met "en" of "s" achter het woord werken.
@@ -159,7 +161,7 @@ const SMAAK = /^(chips|kauwgom|snoep|ijs|toetje|koek|sap|wijn|salade|maaltijd|sa
 // De losse producten in een actienaam: "kaas of boter" zijn er twee. Wat na "met" komt, is alleen een ingrediënt.
 function actieDelen(o) {
   if (o.dl) return o.dl;
-  const naam = " " + o.n.toLowerCase().replace(/\s-(?=(of|en)\s)/g, "- ").replace(/brood (&|en) toast ?salades?/g, "salade").replace(/kies & mix/g, "").replace(/all[- ]in[- ](1|one)/g, "").replace(/van ['’´`]?t huijs|van de versafdeling|uit de keuken van( plus)?|frites uit zuyd/g, " ");
+  const naam = " " + (o.n + (o.wat ? ", " + o.wat : "")).toLowerCase().replace(/\s-(?=(of|en)\s)/g, "- ").replace(/brood (&|en) toast ?salades?/g, "salade").replace(/kies & mix/g, "").replace(/all[- ]in[- ](1|one)/g, "").replace(/van ['’´`]?t huijs|van de versafdeling|uit de keuken van( plus)?|frites uit zuyd/g, " ");
   const oms = (" " + (o.f || "")).replace(/m\.u\.v.*/i, "").replace(/\s(met|zonder)\s[^,]*/gi, " ");
   let eerder = null;
   o.dl = naam
@@ -292,7 +294,7 @@ function past(t, o, { mag, vega } = {}) {
   if (kn === kt) return true; // precies deze actie gekozen
   const w = kt.split(" ").pop();
   if (!vega && VEGA.test(kn) && !VEGA.test(kt)) return false;
-  if (!mag && NIET.some(([wat, niet]) => (wat.test(w) || wat.test(kt)) && !niet.test(kt) && nietAlles(o, wat, niet, kn))) return false;
+  if (!mag && NIET.some(([wat, niet]) => (wat.test(w) || wat.test(kt)) && !niet.test(kt) && nietAlles(o, wat, niet, norm(actieNaam(o))))) return false;
   const v = vraagSoort(t),
     delen = actieDelen(o);
   if (!v)

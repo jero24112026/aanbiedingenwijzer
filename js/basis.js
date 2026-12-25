@@ -63,7 +63,7 @@ const KW = [
   ],
   [
     "dranken",
-    /(?<!cho|ruc?)cola|chocomel|fanta|sprite|\bbier\b|pils|wijn|cava|prosecco|\bsap\b|juice|ice tea|oasis|schweppes|tonic|\bwater\b|\bspa\b|frisdrank|taksi|fristi|punchy|soda|bubbly|electrolyte|heineken|grolsch|amstel/,
+    /(?<!cho|ruc?)cola|chocomel|fanta|sprite|\bbier\b|pils|wijn(?!gaard|azijn)|cava|prosecco|\bsap\b|juice|ice tea|oasis|schweppes|tonic|\bwater\b|\bspa\b|frisdrank|taksi|fristi|punchy|soda|bubbly|electrolyte|heineken|grolsch|amstel/,
   ],
 ];
 const cls = n => {

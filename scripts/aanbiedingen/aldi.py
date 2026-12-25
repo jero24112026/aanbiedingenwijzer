@@ -9,6 +9,7 @@ import json
 import re
 
 from .common import classify, eur, get, norm, num, offer
+from .herken import bewijs
 
 CHAINS = ["Aldi"]
 PAGES = ["https://www.aldi.nl/aanbiedingen.html", "https://www.aldi.nl/aanbiedingen-volgende-week.html"]
@@ -60,6 +61,11 @@ def _depts(item) -> str:
     return norm(" ".join(str(p) for p in parts))
 
 
+def _plaatje(it) -> str:
+    beelden = it.get("assets") or []
+    return next((x.get("url") for x in beelden if x.get("type") == "primary"), beelden[0].get("url") if beelden else "") or ""
+
+
 def _deal(label: str, p: float):
     """Aldi-prijslabel -> (actietekst, prijs per stuk)."""
     t = re.sub(r"\s+", " ", label or "").strip().upper()
@@ -107,5 +113,6 @@ def fetch():
                 los = re.match(r"per stuk (\d+[.,]\d{2})", (it.get("longDescription") or "").strip(), re.I)
                 if pu != p and los:  # '6 voor 2,00' en los 0,39: het gaat om stuks, niet om pakken van tien
                     maat, was = "Per stuk", num(los.group(1))
-                out.append(offer("Aldi", name, maat, d, a, b, c, pu, was))
+                out.append(bewijs(offer("Aldi", name, maat, d, a, b, c, pu, was), _plaatje(it), it.get("brandName"),
+                                  (it.get("shortDescription") or "")[:200]))
     return out

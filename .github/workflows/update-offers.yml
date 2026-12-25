@@ -45,7 +45,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          git add data/offers.json data/acties-*.json
+          git add data/offers.json data/twijfel.json data/acties-*.json
           if git diff --cached --quiet; then
             echo "Geen wijzigingen."
             exit 0
