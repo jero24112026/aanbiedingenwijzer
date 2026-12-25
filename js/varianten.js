@@ -33,7 +33,7 @@ function variantenZetten(d) {
   }
 }
 // Wat de folder zegt, zonder wat er juist niet bij hoort ("m.u.v. 0.0%").
-const folderTekst = a => norm((a.n + " " + (a.f || "")).replace(/m\.?u\.?v\b.*|behalve .*|uitgezonderd .*/gi, " "));
+const folderTekst = a => norm((a.n + " " + (a.f || "")).replace(/m\.?u\.?v\b.*|behalve .*|uitgezonderd .*/gi, " ") + " " + (a.wat || ""));
 const extraVan = id => VAR.extra.find(x => x.i === id);
 
 // Leest een regel van het lijstje: { g: product, o: soort, e: extra's, t: wat overblijft }.

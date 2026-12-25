@@ -5,6 +5,7 @@ import json
 import re
 
 from .common import classify, get, get_json, met_normaal, nice_deal, num, offer, per_stuk, unit_price
+from .herken import bewijs
 
 CHAINS = ["Plus"]
 BASE = "https://www.plus.nl"
@@ -85,5 +86,5 @@ def fetch():
                     r = met_normaal(r, [(per_stuk(d, laag), None), (per_stuk(d, hoog), None)])
                 elif laag and vb != (o.get("Example") or ""):
                     r["v"] = vb  # de prijs hoort bij dit ene voorbeeld, niet bij alles in de actie
-                out.append(r)
+                out.append(bewijs(r, o.get("ImageURL"), dept, o.get("Variant"), o.get("Example"), o.get("Explanation")))
     return out

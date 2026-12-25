@@ -17,6 +17,7 @@ import sys
 import time
 
 from .common import TZ, classify, get, offer
+from .herken import bewijs
 
 CHAINS = ["Lidl"]
 AFDELINGEN = {"groenten-fruit", "vlees-gevogelte", "vis-zeevruchten", "kaas-zuivel-eieren", "bakkerij", "voorraadkast",
@@ -92,5 +93,6 @@ def lees(acties: list, rest: list) -> list:
             pct, oud = re.search(r"(\d+)\s*%", disc.get("discountText") or ""), src.get("oldPrice")
             if pct and oud and abs(oud * (1 - int(pct.group(1)) / 100) - p) < 0.02:
                 was = oud  # Lidl rekent de korting over de laagste prijs van de laatste 30 dagen
-            out.append(offer("Lidl", name, size, _deal(disc, plus), a, b, c, p, was))
+            out.append(bewijs(offer("Lidl", name, size, _deal(disc, plus), a, b, c, p, was), tile.get("image"), tile.get("category"),
+                              *[x.get("accessibility") for x in tile.get("imageList_V1") or []]))
     return out

@@ -161,7 +161,7 @@ function showSug() {
   box.innerHTML = sug
     .map((s, i) => {
       const o = best[i - 1];
-      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(s) : "“" + esc(s) + "”"}</span><small>${!o && vraag ? "kies daarna welke soort" : o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
+      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(actieNaam(o)) : "“" + esc(s) + "”"}</span><small>${!o && vraag ? "kies daarna welke soort" : o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
     })
     .join("");
   box.hidden = false;
@@ -242,6 +242,7 @@ function start(data) {
       w: String(o.w),
       n: String(o.n),
       f: String(o.f || ""),
+      wat: String(o.s || ""), // wat het is, als de folder dat niet zegt (scripts/aanbiedingen/herken.py)
       o: +o.o || null,
       p: +o.p || null,
       r: Array.isArray(o.r) && +o.r[0] > 0 && +o.r[1] >= +o.r[0] ? [+o.r[0], +o.r[1]] : null, // normale prijs verschilt per product
@@ -252,7 +253,7 @@ function start(data) {
       c: CATN[o.c] ? o.c : cls(o.n),
       id: i,
       ch: norm(o.w),
-      k: norm(o.w + " " + o.n + " " + (o.f || "")),
+      k: norm(o.w + " " + o.n + " " + (o.f || "") + " " + (o.s || "")),
     }));
   OFF.forEach(o => (o.e = est(o)));
   fillBase(OFF);

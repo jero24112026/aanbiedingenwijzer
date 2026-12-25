@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
 from .common import classify, get, met_normaal, nice_deal, nuxt_data, offer, unit_price, zelfde_maat
+from .herken import bewijs
 
 CHAINS = ["Jumbo"]
 SITE = "https://www.jumbo.com"
@@ -42,6 +43,7 @@ def fetch(bron=None):
                     title = p.get("title") or ""
                     out.append(offer("Jumbo", title, p.get("subtitle") or "", d, a, b,
                                      classify(title, dept), pu))
+                    bewijs(out[-1], p.get("image"), dept)
                     paren.append((out[-1], p))
     if bron is None:
         with ThreadPoolExecutor(5) as ex:
@@ -66,6 +68,7 @@ def _normaal(o, promo):
     except Exception as e:  # noqa: BLE001 - zonder deze prijzen blijft de actie gewoon staan
         print(f"  geen producten bij {o['n']}: {e}")
         return
+    bewijs(o, None, *[p.get("title") for p in prods])
     zelfde_maat(o, [p.get("subtitle") or "" for p in prods])
     prijzen = [p.get("price") or {} for p in prods]
     met_normaal(o, [((x.get("price") or 0) / 100, (x.get("promoPrice") or 0) / 100) for x in prijzen])

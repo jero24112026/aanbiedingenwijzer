@@ -369,3 +369,23 @@ test("drogisterij en Action: geen snoep bij mango, wel de fopspeen en opvolgmelk
   assert.equal(run('!!hoortBij("melk", O[1])'), false);
   wis();
 });
+
+test("wat een product is, telt mee als de folder het niet in de naam zet", () => {
+  wis();
+  const vind = (t, n, wat, w = "Dirk") => {
+    const o = actie(n, "", w);
+    ctx.O = [{ ...o, wat, c: "dranken", k: o.k + " " + wat }];
+    ctx.T = t;
+    return run("matches(T, O).length") === 1;
+  };
+  assert.equal(vind("wijn", "Tunupa Estate", ""), false);
+  assert.equal(vind("wijn", "Tunupa Estate", "wijn"), true);
+  assert.equal(vind("rode wijn", "Terensi", "rode wijn"), true);
+  assert.equal(vind("witte wijn", "Terensi", "rode wijn"), false);
+  assert.equal(vind("rode wijn", "Montaignan Chardonnay", "witte wijn"), false);
+  assert.equal(vind("bier", "Hertog Jan", "bier"), true);
+  assert.equal(vind("bier", "Heineken 0.0", "alcoholvrij bier"), false);
+  assert.equal(vind("chips", "Alle Lay's 200 gram", "chips"), true);
+  assert.equal(run("actieNaam(O[0])"), "Alle Lay's 200 gram (chips)");
+  wis();
+});

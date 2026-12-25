@@ -28,7 +28,7 @@ function lijstWinkels(R) {
       o = R.best.pick[j],
       c = R.best.waar[j];
     if (!c || !CHM[c]) continue;
-    el.innerHTML = `<span class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</span>${o ? "" : " normale prijs"}${maatHtml(R.its[j].it, o, c)}${o && soortTwijfel(R.its[j].it.t, o) ? '<span class="wat">De folder noemt jouw soort niet. Kijk even op het schap.</span>' : ""}${o ? `<span class="wat">${esc(o.n)}</span>${norm(R.its[j].it.t) === LOPEN ? kloptKnop(R.its[j].it.t, o) : ""}` : ""}`;
+    el.innerHTML = `<span class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</span>${o ? "" : " normale prijs"}${maatHtml(R.its[j].it, o, c)}${o && soortTwijfel(R.its[j].it.t, o) ? '<span class="wat">De folder noemt jouw soort niet. Kijk even op het schap.</span>' : ""}${o ? `<span class="wat">${esc(actieNaam(o))}</span>${norm(R.its[j].it.t) === LOPEN ? kloptKnop(R.its[j].it.t, o) : ""}` : ""}`;
     const p = document.querySelector(`#items [data-pi="${j}"]`);
     if (p && o) p.innerHTML = o.e.p || o.e.va != null || o.e.per ? priceHtml(o, R.its[j].it.q) : `<span class="stk">${esc(o.d)}</span>`;
   }
@@ -133,7 +133,7 @@ function renderPlan() {
           ALT.push(al);
           return (
             hd +
-            `<div class="row ${dn[key] ? "dn" : ""}" data-actie="${o ? esc(actieKey(o)) : ""}"><label class="ck"><input type="checkbox" data-k="${esc(key)}" ${dn[key] ? "checked" : ""} ${open ? "disabled" : ""}>${teken(x.it.t, o)}<span><b>${esc(x.it.t)} × ${x.it.q}</b>${maatHtml(x.it, o, c)}${o ? `<small>${esc(o.n)}${o.f ? " · " + esc(o.f) : ""} · ${o.a > TODAY ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}${HUIS.test(norm(o.n)) ? " · huismerk" : ""}${prijsInfo(o)}${voedingHtml(o)}</small>` : `<small>${open ? "Niet aanwezig bij " + esc(ch.n) : "Geen actie: normale prijs"}</small>`}${w && w.k === "neem" ? "<small>Alternatief, want je product was er niet</small>" : w && w.k === "elders" ? "<small>Niet aanwezig in de vorige winkel</small>" : ""}</span></label><div class="price">${o ? `<span class="stk">${esc(o.d)}</span><br>${priceHtml(o, x.it.q)}` : ""}</div>${al.length ? `<details class="alt"><summary>${al.length} ${al.length === 1 ? "alternatief" : "alternatieven"}${al.some(a => HUIS.test(norm(a.n))) ? ", ook huismerk" : ""}</summary>${al.map((a, k) => `<div><span><b>${esc(CHM[a.ch].n)}</b> · ${esc(a.n)} ${esc(a.f)}${HUIS.test(norm(a.n)) ? " · <em>huismerk</em>" : ""}<br><span class="stk">${esc(a.d)}</span> ${esc(stukTekst(a))}</span><button class="cp" data-use="${ai}-${k}">Kies</button></div>`).join("")}</details>` : ""}${w ? wegHtml(x, was, c, w, R) : ""}<div class="rijk">${w ? "" : wegKnop(key) + kloptKnop(x.it.t, o)}${gangKnop(key, a, c)}</div></div>`
+            `<div class="row ${dn[key] ? "dn" : ""}" data-actie="${o ? esc(actieKey(o)) : ""}"><label class="ck"><input type="checkbox" data-k="${esc(key)}" ${dn[key] ? "checked" : ""} ${open ? "disabled" : ""}>${teken(x.it.t, o)}<span><b>${esc(x.it.t)} × ${x.it.q}</b>${maatHtml(x.it, o, c)}${o ? `<small>${esc(actieNaam(o))}${o.f ? " · " + esc(o.f) : ""} · ${o.a > TODAY ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}${HUIS.test(norm(o.n)) ? " · huismerk" : ""}${prijsInfo(o)}${voedingHtml(o)}</small>` : `<small>${open ? "Niet aanwezig bij " + esc(ch.n) : "Geen actie: normale prijs"}</small>`}${w && w.k === "neem" ? "<small>Alternatief, want je product was er niet</small>" : w && w.k === "elders" ? "<small>Niet aanwezig in de vorige winkel</small>" : ""}</span></label><div class="price">${o ? `<span class="stk">${esc(o.d)}</span><br>${priceHtml(o, x.it.q)}` : ""}</div>${al.length ? `<details class="alt"><summary>${al.length} ${al.length === 1 ? "alternatief" : "alternatieven"}${al.some(a => HUIS.test(norm(a.n))) ? ", ook huismerk" : ""}</summary>${al.map((a, k) => `<div><span><b>${esc(CHM[a.ch].n)}</b> · ${esc(actieNaam(a))} ${esc(a.f)}${HUIS.test(norm(a.n)) ? " · <em>huismerk</em>" : ""}<br><span class="stk">${esc(a.d)}</span> ${esc(stukTekst(a))}</span><button class="cp" data-use="${ai}-${k}">Kies</button></div>`).join("")}</details>` : ""}${w ? wegHtml(x, was, c, w, R) : ""}<div class="rijk">${w ? "" : wegKnop(key) + kloptKnop(x.it.t, o)}${gangKnop(key, a, c)}</div></div>`
           );
         })
         .join("") +
@@ -183,10 +183,10 @@ function actieHtml(o, nb, top) {
     wanneer = `${isSoon(o) ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}`,
     extra = `${HUIS.test(norm(o.n)) ? ". Huismerk" : ""}${prijsInfo(o) ? `<br>${prijsInfo(o).slice(3)}` : ""}`,
     voeding = voedingHtml(o),
-    knop = `<button class="plus" data-add="${o.id}" aria-label="${esc(o.n)} op mijn lijstje"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
+    knop = `<button class="plus" data-add="${o.id}" aria-label="${esc(actieNaam(o))} op mijn lijstje"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
   return top
-    ? `<div class="actie top" style="${wstijl(o.ch)}"><b>${waar}${nb ? ", " + km1(nb.d) : ""}</b><span class="stk">${label}</span>${teken(o.n, o)}<h4>${esc(o.n)}</h4><small>${esc(o.f)}</small><div class="ap">${prijs}</div><small>${wanneer}${voeding}</small>${knop}</div>`
-    : `<div class="actie">${teken(o.n, o)}<div><h4>${esc(o.n)}</h4><span class="wchip" style="${wstijl(o.ch)}">${waar}</span> <span class="stk">${label}</span><br>${esc(o.f)}${o.f ? ", " : ""}${wanneer}${extra}${voeding}</div><div class="ap">${prijs}</div>${knop}</div>`;
+    ? `<div class="actie top" style="${wstijl(o.ch)}"><b>${waar}${nb ? ", " + km1(nb.d) : ""}</b><span class="stk">${label}</span>${teken(o.n, o)}<h4>${esc(actieNaam(o))}</h4><small>${esc(o.f)}</small><div class="ap">${prijs}</div><small>${wanneer}${voeding}</small>${knop}</div>`
+    : `<div class="actie">${teken(o.n, o)}<div><h4>${esc(actieNaam(o))}</h4><span class="wchip" style="${wstijl(o.ch)}">${waar}</span> <span class="stk">${label}</span><br>${esc(o.f)}${o.f ? ", " : ""}${wanneer}${extra}${voeding}</div><div class="ap">${prijs}</div>${knop}</div>`;
 }
 function renderAanb() {
   const nN = OFF.filter(isNow).length,

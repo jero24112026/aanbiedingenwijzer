@@ -7,10 +7,13 @@ DekaMarkt zet dezelfde soort gegevens in de Nuxt-payload van /aanbiedingen en
 """
 import datetime as dt
 import re
+from urllib.parse import quote
 
 from . import dekafolder
 from .common import classify, get, get_json, nice_deal, nuxt_data, met_normaal, num, offer, per_stuk, today, unit_price
+from .herken import bewijs
 
+BEELDEN = "https://web-fileserver.{}.nl/"
 SIZE_BANNER = re.compile(r"^(per |\d|xl|xxl|heel|half|\d+-pack)", re.I)
 
 
@@ -54,6 +57,12 @@ def _maat(f: str, arts, now) -> str:
     return f"{inhoud}, {f[:1].lower() + f[1:] if not f.startswith('OP=OP') else f}" if f else inhoud
 
 
+def _producten(prods) -> list[str]:
+    """De groepen en namen van de producten in de actie, als bewijs voor wat het is."""
+    info = [p.get("productInformation") or {} for p in prods]
+    return [f"groep {g}" for g in sorted({i.get("webgroup") or "" for i in info} - {""})] + [i.get("headerText") for i in info]
+
+
 def _dirk_offer(o):
     arts = o.get("products") or o.get("articles") or []
     info = (arts[0].get("productInformation") or {}) if arts else {}
@@ -67,6 +76,7 @@ def _dirk_offer(o):
     r = offer("Dirk", o.get("description") or info.get("headerText") or "", f, d,
                  o["disclaimerStartDate"][:10], o["disclaimerEndDate"][:10],
                  classify(o.get("description") or "", info.get("department") or ""), pu, was)
+    bewijs(r, BEELDEN.format("dirk") + o["imageFilename"] if o.get("imageFilename") else "", *_producten(arts))
     if van:
         return met_normaal(r, [(num(van.group(1)), None)])
     return met_normaal(r, [(num(a.get("normalPrice")), num(a.get("offerPrice"))) for a in arts])
@@ -122,4 +132,5 @@ def _dekamarkt(url):
             out.append(met_normaal(offer("Dekamarkt", o.get("headerText") or "", f, d,
                              o["disclaimerStartDate"][:10], o["disclaimerEndDate"][:10],
                              classify(o.get("headerText") or "", info.get("department") or ""), pu, was), los))
+            bewijs(out[-1], BEELDEN.format("dekamarkt") + "offers/" + quote(o["image"], safe="") if o.get("image") else "", *_producten(prods))
     return out

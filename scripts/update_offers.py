@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from aanbiedingen import action, ah, aldi, detailresult, diegrenze, hoogvliet, jumbo, kruidvat, lidl, nettorama, plus, poiesz, vomar  # noqa: E402
 from aanbiedingen.common import SPULLEN, TZ, norm, today  # noqa: E402
+from aanbiedingen import herken  # noqa: E402
 from aanbiedingen.keuring import keur  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -114,6 +115,12 @@ def main() -> int:
     print(f"\nKeuring: bij {len(gekeurd)} van {len(merged)} acties een prijs weggehaald of verbeterd.")
     for o, mis in gekeurd:
         print(f"  {o['w']}: {o['n']} ({'; '.join(mis)})")
+    # Uitzoeken wat een product is als de winkel het niet zegt; wat overblijft, komt in data/twijfel.json.
+    for o in merged:
+        if o["w"] in fresh_by_chain:
+            herken.bewijs(o)
+    twijfel = herken.verwerk(merged, herken.lees(), herken.woordenlijst())
+    print(f"Herkend: bij {sum('s' in o for o in merged)} acties staat erbij wat het is, {len(twijfel)} producten zijn nog onduidelijk.")
     # Ontdubbelen en sorteren: per winkel, dan op begindatum en naam.
     uniq = {}
     for o in merged:
@@ -137,6 +144,8 @@ def main() -> int:
             fh.write(f"\nTotaal na bijwerken: **{len(merged)}** acties.\n")
 
     if not args.dry_run:
+        if not args.only:
+            herken.schrijf_twijfel(twijfel)
         old_set = sorted(json.dumps(o, sort_keys=True) for o in old.get("offers", []))
         new_set = sorted(json.dumps(o, sort_keys=True) for o in merged)
         if old_set != new_set:

@@ -49,6 +49,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
 | `data/offers.json` | De acties. Wordt elke ochtend automatisch bijgewerkt |
+| `data/herkend.json`, `data/twijfel.json` | Wat een product is als de folder dat niet zegt (met de hand), en wat nog onduidelijk is (automatisch) |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/schapprijzen.json` | Gewone prijzen per winkel voor Prijs vergelijken, eens per week van Checkjebon.nl en aldi.nl |
@@ -94,11 +95,21 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 ]}
 ```
 
-`w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs per stuk (optioneel) · `r` laagste en hoogste normale prijs, als de producten in de actie verschillen (dan geen `o`) · `v` voorbeeldproduct waar `p` en `o` alleen bij horen · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
+`w` winkel · `n` product · `f` formaat · `d` actietekst · `p` actieprijs per stuk (optioneel) · `o` normale prijs per stuk (optioneel) · `r` laagste en hoogste normale prijs, als de producten in de actie verschillen (dan geen `o`) · `v` voorbeeldproduct waar `p` en `o` alleen bij horen · `s` wat het is, als de folder dat zelf niet zegt ("Tunupa Estate" is wijn; optioneel) · `a`/`b` geldig van/tot · `c` categorie (`boodschappen`, `dranken`, `drogist`, `baby`, `dier`, `huishouden`).
 
 Met `r` toont de app "vanaf" en rekent met het goedkoopste product, dus nooit met te veel voordeel. `scripts/aanbiedingen/keuring.py` keurt elke actie bij het ophalen: een prijs die niet bij de actietekst past, gaat eruit.
 
 Zonder `p`, `o` en `r` staat er een actie op een hele reeks producten ("Alle Axe", "Pepsi, 7UP of Rivella") en noemt de folder geen prijs. Laat de velden dan weg en verzin geen prijs: de app toont "Prijs verschilt per product" en schat het voordeel per stuk uit de actietekst (`1+1 gratis`, `25% korting`, `€1 korting`) en de normale prijzen die wel bekend zijn in dezelfde categorie.
+
+## Formaat van `data/herkend.json` en `data/twijfel.json`
+
+`scripts/aanbiedingen/herken.py` zoekt bij elke actie uit wat het is als de folder dat niet zegt, en zet dat in `s`. De app toont het achter de naam en zoekt erop; `n` blijft zoals in de folder. Eerst telt wat de winkel er zelf bij zet, daarna `data/herkend.json`, met de hand bijgehouden:
+
+- `merken`: merk en wat het is (`"elmex":"tandpasta"`). Leeg betekent: een merk met van alles, dus niets invullen.
+- `producten`: per actie (`winkel|naam`, kleine letters) `s` wat het is, `c` de categorie als die niet klopt en `p` een stuk van het adres van het plaatje, als het antwoord alleen bij dat plaatje geldt.
+- `gezien`: bekeken, de naam is duidelijk genoeg.
+
+Wat dan nog onduidelijk is, staat in `data/twijfel.json` (elke ochtend opnieuw gemaakt): `w`, `n`, `f` en `c` zoals hierboven, `t` wat de winkel erover zegt en `p` het adres van het plaatje. Werkwijze: bekijk het plaatje, vergelijk met de teksten en zet het antwoord in `herkend.json`. Winkels zetten er soms een verkeerd plaatje bij: spreekt het plaatje de naam tegen, dan telt de naam. Zonder zekerheid niets invullen.
 
 ## Formaat van `data/gerechten.json`
 

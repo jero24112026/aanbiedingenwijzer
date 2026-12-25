@@ -111,7 +111,7 @@ function samenId() {
 }
 function dkRegel(o) {
   const a = besteActie(o.t);
-  return `${teken(o.t, a)}<span><b>${esc(o.t[0].toUpperCase() + o.t.slice(1))}</b>${a ? `<span class="wchip" style="${wstijl(a.ch)}">${esc(CHM[a.ch].n)}</span> <span class="stk">${esc(a.d)}</span><small>${esc(a.n)}</small>` : "<small>Nu geen actie</small>"}</span><span class="dkprijs price">${a && (a.e.p || a.e.va != null) ? priceHtml(a, 1) : ""}</span>`;
+  return `${teken(o.t, a)}<span><b>${esc(o.t[0].toUpperCase() + o.t.slice(1))}</b>${a ? `<span class="wchip" style="${wstijl(a.ch)}">${esc(CHM[a.ch].n)}</span> <span class="stk">${esc(a.d)}</span><small>${esc(actieNaam(a))}</small>` : "<small>Nu geen actie</small>"}</span><span class="dkprijs price">${a && (a.e.p || a.e.va != null) ? priceHtml(a, 1) : ""}</span>`;
 }
 function dkZelf() {
   const soorten = samenSoorten(),

@@ -4,6 +4,7 @@ import datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 from .common import classify, get, met_normaal, nice_deal, nuxt_data, num, offer, unit_price
+from .herken import bewijs
 
 CHAINS = ["Poiesz"]
 URL = "https://webwinkel.poiesz-supermarkten.nl/aanbiedingen"
@@ -60,5 +61,6 @@ def fetch():
     with ThreadPoolExecutor(4) as ex:
         for (actie, _), prods in zip(paren, ex.map(lambda t: _producten(t[1]), paren)):
             # Met een doorgestreepte prijs is 'price' de actieprijs, anders de normale prijs.
+            bewijs(actie, prods[0].get("image") if prods else "", *[p.get("name") for p in prods])
             met_normaal(actie, [(num(p.get("strikeThroughPrice")) or num(p.get("price")), num(p.get("price"))) for p in prods])
     return out

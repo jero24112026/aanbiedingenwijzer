@@ -21,6 +21,8 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand, één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten voor de tab Eten, één gerecht per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
 | `data/varianten.json` | Soorten per boodschap voor de pop-up "Welke bedoel je?", één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
+| `data/herkend.json` | Wat een product is als de folder het niet zegt ("Tunupa Estate" is wijn), per merk of actie; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
+| `data/twijfel.json` | Acties waarvan nog onduidelijk is wat het is, met plaatje; elke ochtend opnieuw gemaakt | Alleen als je ze uitzoekt |
 | `data/voeding.json` | Nutri-Score en allergenen van Open Food Facts (ODbL), elke ochtend door `scripts/voeding.py` bijgewerkt | Nee |
 | `data/ingredienten.json` | Woordenlijst van ingrediënt naar winkelproduct, één product per regel; met de hand bijgehouden. Formaat staat in `README.md` | Nee, zoek met grep |
 | `ocr/` | Leesprogramma voor schermafdrukken (Tesseract), zie `ocr/LEESMIJ.md` | Nee |
@@ -33,6 +35,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `scripts/aanbiedingen/dekafolder.py` | Leest de folder van DekaMarkt voor volgende week uit de pdf, aangeroepen door `detailresult.py` | Alleen bij werk daaraan |
 | `scripts/aanbiedingen/foldertekst.py` | Naam en voorwaarden uit de foldertekst van Kruidvat en Trekpleister | Alleen bij werk daaraan |
 | `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |
+| `scripts/aanbiedingen/herken.py` | Zoekt uit wat een product is als de naam het niet zegt en zet dat in `s` | Alleen bij werk daaraan |
 | `scripts/producten.py`, `scripts/boodschappen.txt` | Productnummers voor Online bestellen: welke zoekterm hoort bij welke boodschap | Alleen bij werk daaraan |
 | `scripts/schapprijzen.js` | Gewone prijzen per winkel (Checkjebon.nl en aldi.nl) naar `data/schapprijzen.json`, met de zoekregels van de app zelf | Alleen bij werk daaraan |
 | `scripts/controle.py` | Controle op grootte, externe domeinen, tracking en het formaat van de acties | Draai hem, lees hem niet |

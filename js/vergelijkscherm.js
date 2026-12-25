@@ -79,7 +79,7 @@ function vergRij(r, R, N) {
   const a = r.a,
     n = N[a.ch],
     bij = [a.s ? "winkelprijs" : `<span class="stk">${esc(a.d)}</span> t/m ${esc(fdate(a.b))}`, n && km1(n.d), r.anders && `${r.laag}-laags, dus niet hetzelfde`, r.m && r.m.telt && `telt als ${r.m.v} gewone rollen`].filter(Boolean).join(" · ");
-  return `<li><div><span class="wchip" style="${wstijl(a.ch)}">${esc(CHM[a.ch].n)}</span> ${esc(a.n)} ${norm(a.n).endsWith(norm(a.f)) ? "" : esc(a.f)}<br><small>${bij}</small></div><div class="price"><b>${a.s ? eur(a.e.p) : a.e.p || a.e.va != null || a.e.per ? esc(stukTekst(a)) : "prijs onbekend"}</b>${r.per && r.m.u === R.u ? `<small>${vergEur(r.per)} per ${R.eenheid}</small>` : ""}</div></li>`;
+  return `<li><div><span class="wchip" style="${wstijl(a.ch)}">${esc(CHM[a.ch].n)}</span> ${esc(actieNaam(a))} ${norm(a.n).endsWith(norm(a.f)) ? "" : esc(a.f)}<br><small>${bij}</small></div><div class="price"><b>${a.s ? eur(a.e.p) : a.e.p || a.e.va != null || a.e.per ? esc(stukTekst(a)) : "prijs onbekend"}</b>${r.per && r.m.u === R.u ? `<small>${vergEur(r.per)} per ${R.eenheid}</small>` : ""}</div></li>`;
 }
 function vergHtml(hier, R, N) {
   let h = "";
