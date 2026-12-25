@@ -2,12 +2,14 @@
 
 Dirk heeft een JSON-eindpunt /api/offers/default?date=JJJJ-MM-DD dat de acties
 geeft die op die dag in de folder staan; we vragen de komende acht dagen op.
-DekaMarkt zet dezelfde soort gegevens in de Nuxt-payload van /aanbiedingen.
+DekaMarkt zet dezelfde soort gegevens in de Nuxt-payload van /aanbiedingen en
+/aanbiedingen/volgende-week. Is die tweede pagina nog leeg, dan lezen we de folder.
 """
 import datetime as dt
 import re
 from urllib.parse import quote
 
+from . import dekafolder
 from .common import classify, get, get_json, nice_deal, nuxt_data, met_normaal, num, offer, per_stuk, today, unit_price
 from .herken import bewijs
 
@@ -96,7 +98,17 @@ def fetch_dirk():
 
 
 def fetch_dekamarkt():
-    data = nuxt_data(get("https://www.dekamarkt.nl/aanbiedingen"))["data"]
+    out = _dekamarkt("https://www.dekamarkt.nl/aanbiedingen")
+    try:  # volgende week is extra: gaat daar iets mis, dan blijven de acties van deze week gewoon staan
+        straks = _dekamarkt("https://www.dekamarkt.nl/aanbiedingen/volgende-week") or dekafolder.volgende_week()
+        out += [o for o in straks if o["a"] > today()]
+    except Exception as e:
+        print(f"  Dekamarkt volgende week overgeslagen: {e}")
+    return out
+
+
+def _dekamarkt(url):
+    data = nuxt_data(get(url))["data"]
     key = next(k for k in data if k.startswith("offers-overview"))
     seen, out = set(), []
     for dept in data[key]:

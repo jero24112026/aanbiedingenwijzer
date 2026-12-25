@@ -32,6 +32,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `scripts/update_offers.py` | Haalt de acties op en schrijft `data/offers.json` | Alleen bij werk aan het ophalen |
 | `scripts/aanbiedingen/<winkel>.py` | Eén ophaler per winkel | Alleen de winkel waar het om gaat |
 | `scripts/aanbiedingen/keuring.py` | Keurt elke prijs bij het ophalen: wat niet bij de actietekst past, gaat eruit | Alleen bij werk daaraan |
+| `scripts/aanbiedingen/dekafolder.py` | Leest de folder van DekaMarkt voor volgende week uit de pdf, aangeroepen door `detailresult.py` | Alleen bij werk daaraan |
 | `scripts/aanbiedingen/foldertekst.py` | Naam en voorwaarden uit de foldertekst van Kruidvat en Trekpleister | Alleen bij werk daaraan |
 | `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |
 | `scripts/aanbiedingen/herken.py` | Zoekt uit wat een product is als de naam het niet zegt en zet dat in `s` | Alleen bij werk daaraan |
