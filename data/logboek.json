@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-25T08:28:01Z",
+  "Jelle": "2026-12-25T08:48:48Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 69,
+   "wie": "Jelle",
+   "titel": "Lidl: acties uit de digitale folder toevoegen",
+   "tekst": "De app toont nu ook de acties uit de digitale folder van Lidl, die Claude elke week leest.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/69",
+   "op": "2026-12-25T08:48:48Z"
+  },
   {
    "nr": 67,
    "wie": "Jelle",

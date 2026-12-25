@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- De app toont nu ook de acties uit de digitale folder van Lidl, die Claude elke week leest. ([#69](https://github.com/jero24112026/aanbiedingenwijzer/pull/69))
 - De app zegt er nu bij wat een product is als de winkel dat niet in de naam zet, zoals "Tunupa Estate (wijn)", en vindt het ook als je daarop zoekt. ([#67](https://github.com/jero24112026/aanbiedingenwijzer/pull/67))
 - Bij Aldi staat het merk nu in de naam, zodat je acties van bijvoorbeeld Lay's, Pringles en Robijn ook op merk vindt, en airfryersnacks van Mora worden niet meer als apparaat weggelaten. ([#62](https://github.com/jero24112026/aanbiedingenwijzer/pull/62))
 - De app haalt bij Hoogvliet en DekaMarkt nu ook de acties van volgende week op. ([#66](https://github.com/jero24112026/aanbiedingenwijzer/pull/66))
@@ -55,7 +56,7 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (25 dec 2026 09:28) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (25 dec 2026 09:48) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
