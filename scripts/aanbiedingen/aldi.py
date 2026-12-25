@@ -4,6 +4,7 @@ geldigheid (promotionPrices: validFromLocalDate t/m validUntilLocalDate).
 
 Aldi zet ook non-food in de aanbiedingen (lampen, kleding, pannen). Die horen niet in de app.
 De meeste acties hebben als afdeling alleen 'offer', dus we filteren ook op de productnaam.
+Het merk staat los van de naam (brandName): 'Chips' van LAY'S wordt 'Chips (Lay's)'.
 """
 import json
 import re
@@ -27,6 +28,25 @@ EXTRA = [
     ("drogist", re.compile(r"creme|serum|lipolie|eye pad|badbruis|discreet|tea tree|muntolie|lavendel")),
     ("huishouden", re.compile(r"servet|geurhanger|vlekverwijder|luchtverfris|afwasmiddel")),
 ]
+
+NONFOOD_MERK = re.compile(r"^(ambiano|intenso|krontaler|novitesse|up2fashion)$")  # apparaten, beddengoed, kleding
+
+# Huismerken van Aldi. Die zoekt niemand op naam, dus die zetten we niet achter het product.
+HUISMERK = set("""activ energy|all seasons|aperini|asia green garden|barissimo|barrisimo|bio|biscotto|
+biscotto of heerlijck banket|canisius|casalux|choceur|crofton|crumbel|cucina|currystar|daylicious|de afbakker|
+delica dore|delifin|echte boter|finest bakery|frizzante|gieser wildeman|golden power|golden seafood|gourmet|guldenhof|
+gut drei eichen|heerlijck banket|hofstee de drie eiken|holstensegen|home creation|jean baton|lacura|le gusto|
+milsani|molenland|moser roth|multinorm|my vay|pepe|power force|premium dutch|ravini|ride+go|rio d oro|river|
+schultenbrau|snack fan|snack fan of tasty snacks|snaqs|solo|sublimo|sun snacks|tandil|trader joe s|traders joe s|una|
+westminster""".replace("\n", "").split("|"))
+
+
+def _merk(it: dict) -> str:
+    """Het A-merk van een product ("LAY'S" -> "Lay's"), of niets bij een huismerk. Aldi noemt het niet in de naam."""
+    merk = (it.get("brandName") or "").strip()
+    if norm(merk) in HUISMERK:
+        return ""
+    return " ".join(w if w in ("of", "&") else w.capitalize() for w in merk.replace(" OF ", " of ").split())
 
 
 def _category(name: str, depts: str) -> str:
@@ -96,9 +116,14 @@ def fetch():
         for pid, it in items.items():
             name = (it.get("name") or "").strip()
             depts = _depts(it)
+            if NONFOOD_MERK.search(norm(it.get("brandName") or "")):
+                continue
             if not name or NONFOOD_DEPT.search(depts) or NONFOOD_NAME.search(norm(name)):
                 continue
             c = _category(name, depts)
+            merk = _merk(it)
+            if merk and norm(merk) not in norm(name):
+                name = f"{name} ({merk})"
             for pr in it.get("promotionPrices") or [it.get("currentPrice") or {}]:
                 a, b = pr.get("validFromLocalDate"), pr.get("validUntilLocalDate")
                 p = num(pr.get("priceValue"))
