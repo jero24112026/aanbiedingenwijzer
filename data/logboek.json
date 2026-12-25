@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-24T17:02:12Z",
+  "Jelle": "2026-12-25T07:17:21Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 64,
+   "wie": "Jelle",
+   "titel": "Nettorama: volgende folder meenemen en ontbrekende producten lezen",
+   "tekst": "De app neemt nu ook alvast de volgende folder van Nettorama mee, en leest daarin alle producten.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/64",
+   "op": "2026-12-25T07:17:21Z"
+  },
   {
    "nr": 61,
    "wie": "Jelle",
@@ -441,8 +449,8 @@
   {
    "nr": 62,
    "wie": "Jelle",
-   "titel": "Aldi: merknaam bij A-merken",
-   "tekst": "Bij Aldi staat het merk nu in de naam, zodat je acties van bijvoorbeeld Lay's, Pringles en Robijn ook op merk vindt.",
+   "titel": "Aldi: merknaam bij A-merken, Lidl: airfryersnacks blijven staan",
+   "tekst": "Bij Aldi staat het merk nu in de naam, zodat je acties van bijvoorbeeld Lay's, Pringles en Robijn ook op merk vindt, en airfryersnacks van Mora worden niet meer als apparaat weggelaten.",
    "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/62"
   },
   {
