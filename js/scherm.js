@@ -86,7 +86,8 @@ function renderPlan() {
   });
   spaarZet(sv, apx, svPer);
   lijstWinkels(R);
-  const used = B.mem.filter(c => B.waar.includes(c));
+  const used = B.mem.filter(c => B.waar.includes(c)),
+    opRoute = R.nowP.filter(a => used.includes(a.ch)); // voor een alternatief hoef je niet naar een extra winkel
   const pkT = car() && S.park !== "maakt" ? r2(used.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
   const wsave = r2(R.waits.reduce((a, w) => a + w.save, 0));
   // De keuzes en de dagtip rekenen het plan een paar keer door; dat hoeft alleen als je ernaar kijkt.
@@ -138,7 +139,7 @@ function renderPlan() {
               ? `<div class="aisle">${esc(kop)}</div>`
               : "";
           const open = w && w.k === "open";
-          const al = w ? [] : alts(x, o, R.nowP);
+          const al = w ? [] : alts(x, o, opRoute);
           const ai = ALT.length;
           ALT.push(al);
           return (

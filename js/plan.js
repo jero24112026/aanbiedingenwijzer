@@ -278,11 +278,15 @@ function plan(doel = S.doel, dag = planDag()) {
     .sort((a, b) => b.sv - a.sv);
   return { N, its, best, waits, per, nowP, dag };
 }
+// Andere acties voor hetzelfde product. pool = de acties van winkels waar je volgens het plan toch al komt.
 function alts(x, o, pool) {
-  const tk = norm(x.it.t)
-    .split(" ")
-    .filter(t => t.length >= 4);
-  const kw = new Set(tk.map(stem));
+  const hw = hoofdwoord(x.it.t);
+  if (!hw) return [];
+  // "Kaasplakken" is ook kaas, maar koffiecapsules zijn geen alternatief voor koffie.
+  const zelfde = a => {
+    const q = wq(hw, actieWoorden(a));
+    return q >= 2 || (q === 1 && !!soort(a.n) && soort(a.n) === soort(hw));
+  };
   const cat = o ? o.c : x.m[0] && x.m[0].c;
   return pool
     .filter(
@@ -290,7 +294,7 @@ function alts(x, o, pool) {
         a !== o &&
         hoortBij(x.it.t, a) &&
         (!cat || a.c === cat) &&
-        tk.some(t => wq(t, actieWoorden(a)) >= 2) &&
+        zelfde(a) &&
         (!o || a.e.sav >= o.e.sav * 0.6 || HUIS.test(norm(a.n))),
     )
     .sort((a, b) => HUIS.test(norm(b.n)) - HUIS.test(norm(a.n)) || b.e.sav - a.e.sav)

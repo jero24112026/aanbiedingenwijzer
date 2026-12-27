@@ -132,7 +132,7 @@ $("tourOpnieuw").onclick = () => rondleiding(0);
 const TIPS = [
   { id: "plan", doel: "#plan .best", tekst: "Dit is wat je bespaart met de acties. Hierboven wissel je tussen de beste deal, een goede balans en zo snel klaar." },
   { id: "wachten", doel: "#plan .wait", tekst: "Volgende week wordt dit goedkoper. Haal je het nu, haal dan het vinkje ‘Mag wachten’ weg." },
-  { id: "alternatief", doel: "#plan .store:not(.dicht) .alt", tekst: "Hier staan andere acties voor hetzelfde product, vaak ook een huismerk." },
+  { id: "alternatief", doel: "#plan .store:not(.dicht) .alt", tekst: "Tik op ‘alternatieven’ om een andere aanbieding te kiezen, bijvoorbeeld een huismerk." },
 ];
 let tipNu = null;
 function tipsNaPlan() {

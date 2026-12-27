@@ -218,3 +218,74 @@ test("AH en Jumbo: ook een gewoon product uit het schap, te kiezen en opnieuw te
 test("de keuzes blijven op het toestel", () => {
   assert.doesNotMatch(lees("js/account.js"), /S\.(weg|merk)|"(weg|merk)"/);
 });
+
+// --- Alternatieven onder een product in het plan ---
+const altRegels = () => [...scherm().matchAll(/<details class="alt">([\s\S]*?)<\/details>/g)].map(m => m[1]).join("");
+const metSoorten = f => {
+  ctx.VARDATA = JSON.parse(lees("data/varianten.json"));
+  run("variantenZetten(VARDATA)");
+  try {
+    f();
+  } finally {
+    run("variantenZetten(null)");
+  }
+};
+const TIJGER = [
+  ["Jumbo", "Bakkersbrood tijger of Ribbelbrood", "wit, bruin of fijn volkoren heel", 2],
+  ["Jumbo", "Bakkersbrood tijger half", "wit of bruin", 1.5],
+  ["Jumbo", "Witte en bruine puntjes", "Per zak", 1],
+  ["Jumbo", "Bollen", "wit, bruin of volkoren, zak 8 stuks", 1],
+];
+
+test("tijger bruin: ander tijgerbrood als alternatief, geen bruine bolletjes", () => {
+  const kijk = t => {
+    begin(TIJGER, `[{ t: "${t}", q: 1, w: false }]`);
+    assert.match(scherm(), /Bakkersbrood tijger/, t);
+    assert.match(altRegels(), /Bakkersbrood tijger/, t);
+    assert.doesNotMatch(altRegels(), /puntjes|Bollen/, t);
+  };
+  kijk("tijger bruin"); // ook zonder de woordenlijst met soorten
+  metSoorten(() => ["tijger bruin", "tijgerbrood bruin", "tijgerbrood", "bruin tijgerbrood"].forEach(kijk));
+});
+
+test("alleen bruine bolletjes in de actie: niets voorstellen bij tijger bruin", () => {
+  begin(TIJGER.slice(2), '[{ t: "tijger bruin", q: 1, w: false }]');
+  assert.doesNotMatch(scherm(), /puntjes|Bollen/);
+});
+
+const BRIE = [
+  ["Jumbo", "President brie", "Stuk 200 gram", 2],
+  ["Dirk", "Dirk brie", "Stuk 200 gram", 2],
+];
+
+test("een alternatief in het plan is nooit bij een winkel die niet op je route staat", () => {
+  begin(BRIE, '[{ t: "brie", q: 1, w: false }]');
+  assert.doesNotMatch(altRegels(), /Dirk brie/);
+  // Kom je er toch al voor iets anders, dan wel.
+  begin([...BRIE, ["Dirk", "Bananen", "Per kilo", 1]], '[{ t: "brie", q: 1, w: false }, { t: "bananen", q: 1, w: false }]');
+  run('S.vast = ["jumbo", "dirk"]; renderPlan()');
+  assert.match(altRegels(), /brie/);
+});
+
+test("niet aanwezig met alleen vaste winkels: geen extra winkel voor één product", () => {
+  begin(BRIE, '[{ t: "brie", q: 1, w: false }]');
+  const zet = ook => run(`S.vast = ["jumbo", "dirk"]; S.ook = "${ook}"; S.weg = { brie: { d: TODAY, c: "jumbo", k: "open", mis: [actieKey(OFF[0])], bij: ["jumbo"] } }; renderPlan()`);
+  zet("");
+  assert.match(scherm(), /Geen vergelijkbaar product gevonden bij Jumbo/);
+  assert.doesNotMatch(scherm(), /class="elders"/);
+  zet("1");
+  assert.match(scherm(), /class="elders"/);
+});
+
+test("alternatief voor brie is brie, ook als alleen de omschrijving het noemt", () => {
+  begin([["Jumbo", "Jumbo belegen kaas", "Stuk 500 gram", 4], ["Jumbo", "Buitenlandse kaasjes", "President brie of Port Salut", 2]]);
+  assert.equal(run('lijktOp("brie", null, OFF[0])'), 0);
+  assert.ok(run('lijktOp("brie", null, OFF[1])') > 0);
+});
+
+test("kaasplakken zijn een alternatief voor kaas, koffiecapsules niet voor koffie", () => {
+  begin([["Jumbo", "Jumbo kaas", "Stuk", 2], ["Jumbo", "Maaslander kaasplakken", "Pak", 2]]);
+  assert.match(altRegels(), /kaasplakken|Jumbo kaas/);
+  begin([["Jumbo", "Melitta koffie", "Pak", 2], ["Jumbo", "L'OR koffiecapsules", "Doos", 2]], '[{ t: "koffie", q: 1, w: false }]');
+  assert.doesNotMatch(altRegels(), /capsules/);
+});

@@ -60,7 +60,9 @@ const SOORT = [
   ["kaaskoekjes", /kaas(zout|pretzel|stengel|vlinder|koek)|pretzel/],
   ["smeerkaas", /smeerkaas|heks ?nkaas|heks n ?kaas|roomkaas|kruidenkaas|philadelphia|boursin/],
   ["geraspte kaas", /geraspte/],
-  ["kaas", /kaas(?!land)|kaasjes|\bbrie\b|mozzarella|camembert/],
+  ["zachte kaas", /\bbrie\b|camembert/],
+  ["mozzarella", /mozzarella/],
+  ["kaas", /kaas(?!land)|kaasjes/],
   ["boter", /^(?!.*(koek|krakeling|deeg|zoutjes)).*(roomboter|\bboter\b|margarine|halvarine|becel)/],
   ["melk", /^(?!.*(choco|\breep\b)).*melk(?!unie|an\b|meisje)/],
   ["eieren", /\bei\b|eieren/],
@@ -120,14 +122,15 @@ function lijktOp(t, was, a) {
   const kt = norm(t);
   if (isFout(t, a)) return 0;
   if (EISEN.some(re => re.test(kt) && !re.test(a.k))) return 0;
-  const st = soort(t) || (was && soort(was.n));
+  const st = soort(t) || soort(bedoeld(t).t) || (was && soort(was.n));
   const w = kern(t + " " + (was ? was.n : ""));
   const ws = actieWoorden(a);
   const n = w.filter(v => wq(v, ws) >= 2).length;
-  if (st) return soort(a.n) === st ? 1 + n - (EISEN[0].test(a.k) && !EISEN[0].test(kt) ? 0.5 : 0) : 0;
+  // Noemt alleen de omschrijving het product ("Buitenlandse kaasjes: brie ..."), dan is het ook goed.
+  if (st) return soort(a.n) === st || matches(t, [a]).length ? 1 + n - (EISEN[0].test(a.k) && !EISEN[0].test(kt) ? 0.5 : 0) : 0;
   if (!hoortBij(t, a)) return 0;
   // Onbekende soort: dan moet een kernwoord van het lijstje zelf kloppen, op dezelfde afdeling.
-  const eigen = kern(t);
+  const eigen = [hoofdwoord(t)].filter(Boolean);
   if (soort(a.n) === "spullen" || !(eigen.length ? eigen.some(v => wq(v, ws) >= 2) : matches(t, [a]).length)) return 0;
   return !was || aisle({ it: { t: a.n } }, a) === aisle({ it: { t } }, was) ? n || 1 : 0;
 }
@@ -230,6 +233,8 @@ function alternatieven(x, was, c, w, R) {
   for (const { a, s } of kand) {
     if (a.ch === c || w.bij.includes(a.ch) || !R.N[a.ch]) continue;
     const opRoute = route.has(a.ch);
+    // Alleen je vaste winkels? Dan sturen we je niet voor één product naar een winkel die niet in je plan staat.
+    if (!opRoute && alleenVast()) continue;
     // Een extra winkel moet de drempel uit je instellingen en het parkeren waard zijn.
     const extra = opRoute ? 0 : (S.doel ? (S.doel === "deal" ? 0 : 1) : +S.stop) + pkTelt(R.N[a.ch]);
     let v = null,

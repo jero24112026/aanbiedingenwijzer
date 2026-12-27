@@ -29,7 +29,7 @@ function variantenZetten(d) {
   }
   for (const g of VAR.producten) {
     for (const w of [g.k, ...(g.w || [])]) VARGROEP.set(norm(w), g);
-    for (const o of g.o) if (o.t || o.ja || o.nee || o.min || o.max) VARSOORT.set(norm(o.l), { g, o });
+    for (const o of g.o) if (o.t || o.ja || o.nee || o.min || o.max) for (const w of [o.l, ...(o.w || [])]) VARSOORT.set(norm(w), { g, o });
   }
 }
 // Wat de folder zegt, zonder wat er juist niet bij hoort ("m.u.v. 0.0%").

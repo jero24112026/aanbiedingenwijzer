@@ -160,7 +160,7 @@ Eén product per regel in `producten`:
 {"k":"boter","w":["botertje"],"v":"Welke boter?","e":["lactosevrij"],"z":1,"o":[{"n":"Margarine","l":"margarine","t":"margarine","nee":"deeg"}]}
 ```
 
-`k` woord op het lijstje · `w` andere woorden · `v` de vraag (anders "Welke boter?") · `e` wensen uit `extra` · `z` ook acties tonen waarin de folder de soort niet noemt, met een melding erbij · `o` de soorten: `n` tekst op de knop, `l` tekst op het lijstje, `t` zoekwoord (anders `k`), `ja` en `nee` regels waar de actie wel of niet aan moet voldoen (kleine letters, zonder accenten), `min`/`max` aantal eieren, `mag` bewerkte soorten uit `BEWERKT` die hier wel mogen (`-` = alleen `NIET` overslaan), `x` = nooit tonen als de folder de soort niet noemt. Een soort met alleen `n` en `l` verwijst naar een soort of product elders in het bestand.
+`k` woord op het lijstje · `w` andere woorden · `v` de vraag (anders "Welke boter?") · `e` wensen uit `extra` · `z` ook acties tonen waarin de folder de soort niet noemt, met een melding erbij · `o` de soorten: `n` tekst op de knop, `l` tekst op het lijstje, `w` andere manieren om dat te schrijven, `t` zoekwoord (anders `k`), `ja` en `nee` regels waar de actie wel of niet aan moet voldoen (kleine letters, zonder accenten), `min`/`max` aantal eieren, `mag` bewerkte soorten uit `BEWERKT` die hier wel mogen (`-` = alleen `NIET` overslaan), `x` = nooit tonen als de folder de soort niet noemt. Een soort met alleen `n` en `l` verwijst naar een soort of product elders in het bestand.
 
 In `extra` staan de wensen: `i` id, `n` knop, `w` hoe je het op het lijstje schrijft, `r` hoe het in de folder staat, `t` tekst op het lijstje als die anders is dan `i`. Een wens telt alleen als de folder het echt zegt.
 
