@@ -91,7 +91,10 @@ test("profiel: één tabblad tegelijk, en de voettekst alleen bij App", async ()
   a.run('profielTab("app")');
   assert.equal(dicht(), "pfReis pfWinkels");
   a.run('profielTab("reis"); tab("lijst")');
-  assert.equal(a.els.voet.hidden, false);
+  for (const t of ["lijst", "eten", "winkels", "aanb"]) {
+    a.run(`profielTab("app"); tab("${t}")`);
+    assert.equal(a.els.voet.hidden, true, t);
+  }
   a.klaar();
 });
 
@@ -273,6 +276,36 @@ test("lijstje: tekst plakken opent het vak, een foto van de camera gaat naar het
   a.run("globalThis.gelezen = []; receptFoto = l => gelezen.push(...l);");
   a.els.cameraFoto.onchange({ target: { files: ["foto"], value: "x" } });
   assert.equal(a.run("gelezen.join()"), "foto");
+  a.klaar();
+});
+
+test("lijstje: de naam van de actie staat er pas als je het product aantikt", async () => {
+  const a = await app(v2({ list: [{ t: "melk", q: 1, w: true }] }));
+  const rij = open => a.run(`(() => {
+    const el = { dataset: { wi: "0" }, innerHTML: "" }, oud = document.querySelectorAll;
+    document.querySelectorAll = () => [el];
+    LOPEN = "${open}";
+    const o = OFF.find(isNow);
+    lijstWinkels({ its: [{ it: S.list[0] }], best: { pick: [o], waar: [o.ch] } });
+    document.querySelectorAll = oud;
+    return [el.innerHTML.includes(esc(actieNaam(o))), el.innerHTML.includes("data-klopt"), el.innerHTML.includes("wchip")].join();
+  })()`);
+  assert.equal(rij(""), "false,false,true");
+  assert.equal(rij("melk"), "true,true,true");
+  assert.equal(a.els.clear.hidden, false);
+  a.run("S.list = []; renderList()");
+  assert.equal(a.els.clear.hidden, true);
+  a.klaar();
+});
+
+test("kassabon: elk product heeft een kruisje, en dat haalt alleen dat product eraf", async () => {
+  const a = await app(v2({}));
+  assert.equal((a.els.items.innerHTML.match(/data-x="/g) || []).length, LIJST.length);
+  assert.match(a.els.items.innerHTML, /class="prs price" data-pi="0"/);
+  assert.match(a.els.bonKop.textContent, /^6 producten, /);
+  a.run("lijstWeg(1)");
+  assert.equal(a.run('S.list.map(i => i.t).join()'), "melk,koffie,wasmiddel,shampoo,kattensnoepjes");
+  assert.match(a.els.bonKop.textContent, /^5 producten, /);
   a.klaar();
 });
 
