@@ -298,6 +298,17 @@ test("lijstje: de naam van de actie staat er pas als je het product aantikt", as
   a.klaar();
 });
 
+test("kassabon: elk product heeft een kruisje, en dat haalt alleen dat product eraf", async () => {
+  const a = await app(v2({}));
+  assert.equal((a.els.items.innerHTML.match(/data-x="/g) || []).length, LIJST.length);
+  assert.match(a.els.items.innerHTML, /class="prs price" data-pi="0"/);
+  assert.match(a.els.bonKop.textContent, /^6 producten, /);
+  a.run("lijstWeg(1)");
+  assert.equal(a.run('S.list.map(i => i.t).join()'), "melk,koffie,wasmiddel,shampoo,kattensnoepjes");
+  assert.match(a.els.bonKop.textContent, /^5 producten, /);
+  a.klaar();
+});
+
 test("plan: drie keuzes met opbrengst op de tab Plan, en wisselen verandert het aantal winkels", async () => {
   const a = await app(v2({ vast: ["jumbo", "lidl"], doel: "snel" }));
   assert.doesNotMatch(a.els.plan.innerHTML, /data-doel/); // pas rekenen als je ernaar kijkt

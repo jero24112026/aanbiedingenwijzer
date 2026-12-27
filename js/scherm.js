@@ -3,13 +3,14 @@
 let LOPEN = ""; // het product waarvan de extra keuzes openstaan
 function renderList() {
   $("cnt").textContent = S.list.length;
+  $("bonKop").textContent = `${S.list.length} ${S.list.length === 1 ? "product" : "producten"}, ${fdate(TODAY)}`;
   const nowP = OFF.filter(isNow);
   $("items").innerHTML = S.list.length
     ? soortMelding() + S.list
         .map((it, i) => {
           const n = matches(it.t, nowP).length;
           const open = norm(it.t) === LOPEN;
-          return `<li>${teken(it.t)}<div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}</button></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small>${soortHtml(it.t, open)}</div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div>${open ? `<div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button>${herstelHtml(it.t)}<button class="lbtn" data-x="${i}">Verwijder</button></div>` : ""}</li>`;
+          return `<li><div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}</button></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small>${soortHtml(it.t, open)}</div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div><button class="x" data-x="${i}" aria-label="Haal ${esc(it.t)} van de bon">×</button>${open ? `<div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button>${herstelHtml(it.t)}</div>` : ""}</li>`;
         })
         .join("")
     : '<li class="empty">Je lijstje is nog leeg. Een algemeen woord zoals ‘kaas’ vindt alle kaasacties.</li>';
