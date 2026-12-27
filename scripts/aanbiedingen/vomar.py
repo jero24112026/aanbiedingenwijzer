@@ -30,12 +30,15 @@ DAGEN = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "
 KNALLERS = [("hotelkadetten", 0), ("voordeelstuk", 1), ("scharreleieren", 2), ("bananen", 3), ("roomboter ongezouten", 4),
             ("franse kwark", 5), ("croissants", 6)]
 # De centen in de prijs zijn één teken voor twee cijfers (kleine letter), of een teken per cijfer (hoofdletter).
-CENTEN = {"a": "00", "d": "19", "f": "29", "h": "39", "j": "49", "k": "50", "l": "59", "p": "79", "r": "89", "t": "99"}
+CENTEN = {"a": "00", "d": "19", "f": "29", "h": "39", "j": "49", "k": "50", "l": "59", "n": "69", "p": "79", "r": "89", "t": "99"}
 NONFOOD = re.compile(r"\bpanty|\bplaid\b|kousen|boxershort|laarzen|frituurpan|lamp\b|glazen\b|snijder|vuurwerk|fontein|batterij|"
-                     r"\bkleur(en)?\b|\bmaten\b|\bafmeting|\bvermogen\b|\bwatt\b|verkrijgbaar vanaf")
+                     r"pyjama|\btrolley\b|bewaardoos|theedoek|\bkleur(en)?\b|\b(dames|heren)?maten\b|\bafmeting|\bvermogen\b|\bwatt\b|verkrijgbaar vanaf")
 DRANK = re.compile(r"whisky|vodka|\brum\b|tequila|jenever|\bouzo\b|bailey|jack daniel|jim beam|licor 43|malibu|grand marnier|\bport\b|"
                    r"spumante|\bbrut\b|valpolicella|appassimento|drakensberg|bree free|affligem|liefmans|chouffe|breezer|texels|"
-                   r"desperados|grolsch|heineken|amstel|monster energy|capri sun|siroop|smoothie|dubbeldrank|coca cola")
+                   r"desperados|grolsch|heineken|amstel|monster energy|capri sun|siroop|smoothie|dubbeldrank|coca cola|"
+                   r"\bmartini\b|genever|\bvieux\b|passoa|cognac|jagermeister|weissbier|\bleffe\b|\bcorona\b|mixdrank|cremant|stoney creek|"
+                   r"party bubbels|bundaberg|royal club|rivella|7up|\bwicky\b")
+HUIS = re.compile(r"lenor|vanish|fleuril|mr shine|schimmelvreter|ontstopper|kalkspray")
 MAAT = re.compile(r"(\d+(?:[.,]\d+)?)\s*(gram|kilo|ml|liter|stuks)\b", re.I)
 
 
@@ -121,8 +124,10 @@ def _prijsvakken(chars):
         x0, y0, x1, y1 = _vak([c for c in r if c["size"] == s])
         x1 = max(c["x1"] for c in r)
         m = (x0 + x1) / 2
-        was = [c for c in chars if abs((c["x0"] + c["x1"]) / 2 - m) < 1.3 * s and re.search("Book|Black", c["font"]) and 0.12 * s < c["size"] < 0.3 * s and y0 - 0.45 * s < c["top"] < y0 + 0.05 * s
+        was = [c for c in chars if abs((c["x0"] + c["x1"]) / 2 - m) < 1.3 * s and re.search("Book|Black", c["font"]) and 0.155 * s < c["size"] < 0.3 * s and y0 - 0.42 * s < c["top"] < y0 - 0.1 * s
                and re.fullmatch(r"[\d.,\- ]", c["text"])]
+        if was:  # cijfers uit de omschrijving ernaast zijn kleiner dan de doorgestreepte prijs
+            was = [c for c in was if c["size"] > 0.93 * max(k["size"] for k in was)]
         rand = min([c["top"] for c in was] + [y0])
         zwart = [c for c in chars if re.search(r"Black|Ultra", c["font"]) and c["size"] > 0.22 * s and c["text"].strip()
                  and not any(c is w for w in was)]
@@ -140,8 +145,9 @@ def _prijsvakken(chars):
                         rij.append(c)
             kop, ruim = kop + rij, 0.16
             rand = min(c["top"] for c in rij)
-        was_t = "".join(c["text"] for c in sorted(was, key=lambda c: c["x0"]) if c["text"].strip())
-        if was_t and not re.fullmatch(r"\d+\.\d\d(-\d+\.\d\d)?", was_t):
+        was = sorted((c for c in was if c["text"].strip()), key=lambda c: c["x0"])
+        was_t = "".join(c["text"] for c in was)
+        if was_t and (not re.fullmatch(r"\d+\.\d\d(-\d+\.\d\d)?", was_t) or any(b["x0"] - a["x1"] > a["size"] for a, b in zip(was, was[1:]))):
             was_t = "0.00"  # half gelezen: past nooit, dus de actie vervalt
         regels = [k for f in ("Ultra", "Black") for k in _regels([c for c in kop if f in c["font"]], dy=0.45)]
         regels.sort(key=lambda r: _vak(r)[1])
@@ -178,6 +184,14 @@ def _blokken(chars):
                     break
         else:
             blokken.append([r])
+    for b in list(blokken):  # '.. of Chocomel Protein' hoort bij het product erboven, ook met wat meer wit ertussen
+        eerste = next((r["t"] for r in b if r["vet"]), "")
+        if eerste.startswith("of "):
+            boven = [q for q in blokken if q is not b and abs(q[0]["vak"][0] - b[0]["vak"][0]) < 2.5
+                     and 0 <= b[0]["vak"][1] - q[-1]["vak"][3] < 1.5 * b[0]["s"]]
+            if len(boven) == 1:
+                boven[0].extend(b)
+                blokken = [q for q in blokken if q is not b]
     out = []
     for b in blokken:
         boek = [c["size"] for r in b for c in r["cs"] if "Book" in c["font"]]
@@ -220,7 +234,7 @@ def _plak(delen):
         if t.endswith("-") and re.match(r"[a-z]", d) and not re.match(r"(of|en)\b", d):
             t = t[:-1] + d
         else:
-            t += ("" if t.endswith("-") and re.match(r"[A-Z]", d) else " ") + d
+            t += ("" if t.endswith("-") and re.match(r"[A-Z]|\d+ ?(c?l|ml|gram|stuks)", d) else " ") + d
     return clean(t)
 
 
@@ -258,7 +272,7 @@ def lees_pagina(chars):
     vakken, over = _prijsvakken(chars)
     ids = {id(c) for c in over}
     blokken = _blokken([c for c in chars if id(c) not in ids])
-    namen = [b for b in blokken if b["naam"] and re.search(r"[A-Za-z]{3}", b["naam"])]
+    namen = [b for b in blokken if re.search(r"[A-Za-z]{3}", b["naam"]) and not b["naam"].startswith("of ")]
     namen = [b for b in namen if any(_afstand(b["vak"], v["vak"]) is not None for v in vakken)]
     d = [[_afstand(b["vak"], v["vak"]) for b in namen] for v in vakken]
     n, som, paren = _verdeel(d) if namen else (0, 0, ())
@@ -322,7 +336,7 @@ def actie(v, voucher=False):
     elif m := re.search(r"(TOT)?(\d+)% ?KORTING(?: ?BIJ(\d+)[A-Z]+)?", k):
         pct = int(m[2]) / 100
         hoog = was[-1] if was else 0
-        if not was or abs(1 - p / hoog - pct) > 0.0075 and abs(hoog * (1 - pct) - p) > 0.011:
+        if not was or not -0.0075 < 1 - p / hoog - pct < 0.01 and abs(hoog * (1 - pct) - p) > 0.011:
             raise ValueError(f"{m[0]}, maar {was} wordt {p}")
         if not m[1]:
             if len(was) != 1:
@@ -330,7 +344,7 @@ def actie(v, voucher=False):
             d = f"{m[2]}% korting" + (f" bij {m[3]} stuks" if m[3] else "")
     elif m := re.search(r"(\d+)(STUKS|PAKKEN|ZAKKEN|FLESSEN|BLIKKEN|POTTEN|BAKKEN|DOZEN|ROLLEN|KRATTEN|BOSSEN|SCHALEN|BEKERS)$", k):
         a = int(m[1])
-        eigen = m[2] == "STUKS" and maten and set(maten) == {(a, "stuks")}
+        eigen = m[2] == "STUKS" and "•" not in oms and {x for x in maten if x[1] == "stuks"} == {(a, "stuks")}
         if eigen and a < 4:
             raise ValueError(f"onduidelijk of {kop} een verpakking is of {a} losse")
         los = m[2] == "STUKS" and (eigen or re.search(r"ZAK|TRAY|PAK|DOOS|SCHAAL|NET", k))
@@ -350,7 +364,7 @@ def actie(v, voucher=False):
             raise ValueError(f"{kop} boven de prijs, maar {oms!r} bij het product")
         if not maten and not re.search(r"\bkilo\b", oms):
             oms = clean(f"{oms.rstrip('.')}. {m[1].replace('.', ',')} {m[2].lower()}").lstrip(". ")
-    elif not re.fullmatch(r"PER[A-Z]+|X*L-(PAK|PACK|SCHAAL|ZAK)|DUO-?PACK|KILO|VOORDEELSTUK|\d+-PACK", k):
+    elif not re.fullmatch(r"PER[A-Z]+|X*L-[A-Z]+|DUO-?PACK|KILO|VOORDEELSTUK|\d+-PACK", k):
         raise ValueError(f"onbekende kop {kop!r}")
     elif not re.search(r"\d", oms):
         per = re.sub(r"^per", "per ", kop.lower())
@@ -395,6 +409,17 @@ def looptijd(tekst):
     return a, b
 
 
+def dagen(chars):
+    """'Alléén op donderdag, vrijdag & zaterdag' -> [3, 4, 5]. [] als de pagina de hele week geldt, None als de dagen onduidelijk zijn."""
+    regels = [(_tekst(r).lower(), r) for r in _regels(chars, dy=0.2)]
+    if not any(re.search(r"\ball[eé]én\b", t) for t, _ in regels):
+        return []
+    # Letters van een kop kunnen dubbel staan, en de dag staat los van 'Alléén' op een kalenderblaadje.
+    koppen = " ".join(t for t, r in regels if r[0]["size"] > 9.5 and "Book" not in r[0]["font"] and "geldig" not in t and "t/m" not in t)
+    los = [i for i, d in enumerate(DAGEN) if d in koppen]
+    return los if los and los == list(range(los[0], los[-1] + 1)) else None
+
+
 def acties(paginas):
     """paginas: per pagina de lijst letters ({text, font, size, x0, x1, top, bottom}) -> acties voor offers.json."""
     a = b = None
@@ -410,10 +435,12 @@ def acties(paginas):
     for nr, (p, t) in enumerate(zip(paginas, teksten), 1):
         if re.search(r"spaarkaart", t, re.I):  # prijzen met een volle spaarkaart zijn geen acties
             continue
-        voucher, knaller = bool(re.search(r"voucher", t, re.I)), "dagacties" in t.lower()
+        knaller, alleen = "dagacties" in t.lower(), dagen(p)
         for v in lees_pagina(p):
-            try:
-                naam, f, d, pr, was, vb = actie(v, voucher or v["kop"] != v["kop"].upper())
+            if v["kop"] == "VOMAR":  # vergelijking met andere winkels, geen actie
+                continue
+            try:  # boven een prijs met voucher staan kleine letters: 'Per pak' in plaats van 'PER PAK'
+                naam, f, d, pr, was, vb = actie(v, v["kop"] != v["kop"].upper())
             except ValueError as e:
                 mis.append(f"pagina {nr}: {e}")
                 fout += "maar" in str(e) or "teken" in str(e)
@@ -421,6 +448,13 @@ def acties(paginas):
             if NONFOOD.search(norm(f"{naam} {f}")):
                 continue
             van, tot = a, b
+            if alleen is None:
+                mis.append(f"pagina {nr}: niet duidelijk op welke dagen {naam} geldt")
+                continue
+            if alleen and not knaller:
+                week = [a + dt.timedelta(i) for i in range((b - a).days + 1)]
+                van, tot = (next(x for x in week if x.weekday() == i) for i in (alleen[0], alleen[-1]))
+                d = f"{d} (alleen {DAGEN[alleen[0]]}{' t/m ' + DAGEN[alleen[-1]] if len(alleen) > 1 else ''})"
             if knaller:
                 dag = next((i for w, i in KNALLERS if w in norm(f"{naam} {f} {v['kop']}")), None)
                 if dag is None:
@@ -430,7 +464,7 @@ def acties(paginas):
                 d = f"{d} (alleen {DAGEN[dag]})"
             k = norm(naam)
             c = ("boodschappen" if re.search(r"zwijn|olijfolie", k) else "dranken" if DRANK.search(k) else
-                 "huishouden" if "lenor" in k else classify(naam))
+                 "huishouden" if HUIS.search(k) else "drogist" if "aquafresh" in k else classify(naam))
             o = offer("Vomar", naam, f, d, van.isoformat(), tot.isoformat(), c, pr, was[0] if len(was) == 1 else None)
             if len(was) == 2:
                 o = met_normaal(o, [(w, None) for w in was])

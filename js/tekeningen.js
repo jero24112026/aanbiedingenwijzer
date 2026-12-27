@@ -34,7 +34,7 @@ const TEKENING = {
 };
 // Producten met een eigen tekening; de rest krijgt de tekening van de afdeling (zie aisle in js/plan.js).
 const TEKENRE = [
-  ["baby", /luier|pampers|billendoek|\bbaby/],
+  ["baby", /luier|pampers|billendoek|\bbaby(?!bel)/],
   ["papier", /toiletpapier|keukenpapier|keukenrol|tissue|zakdoek/],
   ["kaas", /(?<!pinda)kaas(?!stengel|broodje|saus)/],
   ["vlees", /filet americain|salami|leverworst|\bham\b|\bpate\b|vleeswaren/],
