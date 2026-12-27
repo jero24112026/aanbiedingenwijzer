@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from aanbiedingen import vomar  # noqa: E402
+from aanbiedingen import vomar, vomarcheck  # noqa: E402
 
 BOEK, VET, ZWART, ULTRA, PRIJS = "GothamBook", "GothamBold", "GothamBlack", "Gotham-Ultra", "VomarIJmond-Bold"
 
@@ -120,6 +120,47 @@ class Vomar(unittest.TestCase):
 
     def test_vergelijking_met_andere_winkels(self):
         self.assertEqual(self._fout(vak(450, 200, ["VOMAR"], "", "2j"), blok(330, 210, "Sugar Snaps")), [])
+
+    def test_onbekende_voorwaarden(self):
+        def kaas(*kop, k="PER STUK", naam="Kaas", oms="Stuk 400 gram"):
+            goed = [d for i in range(4) for d in (vak(180, 100 + 140 * i, [k], "3.99", "2t"), blok(40, 110 + 140 * i, f"Product{'abcd'[i]}"))]
+            try:
+                return len(lees(*kop, *goed, vak(450, 200, [k], "8.59", "5t"), blok(330, 210, naam, oms)))
+            except ValueError:
+                return 0
+        self.assertEqual(kaas(), 5)
+        self.assertEqual(kaas(t("Weekendacties!", ZWART, 16, 30, 40)), 0)      # welke dagen?
+        self.assertEqual(kaas(t("Alles op vrijdag", ZWART, 16, 30, 40)), 0)
+        self.assertEqual(kaas(k="Per stuk"), 0)                                # vouchervak zonder het woord voucher
+        self.assertEqual(kaas(t("KIK Voucher", ULTRA, 30, 30, 20)), 0)         # en andersom
+        self.assertEqual(kaas(oms="Geldig bij 3 dozen"), 4)
+        self.assertEqual(kaas(naam="Kaas of"), 4)
+
+    def test_per_zak_van_tot(self):
+        v = {"prijs": 3.99, "was": [7.98], "kop": "1+1 GRATIS"}
+        a = vomar.actie({"blok": {"naam": "Snacks", "oms": "Alle soorten. Per zak van 3.99 tot 5.45", "label": ""}, **v})
+        self.assertEqual((a[1], a[4]), ("Alle soorten", [3.99, 5.45]))
+        a = vomar.actie({"blok": {"naam": "Kaas", "oms": "Per 435 gram van 3.99 tot 5.45", "label": ""}, **v})
+        self.assertEqual((a[1], a[4]), ("Per 435 gram", [3.99, 5.45]))
+
+    def test_vergelijken_met_vomar_nl(self):
+        lijst = [{"description": n, "brand": b, "contents": c, "unit": e, "price": p} for n, b, c, e, p in [
+            ("Remia Satesaus", "Remia", "325", "gram", 2.15), ("Olijven Knoflook", None, "130", "gram", 1.99), ("Bier Krat", "Bavo", "7200", "ml", 18.0),
+            ("Bavo Bier", "Bavo", "300", "ml", 1.0)]]
+        w = vomarcheck.Winkel(lijst)
+        def o(n, f, was):
+            return {"n": n, "f": f, **({"r": was} if isinstance(was, list) else {"o": was})}
+        self.assertIs(w.oordeel(o("Remia Satésaus", "Bak 325 gram", 2.15)), True)
+        self.assertIs(w.oordeel(o("Remia Satésaus", "Bak 325 gram", [2.09, 2.15])), True)
+        self.assertIs(w.oordeel(o("Remia Satésaus", "Bak 325 gram", 2.35)), True)       # prijs net veranderd
+        self.assertIs(w.oordeel(o("Remia Satésaus", "Bak 325 gram", 8.99)), False)      # prijs van een ander product
+        self.assertIs(w.oordeel(o("Olijven Knoflook", "Bak 400 gram", 3.49)), None)     # andere verpakking
+        self.assertIs(w.oordeel(o("Bavo Bier", "Krat 24 flesjes à 30 cl", 18.5)), None)
+        self.assertIs(w.oordeel(o("Speculaasstaaf", "300 gram", 3.49)), None)
+        goed = [o("Remia Satésaus", "Bak 325 gram", 2.15)] * 6
+        self.assertEqual(len(vomarcheck.controleer(goed + [o("Remia Satésaus", "Bak 325 gram", 8.99)], lijst)), 6)
+        with self.assertRaises(ValueError):  # te veel prijzen fout: de folder is verkeerd gelezen
+            vomarcheck.controleer(goed + [o("Remia Satésaus", "Bak 325 gram", 8.99)] * 4, lijst)
 
     def test_looptijd(self):
         def lt(s):
