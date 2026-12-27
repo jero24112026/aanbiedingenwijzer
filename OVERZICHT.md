@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Bij elk product op je lijstje zie je nu wat het kost: de aanbiedingsprijs, of anders de gewone prijs bij die winkel. ([#76](https://github.com/jero24112026/aanbiedingenwijzer/pull/76))
 - Je producten staan op een kassabon met de besparing onderaan, en de tekst onderaan staat nu in het profiel bij App. ([#75](https://github.com/jero24112026/aanbiedingenwijzer/pull/75))
 - Acties van Vomar die alleen in het weekend of op zaterdag gelden, staan nu op de juiste dagen, en er komen twaalf acties bij die eerst ontbraken. ([#73](https://github.com/jero24112026/aanbiedingenwijzer/pull/73))
 - De app toont nu ook de acties uit de digitale folder van Etos, zoals Pampers, Oral-B en Axe. ([#71](https://github.com/jero24112026/aanbiedingenwijzer/pull/71))
@@ -60,11 +61,10 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (27 dec 2026 22:35) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (27 dec 2026 22:38) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- Bij elk product op je lijstje zie je nu wat het kost: de aanbiedingsprijs, of anders de gewone prijs bij die winkel. ([#76](https://github.com/jero24112026/aanbiedingenwijzer/pull/76)), van Jelle
 - De app controleert de folder van Vomar nu zelf, elke ochtend, en laat acties weg die niet kloppen. ([#74](https://github.com/jero24112026/aanbiedingenwijzer/pull/74)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle

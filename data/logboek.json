@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-27T21:35:32Z",
+  "Jelle": "2026-12-27T21:38:11Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 76,
+   "wie": "Jelle",
+   "titel": "Prijs bij elk product op het lijstje",
+   "tekst": "Bij elk product op je lijstje zie je nu wat het kost: de aanbiedingsprijs, of anders de gewone prijs bij die winkel.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/76",
+   "op": "2026-12-27T21:38:11Z"
+  },
   {
    "nr": 75,
    "wie": "Jelle",
@@ -510,13 +518,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 76,
-   "wie": "Jelle",
-   "titel": "Prijs bij elk product op het lijstje",
-   "tekst": "Bij elk product op je lijstje zie je nu wat het kost: de aanbiedingsprijs, of anders de gewone prijs bij die winkel.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/76"
-  },
   {
    "nr": 74,
    "wie": "Jelle",
