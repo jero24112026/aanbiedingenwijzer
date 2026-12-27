@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-27T21:53:43Z",
+  "Jelle": "2026-12-27T21:55:36Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 78,
+   "wie": "Jelle",
+   "titel": "Na sluitingstijd meteen de nieuwe actieweek",
+   "tekst": "Vul je na sluitingstijd je boodschappen in, dan kiest de app per winkel meteen de acties van morgen, dus ook de nieuwe actieweek.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/78",
+   "op": "2026-12-27T21:55:36Z"
+  },
   {
    "nr": 79,
    "wie": "Jelle",
@@ -540,13 +548,6 @@
    "titel": "Lijstje: actieknop duidelijker, en langs de keuzes bij Maak mijn plan",
    "tekst": "De acties bij een product staan nu achter een duidelijke knop, en \"Maak mijn plan\" gaat eerst langs de producten waarvoor je nog geen actie hebt gekozen.",
    "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/80"
-  },
-  {
-   "nr": 78,
-   "wie": "Jelle",
-   "titel": "Na sluitingstijd meteen de nieuwe actieweek",
-   "tekst": "Vul je na sluitingstijd je boodschappen in, dan kiest de app per winkel meteen de acties van morgen, dus ook de nieuwe actieweek.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/78"
   },
   {
    "nr": 74,
