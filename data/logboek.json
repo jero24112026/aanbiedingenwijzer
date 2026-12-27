@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-25T09:28:06Z",
+  "Jelle": "2026-12-27T10:08:43Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 73,
+   "wie": "Jelle",
+   "titel": "Vomar: juiste dagen en ontbrekende acties",
+   "tekst": "Acties van Vomar die alleen in het weekend of op zaterdag gelden, staan nu op de juiste dagen, en er komen twaalf acties bij die eerst ontbraken.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/73",
+   "op": "2026-12-27T10:08:43Z"
+  },
   {
    "nr": 71,
    "wie": "Jelle",

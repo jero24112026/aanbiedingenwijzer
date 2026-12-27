@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Acties van Vomar die alleen in het weekend of op zaterdag gelden, staan nu op de juiste dagen, en er komen twaalf acties bij die eerst ontbraken. ([#73](https://github.com/jero24112026/aanbiedingenwijzer/pull/73))
 - De app toont nu ook de acties uit de digitale folder van Etos, zoals Pampers, Oral-B en Axe. ([#71](https://github.com/jero24112026/aanbiedingenwijzer/pull/71))
 - Van bijna alle nieuwe acties van volgende week staat er nu ook bij wat het is, zoals "Park Villa (wijn)" en "Kwartponders royaal (hamburgers)". ([#70](https://github.com/jero24112026/aanbiedingenwijzer/pull/70))
 - De app toont nu ook de acties uit de digitale folder van Lidl, die Claude elke week leest. ([#69](https://github.com/jero24112026/aanbiedingenwijzer/pull/69))
@@ -58,7 +59,7 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (25 dec 2026 10:28) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (27 dec 2026 11:08) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
