@@ -619,3 +619,18 @@ test("aanbiedingen: alleen winkels in de buurt, ook met een oude instelling, en 
   assert.doesNotMatch(a.els.grid.innerHTML, /Poiesz/);
   a.klaar();
 });
+
+test("acties: de zoekbalk blijft bovenin staan, en na zoeken halverwege de lijst begin je bij de eerste actie", async () => {
+  assert.match(html, /id="zoekvast">\s*<input type="search" id="q"/);
+  assert.match(lees("css/app.css"), /\.zoekvast\{position:sticky;top:0;/);
+  const a = await app(v2({ tab: "aanb" }));
+  a.run("$(\"zoekvast\"); var gescrold = []; scrollBy = (x, y) => gescrold.push(y)");
+  a.els.zoekvast.getBoundingClientRect = () => ({ bottom: 60 });
+  a.els.meta.getBoundingClientRect = () => ({ top: -900 });
+  a.els.chainSel.onchange();
+  assert.equal(a.run("gescrold.join()"), "-960");
+  a.els.meta.getBoundingClientRect = () => ({ top: 300 });
+  a.els.chainSel.onchange();
+  assert.equal(a.run("gescrold.length"), 1);
+  a.klaar();
+});

@@ -215,17 +215,24 @@ for (const k of ["mode", "max", "stop", "park", "doel", "ook"])
     save();
     all();
   };
+// De zoekbalk scrolt mee. Wie halverwege de lijst iets anders zoekt, begint weer bij de eerste actie.
+function naarResultaat() {
+  const d = $("meta").getBoundingClientRect().top - $("zoekvast").getBoundingClientRect().bottom;
+  if (d < 0) scrollBy(0, d);
+}
 $("chainSel").onchange = () => {
   S.chain = $("chainSel").value;
   shown = 48;
   save();
   renderAanb();
+  naarResultaat();
 };
 $("q").addEventListener("input", () => {
   S.q = $("q").value;
   shown = 48;
   save();
   renderAanb();
+  naarResultaat();
 });
 
 $("towns").innerHTML = TW.map(t => `<option value="${esc(t.n)}">`).join("");
