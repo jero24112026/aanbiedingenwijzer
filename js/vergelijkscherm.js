@@ -96,7 +96,7 @@ function vergHtml(hier, R, N) {
   if (R.los.length) h += `<h3>Wel te koop, maar niet om te rekenen</h3><p class="hint">Hier ontbreekt de prijs of de inhoud.</p><ul class="verglijst">${R.los.map(r => vergRij(r, R, N)).join("")}</ul>`;
   if (R.onbekend.length) h += `<p class="hint">Geen prijs bekend bij ${esc(R.onbekend.map(c => CHM[c].n).join(", "))}. Daar kan het dus ook goedkoper zijn.</p>`;
   const oudste = SCHAPP && vergWoord(hier.t) && R.winkels.filter(r => r.a.s && SCHAPP.op[r.a.ch]).map(r => SCHAPP.op[r.a.ch]).sort()[0];
-  h += `<p class="hint">Alleen winkels binnen ${S.km} km van ${esc(S.town)}. Merk en kwaliteit kunnen verschillen${R.eenheid === "rol" ? ", en ook het aantal vellen per rol" : ""}. De prijs in de winkel geldt.${oudste ? " Winkelprijzen van " + esc(fdate(oudste)) + ", via Checkjebon.nl en aldi.nl." : ""}</p>`;
+  h += `<p class="hint">Alleen winkels binnen ${S.km} km van ${esc(plaats())}. Merk en kwaliteit kunnen verschillen${R.eenheid === "rol" ? ", en ook het aantal vellen per rol" : ""}. De prijs in de winkel geldt.${oudste ? " Winkelprijzen van " + esc(fdate(oudste)) + ", via Checkjebon.nl en aldi.nl." : ""}</p>`;
   return h + `<button class="cp" data-vergzet="${esc(hier.t)}">Zet ${esc(hier.t)} op mijn lijstje</button>`;
 }
 function vergToon() {

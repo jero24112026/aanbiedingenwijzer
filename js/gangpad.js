@@ -57,7 +57,7 @@ function gangTeken() {
     ? "Je keuze geldt voor deze winkel."
     : f.hier
       ? "Je keuze geldt voor het filiaal waar je nu bent."
-      : `Je keuze geldt voor het filiaal op ${km1(f.d)} van ${S.town}.`;
+      : `Je keuze geldt voor het filiaal op ${km1(f.d)} van ${plaats()}.`;
   $("gangAfdNaam").textContent = AIS[afd];
   $("gangNrs").innerHTML = Array.from({ length: 20 }, (_, i) => String(i + 1))
     .map(n => `<button type="button" class="cp" data-gangnr="${n}" aria-label="Gangpad ${n}" aria-pressed="${n === v}">${n}</button>`)

@@ -197,11 +197,13 @@ $("accountDlg").addEventListener("click", async e => {
 // --- Betaalde functie "lijst_sync": het lijstje op al je toestellen ---
 const SYNC_VELDEN = ["list", "fav", "route", "done"];
 let syncKlok = null;
+// Staat er een lijstje voor later open, dan gaat je gewone lijstje mee; de andere blijven op dit toestel.
+const syncBron = k => (openLijst() && S.gewoon && k in S.gewoon ? S.gewoon : S);
 async function syncOphalen() {
   if (!S.sync || !heeft("lijst_sync")) return;
   const r = await api("/rest/v1/lijstjes?select=data,bijgewerkt");
   if (r.length && (!S.syncTijd || r[0].bijgewerkt > S.syncTijd)) {
-    for (const k of SYNC_VELDEN) if (k in r[0].data) S[k] = r[0].data[k];
+    for (const k of SYNC_VELDEN) if (k in r[0].data) syncBron(k)[k] = r[0].data[k];
     S.syncTijd = r[0].bijgewerkt;
     bewaar("v2", S);
     all();
@@ -212,7 +214,7 @@ function syncVersturen() {
   syncKlok = setTimeout(async () => {
     if (!S.sync || !heeft("lijst_sync")) return;
     const bijgewerkt = new Date().toISOString(),
-      data = Object.fromEntries(SYNC_VELDEN.map(k => [k, S[k]]));
+      data = Object.fromEntries(SYNC_VELDEN.map(k => [k, syncBron(k)[k]]));
     try {
       await sessieVernieuwen();
       await api("/rest/v1/lijstjes", { methode: "POST", body: { user_id: SESSIE.id, data, bijgewerkt }, kop: { Prefer: "resolution=merge-duplicates" } });
