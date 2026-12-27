@@ -423,3 +423,6 @@ body.wm .store .row{padding:14px 0}.alt,.lbtn.weg{margin-top:0}
 .ger .tegel{width:64px;height:64px}.ger h4{flex:1;align-self:center}
 .actie .ap span{white-space:normal}
 @media(max-width:360px){.items .regel{grid-column:1/-1}.actie{flex-wrap:wrap}.actie>div:not(.ap){flex:1 1 60%}.actie:not(.top) .ap{margin-left:auto}nav button{font-size:12px}}
+/* Zoekbalk bij Acties blijft bovenin staan tijdens het scrollen */
+.zoekvast{position:sticky;top:0;z-index:3;flex-wrap:nowrap;background:var(--bg);margin:0 -16px 4px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+.zoekvast input[type=search]{flex:1 1 60%;min-width:0}.zoekvast select{flex:0 1 40%;min-width:0;text-overflow:ellipsis}
