@@ -264,7 +264,6 @@ function tab(t) {
   if (t === "aanb") renderAanb();
   if (t === "winkels") {
     renderPlan();
-    renderWinkels();
     tipsNaPlan();
   }
   if (t === "eten") etenOpen();
@@ -276,6 +275,7 @@ function all() {
   $("kmV").textContent = S.km + " km";
   renderList();
   if (S.tab === "aanb") renderAanb();
+  if (S.tab === "profiel" && PFTAB === "winkels") renderWinkels();
 }
 let tt;
 function toast(msg, undo) {

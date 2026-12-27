@@ -111,7 +111,11 @@ test("profiel: één tabblad tegelijk, en de voettekst alleen bij App", async ()
 test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen na elkaar", async () => {
   const a = await app(v2({ vast: ["jumbo", "lidl"] }));
   for (const t of ["eten", "aanb", "winkels", "profiel", "lijst"]) a.run(`tab("${t}")`);
+  a.run('tab("profiel"); profielTab("winkels")');
   assert.equal((a.els.wlijst.innerHTML.match(/✓ Vaste winkel/g) || []).length, 2);
+  a.run('S.vast = ["jumbo"]; all()'); // de lijst volgt een keuze in het uitklapmenu
+  assert.equal((a.els.wlijst.innerHTML.match(/✓ Vaste winkel/g) || []).length, 1);
+  a.run('S.vast = ["jumbo", "lidl"]; all()');
   assert.match(a.els.plan.innerHTML, /data-kaart="jumbo"/);
   assert.match(a.els.plan.innerHTML, /data-weg="/);
   await a.run('winkelmodus("jumbo")');
@@ -588,7 +592,8 @@ test("gekozen winkels: een andere winkel staat niet in lijstje, plan, acties of 
     a.els.addIn.value = "pindakaas";
     a.run("showSug()");
     assert.doesNotMatch(a.els.sug.innerHTML, /Poiesz|Dirk/);
-    // De tab Winkels toont Poiesz nog wel, zodat je hem kunt kiezen.
+    // In het profiel bij Winkels staat Poiesz nog wel, zodat je hem kunt kiezen.
+    a.run('tab("profiel"); profielTab("winkels")');
     assert.match(a.els.wlijst.innerHTML, /Poiesz[\s\S]*Maak vast/);
     a.klaar();
   }
