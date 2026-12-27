@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Tik op je lijstje op een product en je kunt de naam aanpassen, zonder het te verwijderen en opnieuw toe te voegen. ([#82](https://github.com/jero24112026/aanbiedingenwijzer/pull/82))
 - Je lijstje en plan gebruiken alleen nog de winkels die je zelf hebt gekozen, en de app toont geen acties meer van winkels buiten je buurt. ([#81](https://github.com/jero24112026/aanbiedingenwijzer/pull/81))
 - De acties bij een product staan nu achter een duidelijke knop, en "Maak mijn plan" gaat eerst langs de producten waarvoor je nog geen actie hebt gekozen. ([#80](https://github.com/jero24112026/aanbiedingenwijzer/pull/80))
 - Vul je na sluitingstijd je boodschappen in, dan kiest de app per winkel meteen de acties van morgen, dus ook de nieuwe actieweek. ([#78](https://github.com/jero24112026/aanbiedingenwijzer/pull/78))
@@ -66,11 +67,10 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (27 dec 2026 23:06) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (27 dec 2026 23:07) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- Tik op je lijstje op een product en je kunt de naam aanpassen, zonder het te verwijderen en opnieuw toe te voegen. ([#82](https://github.com/jero24112026/aanbiedingenwijzer/pull/82)), van Jelle
 - De app controleert de folder van Vomar nu zelf, elke ochtend, en laat acties weg die niet kloppen. ([#74](https://github.com/jero24112026/aanbiedingenwijzer/pull/74)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle

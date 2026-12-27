@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-27T22:06:15Z",
+  "Jelle": "2026-12-27T22:07:42Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 82,
+   "wie": "Jelle",
+   "titel": "Lijstje: naam van een product aanpassen",
+   "tekst": "Tik op je lijstje op een product en je kunt de naam aanpassen, zonder het te verwijderen en opnieuw toe te voegen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/82",
+   "op": "2026-12-27T22:07:42Z"
+  },
   {
    "nr": 81,
    "wie": "Jelle",
@@ -558,13 +566,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 82,
-   "wie": "Jelle",
-   "titel": "Lijstje: naam van een product aanpassen",
-   "tekst": "Tik op je lijstje op een product en je kunt de naam aanpassen, zonder het te verwijderen en opnieuw toe te voegen.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/82"
-  },
   {
    "nr": 74,
    "wie": "Jelle",
