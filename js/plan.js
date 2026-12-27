@@ -146,15 +146,32 @@ function planDag() {
     }
   return TODAY;
 }
+// Doen in lijstje en plan ook andere winkels mee dan je vaste? Je kiest het bij Profiel (S.ook: "" = nee, "1" = ja).
+// Nog niets gekozen: alleen je vaste winkels, behalve als je die zelf nog nooit hebt ingevuld.
+const ookAnders = () => (S.ook != null ? !!S.ook : !S.ingesteld && S.vast.join() === vastLijst().join());
 // Je vaste winkels, of bij een lijstje voor een andere plaats de vaste winkels die daar zitten. Zit er geen een,
 // dan de dichtstbijzijnde supermarkt.
-function vastHier(N, ALL) {
-  if (plaats() === S.town) return S.vast;
+function vastHier(N, ALL, town = plaats()) {
+  if (town === S.town) return S.vast;
   const l = S.vast.filter(c => N[c]);
   if (l.length) return l;
   const M = Object.keys(N).some(c => CHM[c].k === "super") ? N : ALL,
     s = Object.keys(M).filter(c => CHM[c].k === "super").sort((a, b) => M[a].d - M[b].d);
   return s.length ? [s[0]] : S.vast;
+}
+// Alle winkels in de buurt van de plaats van je lijstje, met je vaste winkels erbij als die verder weg zijn.
+function buurtWinkels(town = plaats()) {
+  const N = near(false, town),
+    ALL = near(true, town);
+  for (const c of vastHier(N, ALL, town)) if (!N[c] && ALL[c]) N[c] = ALL[c];
+  return N;
+}
+// De winkels waar lijstje en plan mee rekenen. In een andere plaats doen alle winkels daar mee: je eigen winkels zitten er vaak niet.
+const alleenVast = (town = plaats()) => town === S.town && !ookAnders();
+function planWinkels(town = plaats()) {
+  const N = buurtWinkels(town);
+  if (alleenVast(town)) for (const c of Object.keys(N)) if (!S.vast.includes(c)) delete N[c];
+  return N;
 }
 // Zoeken in alle acties is het zware deel; het plan wordt per scherm voor meer dagen en keuzes berekend.
 let ZOEK = { van: null, m: new Map() };
@@ -167,11 +184,10 @@ function zoekActies(soort, dag, t, pool) {
 }
 
 function plan(doel = S.doel, dag = planDag()) {
-  const N = near(false),
-    ALL = near(true),
-    vast = vastHier(N, ALL);
-  const reach = Object.keys(N);
-  for (const c of vast) if (!N[c] && ALL[c]) N[c] = ALL[c];
+  const vast = vastHier(near(false), near(true)),
+    N = planWinkels(),
+    binnen = near(false),
+    reach = Object.keys(N).filter(c => c in binnen);
   const nowP = OFF.filter(o => geldtOp(o, dag) && o.ch in N),
     soonP = OFF.filter(o => begintNa(o, dag) && o.ch in N),
     waar = Object.keys(N).sort().join();

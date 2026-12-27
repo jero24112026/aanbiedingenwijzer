@@ -47,9 +47,9 @@ function instellingenTonen() {
   for (const k of ["park", "doel"]) $(k).value = S[k] || "";
   $("parkVeld").hidden = !car();
   // Bij een gekozen doel bepaalt de app zelf hoeveel winkels er in het plan komen.
-  $("maxVeld").hidden = $("stopVeld").hidden = !!S.doel;
+  $("ook").value = ookAnders() ? "1" : "";
+  $("maxVeld").hidden = $("stopVeld").hidden = !!S.doel || !ookAnders();
   $("chainSel").value = S.chain;
-  $("reach").checked = S.reach;
 }
 
 // --- Thema: systeem, licht of donker ---
@@ -130,7 +130,8 @@ function renderFav() {
 function favMelding() {
   // Eén keer per dag: hoeveel favorieten nu in de aanbieding zijn.
   if (!(S.fav || []).length || S.favDag === TODAY) return;
-  const nowP = OFF.filter(isNow),
+  const N = planWinkels(),
+    nowP = OFF.filter(o => isNow(o) && o.ch in N),
     n = S.fav.filter(f => matches(f, nowP).length).length;
   S.favDag = TODAY;
   save();

@@ -111,7 +111,7 @@ const tweeWinkels = `
   ].map((o, i) => ({ ...o, f: "1 stuk", d: "Actieprijs", a: "2000-01-01", b: "2999-01-01", c: cls(o.n), id: i, ch: norm(o.w), k: norm(o.w + " " + o.n + " " + o.f) }));
   OFF.forEach(o => (o.e = est(o)));
   build();
-  S.town = "Utrecht"; S.km = 25; S.mode = "fiets"; S.vast = ["albert heijn", "lidl"]; S.max = "0"; S.stop = "5";
+  S.town = "Utrecht"; S.km = 25; S.mode = "fiets"; S.vast = ["albert heijn", "lidl"]; S.ook = ""; S.max = "0"; S.stop = "5";
   S.list = ["melk", "koffie", "shampoo", "wasmiddel"].map(t => ({ t, q: 1, w: false }));
 `;
 
@@ -124,7 +124,7 @@ test("plan: alle vaste winkels gaan mee, ook zonder extra winkels en zonder drem
 });
 
 test("plan: extra winkels komen bovenop de vaste winkels", () => {
-  run(tweeWinkels + 'S.max = "1"; S.stop = "0";');
+  run(tweeWinkels + 'S.ook = "1"; S.max = "1"; S.stop = "0";');
   assert.deepEqual([...run("plan()").best.mem], ["albert heijn", "lidl", "jumbo"]);
 });
 
@@ -154,7 +154,7 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
   c2.PROD = null;
   vm.runInContext(tweeWinkels + "instellingenTonen(); all();", c2);
   assert.equal((els.plan.innerHTML.match(/Vaste winkel/g) || []).length, 2);
-  assert.match(els.plan.innerHTML, /1 product heeft nu geen actie in de buurt: die haal je bij Lidl\./);
+  assert.match(els.plan.innerHTML, /1 product heeft nu geen actie bij je vaste winkels: die haal je bij Lidl\./);
   assert.match(els.vast.innerHTML, /<summary>Albert Heijn \+ Lidl<\/summary>/);
   assert.equal((els.vast.innerHTML.match(/ checked/g) || []).length, 2);
   // Tab Winkels: aan- en uitzetten, maar er blijft minstens één vaste winkel over.
@@ -170,7 +170,7 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
 
 // Drie winkels: Jumbo dichtbij, Lidl iets verder en Plus ver weg met betaald parkeren.
 const doelen = `
-  S.town = "Utrecht"; S.km = 25; S.mode = "auto"; S.park = ""; S.vast = ["jumbo", "lidl"]; S.max = "0"; S.stop = "1";
+  S.town = "Utrecht"; S.km = 25; S.mode = "auto"; S.park = ""; S.vast = ["jumbo", "lidl"]; S.ook = "1"; S.max = "0"; S.stop = "1";
   { const t = TWM.get("utrecht"), pk = { t: "gratis" };
     BR = [{ c: "jumbo", la: t.la, lo: t.lo, pk }, { c: "lidl", la: t.la + 0.01, lo: t.lo, pk }, { c: "plus", la: t.la + 0.1, lo: t.lo, pk: { t: "betaald", h: 6 } }]; }
   OFF = [["Jumbo", "Kaas", 0.8], ["Lidl", "Koffie", 4], ["Plus", "Kaas", 3.5]].map(([w, n, sav]) => ({ w, n, ch: norm(w), c: "boodschappen", k: norm(w + " " + n), a: TODAY, b: "9999-12-31", e: { sav, p: 1 } }));

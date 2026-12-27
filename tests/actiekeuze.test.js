@@ -48,7 +48,7 @@ const begin = (extra = "") =>
       .map(([w, n, p, o], i) => ({ w, n, f: "Pak 1,5 liter", wat: "", p, o, d: "Actieprijs", r: null, v: "", a: "2000-01-01", b: "2999-01-01", c: cls(n), id: i, ch: norm(w), k: norm(w + " " + n) }));
     OFF.forEach(o => (o.e = est(o)));
     build();
-    S.town = "Utrecht"; S.km = 25; S.mode = "fiets"; S.vast = ["jumbo"]; S.max = "0"; S.stop = "1"; S.doel = "";
+    S.town = "Utrecht"; S.km = 25; S.mode = "fiets"; S.vast = ["jumbo"]; S.ook = "1"; S.max = "0"; S.stop = "1"; S.doel = "";
     S.done = {}; S.weg = {}; S.kies = {}; S.langs = null; S.list = [{ t: "taksi", q: 1, w: false }, { t: "kaas", q: 1, w: false }];
     ${extra}
     renderList();
