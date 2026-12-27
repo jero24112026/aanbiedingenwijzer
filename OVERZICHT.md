@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Je kunt lijstjes bewaren voor later, bijvoorbeeld een weekendje weg, met de winkels en acties van die plaats en dag. ([#79](https://github.com/jero24112026/aanbiedingenwijzer/pull/79))
 - Achter elk product op je lijstje staat nu hoeveel acties er zijn; tik erop, swipe langs de acties en kies zelf welke je wilt. ([#77](https://github.com/jero24112026/aanbiedingenwijzer/pull/77))
 - Bij elk product op je lijstje zie je nu wat het kost: de aanbiedingsprijs, of anders de gewone prijs bij die winkel. ([#76](https://github.com/jero24112026/aanbiedingenwijzer/pull/76))
 - Je producten staan op een kassabon met de besparing onderaan, en de tekst onderaan staat nu in het profiel bij App. ([#75](https://github.com/jero24112026/aanbiedingenwijzer/pull/75))
@@ -62,10 +63,12 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (27 dec 2026 22:46) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (27 dec 2026 22:53) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
+- De acties bij een product staan nu achter een duidelijke knop, en "Maak mijn plan" gaat eerst langs de producten waarvoor je nog geen actie hebt gekozen. ([#80](https://github.com/jero24112026/aanbiedingenwijzer/pull/80)), van Jelle
+- Vul je na sluitingstijd je boodschappen in, dan kiest de app per winkel meteen de acties van morgen, dus ook de nieuwe actieweek. ([#78](https://github.com/jero24112026/aanbiedingenwijzer/pull/78)), van Jelle
 - De app controleert de folder van Vomar nu zelf, elke ochtend, en laat acties weg die niet kloppen. ([#74](https://github.com/jero24112026/aanbiedingenwijzer/pull/74)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
