@@ -13,7 +13,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `css/lijst.css` | Opmaak van de tab Lijstje |
 | `css/vragen.css`, `js/vragen.js` | Vragenlijst bij de eerste keer openen, ook te starten vanuit Profiel |
 | `js/basis.js` | Hulpfuncties, datums en categorieën |
-| `js/winkels.js` | Winkels, woonplaatsen, filialen en parkeren |
+| `js/winkels.js` | Winkels, woonplaatsen, filialen, sluitingstijden (`DICHT`, `winkelDag`) en parkeren |
 | `js/status.js` | Lijstje en instellingen, bewaard in `localStorage` |
 | `js/zoeken.js` | Producten zoeken en het voordeel van een actie schatten |
 | `js/plan.js` | Welke winkels, looproute en slim wachten |

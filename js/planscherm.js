@@ -55,6 +55,7 @@ function planBoven(R, apx) {
     .join("")}</div>`;
   if (later) h = laterPlanHtml(later) + h;
   else if (R.dag !== TODAY) h += `<p class="plandag">Plan voor <b>${esc(dagLang(R.dag))}</b> <button class="lbtn" data-pdag="">Toch vandaag</button></p>`;
+  else if (T.winkels.some(c => winkelDag(c) > TODAY)) h += `<p class="plandag">Na sluitingstijd rekenen we met de acties van morgen.</p>`;
   h += `<div class="best"><p class="groot price">${ca}${eur(T.korting)}</p><p><b>korting op je boodschappen</b></p><p>${
     T.rit > 0 ? `De rit kost ongeveer ${eur(T.rit)}, dus je houdt ${ca}${eur(T.netto)} over.` : car() ? "" : "Je rit kost niets, dus dit houd je helemaal over."
   }</p><p class="cijfers"><span>${winkelsTxt(T.winkels.length)}</span><span>${km1(T.km)} ${{ lopen: "lopen", fiets: "op de fiets", auto: "met de auto" }[S.mode]}</span><span>± ${T.min} min</span></p></div>`;

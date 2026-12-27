@@ -137,8 +137,10 @@ function planDag() {
   const l = openLijst();
   if (l && l.dag) return l.dag > TODAY ? l.dag : TODAY; // een lijstje voor later heeft zijn eigen dag
   if (PDAG >= TODAY) return PDAG;
+  // Is het je boodschappendag, maar zijn je winkels al dicht? Dan de volgende.
+  const dicht = (S.vast.length ? S.vast : ["albert heijn"]).every(c => winkelDag(c) > TODAY);
   if ((S.dagen || []).length)
-    for (let i = 0; i < 8; i++) {
+    for (let i = dicht ? 1 : 0; i < 8; i++) {
       const d = dagPlus(TODAY, i);
       if (S.dagen.includes(WEEKDAG[datumVan(d).getDay()]) && !winkelsDicht(d)) return d;
     }
@@ -158,7 +160,8 @@ function vastHier(N, ALL) {
 let ZOEK = { van: null, m: new Map() };
 function zoekActies(soort, dag, t, pool) {
   if (ZOEK.van !== OFF || ZOEK.m.size > 2000) ZOEK = { van: OFF, m: new Map() };
-  const k = `${soort}|${dag}|${norm(t)}`;
+  const nu = dag === TODAY ? dichtNu() : "";
+  const k = `${soort}|${dag}${nu}|${norm(t)}`;
   if (!ZOEK.m.has(k)) ZOEK.m.set(k, matches(t, pool()));
   return ZOEK.m.get(k);
 }
@@ -169,8 +172,8 @@ function plan(doel = S.doel, dag = planDag()) {
     vast = vastHier(N, ALL);
   const reach = Object.keys(N);
   for (const c of vast) if (!N[c] && ALL[c]) N[c] = ALL[c];
-  const nowP = OFF.filter(o => o.a <= dag && dag <= o.b && o.ch in N),
-    soonP = OFF.filter(o => o.a > dag && o.ch in N),
+  const nowP = OFF.filter(o => geldtOp(o, dag) && o.ch in N),
+    soonP = OFF.filter(o => begintNa(o, dag) && o.ch in N),
     waar = Object.keys(N).sort().join();
   const its = S.list.map(it => {
     const m = zoekActies("nu" + waar, dag, it.t, () => nowP);

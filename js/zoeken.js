@@ -1,7 +1,7 @@
 // Producten zoeken in de acties, met de regels voor wat wel en niet hetzelfde product is, en het voordeel van een actie schatten.
 "use strict";
-const isNow = o => o.a <= TODAY && TODAY <= o.b,
-  isSoon = o => o.a > TODAY;
+const isNow = o => geldtOp(o, TODAY),
+  isSoon = o => begintNa(o, TODAY);
 // De naam zoals je hem ziet: "Tunupa Estate (wijn)". De sleutel van een actie blijft de naam uit de folder.
 const actieNaam = o => o.n + (o.wat ? ` (${o.wat})` : "");
 const stem = t => (t.length > 4 ? t.replace(/(en|s|e)$/, "") : t);

@@ -21,6 +21,44 @@ const KNOWN = [
   ["Pets Place", "dier", 0.3],
   ["Welkoop", "dier", 0.3],
 ];
+// Hoe laat een winkel meestal dichtgaat: [maandag t/m vrijdag, zaterdag, zondag]. Per keten nagekeken bij een steekproef van
+// filialen op openingstijden.nl (december 2026); de zaterdag is een schatting. Liever wat te laat dan te vroeg: zolang je nog
+// kunt gaan, gelden de acties van vandaag.
+const DICHT = {
+    "albert heijn": [22, 22, 22],
+    jumbo: [22, 22, 22],
+    dirk: [22, 22, 22],
+    vomar: [22, 22, 22],
+    lidl: [22, 22, 21],
+    plus: [22, 22, 21],
+    aldi: [20, 20, 18],
+    action: [21, 20, 18],
+    "die grenze": [20, 18, 18],
+    super: [21, 21, 20],
+    overig: [21, 18, 18],
+  },
+  DICHT_FEEST = 19; // op kerstavond en oudjaarsdag gaan winkels eerder dicht
+let KLOK = () => new Date(); // los, zodat de tests de tijd kunnen zetten
+// De dag waarvan de acties tellen: vandaag, en na sluitingstijd van de winkel morgen. In winkelmodus sta je in de winkel, dus vandaag.
+function winkelDag(c) {
+  const nu = KLOK(),
+    w = nu.getDay(),
+    vandaag = isoDag(nu),
+    soort = (KNOWN.find(k => norm(k[0]) === c) || [])[1],
+    uren = DICHT[c] || DICHT[soort] || DICHT.overig,
+    uur = Math.min(uren[w === 0 ? 2 : w === 6 ? 1 : 0], /-12-(24|31)$/.test(vandaag) ? DICHT_FEEST : 24);
+  if (nu.getHours() < uur || (typeof WM !== "undefined" && WM)) return vandaag;
+  return isoDag(new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + 1));
+}
+// Welke winkels al dicht zijn, als korte tekst: verandert die, dan tellen er andere acties.
+const dichtNu = () => CH.map(c => +(winkelDag(c.id) > TODAY)).join("");
+// Geldt een actie op deze dag, of begint hij daarna? Voor vandaag telt per winkel de sluitingstijd mee.
+const dagBij = (c, dag) => (dag === TODAY ? winkelDag(c) : dag),
+  geldtOp = (o, dag) => {
+    const d = dagBij(o.ch, dag);
+    return o.a <= d && d <= o.b;
+  },
+  begintNa = (o, dag) => o.a > dagBij(o.ch, dag);
 let CH = [],
   CHM = {},
   BR = [],
