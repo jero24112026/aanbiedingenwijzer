@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-27T22:31:30Z",
+  "Jelle": "2026-12-27T22:32:56Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 84,
+   "wie": "Jelle",
+   "titel": "Plan: alternatieven die kloppen en op je route liggen",
+   "tekst": "Alternatieven in je plan zijn nu echt hetzelfde product en sturen je niet meer naar een extra winkel.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/84",
+   "op": "2026-12-27T22:32:56Z"
+  },
   {
    "nr": 83,
    "wie": "Jelle",
@@ -574,13 +582,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 84,
-   "wie": "Jelle",
-   "titel": "Plan: alternatieven die kloppen en op je route liggen",
-   "tekst": "Alternatieven in je plan zijn nu echt hetzelfde product en sturen je niet meer naar een extra winkel.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/84"
-  },
   {
    "nr": 74,
    "wie": "Jelle",
