@@ -73,6 +73,16 @@ test("de app start bij een nieuwe gebruiker en tekent het plan", async () => {
   a.klaar();
 });
 
+test("producten zonder actie krijgen een gewone prijs, en de melding noemt de prijs", async () => {
+  const a = await app(v2({}), { "data/offers.json": { offers: [{ w: "Jumbo", n: "Pindakaas", f: "Pot 350 gram", d: "Actieprijs", o: 3, p: 2, a: "2000-01-01", b: "2999-01-01" }] } });
+  a.run('addT("melk")');
+  assert.match(a.els.plan.innerHTML, /melk × 2[\s\S]*?<div class="price"><b>≈ €/);
+  assert.match(a.els.toast.innerHTML, /melk staat op je lijstje: ongeveer €\s\d+,\d\d bij /);
+  a.run('addT("pindakaas")');
+  assert.match(a.els.toast.innerHTML, /in de aanbieding bij Jumbo voor €\s2,00/);
+  a.klaar();
+});
+
 test("een bestaande gebruiker houdt lijstje en vaste winkel", async () => {
   const a = await app(v2({ town: "Assen", vast: "jumbo", list: [{ t: "melk", q: 2, w: true }] }));
   assert.deepEqual([...a.run("S.vast")], ["jumbo"]);

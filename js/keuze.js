@@ -26,6 +26,10 @@ function maat(o) {
 }
 // Geen actie: de gewone verpakking uit de webwinkel (alleen AH en Jumbo; de grootte zegt bij een andere winkel "meestal").
 function schapMaat(t, c) {
+  // Kennen we de gewone prijs bij deze winkel, dan hoort de maat bij dezelfde verpakking.
+  const s = schapProduct(t, c),
+    sm = s && maat(s).replace(/^per (?=\d)/i, "");
+  if (sm) return sm;
   if (!PROD || !PROD.woorden) return "";
   const b = bedoeld(t),
     k = norm(b.t),

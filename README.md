@@ -45,6 +45,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/recept.js` | Lijstje of recept inlezen uit geplakte tekst, een schermafdruk of een foto |
 | `js/handschrift.js` | Handgeschreven briefje laten lezen door AI bij Cloudflare, na een melding (staat uit tot het adres is ingevuld) |
 | `js/vergelijk.js`, `js/vergelijkscherm.js`, `css/vergelijk.css` | Prijs vergelijken: foto van een schapkaartje of verpakking, en waar het per rol, kilo of liter goedkoper is |
+| `js/schapprijs.js` | De gewone prijs op het lijstje als er geen actie is, en de actie bij een andere winkel in de buurt |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
@@ -53,7 +54,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/herkend.json`, `data/twijfel.json` | Wat een product is als de folder dat niet zegt (met de hand), en wat nog onduidelijk is (automatisch) |
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
-| `data/schapprijzen.json` | Gewone prijzen per winkel voor Prijs vergelijken, eens per week van Checkjebon.nl en aldi.nl |
+| `data/schapprijzen.json` | Gewone prijzen per winkel voor Prijs vergelijken en voor producten zonder actie op het lijstje, eens per week van Checkjebon.nl en aldi.nl |
 | `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
