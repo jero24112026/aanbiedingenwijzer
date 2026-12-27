@@ -3,17 +3,18 @@
 let LOPEN = ""; // het product waarvan de extra keuzes openstaan
 function renderList() {
   $("cnt").textContent = S.list.length;
+  $("bonKop").textContent = `${S.list.length} ${S.list.length === 1 ? "product" : "producten"}, ${fdate(TODAY)}`;
   const nowP = OFF.filter(isNow);
   $("items").innerHTML = S.list.length
     ? soortMelding() + S.list
         .map((it, i) => {
           const n = matches(it.t, nowP).length;
           const open = norm(it.t) === LOPEN;
-          return `<li>${teken(it.t)}<div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}</button></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small>${soortHtml(it.t, open)}</div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div>${open ? `<div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button>${herstelHtml(it.t)}<button class="lbtn" data-x="${i}">Verwijder</button></div>` : ""}</li>`;
+          return `<li><div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}</button></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small>${soortHtml(it.t, open)}</div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div><button class="x" data-x="${i}" aria-label="Haal ${esc(it.t)} van de bon">×</button>${open ? `<div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button>${herstelHtml(it.t)}</div>` : ""}</li>`;
         })
         .join("")
     : '<li class="empty">Je lijstje is nog leeg. Een algemeen woord zoals ‘kaas’ vindt alle kaasacties.</li>';
-  $("bestelKnop").hidden = $("naarWinkels").hidden = !S.list.length;
+  $("bestelKnop").hidden = $("naarWinkels").hidden = $("clear").hidden = !S.list.length;
   renderFav();
   renderPlan();
 }
@@ -21,7 +22,7 @@ const COPY = [];
 let WM = null; // de winkel in winkelmodus
 let ALT = [];
 let WTAB = null; // de winkel waarvan de lijst openstaat op de tab Winkels
-// Zet bij elk product op het lijstje de winkel en de prijs uit het plan.
+// Zet bij elk product op het lijstje de winkel en de prijs uit het plan. Welke actie het is, zie je als je het product aantikt.
 function lijstWinkels(R) {
   const prijzen = R.its.map((x, j) => (CHM[R.best.waar[j]] ? lijstPrijs(x, R.best.pick[j], R.best.waar[j]) : ""));
   for (const el of document.querySelectorAll("#items [data-wi]")) {
@@ -29,7 +30,7 @@ function lijstWinkels(R) {
       o = R.best.pick[j],
       c = R.best.waar[j];
     if (!c || !CHM[c]) continue;
-    el.innerHTML = `<span class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</span>${o ? "" : " normale prijs"}${maatHtml(R.its[j].it, o, c)}${o && soortTwijfel(R.its[j].it.t, o) ? '<span class="wat">De folder noemt jouw soort niet. Kijk even op het schap.</span>' : ""}${o ? `<span class="wat">${esc(actieNaam(o))}</span>${norm(R.its[j].it.t) === LOPEN ? kloptKnop(R.its[j].it.t, o) : ""}` : ""}`;
+    el.innerHTML = `<span class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</span>${o ? "" : " normale prijs"}${maatHtml(R.its[j].it, o, c)}${o && soortTwijfel(R.its[j].it.t, o) ? '<span class="wat">De folder noemt jouw soort niet. Kijk even op het schap.</span>' : ""}${o && norm(R.its[j].it.t) === LOPEN ? `<span class="wat">${esc(actieNaam(o))}</span>${kloptKnop(R.its[j].it.t, o)}` : ""}`;
     const p = document.querySelector(`#items [data-pi="${j}"]`);
     if (p) p.innerHTML = prijzen[j];
   }

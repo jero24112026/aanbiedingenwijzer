@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-27T10:08:43Z",
+  "Jelle": "2026-12-27T21:35:32Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 75,
+   "wie": "Jelle",
+   "titel": "Lijstje als kassabon, voettekst naar het profiel",
+   "tekst": "Je producten staan op een kassabon met de besparing onderaan, en de tekst onderaan staat nu in het profiel bij App.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/75",
+   "op": "2026-12-27T21:35:32Z"
+  },
   {
    "nr": 73,
    "wie": "Jelle",
@@ -502,6 +510,20 @@
   }
  ],
  "open": [
+  {
+   "nr": 76,
+   "wie": "Jelle",
+   "titel": "Prijs bij elk product op het lijstje",
+   "tekst": "Bij elk product op je lijstje zie je nu wat het kost: de aanbiedingsprijs, of anders de gewone prijs bij die winkel.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/76"
+  },
+  {
+   "nr": 74,
+   "wie": "Jelle",
+   "titel": "Vomar: de app controleert de folder zelf",
+   "tekst": "De app controleert de folder van Vomar nu zelf, elke ochtend, en laat acties weg die niet kloppen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/74"
+  },
   {
    "nr": 54,
    "wie": "Jelle",

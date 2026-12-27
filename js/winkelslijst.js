@@ -1,4 +1,4 @@
-// Winkels-tab (winkels in de buurt, vaste winkels kiezen) en de besparingsteller bovenaan.
+// Winkels-tab (winkels in de buurt, vaste winkels kiezen) en de besparingsteller onderaan de kassabon.
 "use strict";
 // per: besparing per winkel, bijvoorbeeld { lidl: 1.6 }
 function spaarZet(sv, apx, per = {}) {
@@ -39,7 +39,7 @@ document.addEventListener("click", e => {
   renderWinkels();
 });
 
-// Onderaan de pagina: welke winkels meedoen in de vergelijking. Volgt vanzelf uit de geladen acties.
+// In het profiel bij App: welke winkels meedoen in de vergelijking. Volgt vanzelf uit de geladen acties.
 const WSOORT = { super: "Supermarkten", drogist: "Drogisten" };
 function welkeWinkels() {
   $("welkeWinkels").hidden = !OFF.length;

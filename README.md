@@ -24,7 +24,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/keuze.js` | Verpakking bij elk product en "Klopt niet" bij een verkeerde actie; alles blijft op het toestel |
 | `js/varianten.js` | Pop-up "Welke bedoel je?" als een boodschap er in soorten is, met wensen zoals lactosevrij en glutenvrij; onthoudt je keuze op het toestel |
 | `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
-| `js/winkelslijst.js` | Tab Winkels: vaste winkels kiezen; de besparing per winkel bovenaan het lijstje; en onderaan de pagina welke winkels we vergelijken (`welkeWinkels`, volgt vanzelf uit de geladen acties) |
+| `js/winkelslijst.js` | Tab Winkels: vaste winkels kiezen; de besparing per winkel onderaan de kassabon op het lijstje; en in het profiel bij App welke winkels we vergelijken (`welkeWinkels`, volgt vanzelf uit de geladen acties) |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
 | `js/mandje.js` | Openingsscherm met de naam van de app, en een klein winkelmandje dat zich vult als laadpictogram |
 | `js/kaartscan.js` | Streepjescode van een klantenkaart lezen met de camera of uit een foto of schermafdruk, zonder bibliotheek |
@@ -241,7 +241,7 @@ De app staat via GitHub Pages online op https://jero24112026.github.io/aanbiedin
 
 Bij elke pull request draaien de controle `scripts/controle.py` en de tests. De controle keurt af als een code- of opmaakbestand groter wordt dan 40 KB, als de app iets van een andere website noemt of laadt (alleen het eigen Supabase-adres en het eigen Cloudflare-adres mogen), als er tracking of cookies in staan, of als `data/offers.json` niet het juiste formaat heeft. Daarnaast verbiedt een Content Security Policy in `index.html` de browser zelf om iets van een ander domein te laden. Het sjabloon van de pull request heeft een korte checklist voor de rest. De regels staan in `CLAUDE.md`.
 
-Zonder account bewaart de app het lijstje en de instellingen alleen in de browser (`localStorage`, onder `aanbiedingenwijzer.*`) en stuurt niets weg. Onderaan de app staan de privacytekst, de knop "Wis mijn gegevens" en "Rondleiding opnieuw".
+Zonder account bewaart de app het lijstje en de instellingen alleen in de browser (`localStorage`, onder `aanbiedingenwijzer.*`) en stuurt niets weg. In het profiel, onder het tabblad App, staan de privacytekst, de knop "Wis mijn gegevens" en "Rondleiding opnieuw".
 
 ## Inloggen en pakketten aanzetten
 

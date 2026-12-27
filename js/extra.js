@@ -10,9 +10,9 @@ function profielTab(t = PFTAB) {
   for (const b of document.querySelectorAll("[data-pftab]")) b.setAttribute("aria-pressed", b.dataset.pftab === t);
   voetTonen();
 }
-// De voettekst met uitleg en privacy hoort in het profiel bij het tabblad App; op de andere schermen staat hij altijd.
+// De voettekst met uitleg en privacy staat alleen in het profiel bij het tabblad App, zodat de andere schermen rustig blijven.
 function voetTonen() {
-  $("voet").hidden = S.tab === "profiel" && PFTAB !== "app";
+  $("voet").hidden = S.tab !== "profiel" || PFTAB !== "app";
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-pftab]");

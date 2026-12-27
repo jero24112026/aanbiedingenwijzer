@@ -107,7 +107,7 @@ function vrVerder() {
 function vrSluit(af) {
   if (af) S.ingesteld = true; // dan vraagt js/profiel.js hetzelfde niet nog eens na het inloggen
   $("vragenDlg").close();
-  RL.klaar = true; // de vragenlijst vervangt de rondleiding; die staat nog onderaan de pagina
+  RL.klaar = true; // de vragenlijst vervangt de rondleiding; die staat nog in het profiel bij App
   rlBewaar();
   instellingenTonen();
   save();
