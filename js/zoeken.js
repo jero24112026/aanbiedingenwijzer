@@ -147,7 +147,7 @@ const BEWERKT = [
 // Gewone boodschappen zonder bewerking. Staat zo'n woord op het lijstje, dan moet de actie dat product zelf zijn.
 const GEWOON = new RegExp(
   "(?:" +
-    "uien|ui|sjalot|knoflook|gember|prei|wortel|(?<!s)peen|paprika|peper|tomat|tomaat|komkommer|courgette|aubergine|broccoli|bloemkool|kool|spinazie|andijvie|spruitje|bonen|boon|erwt|linze|sugarsnap|sugar snap|peultje|paksoi|witlof|venkel|selderij|biet|asperge|champignon|paddenstoel|portobello|mais|tauge|sla|rucola|pompoen|radijs|avocado|aardappel|kriel|krieltje|olijven|olijf|kastanje|augurk|" +
+    "uien|(?<!br)ui|sjalot|knoflook|gember|prei|wortel|(?<!s)peen|paprika|peper|tomat|tomaat|komkommer|courgette|aubergine|broccoli|bloemkool|kool|spinazie|andijvie|spruitje|bonen|boon|erwt|linze|sugarsnap|sugar snap|peultje|paksoi|witlof|venkel|selderij|biet|asperge|champignon|paddenstoel|portobello|mais|tauge|sla|rucola|pompoen|radijs|avocado|aardappel|kriel|krieltje|olijven|olijf|kastanje|augurk|" +
     "citroen|limoen|sinaasappel|mandarijn|appel|elstar|peer|peren|banaan|banan|aardbei|framboos|framboz|bessen|bosbes|druif|druiven|mango|ananas|kiwi|meloen|perzik|abrikoos|abrikoz|pruim|rozijn|granaatappel|kers|dadel|vijg|grapefruit|" +
     "peterselie|bieslook|basilicum|koriander|munt|dille|rozemarijn|tijm|kaneel|vanille|zout|kerrie|jalapen\\w*|jalapeno|karamel|cranberry|cranberries|kokos|sesam|truffel|kurkuma|kruidnagel|pompoenpit|zonnebloempit|ricotta|quinoa|bulgur|couscous|suiker|honing|bloem|meel|gist|zetmeel|" +
     "gehakt|kipfilet|kip|kippen\\w*|kalkoen\\w*|biefstuk|bavette|ossenhaas|entrecote|varkenshaas|karbonade|procureur|spareribs?|rib|lap|rund|rundvlees|varkensvlees|lams\\w*|eend\\w*|zalm|zalmfilet|kabeljauw|pangasius|garna\\w*|tonijn|ansjovis|haring|mossel|makreel|forel|vis|vlees|groente|fruit|tofu|ei|eier|eieren|water" +
@@ -276,6 +276,14 @@ function vraagSoort(t) {
     VRAAGSOORT.set(t, hoofd ? { k, hoofd, f: f || soortBewerkt(k, true), eten: !NIETETEN.test(cls(k)) } : null);
   }
   return VRAAGSOORT.get(t);
+}
+// Woorden die alleen zeggen hoe iets is: "puntjes bruin" is geen alternatief voor "tijger bruin".
+const HOEDAN = /^(witte?|bruine?|rode?|rood|groene?|gele?|geel|zwarte?|halve|half|hele|heel|verse?|grote?|groot|kleine?|klein|mini|gesneden|volkoren|biologische?)$/;
+// Het woord dat zegt om welk product het gaat: "tijger" in "tijger bruin", "bollen" in "witte bollen".
+function hoofdwoord(t) {
+  const k = norm(bedoeld(t).t),
+    v = vraagSoort(k);
+  return v && !HOEDAN.test(v.hoofd) ? v.hoofd : k.split(" ").filter(w => w.length >= 3 && !HOEDAN.test(w)).pop() || null;
 }
 // js/varianten.js en js/keuze.js vullen deze twee in: welke soort je bedoelt en wat je als fout hebt gemeld.
 //   t = het woord om op te zoeken, ok = controle op de actie, vega = vegetarisch gevraagd,
