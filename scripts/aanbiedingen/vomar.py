@@ -18,6 +18,7 @@ import re
 import urllib.error
 import urllib.request
 
+from . import vomarcheck
 from .common import UA, classify, clean, eur, get, met_normaal, norm, offer
 
 CHAINS = ["Vomar"]
@@ -39,6 +40,9 @@ DRANK = re.compile(r"whisky|vodka|\brum\b|tequila|jenever|\bouzo\b|bailey|jack d
                    r"\bmartini\b|genever|\bvieux\b|passoa|cognac|jagermeister|weissbier|\bleffe\b|\bcorona\b|mixdrank|cremant|stoney creek|"
                    r"party bubbels|bundaberg|royal club|rivella|7up|\bwicky\b")
 HUIS = re.compile(r"lenor|vanish|fleuril|mr shine|schimmelvreter|ontstopper|kalkspray")
+# De naam is half gelezen, of er staat een voorwaarde bij die we niet kennen: dan vervalt de actie.
+VREEMD = re.compile(r"^(of|en|met|voor)\b|\b(of|en|met)$|[,&-]$|\d+[.,]\d\d\b|prijsvoorbeeld|\bper (stuk|pak|kilo)\b", re.I)
+VOORWAARDE = re.compile(r"\bgeldig\b|\bt/m \d+ [a-z]+|\balleen (op|geldig|bij)\b|\bvanaf \d+ (stuks|pakken)|\bspaarkaart|\d+\.\d\d", re.I)
 MAAT = re.compile(r"(\d+(?:[.,]\d+)?)\s*(gram|kilo|ml|liter|stuks)\b", re.I)
 
 
@@ -323,8 +327,9 @@ def actie(v, voucher=False):
     if m := re.search(r"\s*Prijsvoor-?\s*beeld\s*:?\s*(.*)$", oms, re.I):
         vb, oms = clean(m.group(1)), oms[:m.start()]
     van = None
-    if m := re.search(r"\.?(?:\s+of)?\s*Per (?:stuk|krat|fles|pak) van (\d+\.\d\d) ?tot (\d+\.\d\d)\.?", oms, re.I):
-        van, oms = (float(m.group(1)), float(m.group(2))), clean(oms[:m.start()] + ". " + oms[m.end():]).strip(". ")
+    if m := re.search(r"\.?(?:\s+of)?\s*(Per \d+ ?(?:gram|ml)|Per [a-z]+) van (\d+\.\d\d) ?tot (\d+\.\d\d)\.?", oms, re.I):
+        per = f"{m[1]}. " if re.search(r"\d", m[1]) else ""  # 'Per 435 gram van 9.99 tot 10.34': de inhoud blijft staan
+        van, oms = (float(m[2]), float(m[3])), clean(f"{oms[:m.start()]}. {per}{oms[m.end():]}").strip(". ")
     k = kop.upper()
     n, d, pct = 1, "Actieprijs", None
     maten = [(_getal(a), e.lower()) for a, e in MAAT.findall(oms)]
@@ -412,12 +417,17 @@ def looptijd(tekst):
 def dagen(chars):
     """'Alléén op donderdag, vrijdag & zaterdag' -> [3, 4, 5]. [] als de pagina de hele week geldt, None als de dagen onduidelijk zijn."""
     regels = [(_tekst(r).lower(), r) for r in _regels(chars, dy=0.2)]
-    if not any(re.search(r"\ball[eé]én\b", t) for t, _ in regels):
-        return []
     # Letters van een kop kunnen dubbel staan, en de dag staat los van 'Alléén' op een kalenderblaadje.
     koppen = " ".join(t for t, r in regels if r[0]["size"] > 9.5 and "Book" not in r[0]["font"] and "geldig" not in t and "t/m" not in t)
     los = [i for i, d in enumerate(DAGEN) if d in koppen]
+    if not any(re.search(r"\ball[eé]én\b", t) for t, _ in regels):  # een dag of 'weekend' in een kop die we niet kennen: onduidelijk
+        return None if los or re.search(r"weekend|\bvandaag\b", koppen) else []
     return los if los and los == list(range(los[0], los[-1] + 1)) else None
+
+
+def _tekst_los(chars):
+    """Alle letters achter elkaar, ook gedraaide en dubbele, om te zien of een woord ergens op de pagina staat."""
+    return "".join(c["text"] for c in chars).lower()
 
 
 def acties(paginas):
@@ -436,7 +446,10 @@ def acties(paginas):
         if re.search(r"spaarkaart", t, re.I):  # prijzen met een volle spaarkaart zijn geen acties
             continue
         knaller, alleen = "dagacties" in t.lower(), dagen(p)
-        for v in lees_pagina(p):
+        vouchers = "voucher" in _tekst_los(p)
+        vakken = lees_pagina(p)
+        gemengd = any(v["kop"] != v["kop"].upper() for v in vakken)  # een pagina kan een voucher tussen gewone acties hebben
+        for v in vakken:
             if v["kop"] == "VOMAR":  # vergelijking met andere winkels, geen actie
                 continue
             try:  # boven een prijs met voucher staan kleine letters: 'Per pak' in plaats van 'PER PAK'
@@ -444,6 +457,12 @@ def acties(paginas):
             except ValueError as e:
                 mis.append(f"pagina {nr}: {e}")
                 fout += "maar" in str(e) or "teken" in str(e)
+                continue
+            if (v["kop"] != v["kop"].upper()) != vouchers and (not vouchers or not gemengd):
+                mis.append(f"pagina {nr}: niet duidelijk of {naam} een voucher vraagt")
+                continue
+            if VREEMD.search(naam) or VOORWAARDE.search(f):
+                mis.append(f"pagina {nr}: vreemde naam of voorwaarde ({naam}: {f})")
                 continue
             if NONFOOD.search(norm(f"{naam} {f}")):
                 continue
@@ -512,4 +531,9 @@ def fetch():
                 paginas.append(_letters(page))
                 page.close()
         out += acties(paginas)
-    return out
+    try:
+        lijst = vomarcheck.producten()
+    except Exception as e:  # noqa: BLE001  # de controles op de folder zelf zijn dan al geweest
+        print(f"  Vomar: vomar.nl niet bereikbaar, prijzen niet vergeleken ({e})")
+        return out
+    return vomarcheck.controleer(out, lijst)

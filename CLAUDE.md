@@ -36,6 +36,7 @@ Statische webapp (GitHub Pages) die folderacties van Nederlandse winkels bundelt
 | `scripts/aanbiedingen/dekafolder.py` | Leest de folder van DekaMarkt voor volgende week uit de pdf, aangeroepen door `detailresult.py` | Alleen bij werk daaraan |
 | `scripts/aanbiedingen/lidlfolder.py` | Folder van Lidl: pagina's ophalen, gelezen acties keuren en samenvoegen met lidl.nl | Alleen bij werk daaraan |
 | `scripts/aanbiedingen/etosfolder.py` | Leest de folder van Etos uit de pdf en vult daarmee de acties uit `ah.py` aan | Alleen bij werk daaraan |
+| `scripts/aanbiedingen/vomarcheck.py` | Legt de prijzen uit de folder van Vomar naast vomar.nl, aangeroepen door `vomar.py` | Alleen bij werk daaraan |
 | `scripts/aanbiedingen/foldertekst.py` | Naam en voorwaarden uit de foldertekst van Kruidvat en Trekpleister | Alleen bij werk daaraan |
 | `scripts/prijsverloop.py`, `filialen.py`, `winkelcheck.py` | Prijsverloop, filialen uit OpenStreetMap, melding bij een winkel die niets oplevert | Alleen bij werk daaraan |
 | `scripts/aanbiedingen/herken.py` | Zoekt uit wat een product is als de naam het niet zegt en zet dat in `s` | Alleen bij werk daaraan |
