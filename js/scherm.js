@@ -12,7 +12,7 @@ function renderList() {
         .map((it, i) => {
           const n = matches(it.t, nowP).length;
           const open = norm(it.t) === LOPEN;
-          return `<li><div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}</button><span data-ai="${i}"></span></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small>${soortHtml(it.t, open)}</div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div><button class="x" data-x="${i}" aria-label="Haal ${esc(it.t)} van de bon">×</button>${open ? `<div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button>${herstelHtml(it.t)}</div>` : ""}</li>`;
+          return `<li><div><div class="nm"><button data-lopen="${esc(norm(it.t))}" aria-expanded="${open}">${esc(it.t)}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><span data-ai="${i}"></span></div><small data-wi="${i}">${n ? n + (n === 1 ? " actie" : " acties") + " gevonden" : "Nu geen actie gevonden"}</small>${soortHtml(it.t, open)}</div><div class="prs price" data-pi="${i}"></div><div class="qty"><button data-d="${i}" aria-label="${it.q > 1 ? "Minder" : "Verwijder"} ${esc(it.t)}">−</button><span>${it.q}</span><button data-u="${i}" aria-label="Meer ${esc(it.t)}">+</button></div><button class="x" data-x="${i}" aria-label="Haal ${esc(it.t)} van de bon">×</button>${open ? `<form class="regel naamvorm" data-naamvorm="${i}"><input name="naam" value="${esc(it.t)}" autocomplete="off" enterkeyhint="done" aria-label="Naam van ${esc(it.t)} aanpassen"><button class="cp">Bewaar</button></form><div class="regel"><label class="wt"><input type="checkbox" data-w="${i}" ${it.w ? "checked" : ""}> Mag wachten op een betere actie</label><button class="lbtn" data-fav="${esc(it.t)}" aria-pressed="${isFav(it.t)}">${isFav(it.t) ? "★ Favoriet" : "☆ Favoriet"}</button>${herstelHtml(it.t)}</div>` : ""}</li>`;
         })
         .join("")
     : '<li class="empty">Je lijstje is nog leeg. Een algemeen woord zoals ‘kaas’ vindt alle kaasacties.</li>';
@@ -299,4 +299,29 @@ function addT(t) {
   const prijs = PRIJSTXT.get(norm(t));
   toast(t + " staat op je lijstje" + (prijs ? ": " + prijs : ""));
   soortNaToevoegen([t]);
+}
+// De naam van een product op het lijstje aanpassen; aantal en "mag wachten" blijven staan.
+// Wat iemand hier typt, blijft precies zo staan: anders maakt metKeuze() van "boter" meteen weer "roomboter".
+function naamWijzig(i, nieuw) {
+  const it = S.list[i];
+  nieuw = nieuw.trim();
+  LOPEN = "";
+  if (!it || !nieuw || nieuw === it.t) return renderList();
+  const oud = S.list.map(x => ({ ...x })),
+    van = it.t,
+    vinkjes = { ...S.done };
+  if (norm(nieuw) === norm(van)) it.t = nieuw;
+  else {
+    vinkWeg(nieuw);
+    lijstTekst(van, nieuw);
+  }
+  save();
+  all();
+  toast(`${van} is nu ${nieuw}`, () => {
+    S.list = oud;
+    S.done = vinkjes;
+    save();
+    all();
+  });
+  soortVragen([nieuw]);
 }

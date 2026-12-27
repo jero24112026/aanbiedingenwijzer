@@ -308,6 +308,32 @@ test("lijstje: de naam van de actie staat er pas als je het product aantikt", as
   a.klaar();
 });
 
+test("lijstje: de naam van een product aanpassen, met aantal en al", async () => {
+  const a = await app(v2({ list: [{ t: "roomboter", q: 3, w: false }, { t: "kaas", q: 1, w: true }, { t: "melk", q: 2, w: true }] }));
+  const lijst = () => a.run('S.list.map(i => i.t + i.q + i.w).join("|")');
+  assert.doesNotMatch(a.els.items.innerHTML, /data-naamvorm/); // dicht: geen invoerveld in beeld
+  a.run('LOPEN = "roomboter"; renderList()');
+  assert.match(a.els.items.innerHTML, /data-naamvorm="0"><input name="naam" value="roomboter"/);
+  // De keuze van de vorige keer maakt er niet weer roomboter van.
+  a.run('KEUZES = { boter: { l: "roomboter", e: [] } }; naamWijzig(0, " boter ")');
+  assert.equal(lijst(), "boter3false|kaas1true|melk2true");
+  assert.equal(JSON.parse(a.opslag["aanbiedingenwijzer.v2"]).list[0].t, "boter");
+  assert.doesNotMatch(a.els.items.innerHTML, /data-naamvorm/);
+  a.els.undo.onclick();
+  assert.equal(lijst(), "roomboter3false|kaas1true|melk2true");
+  // Leeg of hetzelfde verandert niets; alleen een hoofdletter wel.
+  a.run('naamWijzig(0, "  "); naamWijzig(1, "kaas"); naamWijzig(2, "Melk")');
+  assert.equal(lijst(), "roomboter3false|kaas1true|Melk2true");
+  // Staat het er al, dan tellen de aantallen op, en het oude vinkje gaat eraf.
+  a.run('S.done = { kaas: true }; naamWijzig(2, "kaas")');
+  assert.equal(lijst(), "roomboter3false|kaas3true");
+  assert.equal(a.run("S.done.kaas"), undefined);
+  a.els.undo.onclick();
+  assert.equal(lijst(), "roomboter3false|kaas1true|Melk2true");
+  assert.equal(a.run("S.done.kaas"), true);
+  a.klaar();
+});
+
 test("kassabon: elk product heeft een kruisje, en dat haalt alleen dat product eraf", async () => {
   const a = await app(v2({}));
   assert.equal((a.els.items.innerHTML.match(/data-x="/g) || []).length, LIJST.length);
