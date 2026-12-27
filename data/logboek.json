@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-27T21:57:20Z",
+  "Jelle": "2026-12-27T22:06:15Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 81,
+   "wie": "Jelle",
+   "titel": "Lijstje en plan alleen met je gekozen winkels",
+   "tekst": "Je lijstje en plan gebruiken alleen nog de winkels die je zelf hebt gekozen, en de app toont geen acties meer van winkels buiten je buurt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/81",
+   "op": "2026-12-27T22:06:15Z"
+  },
   {
    "nr": 80,
    "wie": "Jelle",
@@ -550,6 +558,13 @@
   }
  ],
  "open": [
+  {
+   "nr": 82,
+   "wie": "Jelle",
+   "titel": "Lijstje: naam van een product aanpassen",
+   "tekst": "Tik op je lijstje op een product en je kunt de naam aanpassen, zonder het te verwijderen en opnieuw toe te voegen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/82"
+  },
   {
    "nr": 74,
    "wie": "Jelle",
