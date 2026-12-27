@@ -164,20 +164,24 @@ function plan(doel = S.doel, dag = planDag()) {
     const m = zoekActies("nu" + waar, dag, it.t, () => nowP);
     const by = {};
     for (const o of m) if (!by[o.ch] || kort(o, it.q) > kort(by[o.ch], it.q)) by[o.ch] = o;
-    return { it, by, m, sm: zoekActies("straks" + waar, dag, it.t, () => soonP) };
+    // Zelf gekozen in de pop-up met acties (js/actiekeuze.js): geldt zolang die actie loopt en bij het product past.
+    const ke = (S.kies || {})[norm(it.t)],
+      eigen = (ke && m.find(o => actieKey(o) === ke)) || null;
+    return { it, by, m, eigen, sm: zoekActies("straks" + waar, dag, it.t, () => soonP) };
   });
+  const moet = [...new Set(its.filter(x => x.eigen).map(x => x.eigen.ch))]; // hier kom je door je eigen keuze toch al
   const cand = [...new Set(its.flatMap(x => Object.keys(x.by)))].filter(
-    c => !vast.includes(c) && reach.includes(c) && !pkMijd(N[c].b),
+    c => !vast.includes(c) && !moet.includes(c) && reach.includes(c) && !pkMijd(N[c].b),
   );
   const K = +S.max;
   let best = null;
   const evalC = sub => {
-    const mem = doel ? sub.slice() : [...vast, ...sub];
-    let sc = doel ? sub.reduce((a, c) => a + ritKosten(N[c], doel), 0) + (doel === "balans" ? sub.length - 1 : 0) : sub.length * +S.stop;
+    const mem = [...new Set(doel ? [...sub, ...moet] : [...vast, ...moet, ...sub])];
+    let sc = doel ? mem.reduce((a, c) => a + ritKosten(N[c], doel), 0) + (doel === "balans" ? mem.length - 1 : 0) : sub.length * +S.stop;
     const pick = [];
     for (const x of its) {
-      let o = null;
-      for (const c of mem) {
+      let o = x.eigen;
+      if (!o) for (const c of mem) {
         const v = x.by[c];
         if (v && (!o || kort(v, x.it.q) > kort(o, x.it.q))) o = v;
       }

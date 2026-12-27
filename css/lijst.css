@@ -33,3 +33,11 @@
 .svrij{margin:0 0 18px}.svrij h3{margin-bottom:8px}.svx{margin:4px 0 6px;font-size:14px;font-weight:600}.dlg .svklaar{position:sticky;bottom:0;width:100%}
 .lbtn.klopt{min-height:40px;padding:0;font-size:14px}.row.dn .klopt{display:none}
 .voeding{display:block;margin-top:3px}.voeding.let{color:var(--ink);font-weight:600}
+/* "3 acties!" achter het product, en de pop-up om door de acties te swipen */
+.items .nm .akknop{padding:8px 4px;margin:-4px 0 -4px 4px;min-height:44px;vertical-align:middle;cursor:pointer}
+.akrij{display:flex;gap:12px;margin:12px 0 0;padding:0;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.akrij::-webkit-scrollbar{display:none}
+.akkaart{flex:0 0 88%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--tint);border-radius:22px;padding:16px}.akkaart:only-child{flex-basis:100%}
+.akkaart p{margin:0}.dagdlg .akkaart h3{margin:0}.akkop{font-size:14px}.akbest{color:var(--acc)}
+.akprijs{white-space:normal;margin-top:auto}.akprijs b{font-size:30px;margin-right:8px}.akprijs s{margin-right:8px;color:var(--mute)}
+.akkaart .start{width:100%}
+.aknav:not([hidden]){display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px}.aknav .cp{min-width:48px;min-height:44px;font-size:18px}.aknav .cp:disabled{opacity:.35}
