@@ -86,7 +86,7 @@
     <ul class="items" id="items"></ul>
     <div class="spaar" id="spaar" hidden><p><b id="spaarBedrag"></b> <span id="spaarWeek">bespaar je deze week</span></p><div class="sbalk" id="spaarBalk" aria-hidden="true"></div><div class="sleg" id="spaarLeg"></div></div>
    </div>
-   <div class="naarvak"><button class="start naar" id="naarWinkels" data-t="winkels" hidden>Maak mijn plan <span class="stk price" id="naarBedrag"></span></button></div>
+   <div class="naarvak"><button class="start naar" id="naarWinkels" hidden>Maak mijn plan <span class="stk price" id="naarBedrag"></span></button></div>
    <button class="more" id="bestelKnop" hidden>Online bestellen</button>
    <button class="lbtn" id="clear">Lijst leegmaken</button>
    <div class="sec"><h3>Lijstjes voor later</h3><p class="hint">Voor een weekendje weg of vakantie, met de winkels en acties van die plaats en dag.</p><ul class="laterl" id="laterLijst"></ul><button class="more" id="laterKnop">Lijstje bewaren voor later</button></div>
@@ -212,7 +212,7 @@
 <dialog id="gerechtDlg" class="dlg" aria-label="Gerecht"><button class="x" id="gerechtSluit" aria-label="Sluiten">×</button><div id="gerechtInhoud"></div></dialog>
 <dialog id="huisDlg" class="dlg" aria-label="Wat heb je al in huis?"><button class="x" id="huisSluit" aria-label="Sluiten">×</button><div id="huisInhoud"></div></dialog>
 <dialog id="soortDlg" class="dlg" aria-label="Welke soort bedoel je?"><button class="x" id="soortSluit" aria-label="Sluiten">×</button><div id="soortInhoud"></div></dialog>
-<dialog id="actieDlg" class="dlg dagdlg" aria-labelledby="actieTitel"><button class="x" id="actieSluit" aria-label="Sluiten">×</button><h2 id="actieTitel"></h2><ul class="akrij" id="akRij" tabindex="0" aria-label="Acties, veeg opzij voor de volgende"></ul><div class="aknav" id="akNav"><button type="button" class="cp" data-akstap="-1" aria-label="Vorige actie">←</button><span id="akTel" role="status"></span><button type="button" class="cp" data-akstap="1" aria-label="Volgende actie">→</button></div><button type="button" class="lbtn" id="akAuto" data-akies="auto">Laat de app weer kiezen</button></dialog>
+<dialog id="actieDlg" class="dlg dagdlg" aria-labelledby="actieTitel"><button class="x" id="actieSluit" aria-label="Sluiten">×</button><p class="hint" id="akStap" hidden></p><h2 id="actieTitel"></h2><ul class="akrij" id="akRij" tabindex="0" aria-label="Acties, veeg opzij voor de volgende"></ul><div class="aknav" id="akNav"><button type="button" class="cp" data-akstap="-1" aria-label="Vorige actie">←</button><span id="akTel" role="status"></span><button type="button" class="cp" data-akstap="1" aria-label="Volgende actie">→</button></div><button type="button" class="lbtn" id="akAuto" data-akies="auto">Laat de app weer kiezen</button><div class="aklangs" id="akLangs" hidden><button type="button" class="cp" id="akOver">Sla over, de app kiest</button><button type="button" class="lbtn" id="akRest">Sla de rest over en maak mijn plan</button></div></dialog>
 <dialog id="laterDlg" class="dlg dagdlg" aria-labelledby="laterTitel"><button class="x" id="laterSluit" aria-label="Sluiten">×</button><h2 id="laterTitel"></h2>
  <label>Naam<input id="laterNaam" maxlength="40" autocomplete="off" placeholder="Bijv. Weekendje weg"></label>
  <label>Welke dag doe je de boodschappen?<input id="laterDag" type="date"></label>
