@@ -161,7 +161,7 @@ function showSug() {
   box.innerHTML = sug
     .map((s, i) => {
       const o = best[i - 1];
-      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(actieNaam(o)) : "“" + esc(s) + "”"}</span><small>${!o && vraag ? "kies daarna welke soort" : o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) : "alle acties met dit woord"}</small></button>`;
+      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(actieNaam(o)) : "“" + esc(s) + "”"}</span><small>${!o && vraag ? "kies daarna welke soort" : o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) + (o.e.p ? " · " + esc(eur(o.e.p)) + (o.e.n > 1 ? " p.st." : "") : "") : "alle acties met dit woord"}</small></button>`;
     })
     .join("");
   box.hidden = false;
@@ -271,6 +271,7 @@ function start(data) {
     : "Er zijn op dit moment geen geldige acties geladen. De volgende update haalt de nieuwe folders op.";
   tab(S.tab);
   all();
+  schapprijsLaden();
   schapLaden(); // voor de gewone verpakking bij producten zonder actie
 }
 $("wipe").addEventListener("click", e => {
