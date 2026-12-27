@@ -23,6 +23,7 @@ const ctx = {
   spaarZet() {},
   tipsNaPlan() {},
   renderFav() {},
+  laterTekenen() {},
   prijsInfo: () => "",
   isFav: () => false,
   PROD: null,

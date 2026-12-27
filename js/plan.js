@@ -134,6 +134,8 @@ const WEEKDAG = ["zo", "ma", "di", "wo", "do", "vr", "za"];
 // Op eerste kerstdag en nieuwjaarsdag zijn bijna alle winkels dicht.
 const winkelsDicht = d => /-(12-25|01-01)$/.test(d);
 function planDag() {
+  const l = openLijst();
+  if (l && l.dag) return l.dag > TODAY ? l.dag : TODAY; // een lijstje voor later heeft zijn eigen dag
   if (PDAG >= TODAY) return PDAG;
   // Is het je boodschappendag, maar zijn je winkels al dicht? Dan de volgende.
   const dicht = (S.vast.length ? S.vast : ["albert heijn"]).every(c => winkelDag(c) > TODAY);
@@ -143,6 +145,16 @@ function planDag() {
       if (S.dagen.includes(WEEKDAG[datumVan(d).getDay()]) && !winkelsDicht(d)) return d;
     }
   return TODAY;
+}
+// Je vaste winkels, of bij een lijstje voor een andere plaats de vaste winkels die daar zitten. Zit er geen een,
+// dan de dichtstbijzijnde supermarkt.
+function vastHier(N, ALL) {
+  if (plaats() === S.town) return S.vast;
+  const l = S.vast.filter(c => N[c]);
+  if (l.length) return l;
+  const M = Object.keys(N).some(c => CHM[c].k === "super") ? N : ALL,
+    s = Object.keys(M).filter(c => CHM[c].k === "super").sort((a, b) => M[a].d - M[b].d);
+  return s.length ? [s[0]] : S.vast;
 }
 // Zoeken in alle acties is het zware deel; het plan wordt per scherm voor meer dagen en keuzes berekend.
 let ZOEK = { van: null, m: new Map() };
@@ -157,7 +169,7 @@ function zoekActies(soort, dag, t, pool) {
 function plan(doel = S.doel, dag = planDag()) {
   const N = near(false),
     ALL = near(true),
-    vast = S.vast;
+    vast = vastHier(N, ALL);
   const reach = Object.keys(N);
   for (const c of vast) if (!N[c] && ALL[c]) N[c] = ALL[c];
   const nowP = OFF.filter(o => geldtOp(o, dag) && o.ch in N),

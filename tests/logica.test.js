@@ -143,6 +143,7 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
     ...ctx,
     document: { getElementById: el, addEventListener: (_, f) => (klik = f), querySelectorAll: () => [], documentElement: { dataset: {} } },
     tipsNaPlan() {},
+    laterTekenen() {},
     kaartKnop: () => "",
     gangKnop: () => "",
     gangSorteer: r => r,

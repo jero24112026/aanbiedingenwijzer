@@ -467,3 +467,82 @@ test("typen en op Enter drukken: je eigen woord staat vooraan", async () => {
   assert.equal(a.run("sug[0]"), "kauwgom");
   a.klaar();
 });
+
+// Een woonplaats in het noorden en een weekend in Zandvoort, met acties die pas later gelden.
+const iso = n => new Date(Date.now() + n * 864e5).toLocaleDateString("sv-SE");
+const LATERDATA = () => ({
+  "data/filialen.json": { winkels: { poiesz: [[52.99, 6.56]], "albert heijn": [[52.995, 6.56], [52.375, 4.53]], dirk: [[52.374, 4.532]] } },
+  "data/offers.json": { offers: [
+    { w: "Poiesz", n: "Pindakaas", f: "Pot 350 gram", d: "Actieprijs", o: 3, p: 1, a: iso(-1), b: iso(30) },
+    { w: "Albert Heijn", n: "Pindakaas", f: "Pot 350 gram", d: "Actieprijs", o: 3, p: 2.5, a: iso(-1), b: iso(3) },
+    { w: "Dirk", n: "Pindakaas", f: "Pot 350 gram", d: "Actieprijs", o: 3, p: 1.5, a: iso(8), b: iso(14) },
+  ] },
+});
+const invullen = (a, naam, dag, town, mee = true) => {
+  a.els.laterKnop.onclick();
+  a.run(`$("laterNaam").value = "${naam}"; $("laterDag").value = "${dag}"; $("laterElders").checked = ${!!town}; $("laterTown").value = "${town}"; $("laterMee").checked = ${mee}`);
+  a.els.laterKlaar.onclick();
+};
+
+test("lijstje voor later: rekent met de winkels en acties van die plaats en dag, en het gewone lijstje blijft staan", async () => {
+  const a = await app(v2({ town: "Assen", vast: ["poiesz"], doel: "deal", list: [{ t: "pindakaas", q: 1, w: true }] }), LATERDATA());
+  assert.equal(a.run("plan().best.pick[0].ch"), "poiesz");
+  invullen(a, "Weekendje weg", iso(10), "zandvoort");
+  assert.equal(a.els.laterFout.textContent, "");
+  assert.equal(a.run("S.town + plaats() + planDag()"), "AssenZandvoort" + iso(10));
+  assert.equal(a.run("plan().best.pick[0].ch"), "dirk");
+  assert.ok(!a.run("Object.keys(plan().N).includes('poiesz')"));
+  assert.equal(a.els.lijstKop.textContent, "Weekendje weg");
+  a.run('addT("houtskool"); tab("winkels")');
+  assert.match(a.els.plan.innerHTML, /in <b>Zandvoort<\/b>/);
+  assert.match(a.els.plan.innerHTML, /zit ook Dirk/);
+  assert.match(a.els.plan.innerHTML, /bekend van Dirk\. Van Albert Heijn nog niet/);
+  assert.doesNotMatch(a.els.plan.innerHTML, /Slim wachten|data-pdag/);
+  a.run('laterOpen("")');
+  assert.equal(a.run("S.list.map(i => i.t).join() + plaats() + ('gewoon' in S)"), "pindakaasAssenfalse");
+  assert.match(a.els.laterLijst.innerHTML, /Weekendje weg[\s\S]*in Zandvoort, 2 producten[\s\S]*1 van de 2 winkels/);
+  a.klaar();
+});
+
+test("lijstje voor later: blijft open na herladen, en zonder folders staat dat erbij", async () => {
+  const a = await app(v2({ town: "Assen", vast: ["poiesz"], doel: "deal", list: [{ t: "pindakaas", q: 1, w: true }] }), LATERDATA());
+  invullen(a, "Vakantie", iso(60), "Zandvoort");
+  a.klaar();
+  const b = await app(a.opslag, LATERDATA());
+  b.run('tab("winkels")');
+  assert.equal(b.els.lijstKop.textContent, "Vakantie");
+  assert.match(b.els.plan.innerHTML, /acties voor die dag zijn nog niet bekend/);
+  assert.doesNotMatch(b.els.plan.innerHTML, /class="doelen"/);
+  assert.match(b.els.laterNu.innerHTML, /nog niet bekend, meestal vanaf/);
+  b.run('laterOpen("")');
+  assert.equal(b.run("S.list.length"), 1);
+  b.klaar();
+});
+
+test("lijstje voor later: controle van dag en plaats, wijzigen, verwijderen en terugzetten", async () => {
+  const a = await app(v2({ town: "Assen", vast: ["poiesz"], list: [{ t: "melk", q: 2, w: true }] }), LATERDATA());
+  invullen(a, "", iso(-2), "");
+  assert.match(a.els.laterFout.textContent, /vanaf vandaag/);
+  invullen(a, "", iso(5), "Nergenshuizen");
+  assert.match(a.els.laterFout.textContent, /plaats uit de lijst/);
+  assert.ok(!a.run("S.open"));
+  invullen(a, "", "", "", false);
+  assert.equal(a.run("openLijst().naam + S.list.length + plaats()"), "Bewaard lijstje0Assen");
+  a.run('S.list.push({ t: "kaas", q: 1 }); S.done = { kaas: true }; laterVenster(S.open); $("laterDag").value = "' + iso(4) + '"');
+  a.els.laterKlaar.onclick();
+  assert.equal(a.run("openLijst().dag + Object.keys(S.done).length"), iso(4) + "0");
+  a.run("laterVenster(S.open)");
+  a.els.laterWeg.onclick();
+  assert.equal(a.run("S.lijsten.length + S.list[0].t + S.list[0].q + S.open"), "0melk2");
+  a.els.undo.onclick();
+  assert.equal(a.run("S.lijsten[0].list[0].t"), "kaas");
+  a.klaar();
+});
+
+test("lijstje voor later: bij synchroniseren gaat alleen het gewone lijstje mee", async () => {
+  const a = await app(v2({ list: [{ t: "melk", q: 1, w: true }] }));
+  invullen(a, "Weg", iso(5), "", false);
+  assert.equal(a.run("syncBron('list').list[0].t + S.list.length"), "melk0");
+  assert.equal(a.run("SYNC_VELDEN.concat(INST_VELDEN).some(k => ['lijsten', 'gewoon', 'open'].includes(k))"), false);
+  a.klaar();
+});
