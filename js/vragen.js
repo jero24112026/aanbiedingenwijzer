@@ -31,7 +31,7 @@ const VR_SCHERM = {
   town: () => `<label class="vrveld">Woonplaats<input id="vrTown" list="towns" autocomplete="off" placeholder="Bijv. Amersfoort" value="${esc(VR.nieuw ? "" : S.town)}"></label>`,
   vast: () => {
     // Supermarkten eerst, en daarbinnen de dichtstbijzijnde.
-    const N = near(true),
+    const N = near(true, S.town),
       l = CH.filter(c => S.vast.includes(c.id) || (N[c.id] && N[c.id].d <= 25)).sort((a, b) => (b.k === "super") - (a.k === "super") || (N[a.id] ? N[a.id].d : 99) - (N[b.id] ? N[b.id].d : 99));
     const gekozen = c => !VR.nieuw && S.vast.includes(c);
     return `<div class="vrw">${l.map(c => `<button type="button" data-vrw="${esc(c.id)}" aria-pressed="${gekozen(c.id)}"><span class="wchip" style="${wstijl(c.id)}">${esc(c.n)}</span><small>${N[c.id] ? km1(N[c.id].d) : ""}</small></button>`).join("")}</div>`;
