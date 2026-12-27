@@ -21,13 +21,18 @@ const KNOWN = [
   ["Pets Place", "dier", 0.3],
   ["Welkoop", "dier", 0.3],
 ];
-// Hoe laat een winkel meestal dichtgaat: [maandag t/m vrijdag, zaterdag, zondag]. Een schatting per keten, liever wat te laat
-// dan te vroeg: zolang je nog kunt gaan, gelden de acties van vandaag.
+// Hoe laat een winkel meestal dichtgaat: [maandag t/m vrijdag, zaterdag, zondag]. Per keten nagekeken bij een steekproef van
+// filialen op openingstijden.nl (december 2026); de zaterdag is een schatting. Liever wat te laat dan te vroeg: zolang je nog
+// kunt gaan, gelden de acties van vandaag.
 const DICHT = {
     "albert heijn": [22, 22, 22],
-    jumbo: [22, 22, 21],
-    lidl: [21, 21, 20],
-    aldi: [21, 20, 19],
+    jumbo: [22, 22, 22],
+    dirk: [22, 22, 22],
+    vomar: [22, 22, 22],
+    lidl: [22, 22, 21],
+    plus: [22, 22, 21],
+    aldi: [20, 20, 18],
+    action: [21, 20, 18],
     "die grenze": [20, 18, 18],
     super: [21, 21, 20],
     overig: [21, 18, 18],
