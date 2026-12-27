@@ -546,3 +546,50 @@ test("lijstje voor later: bij synchroniseren gaat alleen het gewone lijstje mee"
   assert.equal(a.run("SYNC_VELDEN.concat(INST_VELDEN).some(k => ['lijsten', 'gewoon', 'open'].includes(k))"), false);
   a.klaar();
 });
+
+// Albert Heijn en Poiesz zitten in Assen, Dirk alleen in Zandvoort. Poiesz heeft de laagste prijs.
+const KEUZEDATA = () => {
+  const d = LATERDATA();
+  d["data/offers.json"].offers.push({ w: "Dirk", n: "Pindakaas crunchy", f: "Pot 350 gram", d: "Actieprijs", o: 3, p: 0.5, a: iso(-1), b: iso(30) });
+  return d;
+};
+
+test("gekozen winkels: een andere winkel staat niet in lijstje, plan, acties of suggesties", async () => {
+  for (const doel of ["", "deal", "balans", "snel"]) {
+    const a = await app(v2({ town: "Assen", vast: ["albert heijn"], ingesteld: true, doel, max: "1", stop: "0", tab: "winkels", list: [{ t: "pindakaas", q: 1, w: true }], weg: { pindakaas: { d: iso(0), c: "poiesz", k: "elders" } } }), KEUZEDATA());
+    assert.deepEqual([...a.run("plan().its[0].m.map(o => o.ch)")], ["albert heijn"], doel);
+    assert.doesNotMatch(a.els.plan.innerHTML, /Poiesz|Dirk/, doel);
+    a.els.addIn.value = "pindakaas";
+    a.run("showSug()");
+    assert.doesNotMatch(a.els.sug.innerHTML, /Poiesz|Dirk/);
+    // De tab Winkels toont Poiesz nog wel, zodat je hem kunt kiezen.
+    assert.match(a.els.wlijst.innerHTML, /Poiesz[\s\S]*Maak vast/);
+    a.klaar();
+  }
+});
+
+test("gekozen winkels: andere winkels doen mee als je dat aanzet, of als je nog niets hebt gekozen", async () => {
+  const lijst = { town: "Assen", doel: "deal", list: [{ t: "pindakaas", q: 1, w: true }] };
+  const a = await app(v2({ ...lijst, vast: ["albert heijn"], ingesteld: true }), KEUZEDATA());
+  assert.equal(a.els.ook.value, "");
+  a.els.ook.value = "1";
+  a.els.ook.onchange();
+  assert.equal(a.run("plan().best.pick[0].ch"), "poiesz");
+  a.klaar();
+  const b = await app(v2(lijst), KEUZEDATA());
+  assert.equal(b.els.ook.value, "1");
+  assert.equal(b.run("plan().best.pick[0].ch"), "poiesz");
+  b.klaar();
+});
+
+test("aanbiedingen: alleen winkels in de buurt, ook met een oude instelling, en bij een lijstje elders die van daar", async () => {
+  const a = await app(v2({ town: "Assen", vast: ["albert heijn"], ingesteld: true, reach: false, chain: "dirk", tab: "aanb" }), KEUZEDATA());
+  assert.match(a.els.grid.innerHTML, /Poiesz/);
+  assert.doesNotMatch(a.els.grid.innerHTML + a.els.chainSel.innerHTML, /Dirk/);
+  assert.match(a.els.weeks.innerHTML, /Nu geldig \(2\)/);
+  invullen(a, "Weg", iso(1), "Zandvoort");
+  a.run('tab("aanb")');
+  assert.match(a.els.grid.innerHTML, /Dirk/);
+  assert.doesNotMatch(a.els.grid.innerHTML, /Poiesz/);
+  a.klaar();
+});

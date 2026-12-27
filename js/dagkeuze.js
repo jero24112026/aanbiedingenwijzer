@@ -5,9 +5,9 @@ const KEUKENS = { "": "Alles", nl: "Hollands", it: "Italiaans", az: "Aziatisch",
 let DK = null; // de open dag: { i, wijze, keuken, maak, soorten, keuze, uitklap, laatWeg, aantal }
 
 // --- Acties bij producten ---
-// De beste actie van nu voor een product, bij een winkel binnen je afstand.
+// De beste actie van nu voor een product, bij een winkel waar je plan mee rekent.
 function besteActie(t) {
-  const N = near(false),
+  const N = planWinkels(),
     dag = planDag();
   return zoekActies("eten" + Object.keys(N).sort().join(), dag, t, () => OFF.filter(o => geldtOp(o, dag) && o.ch in N)).reduce(
     (a, o) => (!a || o.e.sav > a.e.sav ? o : a),
