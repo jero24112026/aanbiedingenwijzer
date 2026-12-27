@@ -64,18 +64,20 @@
      <input id="addIn" placeholder="Wat heb je nodig?" autocomplete="off" aria-label="Product toevoegen">
      <div class="sug" id="sug" hidden></div>
     </div>
+    <details id="inlezen"><summary><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>Foto of tekst inlezen</summary><div class="inlees">
     <p class="hint fotolet">Let op: je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen onnodige of persoonlijke informatie in beeld is, want de app leest alles wat zichtbaar is.</p>
     <div class="invoerk">
      <label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>Foto maken<input type="file" id="cameraFoto" accept="image/*" capture="environment"></label>
      <label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7zM10 7h4M10 11h4M10 15h4"/></svg>Schermafdruk<input type="file" id="receptFoto" accept="image/*" multiple></label>
      <button type="button" id="plakKnop" aria-expanded="false" aria-controls="bulk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6v16h12V5h-3M9 3h6v4H9zM9 12h6M9 16h6"/></svg>Tekst plakken</button>
     </div>
-    <p class="kaartmeld" id="receptMeld" role="status" hidden></p>
     <details id="bulk"><summary>Lijstje of recept inlezen</summary>
      <label class="cp fotokies" id="handKnop" hidden>Handgeschreven briefje fotograferen<input type="file" id="handFoto" accept="image/*"></label>
      <textarea id="bulkIn" rows="6" aria-label="Tekst van je lijstje of recept" placeholder="Plak hier je lijstje of recept, bijv.&#10;500 g rundergehakt&#10;2 bosui&#10;1 el kaneelpoeder"></textarea>
      <button class="cp" id="receptLees">Haal de boodschappen eruit</button>
     </details>
+    </div></details>
+    <p class="kaartmeld" id="receptMeld" role="status" hidden></p>
    </div>
    <div id="favs" hidden><h3 id="favKop"></h3><div class="fl" id="favLijst"></div></div>
    <ul class="items" id="items"></ul>
@@ -118,7 +120,7 @@
  <div class="meta" id="meta"></div>
  <div class="grid" id="grid"></div>
  <button class="more" id="more" hidden>Toon meer</button>
- <p class="hint">Nutri-Score en allergenen zijn bij de meeste acties niet bekend. Staat er niets bij, dan weten we het niet. Lees bij een allergie altijd het etiket.</p>
+ <p class="hint">Nutri-Score en allergenen zijn bij de meeste acties niet bekend. Staat er niets bij, dan weten we het niet. Lees bij een allergie altijd het etiket. Bron: Open Food Facts.</p>
  <p class="hint" id="src">Aanbiedingen laden…</p>
 </section>
 
@@ -230,11 +232,12 @@
  <div id="gangNrs" role="group" aria-label="Kies het gangpad"></div>
  <form id="gangForm"><label>Of typ zelf<input id="gangAnders" maxlength="20" autocomplete="off" placeholder="Bijvoorbeeld 21 of achterin"></label><button class="cp">Bewaar</button></form>
  <button class="lbtn" id="gangWeg">Gangpad weghalen</button></dialog>
-<footer id="voet"><div class="wrap">
+<footer id="voet" hidden><div class="wrap">
+ <details><summary>Over de prijzen en gegevens</summary>
  <p>Actieprijzen komen uit de online folders en worden elke ochtend bijgewerkt. Controleer bij twijfel de folder van de winkel.</p>
  <p>Filialen komen uit OpenStreetMap (© OpenStreetMap-bijdragers, ODbL) waar die bekend zijn, anders zijn het schattingen per woonplaats. Parkeertarieven zijn schattingen. Parkeerkosten gaan uit van 30 minuten per winkel en tellen mee als je Auto kiest.</p>
  <p>Nutri-Score en allergenen komen van <a href="https://openfoodfacts.org" rel="noopener">Open Food Facts</a> en vallen onder de <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License</a>. Vrijwilligers vullen ze in, dus er kunnen fouten in zitten.</p>
- <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
+ </details>
  <details id="welkeWinkels" hidden><summary>Welke winkels vergelijken we?</summary>
   <div id="welkeLijst"></div>
   <p>Vergelijken gaat alleen over de acties die we kunnen ophalen. Een actie die we niet zeker goed kunnen lezen, laten we weg, dus een folder kan meer acties hebben dan de app. In je plan komen je vaste winkels en andere winkels binnen je reisafstand.</p>
@@ -250,6 +253,7 @@
   <p id="privAccount" hidden>Log je in, dan bewaren we bij Supabase (datacentrum in Frankfurt) je e-mailadres, dat je met Google inlogde, je instellingen (zoals woonplaats, afstand en vervoer), welk pakket je hebt en, alleen als je dat aanzet, je lijstje. Koppel je je weekmenu aan je agenda, dan bewaren we daar ook de namen van je gerechten van deze week en je etenstijd. Je agenda-app haalt die op via een geheime link; wie die link heeft, kan je weekmenu zien. Ontkoppel je, dan wissen we ze. Betalen gaat via Stripe; wij zien geen bank- of kaartgegevens. Je verwijdert je account en alles op de server zelf, via Mijn account.</p>
   <button class="lbtn" id="wipe">Wis mijn gegevens</button>
  </details>
+ <p><button class="lbtn" id="tourOpnieuw">Rondleiding opnieuw</button></p>
 </div></footer>
 
 <script src="data/plaatsen.js"></script>

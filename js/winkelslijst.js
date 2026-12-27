@@ -39,7 +39,7 @@ document.addEventListener("click", e => {
   renderWinkels();
 });
 
-// Onderaan de pagina: welke winkels meedoen in de vergelijking. Volgt vanzelf uit de geladen acties.
+// In het profiel bij App: welke winkels meedoen in de vergelijking. Volgt vanzelf uit de geladen acties.
 const WSOORT = { super: "Supermarkten", drogist: "Drogisten" };
 function welkeWinkels() {
   $("welkeWinkels").hidden = !OFF.length;

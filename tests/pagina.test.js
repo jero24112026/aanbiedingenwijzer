@@ -160,6 +160,14 @@ test("dubbel tikken en invulvelden zoomen niet in, met twee vingers vergroten bl
   }
 });
 
+test("lijstje: foto en tekst inlezen zit achter één knop, de voortgang blijft ernaast zichtbaar", () => {
+  const lijst = html.match(/<section id="lijst"[\s\S]*?<\/section>/)[0];
+  const vak = lijst.slice(lijst.indexOf('<details id="inlezen">'), lijst.indexOf("</div></details>"));
+  for (const id of ["cameraFoto", "receptFoto", "plakKnop", "bulk"]) assert.ok(vak.includes(`id="${id}"`), id);
+  assert.ok(vak.includes("fotolet"));
+  assert.ok(!vak.includes('id="receptMeld"') && lijst.includes('id="receptMeld"'));
+});
+
 test("profiel legt uit hoe je de app op je beginscherm zet", () => {
   const uitleg = html.match(/<details class="opscherm"[\s\S]*?<\/details>/)[0];
   assert.ok(html.indexOf('id="profiel"') < html.indexOf(uitleg));

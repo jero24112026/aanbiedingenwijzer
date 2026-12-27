@@ -13,7 +13,7 @@ function renderList() {
         })
         .join("")
     : '<li class="empty">Je lijstje is nog leeg. Een algemeen woord zoals ‘kaas’ vindt alle kaasacties.</li>';
-  $("bestelKnop").hidden = $("naarWinkels").hidden = !S.list.length;
+  $("bestelKnop").hidden = $("naarWinkels").hidden = $("clear").hidden = !S.list.length;
   renderFav();
   renderPlan();
 }
@@ -21,14 +21,14 @@ const COPY = [];
 let WM = null; // de winkel in winkelmodus
 let ALT = [];
 let WTAB = null; // de winkel waarvan de lijst openstaat op de tab Winkels
-// Zet bij elk product op het lijstje de winkel en de prijs uit het plan.
+// Zet bij elk product op het lijstje de winkel en de prijs uit het plan. Welke actie het is, zie je als je het product aantikt.
 function lijstWinkels(R) {
   for (const el of document.querySelectorAll("#items [data-wi]")) {
     const j = +el.dataset.wi,
       o = R.best.pick[j],
       c = R.best.waar[j];
     if (!c || !CHM[c]) continue;
-    el.innerHTML = `<span class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</span>${o ? "" : " normale prijs"}${maatHtml(R.its[j].it, o, c)}${o && soortTwijfel(R.its[j].it.t, o) ? '<span class="wat">De folder noemt jouw soort niet. Kijk even op het schap.</span>' : ""}${o ? `<span class="wat">${esc(actieNaam(o))}</span>${norm(R.its[j].it.t) === LOPEN ? kloptKnop(R.its[j].it.t, o) : ""}` : ""}`;
+    el.innerHTML = `<span class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</span>${o ? "" : " normale prijs"}${maatHtml(R.its[j].it, o, c)}${o && soortTwijfel(R.its[j].it.t, o) ? '<span class="wat">De folder noemt jouw soort niet. Kijk even op het schap.</span>' : ""}${o && norm(R.its[j].it.t) === LOPEN ? `<span class="wat">${esc(actieNaam(o))}</span>${kloptKnop(R.its[j].it.t, o)}` : ""}`;
     const p = document.querySelector(`#items [data-pi="${j}"]`);
     if (p && o) p.innerHTML = o.e.p || o.e.va != null || o.e.per ? priceHtml(o, R.its[j].it.q) : `<span class="stk">${esc(o.d)}</span>`;
   }
