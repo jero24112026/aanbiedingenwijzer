@@ -65,6 +65,7 @@ test("schapkaartje: een verkeerd gelezen prijs valt op", () => {
 
 const zet = l => {
   ctx.lijst = l.map(([w, n, f, p]) => ({ w, n, f, p, d: "Actieprijs", c: "huishouden" }));
+  run("KLOK = () => new Date(TODAY + 'T12:00'); 0"); // overdag, dan gelden de acties van vandaag
   run(`OFF = lijst.map(o => ({ ...o, a: TODAY, b: TODAY, ch: norm(o.w), k: norm(o.w + " " + o.n + " " + o.f), e: { p: o.p } })); build(); 0`);
 };
 const verg = x => run("vergelijk(x, Object.fromEntries(CH.map(c => [c.id, { d: 1 }])))", x);

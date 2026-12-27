@@ -44,3 +44,10 @@
 .akprijs{white-space:normal;margin-top:auto}.akprijs b{font-size:30px;margin-right:8px}.akprijs s{margin-right:8px;color:var(--mute)}
 .akkaart .start{width:100%}
 .aknav:not([hidden]){display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px}.aknav .cp{min-width:48px;min-height:44px;font-size:18px}.aknav .cp:disabled{opacity:.35}
+/* Lijstjes voor later (js/later.js) */
+.laternu{background:var(--tint);border-radius:20px;padding:14px 16px;margin:0 0 14px}.laternu p{margin:0 0 10px}.laternu div{display:flex;flex-wrap:wrap;gap:8px}.laternu .cp{background:var(--bg);min-height:44px}
+.laterl{list-style:none;margin:10px 0;padding:0}.laterl li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.laterl .cp{flex:none;min-height:44px}
+.laterk{flex:1;display:flex;flex-direction:column;gap:2px;padding:12px 0;border:0;background:none;text-align:left;line-height:1.35}.laterk small{color:var(--mute);font-size:14px}
+.latermeld{background:var(--tint);border-radius:16px;padding:12px 14px}
+#laterDlg label>input:not([type=radio],[type=checkbox]){min-height:50px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:var(--bg);color:var(--ink);font-size:16px}
+#laterDlg .sync{display:flex;min-height:44px;margin:0}#laterDlg .sync input{display:inline-block;width:22px;height:22px;margin:0;flex:none;accent-color:var(--acc)}#laterDlg .start{width:100%;margin-top:10px}

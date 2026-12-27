@@ -21,9 +21,9 @@ function renderWinkels() {
   const ids = Object.keys(N).sort((a, b) => N[a].d - N[b].d);
   el.innerHTML = ids
     .map(c => {
-      const n = OFF.filter(o => o.ch === c && isNow(o)).length;
+      const n = OFF.filter(o => o.ch === c && opLijst(o)).length;
       const vast = S.vast.includes(c);
-      return `<div class="wk"><div><b class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</b><small>${km1(N[c].d)}, ${n} acties nu</small></div><button class="cp${vast ? " aan" : ""}" data-vast="${esc(c)}" aria-pressed="${vast}">${vast ? "✓ Vaste winkel" : "Maak vast"}</button></div>`;
+      return `<div class="wk"><div><b class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</b><small>${km1(N[c].d)}, ${n} acties ${planDag() === TODAY || !openLijst() ? "nu" : "op " + esc(fdate(planDag()))}</small></div><button class="cp${vast ? " aan" : ""}" data-vast="${esc(c)}" aria-pressed="${vast}">${vast ? "✓ Vaste winkel" : "Maak vast"}</button></div>`;
     })
     .join("") || '<p class="empty">Geen winkels binnen je reisafstand.</p>';
 }
@@ -51,7 +51,7 @@ function welkeWinkels() {
     if (c.id in nu) (groep[WSOORT[c.k] || "Andere winkels"] ||= []).push(`${esc(c.n)} (${nu[c.id]})`);
     else zonder.push(esc(c.n));
   $("welkeLijst").innerHTML =
-    "<p>Tussen haakjes staat hoeveel acties er vandaag gelden.</p>" +
+    "<p>Tussen haakjes staat hoeveel acties er nu gelden, of na sluitingstijd morgen.</p>" +
     Object.entries(groep).map(([g, l]) => `<p><b>${g}:</b> ${l.join(", ")}</p>`).join("") +
     ("die grenze" in nu ? "<p>Bij Die Grenze is de doorgestreepte prijs de prijs bij andere winkels, zoals die in hun folder staat.</p>" : "") +
     (zonder.length ? `<p><b>Nu geen acties in de app:</b> ${zonder.join(", ")}</p>` : "");

@@ -86,7 +86,9 @@ function actieKies(o) {
 }
 
 // --- Langs de producten voor het plan ---
-const langsGehad = () => (S.langs && S.langs.d === TODAY ? S.langs.k : []);
+// Per dag en per lijstje: een lijstje voor later wordt apart gevraagd.
+const langsDag = () => `${TODAY}|${(openLijst() || { id: "" }).id}`,
+  langsGehad = () => (S.langs && S.langs.d === langsDag() ? S.langs.k : []);
 function planMaken() {
   // In de vakantiestand staan er geen knoppen met acties: dan meteen het plan.
   const rij = document.querySelector("#items [data-acties]")
@@ -99,7 +101,7 @@ function planMaken() {
 function langsVerder(rest) {
   const { rij, i } = LANGS,
     tot = rest ? rij.length : i + 1;
-  S.langs = { d: TODAY, k: [...new Set([...langsGehad(), ...rij.slice(i, tot)])] };
+  S.langs = { d: langsDag(), k: [...new Set([...langsGehad(), ...rij.slice(i, tot)])] };
   save();
   if (tot < rij.length) {
     LANGS.i = tot;

@@ -324,8 +324,12 @@ Promise.all([
 });
 
 // Een geïnstalleerde app blijft soms dagen openstaan. Is het een nieuwe dag, dan laden we de acties van vandaag.
+// Is intussen een winkel dichtgegaan, dan rekent het lijstje meteen met de acties van morgen.
+let DICHTWAS = ""; // welke winkels dicht waren toen je de app weglegde
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && isoDag(new Date()) !== TODAY && !WM && !document.querySelector("dialog[open]")) location.reload();
+  else if (document.visibilityState === "hidden") DICHTWAS = dichtNu();
+  else if (!WM && DICHTWAS !== dichtNu()) all();
 });
 
 // Installeerbare app en offline gebruik. Staat er een nieuwe versie klaar, dan laadt de app zichzelf één keer opnieuw:
