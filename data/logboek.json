@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-27T21:55:36Z",
+  "Jelle": "2026-12-27T21:57:20Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 80,
+   "wie": "Jelle",
+   "titel": "Lijstje: actieknop duidelijker, en langs de keuzes bij Maak mijn plan",
+   "tekst": "De acties bij een product staan nu achter een duidelijke knop, en \"Maak mijn plan\" gaat eerst langs de producten waarvoor je nog geen actie hebt gekozen.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/80",
+   "op": "2026-12-27T21:57:20Z"
+  },
   {
    "nr": 78,
    "wie": "Jelle",
@@ -542,13 +550,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 80,
-   "wie": "Jelle",
-   "titel": "Lijstje: actieknop duidelijker, en langs de keuzes bij Maak mijn plan",
-   "tekst": "De acties bij een product staan nu achter een duidelijke knop, en \"Maak mijn plan\" gaat eerst langs de producten waarvoor je nog geen actie hebt gekozen.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/80"
-  },
   {
    "nr": 74,
    "wie": "Jelle",
