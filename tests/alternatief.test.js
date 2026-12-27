@@ -47,7 +47,7 @@ function begin(acties, lijst = '[{ t: "kaas", q: 2, w: false }]') {
     OFF = ACTIES.map(([w, n, f, p, d], i) => ({ w, n, f, p, d: d || "Actieprijs", o: p ? p + 1 : null, a: "2000-01-01", b: "2999-01-01", c: cls(n), id: i, ch: norm(w), k: norm(w + " " + n + " " + f) }));
     OFF.forEach(o => (o.e = est(o)));
     build();
-    S.town = "Utrecht"; S.km = 25; S.mode = "fiets"; S.vast = ["jumbo"]; S.max = "0"; S.stop = "1";
+    S.town = "Utrecht"; S.km = 25; S.mode = "fiets"; S.vast = ["jumbo"]; S.ook = "1"; S.max = "0"; S.stop = "1";
     S.done = {}; S.weg = {}; S.merk = ""; S.list = ${lijst};
     renderPlan();
   `);

@@ -17,7 +17,7 @@ const VR_ICOON = {
 };
 const VRAGEN = [
   { id: "town", t: "Waar woon je?", h: "Zo vinden we de winkels bij jou in de buurt." },
-  { id: "vast", t: "Waar winkel je graag?", h: "Kies er zoveel als je wilt. Een andere winkel stellen we alleen voor als dat echt scheelt." },
+  { id: "vast", t: "Waar winkel je graag?", h: "Kies er zoveel als je wilt. Je lijstje en je plan gebruiken alleen deze winkels. Later aanpassen kan bij Profiel." },
   { id: "mode", t: "Hoe ga je naar de winkel?", h: "Dit bepaalt je reistijd en wat de rit kost." },
   { id: "km", t: "Hoe ver wil je gaan?", h: "De afstand van huis tot de winkel." },
   { id: "doel", t: "Wat vind je belangrijk?", h: "Hiermee kiezen we de winkels in je plan." },

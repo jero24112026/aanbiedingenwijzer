@@ -148,9 +148,10 @@ function showSug() {
       for (const t of tk) if (n.startsWith(t)) s += 3;
       return s + (isNow(o) ? 1 : 0) - n.length / 60;
     };
+  const N = planWinkels();
   const ms = matches(
     v,
-    OFF.filter(o => isNow(o) || isSoon(o)),
+    OFF.filter(o => (isNow(o) || isSoon(o)) && o.ch in N),
   ).sort((a, b) => sc(b) - sc(a));
   const seen = new Set(),
     best = [];
@@ -207,19 +208,13 @@ $("km").addEventListener("input", () => {
   save();
   all();
 });
-for (const k of ["mode", "max", "stop", "park", "doel"])
+for (const k of ["mode", "max", "stop", "park", "doel", "ook"])
   $(k).onchange = () => {
     S[k] = $(k).value;
     instellingenTonen();
     save();
     all();
   };
-$("reach").onchange = () => {
-  S.reach = $("reach").checked;
-  shown = 48;
-  save();
-  renderAanb();
-};
 $("chainSel").onchange = () => {
   S.chain = $("chainSel").value;
   shown = 48;
@@ -239,7 +234,6 @@ $("km").value = S.km;
 $("mode").value = S.mode;
 $("max").value = S.max;
 $("stop").value = S.stop;
-$("reach").checked = S.reach;
 $("q").value = S.q;
 function start(data) {
   META = data || {};
@@ -266,11 +260,6 @@ function start(data) {
   OFF.forEach(o => (o.e = est(o)));
   fillBase(OFF);
   build();
-  $("chainSel").innerHTML =
-    '<option value="">Alle winkels</option>' +
-    CH.filter(c => OFF.some(o => o.ch === c.id))
-      .map(c => `<option value="${c.id}">${esc(c.n)}</option>`)
-      .join("");
   instellingenTonen();
   welkeWinkels();
   const nc = new Set(OFF.map(o => o.ch)).size;

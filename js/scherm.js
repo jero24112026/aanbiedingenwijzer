@@ -6,7 +6,8 @@ let LOPEN = ""; // het product waarvan de extra keuzes openstaan
 function renderList() {
   $("cnt").textContent = S.list.length;
   $("bonKop").textContent = `${S.list.length} ${S.list.length === 1 ? "product" : "producten"}, ${fdate(openLijst() ? planDag() : TODAY)}`;
-  const nowP = OFF.filter(opLijst);
+  const N = planWinkels(),
+    nowP = OFF.filter(o => opLijst(o) && o.ch in N);
   $("items").innerHTML = S.list.length
     ? soortMelding() + S.list
         .map((it, i) => {
@@ -91,7 +92,7 @@ function renderPlan() {
   // De keuzes en de dagtip rekenen het plan een paar keer door; dat hoeft alleen als je ernaar kijkt.
   let h = S.tab === "winkels" && !WM ? planBoven(R, apx) : "";
   h += "<h2>Waar haal je wat</h2>";
-  const samen = `<div class="planmeer"><p>Actieprijzen bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() && S.park !== "maakt" ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} ${R.dag === TODAY ? "nu" : "dan"} geen actie in de buurt: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 && !(openLijst() || {}).dag ? `<p>Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</p>` : ""}</div>`;
+  const samen = `<div class="planmeer"><p>Actieprijzen bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() && S.park !== "maakt" ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} ${R.dag === TODAY ? "nu" : "dan"} geen actie ${alleenVast() ? "bij je vaste winkels" : "in de buurt"}: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 && !(openLijst() || {}).dag ? `<p>Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</p>` : ""}</div>`;
   const RT = route(),
     open = B.mem.filter(c => B.waar.includes(c));
   if (WM) WTAB = WM;
@@ -155,7 +156,7 @@ function renderPlan() {
     routeHtml() +
     `<button class="lbtn" data-reset="1">Alle vinkjes weghalen</button>`;
   if (!vast) h += '<div class="sec"><h3>Slim wachten</h3>' + (R.waits.length
-    ? "<p>Voor deze producten start binnenkort een betere actie binnen je reisafstand.</p>" +
+    ? "<p>Voor deze producten start binnenkort een betere actie.</p>" +
       R.waits
         .map(
           w =>
@@ -198,8 +199,16 @@ function actieHtml(o, nb, top) {
     : `<div class="actie">${teken(o.n, o)}<div><h4>${esc(actieNaam(o))}</h4><span class="wchip" style="${wstijl(o.ch)}">${waar}</span> <span class="stk">${label}</span><br>${esc(o.f)}${o.f ? ", " : ""}${wanneer}${extra}${voeding}</div><div class="ap">${prijs}</div>${knop}</div>`;
 }
 function renderAanb() {
-  const nN = OFF.filter(isNow).length,
-    nS = OFF.filter(isSoon).length;
+  // Alleen acties van winkels in de buurt, bij een lijstje voor een andere plaats in de buurt daarvan.
+  const N = near(false),
+    hier = OFF.filter(o => o.ch in N),
+    ids = new Set(hier.map(o => o.ch)),
+    chain = ids.has(S.chain) ? S.chain : "",
+    nN = hier.filter(isNow).length,
+    nS = hier.filter(isSoon).length;
+  $("chainSel").innerHTML =
+    '<option value="">Alle winkels</option>' + CH.filter(c => ids.has(c.id)).map(c => `<option value="${c.id}">${esc(c.n)}</option>`).join("");
+  $("chainSel").value = chain;
   $("weeks").innerHTML = [
     ["nu", `Nu geldig (${nN})`],
     ["straks", `Binnenkort (${nS})`],
@@ -212,19 +221,17 @@ function renderAanb() {
         `<button class="chip" data-cat="${id}" aria-pressed="${S.cat === id}">${esc(n)}</button>`,
     )
     .join("");
-  const N = near(false),
-    q = S.q.trim();
-  let L = OFF.filter(
+  const q = S.q.trim();
+  let L = hier.filter(
     o =>
       (S.when === "nu" ? isNow(o) : isSoon(o)) &&
       (S.cat === "alle" || o.c === S.cat) &&
-      (!S.chain || o.ch === S.chain) &&
-      (!S.reach || o.ch in N),
+      (!chain || o.ch === chain),
   );
   if (q) L = matches(q, L, true);
   L.sort((a, b) => (b.e.pct || 0) - (a.e.pct || 0));
   $("meta").textContent =
-    `${L.length} aanbiedingen${S.reach ? " binnen " + S.km + " km van " + plaats() : ""}, hoogste korting eerst.`;
+    `${L.length} aanbiedingen binnen ${S.km} km van ${plaats()}, hoogste korting eerst.`;
   $("grid").innerHTML =
     L.slice(0, shown)
       .map(

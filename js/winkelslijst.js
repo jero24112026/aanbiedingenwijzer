@@ -17,7 +17,7 @@ function renderWinkels() {
     el.innerHTML = '<p class="empty">Kies eerst je woonplaats bij Profiel.</p>';
     return;
   }
-  const N = plan().N;
+  const N = buurtWinkels();
   const ids = Object.keys(N).sort((a, b) => N[a].d - N[b].d);
   el.innerHTML = ids
     .map(c => {

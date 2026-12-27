@@ -41,7 +41,7 @@ function laterOpen(id) {
 // --- Welke folders kennen we al voor die dag? ---
 // Een paar langlopende acties zijn nog geen folder: een winkel telt pas mee met een kwart van het aantal acties van vandaag.
 function laterFolders(dag, town) {
-  const N = near(false, town),
+  const N = town === S.town ? planWinkels(town) : near(false, town),
     nu = {},
     dan = {};
   for (const o of OFF) {

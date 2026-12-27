@@ -10,7 +10,6 @@ let S = {
   tab: "lijst",
   cat: "alle",
   when: "nu",
-  reach: true,
   chain: "",
   q: "",
   done: {},

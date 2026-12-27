@@ -260,7 +260,7 @@ function wegToepassen(R) {
   B.waar = B.pick.map(o => (o ? o.ch : basis));
   B.weg = R.its.map((x, j) => {
     const w = wegVan(norm(x.it.t));
-    if (!w || !CHM[w.c]) return null;
+    if (!w || !CHM[w.c] || (!(w.c in R.N) && !S.vast.includes(w.c))) return null; // die winkel doet niet meer mee
     B.pick[j] = (w.o && R.nowP.find(o => actieKey(o) === w.o)) || null;
     B.waar[j] = w.k === "over" ? null : w.c;
     return w;
