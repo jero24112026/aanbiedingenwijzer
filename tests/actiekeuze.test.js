@@ -13,11 +13,12 @@ const ctx = {
   PLAATSEN: lees("data/plaatsen.js").match(/`([\s\S]*)`/)[1],
   localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
   document: {
-    getElementById: id => (el[id] = el[id] || { showModal() { this.open = true; }, close() { this.open = false; } }),
+    getElementById: id => (el[id] = el[id] || { showModal() { this.open = true; }, close() { this.open = false; if (this.onclose) this.onclose(); }, focus() {} }),
     addEventListener: (soort, f) => soort === "click" && luister.push(f),
-    querySelector: () => null,
+    querySelector: s => (s.includes("data-acties") ? {} : null),
     querySelectorAll: () => [],
   },
+  scrollTo() {},
   setTimeout() {},
   clearTimeout() {},
   spaarZet() {},
@@ -47,16 +48,16 @@ const begin = (extra = "") =>
     OFF.forEach(o => (o.e = est(o)));
     build();
     S.town = "Utrecht"; S.km = 25; S.mode = "fiets"; S.vast = ["jumbo"]; S.max = "0"; S.stop = "1"; S.doel = "";
-    S.done = {}; S.weg = {}; S.kies = {}; S.list = [{ t: "taksi", q: 1, w: false }, { t: "kaas", q: 1, w: false }];
+    S.done = {}; S.weg = {}; S.kies = {}; S.langs = null; S.list = [{ t: "taksi", q: 1, w: false }, { t: "kaas", q: 1, w: false }];
     ${extra}
     renderList();
   `);
 const pick = () => run("(() => { const R = plan(); return R.best.pick.map(o => o && o.n).join('|'); })()");
 
-test("knop met uitroepteken telt de acties, en is er niet zonder actie", () => {
+test("knop telt de acties, en is er niet zonder actie", () => {
   begin();
-  assert.match(run("actieKnop(plan().its[0])"), /3 acties!/);
-  assert.match(run("actieKnop(plan().its[1])"), />Actie!/);
+  assert.match(run("actieKnop(plan().its[0])"), /Kies uit 3 acties</);
+  assert.match(run("actieKnop(plan().its[1])"), /Bekijk actie</);
   assert.equal(run('actieKnop({ it: { t: "x", q: 1 }, m: [] })'), "");
 });
 
@@ -103,4 +104,38 @@ test("ongedaan maken en weer automatisch kiezen", () => {
 test("een afgelopen actie telt niet meer als keuze", () => {
   begin('S.kies = { taksi: "Jumbo|Taksi van vorige week|Pak 1,5 liter" };');
   assert.equal(pick(), "Taksi tropisch|Goudse kaas");
+});
+
+const langs = `S.list = [{ t: "taksi", q: 1 }, { t: "kaas", q: 1 }, { t: "taksi appel", q: 1 }, { t: "sap", q: 1 }];
+  OFF.push(...["Jumbo", "Dirk"].map((w, i) => { const a = { ...OFF[3], w, n: "Appelsientje sap " + i, ch: norm(w), c: "dranken", id: 4 + i, k: norm(w + " appelsientje sap " + i), ws: null, dl: null }; a.e = est(a); return a; })); ZOEK = { van: null, m: new Map() }; tab = t => (NAAR = t); NAAR = "";`;
+
+test("maak mijn plan: langs elk product met keuze, en daarna het plan", () => {
+  begin(langs);
+  el.naarWinkels.onclick();
+  const rij = run("[...LANGS.rij]");
+  assert.ok(rij.length >= 2 && rij.includes("taksi") && rij.includes("sap") && !rij.includes("kaas"), rij.join());
+  assert.equal(el.akStap.textContent, `Voor je plan: product 1 van ${rij.length}`);
+  tik({ akies: "0" });
+  assert.equal(el.actieDlg.open, true); // meteen het volgende product
+  assert.equal(run("NAAR"), "");
+  for (let i = 1; i < rij.length; i++) el.akOver.onclick();
+  assert.equal(el.actieDlg.open, false);
+  assert.equal(run("NAAR"), "winkels");
+  assert.equal(run("Object.keys(S.kies).join()"), rij[0]);
+  run('NAAR = ""');
+  el.naarWinkels.onclick(); // alles gehad: niet nog een keer vragen
+  assert.equal(run("NAAR"), "winkels");
+});
+
+test("maak mijn plan: de rest overslaan, of met het kruisje terug naar het lijstje", () => {
+  begin(langs);
+  el.naarWinkels.onclick();
+  el.actieSluit.onclick();
+  assert.equal(run("LANGS"), null);
+  assert.equal(run("NAAR"), "");
+  el.naarWinkels.onclick();
+  assert.equal(el.actieDlg.open, true);
+  el.akRest.onclick();
+  assert.equal(run("NAAR"), "winkels");
+  assert.equal(el.actieDlg.open, false);
 });
