@@ -43,7 +43,7 @@ def lees(*delen):
 
 class Vomar(unittest.TestCase):
     def test_prijs(self):
-        for tekens, bedrag in {"2t": 2.99, "1p": 1.79, "2k": 2.50, "8l": 8.59, "4d": 4.19, "2f": 2.29, "1h": 1.39, "2a": 2.0,
+        for tekens, bedrag in {"2t": 2.99, "1p": 1.79, "2k": 2.50, "8l": 8.59, "4d": 4.19, "2f": 2.29, "1n": 1.69, "1h": 1.39, "2a": 2.0,
                                "3r": 3.89, "1FN": 1.50, "1DP": 1.32, "1GR": 1.64, "1ET": 1.46, "1IR": 1.84, "1GV": 1.68, "12JW": 12.99,
                                "5.-": 5.0, "11.99": 11.99, "2x": None, "t": None, "1Jt": None, "2": None, "4.9": None}.items():
             self.assertEqual(vomar.prijs(t(tekens, PRIJS, 60, 100, 100)), bedrag, tekens)
@@ -80,6 +80,7 @@ class Vomar(unittest.TestCase):
 
     def test_verpakking_of_aantal(self):
         self.assertEqual(vomar.actie({"blok": {"naam": "Appels", "oms": "Schaal 6 stuks", "label": ""}, "prijs": 2.99, "was": [3.89], "kop": "6STUKS"})[2:4], ("Actieprijs", 2.99))
+        self.assertEqual(vomar.actie({"blok": {"naam": "Hamburgers", "oms": "Pak 6 stuks. Per 540 gram", "label": ""}, "prijs": 5.99, "was": [6.42], "kop": "6STUKS"})[2:5], ("Actieprijs", 5.99, [6.42]))
         kies = {"naam": "Kies & Mix", "oms": "Keuze uit: • Meloen • Tomaten 500 gram • Avocado's schaal 2 stuks", "label": ""}
         self.assertEqual(vomar.actie({"blok": kies, "prijs": 4.0, "was": [4.38, 5.98], "kop": "2STUKS"})[2:5], ("2 voor 4,00", 2.0, [2.19, 2.99]))
         with self.assertRaises(ValueError):  # een pak van 2, of 2 pakken?
@@ -90,6 +91,35 @@ class Vomar(unittest.TestCase):
         self.assertEqual((v[0]["d"], v[0]["p"]), ("Met KIK-voucher: 2 voor 2,50", 1.25))
         d = lees(t("Alle scherpe dagacties komen", VET, 17, 30, 60), vak(450, 200, ["PER KILO"], "", "0t"), blok(300, 210, "Bananen"))
         self.assertEqual((d[0]["d"], d[0]["a"], d[0]["b"]), ("Actieprijs (alleen donderdag)", "2026-12-24", "2026-12-24"))
+
+    def test_voucher_geldt_alleen_voor_het_eigen_vak(self):
+        o = lees(t("Met geactiveerde voucher", BOEK, 6, 100, 660), vak(180, 200, ["Per pak"], "3.29", "2j"), blok(40, 210, "Camembert", "Pak 200 gram"),
+                 vak(450, 200, ["1KILO"], "8.95", "5t"), blok(330, 210, "Gehakt", "Per kilo"))
+        self.assertEqual({q["n"]: q["d"] for q in o}, {"Camembert": "Met KIK-voucher", "Gehakt": "Actieprijs"})
+
+    def test_alleen_op_bepaalde_dagen(self):
+        kaas = vak(450, 200, ["PER STUK"], "8.59", "5t"), blok(330, 210, "Kaas", "Stuk 400 gram")
+        def dag(*kop):
+            return [(q["d"], q["a"], q["b"]) for q in lees(*kop, *kaas)]
+        self.assertEqual(dag(t("Alléén op donderdag, vrijdag & zaterdag!", ZWART, 11, 30, 40)),
+                         [("Actieprijs (alleen donderdag t/m zaterdag)", "2026-12-24", "2026-12-26")])
+        self.assertEqual(dag(t("Alléén", "Verveine-Regular", 21, 30, 20), t("Zaterdag", ZWART, 16, 30, 45), t("26", ZWART, 20, 30, 65)),
+                         [("Actieprijs (alleen zaterdag)", "2026-12-26", "2026-12-26")])
+        goed = dag()
+        self.assertEqual(goed, [("Actieprijs", "2026-12-20", "2026-12-26")])
+        with self.assertRaises(ValueError):  # wel 'alléén', maar geen dag te lezen: liever geen actie
+            dag(t("Alléén deze dagen", ZWART, 16, 30, 40))
+
+    def test_cijfers_naast_de_doorgestreepte_prijs(self):
+        o = lees(vak(180, 200, ["PER PAK"], "3.84", "1t"), blok(40, 176, "Papier", "Alle soorten 38"), vak(450, 200, ["PER PAK"], "3.99", "2t"), blok(330, 210, "Soep"))
+        self.assertEqual([q["o"] for q in o if q["n"] == "Papier"], [3.84])
+
+    def test_naam_in_twee_delen(self):
+        o = lees(vak(180, 200, ["PER STUK"], "3.99", "2t"), blok(40, 190, "Vifit", "Alle soorten"), t("400 ml", BOEK, 8, 40, 219), t("of Chocomel", VET, 11, 40, 228))
+        self.assertEqual([q["n"] for q in o], ["Vifit of Chocomel"])
+
+    def test_vergelijking_met_andere_winkels(self):
+        self.assertEqual(self._fout(vak(450, 200, ["VOMAR"], "", "2j"), blok(330, 210, "Sugar Snaps")), [])
 
     def test_looptijd(self):
         def lt(s):
