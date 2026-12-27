@@ -183,7 +183,7 @@ function actieHtml(o, nb, top) {
   const prijs = stukHtml(o),
     label = esc(o.d.replace(/ \(elders.*\)/, "")), // die prijs staat al doorgestreept
     waar = esc(CHM[o.ch].n),
-    wanneer = `${isSoon(o) ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}`,
+    wanneer = `${o.a > TODAY ? "vanaf " + esc(fdate(o.a)) + " " : ""}t/m ${esc(fdate(o.b))}`,
     extra = `${HUIS.test(norm(o.n)) ? ". Huismerk" : ""}${prijsInfo(o) ? `<br>${prijsInfo(o).slice(3)}` : ""}`,
     voeding = voedingHtml(o),
     knop = `<button class="plus" data-add="${o.id}" aria-label="${esc(actieNaam(o))} op mijn lijstje"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;

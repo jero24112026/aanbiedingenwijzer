@@ -9,7 +9,7 @@ let DK = null; // de open dag: { i, wijze, keuken, maak, soorten, keuze, uitklap
 function besteActie(t) {
   const N = near(false),
     dag = planDag();
-  return zoekActies("eten" + Object.keys(N).sort().join(), dag, t, () => OFF.filter(o => o.a <= dag && dag <= o.b && o.ch in N)).reduce(
+  return zoekActies("eten" + Object.keys(N).sort().join(), dag, t, () => OFF.filter(o => geldtOp(o, dag) && o.ch in N)).reduce(
     (a, o) => (!a || o.e.sav > a.e.sav ? o : a),
     null,
   );

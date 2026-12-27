@@ -225,3 +225,35 @@ test("dagtip: alleen als een andere dag duidelijk meer oplevert, en je vaste dag
   assert.deepEqual([...run('["2026-12-25", "2027-01-01", "2026-12-24"].map(winkelsDicht)')], [true, true, false]);
   run('S.dagen = []; S.mode = "fiets"; S.park = ""; S.doel = ""');
 });
+
+test("na sluitingstijd tellen de acties van morgen, per winkel", () => {
+  const om = (t, c) => run(`KLOK = () => new Date("${t}"); winkelDag("${c}")`);
+  assert.equal(om("2026-12-27T19:30", "aldi"), "2026-12-28"); // zondag
+  assert.equal(om("2026-12-27T19:30", "albert heijn"), "2026-12-27");
+  assert.equal(om("2026-12-27T22:00", "albert heijn"), "2026-12-28");
+  assert.equal(om("2026-12-28T20:30", "kruidvat"), "2026-12-28"); // maandag langer open dan zaterdag
+  assert.equal(om("2027-01-02T18:30", "kruidvat"), "2027-01-03");
+  assert.equal(om("2026-12-31T19:00", "jumbo"), "2027-01-01"); // oudjaarsdag, over de jaargrens
+  assert.equal(om("2026-12-30T19:00", "jumbo"), "2026-12-30");
+});
+
+test("het plan kiest na sluitingstijd meteen de nieuwe actieweek", () => {
+  run(doelen + 'S.mode = "fiets"; S.doel = "deal"; S.dagen = []; PDAG = ""; S.list = [{ t: "kaas", q: 1, w: true }];');
+  run(`var OUD = { ...OFF[0], n: "Kaas oud", a: TODAY, b: TODAY, ch: "jumbo", w: "Jumbo", e: { sav: 1, p: 2 } },
+    NIEUW = { ...OUD, n: "Kaas nieuw", a: dagPlus(TODAY, 1), b: dagPlus(TODAY, 7), e: { sav: 2, p: 1 } };
+    OFF = [OUD, NIEUW]`);
+  const kies = uur => {
+    run(`KLOK = () => new Date(TODAY + "T${uur}:00")`);
+    return run('var R = plan(); [R.its[0].by.jumbo.n, R.waits.length, isNow(NIEUW), isSoon(NIEUW)].join()');
+  };
+  assert.equal(kies("12"), "Kaas oud,1,false,true");
+  assert.equal(kies("23"), "Kaas nieuw,0,true,false");
+  // Sta je nog in de winkel, dan blijft het lijstje zoals het was.
+  run('var WM = "jumbo"');
+  assert.equal(kies("23"), "Kaas oud,1,false,true");
+  run("WM = null");
+  // Is het je boodschappendag maar zijn je winkels dicht, dan is het plan voor de volgende.
+  run("S.dagen = [WEEKDAG[datumVan(TODAY).getDay()]]");
+  assert.equal(run('KLOK = () => new Date(TODAY + "T23:00"); planDag() > TODAY'), true);
+  run('S.dagen = []; S.mode = "fiets"; S.park = ""; S.doel = ""; KLOK = () => new Date()');
+});
