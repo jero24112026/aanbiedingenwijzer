@@ -108,6 +108,14 @@ document.addEventListener("click", e => {
     $("addIn").focus();
   }
 });
+document.addEventListener("submit", e => {
+  const i = e.target.dataset.naamvorm;
+  if (i == null) return;
+  e.preventDefault();
+  naamWijzig(+i, e.target.elements.naam.value);
+  const terug = document.querySelectorAll("#items [data-lopen]")[+i];
+  if (terug && !$("soortDlg").open) terug.focus({ preventScroll: true });
+});
 $("clear").onclick = () => {
   const old = S.list;
   S.list = [];
