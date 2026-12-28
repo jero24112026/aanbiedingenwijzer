@@ -583,6 +583,13 @@
  ],
  "open": [
   {
+   "nr": 85,
+   "wie": "Jelle",
+   "titel": "Winkels bij jou: van Plan naar het profiel",
+   "tekst": "De lijst \"Winkels bij jou\" staat niet meer onderaan de tab Plan, maar in het profiel bij Winkels.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/85"
+  },
+  {
    "nr": 74,
    "wie": "Jelle",
    "titel": "Vomar: de app controleert de folder zelf",
