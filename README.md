@@ -58,7 +58,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/schapprijzen.json` | Gewone prijzen per winkel voor Prijs vergelijken en voor producten zonder actie op het lijstje, eens per week van Checkjebon.nl en aldi.nl |
-| `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
+| `data/filialen.json` | Echte filialen uit OpenStreetMap: `[breedte, lengte, adres]`, zonder adres als dat niet bekend is (verschijnt na de eerste run van **Filialen bijwerken**) |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
 | `data/varianten.json` | Soorten per boodschap (boter: ongezouten, gezouten, margarine ...); met de hand bijgehouden |
