@@ -117,12 +117,15 @@ document.addEventListener("submit", e => {
   if (terug && !$("soortDlg").open) terug.focus({ preventScroll: true });
 });
 $("clear").onclick = () => {
-  const old = S.list;
+  const old = S.list,
+    mee = S.mee;
   S.list = [];
+  S.mee = []; // de winkelkeuze hoorde bij dit lijstje
   save();
   renderList();
   toast("Lijst leeggemaakt", () => {
     S.list = old;
+    S.mee = mee;
     save();
     renderList();
   });

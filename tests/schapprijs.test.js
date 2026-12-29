@@ -14,7 +14,7 @@ const ctx = {
   document: { getElementById: () => ({}), addEventListener() {}, querySelectorAll: () => [], querySelector: () => null },
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "vergelijk", "schapprijs", "keuze", "varianten"])
+for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "boodschappen", "vergelijk", "schapprijs", "keuze", "varianten"])
   vm.runInContext(lees(`js/${f}.js`), ctx, { filename: f });
 const run = code => vm.runInContext(code, ctx);
 ctx.V = JSON.parse(lees("data/varianten.json"));

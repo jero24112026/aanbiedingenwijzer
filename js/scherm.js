@@ -20,6 +20,7 @@ function renderList() {
   $("bestelKnop").hidden = $("naarWinkels").hidden = $("clear").hidden = !S.list.length;
   renderFav();
   laterTekenen();
+  meeTekenen();
   renderPlan();
 }
 const COPY = [];
@@ -49,6 +50,7 @@ function renderPlan() {
   KEUS = [];
   PRIJSTXT = new Map();
   spaarZet(null);
+  kostenZet(null);
   if (vakantiePlan(el)) return;
   if (!OFF.length) {
     el.innerHTML = '<h2>Waar haal je wat</h2><p class="empty">Nog geen aanbiedingen geladen.</p>';
@@ -68,8 +70,6 @@ function renderPlan() {
     dn = S.done || {};
   wegToepassen(R);
   let sv = 0,
-    known = 0,
-    unk = 0,
     nod = 0,
     apx = false;
   const svPer = {};
@@ -79,21 +79,21 @@ function renderPlan() {
       const k = kort(o, x.it.q);
       sv += k;
       svPer[o.ch] = (svPer[o.ch] || 0) + k;
-      if (o.e.p) known += kost(o, x.it.q).som;
-      else unk++;
       if (o.e.approx) apx = true;
     } else if (!B.weg[j]) nod++;
   });
   spaarZet(sv, apx, svPer);
   lijstWinkels(R);
+  const kosten = winkelKosten(R);
+  kostenZet(kosten);
   const used = B.mem.filter(c => B.waar.includes(c)),
     opRoute = R.nowP.filter(a => used.includes(a.ch)); // voor een alternatief hoef je niet naar een extra winkel
   const pkT = car() && S.park !== "maakt" ? r2(used.reduce((a, c) => a + (R.N[c] ? pkCost(R.N[c].b.pk) : 0), 0)) : 0;
   const wsave = r2(R.waits.reduce((a, w) => a + w.save, 0));
   // De keuzes en de dagtip rekenen het plan een paar keer door; dat hoeft alleen als je ernaar kijkt.
   let h = S.tab === "winkels" && !WM ? planBoven(R, apx) : "";
-  h += "<h2>Waar haal je wat</h2>";
-  const samen = `<div class="planmeer"><p>Actieprijzen bij <b>${esc(used.map(c => CHM[c].n).join(" + ") || "—")}</b>${known ? ` samen ${eur(r2(known))}${unk ? ` (plus ${unk} ${unk === 1 ? "product" : "producten"} zonder bekende prijs)` : ""}` : ""}${car() && S.park !== "maakt" ? (pkT ? ` · parkeren ca. ${eur(pkT)}` : " · gratis parkeren") : ""}</p>${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} ${R.dag === TODAY ? "nu" : "dan"} geen actie ${alleenVast() ? "bij je vaste winkels" : "in de buurt"}: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 && !(openLijst() || {}).dag ? `<p>Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</p>` : ""}</div>`;
+  h += `<h2>Waar haal je wat</h2>${kostenHtml(kosten)}<button class="start naar" data-bood="1">Boodschappen doen</button>`;
+  const samen = `<div class="planmeer">${car() && S.park !== "maakt" ? `<p>${pkT ? `Parkeren kost ongeveer ${eur(pkT)}.` : "Je parkeert gratis."}</p>` : ""}${nod ? `<p>${nod} ${nod === 1 ? "product heeft" : "producten hebben"} ${R.dag === TODAY ? "nu" : "dan"} geen actie ${lijstMee().length ? "bij de winkels van dit lijstje" : alleenVast() ? "bij je vaste winkels" : "in de buurt"}: die haal je bij ${esc(CHM[B.basis].n)}.</p>` : ""}${wsave > 0 && !(openLijst() || {}).dag ? `<p>Wacht je met ${R.waits.length} ${R.waits.length === 1 ? "product" : "producten"} tot de volgende folder, dan bespaar je nog ${apx ? "ongeveer " : ""}${eur(wsave)} extra.</p>` : ""}</div>`;
   const RT = route(),
     open = B.mem.filter(c => B.waar.includes(c));
   if (WM) WTAB = WM;
@@ -109,6 +109,10 @@ function renderPlan() {
       .filter(Boolean);
     if (!rows.length) continue;
     rows = gangSorteer(rows, c, RT);
+    if (WM === c) {
+      h += winkelLijst(c, rows, R, kosten); // in de winkel: alleen de rustige afvinklijst
+      continue;
+    }
     const nb = R.N[c],
       ix = COPY.length,
       ch = CHM[c];
@@ -130,7 +134,7 @@ function renderPlan() {
           .join("\n"),
     );
     h +=
-      `<div class="store${WM === c ? " wm-actief" : ""}${c === WTAB ? "" : " dicht"}" data-c="${c}"><h3>${esc(ch.n)}${svPer[c] ? ` <span class="vdl price">${apx ? "≈ " : ""}${eur(r2(svPer[c]))} voordeel</span>` : ""}</h3><div class="pk"><span>${nb ? km1(nb.d) + ", " + mins(nb.d) + ". " + (car() ? esc(pkTxt(nb.b.pk)) : S.mode === "fiets" ? "Gratis stallen" : "Geen parkeerkosten") : "Geen filiaal gevonden in de buurt"}${S.vast.includes(c) ? ". Vaste winkel" : ""}</span><span class="knoppen">${kaartKnop(c)}<button class="cp" data-copy="${ix}">Kopieer lijst</button></span></div>` +
+      `<div class="store${c === WTAB ? "" : " dicht"}" data-c="${c}"><h3>${esc(ch.n)}${svPer[c] ? ` <span class="vdl price">${apx ? "≈ " : ""}${eur(r2(svPer[c]))} voordeel</span>` : ""}</h3><div class="pk"><span>${nb ? km1(nb.d) + ", " + mins(nb.d) + ". " + (car() ? esc(pkTxt(nb.b.pk)) : S.mode === "fiets" ? "Gratis stallen" : "Geen parkeerkosten") : "Geen filiaal gevonden in de buurt"}${S.vast.includes(c) ? ". Vaste winkel" : ""}</span><span class="knoppen">${kaartKnop(c)}<button class="cp" data-copy="${ix}">Kopieer lijst</button></span></div>` +
       rows
         .map(({ x, o, a, w, was, kop }, ri) => {
           const key = norm(x.it.t);

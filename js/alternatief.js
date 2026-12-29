@@ -1,7 +1,7 @@
 // "Niet aanwezig" in de boodschappenlijst: een alternatief in de winkel waar je staat, en een seintje als
 // een andere winkel goedkoper is. De keuze geldt voor vandaag en staat in S.weg, alleen op dit toestel:
 //   S.weg[product] = { d: datum, c: winkel, k: "open"|"neem"|"elders"|"over", o: gekozen actie, mis: acties die er niet waren, bij: winkels waar het er niet was,
-//                      s: gekozen product tegen de gewone prijs }
+//                      s: gekozen product tegen de gewone prijs, x: 1 = een winkel die niet in je plan stond }
 // S.merk = "" | "huis" | "a": liever een huismerk of een A-merk als alternatief.
 "use strict";
 // Soort product, van specifiek naar algemeen: de eerste die past telt. Zo is pindakaas geen alternatief voor kaas.
@@ -228,7 +228,7 @@ function alternatieven(x, was, c, w, R) {
     .sort((p, q) => q.s - p.s || prijs(p) - prijs(q))
     .slice(0, 3)
     .map(k => k.a);
-  const route = new Set(R.best.waar.filter(Boolean));
+  const route = new Set(R.best.waar.filter(z => z && !winkelKlaar(R, z)));
   let elders = null;
   for (const { a, s } of kand) {
     if (a.ch === c || w.bij.includes(a.ch) || !R.N[a.ch]) continue;
@@ -250,7 +250,34 @@ function alternatieven(x, was, c, w, R) {
     const i = elders ? score.findIndex((z, j) => z !== elders.score[j]) : 0;
     if (i >= 0 && (!elders || score[i] > elders.score[i])) elders = { a, v, opRoute, score };
   }
-  return { hier, elders, anders };
+  const t = x.it.t,
+    q = x.it.q;
+  // Geen betere actie op je route? Dan is het product zelf misschien wel te halen bij een winkel waar je toch nog komt.
+  let daar = null;
+  if (!elders)
+    for (const z of route) {
+      if (z === c || w.bij.includes(z) || CHM[z].k !== "super") continue;
+      const p = schapProduct(t, z);
+      if (p ? !daar || !daar.p || p.p < daar.p.p : !daar && !hier.length) daar = { c: z, p };
+    }
+  // Advies: een winkel buiten je plan, alleen met een goede actie op precies dit product. Is er op je route
+  // niets te krijgen, dan is elke actie de moeite waard; anders moet het minstens een euro schelen.
+  let derde = null;
+  if (!elders || elders.opRoute) {
+    const buurt = near(false),
+      vanaf = hier.length || elders || daar ? 1 : 0.01;
+    for (const a of matches(t, OFF.filter(o => o.ch in buurt && !(o.ch in R.N) && !w.bij.includes(o.ch) && geldtOp(o, R.dag)))) {
+      if (!a.e.p || a.v || w.mis.includes(actieKey(a)) || !lijktOp(t, was, a) || pkMijd(buurt[a.ch].b)) continue;
+      const netto = r2(kort(a, q) - pkTelt(buurt[a.ch]));
+      if (netto >= vanaf && (!derde || netto > derde.netto)) derde = { a, netto, n: buurt[a.ch] };
+    }
+  }
+  return { hier, elders, anders, daar, derde };
+}
+// Alles wat je bij deze winkel zou halen is afgevinkt: daar kom je dus niet meer.
+function winkelKlaar(R, c) {
+  const l = R.its.filter((x, j) => R.best.waar[j] === c);
+  return l.length > 0 && l.every(x => (S.done || {})[norm(x.it.t)]);
 }
 
 // --- Keuzes van vandaag verwerken in het plan ---
@@ -265,7 +292,15 @@ function wegToepassen(R) {
   B.waar = B.pick.map(o => (o ? o.ch : basis));
   B.weg = R.its.map((x, j) => {
     const w = wegVan(norm(x.it.t));
-    if (!w || !CHM[w.c] || (!(w.c in R.N) && !S.vast.includes(w.c))) return null; // die winkel doet niet meer mee
+    if (!w || !CHM[w.c]) return null;
+    if (!(w.c in R.N)) {
+      const n = w.x && near(false)[w.c];
+      if (n) {
+        // Je koos het advies voor een extra winkel: die hoort vandaag bij het plan.
+        R.N[w.c] = n;
+        R.nowP = R.nowP.concat(OFF.filter(o => o.ch === w.c && geldtOp(o, R.dag)));
+      } else if (lijstMee().length || !S.vast.includes(w.c)) return null; // die winkel doet niet meer mee
+    }
     B.pick[j] = (w.o && R.nowP.find(o => actieKey(o) === w.o)) || null;
     B.waar[j] = w.k === "over" ? null : w.c;
     return w;
@@ -293,9 +328,9 @@ function wegHtml(x, was, c, w, R) {
   const terug = keusKnop({ key, k: null }, "Toch gevonden");
   if (w.k === "neem") return `<div class="wegvak kort">${w.s ? `<span>Neem: <b>${esc(w.s.n)}</b> ${esc(w.s.f)}, ongeveer ${eur(w.s.p)}</span>` : ""}${wegKnop(key)}${terug}</div>`;
   if (w.k === "elders") return `<div class="wegvak kort">${wegKnop(key)}${keusKnop({ key, k: null }, "Terugzetten")}</div>`;
-  const { hier, elders, anders } = alternatieven(x, was, c, w, R);
+  const { hier, elders, anders, daar, derde } = alternatieven(x, was, c, w, R);
   const winkel = esc(CHM[c].n);
-  let h = merkKeuze();
+  let h = "";
   if (anders) h += `<p>Geen ${S.merk === "huis" ? "huismerk" : "A-merk"} gevonden bij ${winkel}. Dit is er wel:</p>`;
   h += hier.length
     ? `<p><b>${hier.length === 1 ? "Alternatief" : "Alternatieven"} bij ${winkel}</b></p>` +
@@ -307,6 +342,11 @@ function wegHtml(x, was, c, w, R) {
     const kop = v ? (v.zeker ? `Goedkoper bij ${esc(CHM[a.ch].n)}: scheelt ${eur(r2(v.sav * x.it.q))}` : `Misschien goedkoper bij ${esc(CHM[a.ch].n)}`) : `In de actie bij ${esc(CHM[a.ch].n)}`;
     h += `<div class="elders"><span><b>${kop}</b><br>${actieRegel(a)}<br><small>${opRoute ? "Staat al op je route" : "Extra winkel"} · ${km1(n.d)}${!opRoute && car() ? " · " + esc(pkTxt(n.b.pk)) : ""}${v ? (v.zeker ? " · omgerekend naar dezelfde inhoud" : " · let op: de inhoud kan verschillen") : ""}</small></span>${keusKnop({ key, k: "elders", c: a.ch, o: actieKey(a) }, "Haal daar")}</div>`;
   }
+  if (daar)
+    h += `<div class="elders"><span><b>Haal het bij ${esc(CHM[daar.c].n)}</b><br>${daar.p ? `${esc(daar.p.n)}, gewone prijs ongeveer ${eur(daar.p.p)}<br>` : ""}<small>Daar kom je toch nog</small></span>${keusKnop({ key, k: "elders", c: daar.c }, "Haal daar")}</div>`;
+  if (derde)
+    h += `<div class="derde"><span><b>Tip: in de actie bij ${esc(CHM[derde.a.ch].n)}</b><br>${actieRegel(derde.a)}<br><small>Extra winkel · ${km1(derde.n.d)}${car() ? " · " + esc(pkTxt(derde.n.b.pk)) : ""} · scheelt ongeveer ${eur(kort(derde.a, x.it.q))}</small></span>${keusKnop({ key, k: "elders", c: derde.a.ch, o: actieKey(derde.a), x: 1 }, "Haal daar")}</div>`;
+  h += merkKeuze();
   return `<div class="wegvak" tabindex="-1">${h}<p class="knoppen">${terug}${keusKnop({ key, k: "over", c }, "Overslaan")}</p></div>`;
 }
 function wegOverHtml(R) {
@@ -348,7 +388,7 @@ document.addEventListener("click", e => {
       c = b.closest(".store").dataset.c,
       oud = wegVan(key) || { mis: [], bij: [] },
       o = b.closest(".row").dataset.actie || oud.o;
-    wegZet(key, { d: TODAY, c, k: "open", mis: o ? [...oud.mis, o] : oud.mis, bij: [...oud.bij, c] });
+    wegZet(key, { d: TODAY, c, k: "open", mis: o ? [...oud.mis, o] : oud.mis, bij: [...oud.bij, c], x: oud.x });
     schapLaden();
     const vak = document.querySelector(".store .wegvak[tabindex]");
     if (vak) vak.focus({ preventScroll: true });
@@ -358,7 +398,7 @@ document.addEventListener("click", e => {
     st = b.closest(".store"),
     oud = wegVan(k.key);
   if (!oud) return;
-  const undo = wegZet(k.key, k.k ? { ...oud, k: k.k, c: k.c, o: k.o, s: k.s } : null);
+  const undo = wegZet(k.key, k.k ? { ...oud, k: k.k, c: k.c, o: k.o, s: k.s, x: k.x || oud.x } : null);
   if (k.k === "elders") toast("Verplaatst naar " + CHM[k.c].n, undo);
   if (k.k === "over") toast("Overgeslagen voor vandaag", undo);
   if (!st || (k.k !== "elders" && k.k !== "over")) return;

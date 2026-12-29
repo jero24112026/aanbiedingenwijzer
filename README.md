@@ -20,7 +20,8 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/tekeningen.js` | Eigen tekeningen van producten en gerechten, en de kleur per winkel |
 | `js/scherm.js` | Het scherm tekenen |
 | `js/vakantie.js` | Vakantiestand: je lijstje vertaald, met vervangers en zelf maken |
-| `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel (naar keuze huismerk of A-merk), en melden als een andere winkel goedkoper is |
+| `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel (naar keuze huismerk of A-merk), en melden als een andere winkel goedkoper is, of een tip voor een extra winkel met een goede actie |
+| `js/boodschappen.js`, `css/boodschappen.css` | Per lijstje kiezen welke winkels meedoen (`S.mee`), wat je per winkel ongeveer kwijt bent, en de rustige afvinklijst in de winkel |
 | `js/actiekeuze.js` | De knop "Kies uit 3 acties" achter een product op het lijstje: pop-up met de beste actie voorop, swipen langs de andere en zelf kiezen. "Maak mijn plan" gaat eerst langs de producten waarvoor nog niets gekozen is. De keuze staat in `S.kies`, alleen op het toestel |
 | `js/keuze.js` | Verpakking bij elk product en "Klopt niet" bij een verkeerde actie; alles blijft op het toestel |
 | `js/varianten.js` | Pop-up "Welke bedoel je?" als een boodschap er in soorten is, met wensen zoals lactosevrij en glutenvrij; onthoudt je keuze op het toestel |

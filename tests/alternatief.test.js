@@ -30,12 +30,14 @@ const ctx = {
   PROD: null,
   fetch: async () => ({ ok: false }),
   vakantiePlan: () => false,
+  laterEn: l => l.join(" en "),
+  winkelsTxt: n => n + " winkels",
   kaartKnop: () => "",
   gangKnop: () => "",
   gangSorteer: r => r,
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "vergelijk", "schapprijs", "keuze", "varianten", "voeding"])
+for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "boodschappen", "vergelijk", "schapprijs", "keuze", "varianten", "voeding"])
   vm.runInContext(lees(`js/${f}.js`), ctx, { filename: `js/${f}.js` });
 const run = code => vm.runInContext(code, ctx);
 const scherm = () => elementen.plan.innerHTML;

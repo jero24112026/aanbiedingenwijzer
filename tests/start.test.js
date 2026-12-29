@@ -115,7 +115,14 @@ test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen 
   assert.match(a.els.plan.innerHTML, /data-kaart="jumbo"/);
   assert.match(a.els.plan.innerHTML, /data-weg="/);
   await a.run('winkelmodus("jumbo")');
+  assert.match(a.els.plan.innerHTML, /class="store wm-actief bs" data-c="jumbo"/);
   a.els.wmUit.onclick();
+  a.run("$(\"boodDlg\"); boodOpen()");
+  assert.equal(a.run('!!WM || $("boodDlg").open'), true); // één winkel: meteen open, anders eerst kiezen
+  a.els.boodSluit.onclick();
+  await a.run("winkelmodus(null)");
+  assert.equal(a.els.mee.hidden, false);
+  assert.match(a.els.bonKosten.innerHTML, /Ongeveer te betalen/);
   a.run('kaartOpen("jumbo")');
   assert.match(a.els.kaartInhoud.innerHTML, /Extra&#39;s-pas|Extra's-pas/);
   await a.els.bestelKnop.onclick();
