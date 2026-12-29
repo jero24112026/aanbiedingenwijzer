@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="css/eten.css">
 <link rel="stylesheet" href="css/vragen.css">
 <link rel="stylesheet" href="css/vergelijk.css">
+<link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
 <div id="opening" class="opening"><span class="logo"><svg viewBox="0 0 856 326" role="img" aria-label="Mazzelkar"><use href="#mkKar" x="335" y="-28"/><use href="#mkNaam" y="306"/></svg></span><div id="openingMandje"></div></div>
@@ -43,7 +44,7 @@
 
 <header>
  <div class="wrap">
-  <div class="kop"><h1><span class="logo"><svg viewBox="0 28 1072 165" role="img" aria-label="Mazzelkar"><use href="#mkKar"/><use href="#mkNaam" x="214" y="152"/></svg></span></h1><span class="kopr2"><button class="acc" id="accountKnop" hidden>Inloggen</button><button class="profk" id="tabProfiel" data-t="profiel" aria-label="Profiel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg></button></span></div>
+  <div class="kop"><h1><span class="logo"><svg viewBox="0 28 1072 165" role="img" aria-label="Mazzelkar"><use href="#mkKar"/><use href="#mkNaam" x="214" y="152"/></svg></span></h1><span class="kopr2"><button class="acc" id="accountKnop" hidden>Inloggen</button><button class="profk" id="menuKnop" data-menu="menuApp" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button></span></div>
   <datalist id="towns"></datalist>
  </div>
 </header>
@@ -52,13 +53,13 @@
  <button role="tab" id="tabLijst" data-t="lijst" aria-controls="lijst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>Lijstje <span class="n" id="cnt"></span></button>
  <button role="tab" id="tabEten" data-t="eten" aria-controls="eten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 12.5V21M17 21v-7M17 14c-2.5 0-3-3-3-6s1.5-5 3-5z"/></svg>Eten</button>
  <button class="snel" id="vergKnop" aria-haspopup="dialog" aria-label="Prijs vergelijken met een foto"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></i>Vergelijk</button>
- <button role="tab" id="tabWinkels" data-t="winkels" aria-controls="winkels"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h7.5a3.2 3.2 0 0 0 0-6.5h-7a3.2 3.2 0 0 1 0-6.5H16"/></svg>Plan</button>
  <button role="tab" id="tabAanb" data-t="aanb" aria-controls="aanb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5l-7 7a1.5 1.5 0 0 1-2 0L3 12V3h9l8.5 8.5a1.5 1.5 0 0 1 0 2z"/><circle cx="7.8" cy="7.8" r="1.3"/></svg>Acties</button>
+ <button role="tab" id="tabWinkels" data-t="winkels" aria-controls="winkels"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h7.5a3.2 3.2 0 0 0 0-6.5h-7a3.2 3.2 0 0 1 0-6.5H16"/></svg>Plan</button>
 </div></nav>
 
 <main>
 <section id="lijst" class="wrap" role="tabpanel" aria-labelledby="tabLijst">
-   <h2 id="lijstKop">Mijn lijstje</h2>
+   <div class="schermkop"><h2 id="lijstKop">Mijn lijstje</h2><button class="opties" data-menu="menuLijst" aria-haspopup="dialog">Opties</button></div>
    <div class="laternu" id="laterNu" hidden></div>
    <div class="invoer" id="invoer">
     <div class="add">
@@ -87,13 +88,12 @@
     <div class="spaar" id="spaar" hidden><p><b id="spaarBedrag"></b> <span id="spaarWeek">bespaar je deze week</span></p><div class="sbalk" id="spaarBalk" aria-hidden="true"></div><div class="sleg" id="spaarLeg"></div></div>
    </div>
    <div class="naarvak"><button class="start naar" id="naarWinkels" hidden>Maak mijn plan <span class="stk price" id="naarBedrag"></span></button></div>
-   <button class="more" id="bestelKnop" hidden>Online bestellen</button>
-   <button class="lbtn" id="clear">Lijst leegmaken</button>
-   <div class="sec"><h3>Lijstjes voor later</h3><p class="hint">Voor een weekendje weg of vakantie, met de winkels en acties van die plaats en dag.</p><ul class="laterl" id="laterLijst"></ul><button class="more" id="laterKnop">Lijstje bewaren voor later</button></div>
+   <div class="sec" id="laterVak" hidden><h3>Lijstjes voor later</h3><ul class="laterl" id="laterLijst"></ul></div>
 </section>
 
 
 <section id="eten" class="wrap" role="tabpanel" aria-labelledby="tabEten" hidden>
+ <div class="schermkop"><h2>Wat eten we?</h2><button class="opties" data-menu="menuEten" aria-haspopup="dialog">Opties</button></div>
  <div id="weekplan"></div>
  <details id="gerZoek"><summary>Zoek een gerecht op wens, of open je favorieten</summary>
  <p class="hint">Tik aan of typ waar je zin in hebt. ‘Geen vis’ mag ook.</p>
@@ -114,9 +114,8 @@
 </section>
 
 <section id="aanb" class="wrap" role="tabpanel" aria-labelledby="tabAanb" hidden>
- <h2>Acties</h2>
+ <div class="schermkop"><h2>Acties</h2><button class="opties" id="catKnop" data-menu="menuAanb" aria-haspopup="dialog">Alle soorten</button></div>
  <div class="fl" id="weeks"></div>
- <div class="fl" id="cats"></div>
  <div class="fl zoekvast" id="zoekvast">
   <input type="search" id="q" placeholder="Zoek product of merk" aria-label="Zoek in aanbiedingen">
   <select id="chainSel" aria-label="Winkel"></select>
@@ -129,10 +128,8 @@
 </section>
 
 <section id="winkels" class="wrap" role="tabpanel" aria-labelledby="tabWinkels" hidden>
- <h2>Jouw plan</h2>
+ <div class="schermkop"><h2>Jouw plan</h2><button class="opties" data-menu="menuPlan" aria-haspopup="dialog">Opties</button></div>
  <div id="plan"></div>
- <div class="bij"><button class="cp" id="bijKnop">Ik ben bij de winkel</button><label><input type="checkbox" id="bijAan"> Lijstje vanzelf openen als ik bij een winkel ben</label></div>
- <label class="vakland">Ik doe boodschappen in <select id="land"><option value="">Nederland</option><option value="be">België</option><option value="de">Duitsland</option><option value="fr">Frankrijk</option><option value="it">Italië</option><option value="es">Spanje</option></select></label>
  <div class="sec">
  <h3>Winkels bij jou</h3>
  <p class="hint">Winkels binnen je reisafstand. Je lijstje en je plan gebruiken je vaste winkels. Andere winkels laten meedoen kan bij Profiel, onder Winkels.</p>
@@ -170,6 +167,33 @@
  </div>
 </section>
 </main>
+
+<!-- Keuzemenu's (js/menu.js): één voor de hele app en één per tabblad. Een tik op een regel sluit het menu. -->
+<dialog id="menuApp" class="dlg dagdlg menu" aria-labelledby="menuAppT"><button class="x" aria-label="Sluiten">×</button><h2 id="menuAppT">Menu</h2>
+<h3>Profiel</h3>
+<button class="mrij" data-naar="reis" data-ic="plek"><span><b>Woonplaats en reizen</b><small>Waar je woont, hoe ver en hoe je reist</small></span></button>
+<button class="mrij" data-naar="winkels" data-ic="winkel"><span><b>Mijn winkels</b><small>Je vaste winkels en wat je belangrijk vindt</small></span></button>
+<button class="mrij" data-naar="app" data-ic="schuif"><span><b>App en privacy</b><small>Thema, beginscherm en je gegevens</small></span></button>
+<h3>Hulp</h3>
+<button class="mrij" id="menuTour" data-ic="vraag"><span><b>Rondleiding</b><small>Zo werkt de app, stap voor stap</small></span></button>
+</dialog>
+<dialog id="menuLijst" class="dlg dagdlg menu" aria-labelledby="menuLijstT"><button class="x" aria-label="Sluiten">×</button><h2 id="menuLijstT">Je lijstje</h2>
+<button class="mrij" id="bestelKnop" hidden data-ic="kar"><span><b>Online bestellen</b><small>Je lijstje als mandje bij AH of Jumbo</small></span></button>
+<button class="mrij" id="laterKnop" data-ic="dag"><span><b>Lijstje voor later</b><small>Voor een weekendje weg, met een eigen dag en plaats</small></span></button>
+<button class="mrij" id="clear" data-ic="bak"><span><b>Lijst leegmaken</b><small>Haal alles in één keer weg</small></span></button>
+</dialog>
+<dialog id="menuEten" class="dlg dagdlg menu" aria-labelledby="menuEtenT"><button class="x" aria-label="Sluiten">×</button><h2 id="menuEtenT">Wat eten we?</h2>
+<button class="mrij" data-klap="#gerZoek" data-ic="zoek"><span><b>Zoek een gerecht</b><small>Op wat je lekker vindt, of uit je favorieten</small></span></button>
+<button class="mrij" data-klap="#weekplan .wpinst" data-ic="schuif"><span><b>Wensen voor de week</b><small>Personen, budget en waar je zin in hebt</small></span></button>
+</dialog>
+<dialog id="menuAanb" class="dlg dagdlg menu" aria-labelledby="menuAanbT"><button class="x" aria-label="Sluiten">×</button><h2 id="menuAanbT">Kies een soort</h2>
+ <div id="cats"></div>
+</dialog>
+<dialog id="menuPlan" class="dlg dagdlg menu" aria-labelledby="menuPlanT"><button class="x" aria-label="Sluiten">×</button><h2 id="menuPlanT">Opties voor je plan</h2>
+<button class="mrij" id="bijKnop" data-ic="plek"><span><b>Ik ben bij de winkel</b><small>Open het lijstje van de winkel waar je bent</small></span></button>
+ <label class="sync"><input type="checkbox" id="bijAan"> Lijstje vanzelf openen als ik bij een winkel ben</label>
+ <label>Ik doe boodschappen in<select id="land"><option value="">Nederland</option><option value="be">België</option><option value="de">Duitsland</option><option value="fr">Frankrijk</option><option value="it">Italië</option><option value="es">Spanje</option></select></label>
+</dialog>
 
 <div id="laden" class="laden" role="status" hidden></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -220,7 +244,7 @@
  <div class="veld" role="radiogroup" aria-label="Waar doe je de boodschappen?"><span>Waar doe je de boodschappen?</span>
  <label class="sync"><input type="radio" name="laterWaar" id="laterThuis"> <span>In mijn eigen plaats, <b id="laterThuisNaam"></b></span></label>
  <label class="sync"><input type="radio" name="laterWaar" id="laterElders"> In een andere plaats</label></div>
- <label id="laterTownVeld" hidden>Welke plaats?<input id="laterTown" list="towns" autocomplete="off" placeholder="Bijv. Zandvoort"><span class="hint">Naar het buitenland? Kies dan je eigen plaats, en daarna het land onderaan de tab Plan.</span></label>
+ <label id="laterTownVeld" hidden>Welke plaats?<input id="laterTown" list="towns" autocomplete="off" placeholder="Bijv. Zandvoort"><span class="hint">Naar het buitenland? Kies dan je eigen plaats, en daarna het land bij Opties in de tab Plan.</span></label>
  <label class="sync" id="laterMeeVeld"><input type="checkbox" id="laterMee"> <span id="laterMeeTekst"></span></label>
  <p class="err" id="laterFout" role="alert"></p>
  <button class="start" id="laterKlaar">Bewaren</button><button class="lbtn" id="laterWeg" hidden>Lijstje verwijderen</button></dialog>
@@ -316,6 +340,7 @@
 <script src="js/schapprijs.js"></script>
 <script src="js/vergelijkscherm.js"></script>
 <script src="js/vragen.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

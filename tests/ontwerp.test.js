@@ -46,7 +46,7 @@ test("elk product en elk gerecht krijgt een bestaande tekening", () => {
 
 test("het plan staat op de tab Plan, de besparing onderaan de kassabon, elke tab heeft een icoon", () => {
   const deel = id => html.slice(html.indexOf(`<section id="${id}"`), html.indexOf("</section>", html.indexOf(`<section id="${id}"`)));
-  for (const id of ["plan", "land", "bijKnop", "wlijst"]) assert.ok(deel("winkels").includes(`id="${id}"`), id);
+  for (const id of ["plan", "wlijst"]) assert.ok(deel("winkels").includes(`id="${id}"`), id);
   for (const id of ["spaar", "spaarBalk", "spaarLeg", "naarWinkels"]) assert.ok(deel("lijst").includes(`id="${id}"`), id);
   const bon = deel("lijst").slice(deel("lijst").indexOf('class="bon"'));
   assert.ok(bon.indexOf('id="items"') < bon.indexOf('id="spaar"') && bon.indexOf('id="spaar"') < bon.indexOf('id="naarWinkels"'));

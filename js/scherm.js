@@ -216,12 +216,13 @@ function renderAanb() {
   ]
     .map(([w, t]) => `<button class="chip" data-wk="${w}" aria-pressed="${S.when === w}">${t}</button>`)
     .join("");
-  $("cats").innerHTML = [["alle", "Alles"], ...CAT]
+  $("cats").innerHTML = [["alle", "Alle soorten"], ...CAT]
     .map(
       ([id, n]) =>
         `<button class="chip" data-cat="${id}" aria-pressed="${S.cat === id}">${esc(n)}</button>`,
     )
     .join("");
+  $("catKnop").textContent = CATN[S.cat] || "Alle soorten";
   const q = S.q.trim();
   let L = hier.filter(
     o =>
@@ -260,7 +261,6 @@ function tab(t) {
     $("tab" + nm).setAttribute("aria-selected", t === id);
   }
   $("profiel").hidden = t !== "profiel";
-  $("tabProfiel").setAttribute("aria-pressed", t === "profiel");
   if (t === "aanb") renderAanb();
   if (t === "winkels") {
     renderPlan();

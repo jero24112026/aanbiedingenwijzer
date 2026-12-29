@@ -95,6 +95,7 @@ function laterTekenen() {
     ? `<p><b>${esc(laterWanneer(nu))}</b><br>${esc(laterStatus(nu))}</p><div><button class="cp" data-later-open="">Terug naar mijn gewone lijstje</button><button class="cp" data-later-wijzig="${esc(nu.id)}">Wijzig</button></div>`
     : "";
   const l = (S.lijsten || []).filter(x => x !== nu).sort((a, b) => (a.dag || "9") < (b.dag || "9") ? -1 : 1);
+  $("laterVak").hidden = !l.length;
   $("laterLijst").innerHTML = l
     .map(
       x =>

@@ -43,7 +43,7 @@ test("elk element dat de code met $(\"id\") zoekt, staat in index.html", () => {
 
 test("sw.js cachet alle scripts en bestanden die index.html laadt", () => {
   const schil = lees("sw.js").match(/SCHIL = \[([\s\S]*?)\]/)[1];
-  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/plan.css", "css/eten.css", "css/vragen.css", "css/vergelijk.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
+  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/plan.css", "css/eten.css", "css/vragen.css", "css/vergelijk.css", "css/menu.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
   for (const m of schil.matchAll(/"([^"]+)"/g)) {
     if (m[1] !== "./") assert.ok(fs.existsSync(path.join(root, m[1])), `${m[1]} in SCHIL bestaat niet`);
   }
@@ -125,7 +125,7 @@ test("nergens staat nog het oude logo, en een nieuwe versie komt meteen door", (
 });
 
 test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina", () => {
-  for (const id of ["winkels", "profiel", "wlijst", "spaar", "spaarBedrag", "tabWinkels", "tabProfiel", "pfReis", "pfWinkels", "pfApp"]) {
+  for (const id of ["winkels", "profiel", "wlijst", "spaar", "spaarBedrag", "tabWinkels", "menuKnop", "pfReis", "pfWinkels", "pfApp"]) {
     assert.ok(html.includes(`id="${id}"`), `id ${id} ontbreekt`);
   }
   for (const f of ["js/winkelslijst.js", "js/effecten.js"]) {

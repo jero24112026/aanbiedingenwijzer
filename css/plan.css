@@ -11,13 +11,11 @@
 .dagtip button{border:0;border-radius:14px;background:#fff;color:#4b22b8;min-height:48px;padding:0 18px;font-weight:700}
 .plandag{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:0 0 10px}
 .planmeer{font-size:14px;color:var(--mute)}.planmeer p{margin:6px 0}
-#winkels>.vakland{margin-top:24px}
 body.wm #winkels>h2{display:none}
-/* Profiel staat rechtsboven, zodat het menu onderin vier vaste plekken heeft */
+/* Het menu staat rechtsboven, zodat de balk onderin alleen de vier schermen heeft */
 .kopr2{display:flex;align-items:center;gap:8px}
-.profk{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:15px;background:var(--tint);color:var(--acc)}
+.profk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-size:15px;font-weight:700;border:0;border-radius:15px;background:var(--tint);color:var(--acc)}
 .profk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.profk[aria-pressed=true]{background:var(--acc);color:var(--on)}
 .opscherm{margin:14px 0;padding:4px 16px;border-radius:16px;background:var(--tint)}.opscherm summary{display:flex;align-items:center;min-height:48px;font-weight:600;color:var(--acc);cursor:pointer}
 .opscherm h3{font-size:16px;margin-top:14px}.opscherm ol{margin:8px 0;padding-left:22px}.opscherm li{margin:6px 0}
 @media(display-mode:standalone){.opscherm{display:none}}
