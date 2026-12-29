@@ -31,7 +31,7 @@ function app(opslag = {}) {
      const lijst = c => gangSorteer(S.list.map(it => ({ x: { it }, a: aisle({ it }) })), c, route()).map(r => r.kop + ": " + r.x.it.t).join(", ");`,
     ctx,
   );
-  for (const f of ["bijwinkel", "gangpad"]) vm.runInContext(lees(`js/${f}.js`), ctx, { filename: f });
+  for (const f of ["bijwinkel", "gangpad", "plattegrond"]) vm.runInContext(lees(`js/${f}.js`), ctx, { filename: f });
   const run = c => vm.runInContext(c, ctx);
   return {
     el, toasts, opslag, run,

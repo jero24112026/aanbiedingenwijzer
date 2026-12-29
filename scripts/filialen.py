@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Haalt de echte filialen van de winkels in de app uit OpenStreetMap.
 
-Schrijft data/filialen.json: per winkel een lijst [breedte, lengte]. De app gebruikt die
+Schrijft data/filialen.json: per winkel een lijst [breedte, lengte, adres]; het adres ontbreekt als OpenStreetMap het niet kent. De app gebruikt die
 in plaats van de schatting per woonplaats. Draait maandelijks via de GitHub Action
 "Filialen bijwerken". Data: © OpenStreetMap-bijdragers, ODbL.
 Gebruik:  python3 scripts/filialen.py [--dry-run]
@@ -45,6 +45,15 @@ def norm(s: str) -> str:
     return "".join(c for c in s if not unicodedata.combining(c)).strip()
 
 
+def adres(tags: dict) -> str:
+    """Straat en huisnummer van het filiaal, om filialen in dezelfde plaats uit elkaar te houden."""
+    straat = " ".join(tags.get("addr:street", "").split())
+    if not straat:
+        return ""
+    a = f"{straat} {tags.get('addr:housenumber', '').strip()}".strip()
+    return f"AH to go, {a}" if norm(tags.get("brand", "")) == "ah to go" else a
+
+
 def ophalen() -> list[dict]:
     merken = "|".join(sorted(MERKEN))
     namen = "|".join(sorted(NAMEN))
@@ -71,7 +80,7 @@ out center tags;"""
 
 
 def main() -> int:
-    winkels: dict[str, set] = {}
+    winkels: dict[str, dict] = {}
     for el in ophalen():
         tags = el.get("tags", {})
         naam = norm(tags.get("name", ""))
@@ -79,7 +88,9 @@ def main() -> int:
         la = el.get("lat") or el.get("center", {}).get("lat")
         lo = el.get("lon") or el.get("center", {}).get("lon")
         if c and la and lo:
-            winkels.setdefault(c, set()).add((round(la, 4), round(lo, 4)))
+            plek = (round(la, 4), round(lo, 4))
+            per = winkels.setdefault(c, {})
+            per[plek] = per.get(plek) or adres(tags)
     totaal = sum(len(v) for v in winkels.values())
     for c in sorted(winkels):
         print(f"{c:15} {len(winkels[c]):5}")
@@ -89,7 +100,7 @@ def main() -> int:
         return 1
     if "--dry-run" in sys.argv:
         return 0
-    regels = [f"{json.dumps(c)}:{json.dumps(sorted(map(list, v)), separators=(',', ':'))}" for c, v in sorted(winkels.items())]
+    regels = [f"{json.dumps(c)}:{json.dumps([[*p, a] if a else list(p) for p, a in sorted(v.items())], ensure_ascii=False, separators=(',', ':'))}" for c, v in sorted(winkels.items())]
     UIT.write_text(
         f'{{"bijgewerkt":"{dt.date.today().isoformat()}","bron":"© OpenStreetMap-bijdragers, ODbL","winkels":{{\n'
         + ",\n".join(regels) + "\n}}\n",

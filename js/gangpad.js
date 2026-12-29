@@ -24,7 +24,7 @@ const gangVan = (g, key, afd) => (g && (g.p[key] || g.a[afd])) || "";
 const gangNaam = v => (/^\d/.test(v) ? "Gangpad " + v : v[0].toUpperCase() + v.slice(1));
 
 // Zet de rijen van één winkel op volgorde en geef elke rij een kop. Afdelingen zonder gangpad houden hun plek
-// in de looproute; de gangpaden komen op nummer op de overige plekken.
+// in de looproute; de gangpaden komen op nummer op de overige plekken. r.plek is de afdeling waar die plek bij hoort.
 function gangSorteer(rows, c, RT) {
   const g = gangBewaard(c),
     groepen = new Map();
@@ -38,7 +38,12 @@ function gangSorteer(rows, c, RT) {
   }
   const alle = [...groepen.values()],
     genummerd = alle.filter(x => x.v).sort((p, q) => p.v.localeCompare(q.v, "nl", { numeric: true }));
-  return alle.flatMap(x => (x.v ? genummerd.shift() : x).rijen);
+  return alle.flatMap(x => {
+    const { rijen } = x.v ? genummerd.shift() : x,
+      plek = x.rijen[0].a;
+    for (const r of rijen) r.plek = plek;
+    return rijen;
+  });
 }
 const gangKnop = (key, afd, c) =>
   `<button class="lbtn gang" data-gang="${esc(key)}" data-afd="${afd}" data-gangc="${esc(c)}">${gangVan(gangBewaard(c), key, afd) ? "Gangpad wijzigen" : "Gangpad kiezen"}</button>`;
@@ -57,7 +62,7 @@ function gangTeken() {
     ? "Je keuze geldt voor deze winkel."
     : f.hier
       ? "Je keuze geldt voor het filiaal waar je nu bent."
-      : `Je keuze geldt voor het filiaal op ${km1(f.d)} van ${plaats()}.`;
+      : `Je keuze geldt voor dit filiaal: ${filNaam(f.b)} (${km1(f.d)}).`;
   $("gangAfdNaam").textContent = AIS[afd];
   $("gangNrs").innerHTML = Array.from({ length: 20 }, (_, i) => String(i + 1))
     .map(n => `<button type="button" class="cp" data-gangnr="${n}" aria-label="Gangpad ${n}" aria-pressed="${n === v}">${n}</button>`)

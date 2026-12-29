@@ -73,6 +73,8 @@ function plaats() {
 }
 
 // Het dichtstbijzijnde filiaal per winkel. Het plan vraagt dit vaak achter elkaar, dus de uitkomst blijft bewaard.
+// Zelf gekozen filialen: { plaats: { winkel: [breedte, lengte] } }. Blijft alleen op het toestel (js/plattegrond.js).
+const FILKEUS = lees("filiaal", {});
 let NABIJ = { van: null, n: 0, m: {} };
 function near(all, town = plaats()) {
   const t = TWM.get(norm(town));
@@ -86,6 +88,13 @@ function near(all, town = plaats()) {
     // Een betaald filiaal telt als veel verder weg, zodat een gratis filiaal binnen je afstand voorgaat.
     const r = d + (!all && pkMijd(b) ? 1000 : 0);
     if ((all || d <= S.km) && (!(b.c in m) || r < m[b.c].r)) m[b.c] = { d, b, r };
+  }
+  const keus = FILKEUS[norm(t.n)] || {};
+  for (const c in keus) {
+    // Een kleine verschuiving op de kaart is nog hetzelfde filiaal. Is het weg of te ver, dan telt het dichtstbijzijnde.
+    const b = BR.find(b => b.c === c && b.echt && dist(b.la, b.lo, ...keus[c]) / 1.25 < 0.05),
+      d = b ? dist(t.la, t.lo, b.la, b.lo) : 0;
+    if (b && (all || d <= S.km)) m[c] = { d, b, r: d };
   }
   NABIJ.m[sleutel] = m;
   return { ...m };
