@@ -52,7 +52,7 @@ function dieetRuil(regel) {
 }
 // Wat er in een pakje zit weten we niet: alleen bij vegetarisch en zonder vis mag het.
 const pakjeMag = () => DIEET.every(d => d === "vega" || d === "geenvis");
-const gerechtKeuken = (g, k) => !k || (k === "soep" || k === "vega" ? g.tags.includes(k) : (g.bron.c || (g.bron.groente || g.bron.eigen ? "nl" : "")) === k);
+const gerechtKeuken = (g, k) => !k || (k === "stamppot" ? g.tags.includes(k) : k === "soep" || k === "vega" ? g.tags.includes(k) : (g.bron.c || (g.bron.groente || g.bron.eigen ? "nl" : "")) === k);
 
 // --- Zelf samengesteld: het hele gerecht zit in het id, "eigen|aardappel:krieltjes+vlees:rookworst|jus|pakje" ---
 function eigenLees(id) {
@@ -300,7 +300,7 @@ for (const r of [
   "wraps wrap",
   "varken varkensvlees",
   "rund rundvlees",
-  "stamppot stamppotten",
+  "stamppot stamppotten stampot stampotten",
   "peulvruchten",
   "oven ovengerecht",
   "brood broodje broodjes",
@@ -308,6 +308,16 @@ for (const r of [
   const w = r.split(" ");
   for (const x of w) GERTAG[x] = w[0];
 }
+// Woorden voor een keuken; de sleutel staat bij het gerecht (c).
+const GERKEUKEN = {};
+for (const [k, r] of Object.entries({
+  nl: "hollands hollandse nederlands nederlandse",
+  it: "italiaans italiaanse",
+  az: "aziatisch aziatische oosters oosterse",
+  me: "mexicaans mexicaanse",
+  fr: "frans franse",
+}))
+  for (const w of r.split(" ")) GERKEUKEN[w] = k;
 function gerWensen(wens) {
   const wel = [],
     niet = [];
@@ -328,23 +338,43 @@ function gerWoord(g, t) {
   if (t === "goedkoop" || t === "goedkope") return g.prijs <= 2 ? 3 : 0;
   if (t === "zondag") return g.zondag ? 3 : 0;
   if (GERTAG[t] && g.tags.includes(GERTAG[t])) return 3;
+  if (GERKEUKEN[t]) return gerechtKeuken(g, GERKEUKEN[t]) ? 3 : 0;
   if (gerIn(t, g.zoek.naam)) return 3;
   // "Vis" of "soep" gaat over het gerecht zelf, niet over visbouillon of soepgroente.
   if (GERTAG[t]) return 0;
   return gerIn(t, g.zoek.ing) ? 2 : gerIn(t, g.zoek.optie) ? 1.5 : 0;
 }
-// 0 = past niet. Elk woord uit de wens moet passen.
-function gerechtScore(g, wens) {
+// 0 = past niet. Elk woord uit de wens moet passen; met `deels` is één woord genoeg en telt elk woord zwaar.
+function gerechtScore(g, wens, deels) {
   const W = typeof wens === "object" && wens ? wens : gerWensen(wens);
   for (const t of W.niet)
-    if (g.tags.includes(GERTAG[t] || t) || gerIn(t, g.zoek.naam) || gerIn(t, g.zoek.ing) || gerIn(t, g.zoek.eerste)) return 0;
+    if (g.tags.includes(GERTAG[t] || t) || (GERKEUKEN[t] && gerechtKeuken(g, GERKEUKEN[t])) || gerIn(t, g.zoek.naam) || gerIn(t, g.zoek.ing) || gerIn(t, g.zoek.eerste)) return 0;
   let s = 1;
   for (const t of W.wel) {
     const v = gerWoord(g, t);
-    if (!v) return 0;
-    s += v;
+    if (!v && !deels) return 0;
+    s += v && deels ? 10 + v : v;
   }
-  return s;
+  return deels && s === 1 ? 0 : s;
+}
+// Zoeken tijdens het typen: een tikfout van één letter wordt het bekende woord, en een half laatste woord telt nog niet mee.
+let gerWoorden = { van: null, l: [] };
+function gerVerbeter(wens) {
+  if (gerWoorden.van !== GERECHTEN)
+    gerWoorden = {
+      van: GERECHTEN,
+      l: [...new Set([...Object.keys(GERTAG), ...Object.keys(GERKEUKEN), ...GERECHTEN.flatMap(g => [...g.zoek.naam, ...g.zoek.ing, ...g.zoek.optie])])].filter(w => w.length > 4),
+    };
+  const weg = gerechtOnbekend(wens),
+    delen = String(wens).split(/([\s,;.]+)/);
+  return delen
+    .map((d, i) => {
+      const w = norm(d);
+      if (!weg.includes(w)) return d;
+      if (w.length < 4 && i === delen.length - 1) return "";
+      return (w.length > 4 && gerWoorden.l.find(x => bijna(x, w))) || d;
+    })
+    .join("");
 }
 // Woorden die bij geen enkel gerecht passen, om te kunnen melden.
 const gerechtOnbekend = wens => gerWensen(wens).wel.filter(t => !GERECHTEN.some(g => gerWoord(g, t)));
@@ -369,7 +399,7 @@ function gerechtBegin(id, wens) {
 
 const gerSeizoen = (sz, m) => !sz || (sz[0] <= sz[1] ? m >= sz[0] && m <= sz[1] : m >= sz[0] || m <= sz[1]);
 // Beste eerst en gevarieerd. Past niets, dan is de lijst leeg.
-function gerechtenZoeken({ wens = "", maxMin, maxPrijs, dag = "", soort = "", keuken = "", niet = [], aantal = 5, zaad = "", maand = +TODAY.slice(5, 7) } = {}) {
+function gerechtenZoeken({ wens = "", maxMin, maxPrijs, dag = "", soort = "", keuken = "", niet = [], aantal = 5, deels = false, zaad = "", maand = +TODAY.slice(5, 7) } = {}) {
   const W = gerWensen(wens),
     weg = new Set(niet),
     toen = new Map(GERO.hist.map(h => [h.id, h])),
@@ -379,7 +409,7 @@ function gerechtenZoeken({ wens = "", maxMin, maxPrijs, dag = "", soort = "", ke
     if (weg.has(g.id) || (maxMin && g.min > maxMin) || (maxPrijs && g.prijs > maxPrijs)) continue;
     if (!dieetOk(g) || !gerechtKeuken(g, keuken)) continue;
     if ((soort && !g.tags.includes(soort)) || (g.bbq && !bbqMag)) continue;
-    let s = gerechtScore(g, W);
+    let s = gerechtScore(g, W, deels);
     if (!s) continue;
     if (!gerSeizoen(g.bron.sz, maand)) s -= 4;
     if (dag === "feest") s += g.feest ? 4 : g.zondag ? 1 : 0;

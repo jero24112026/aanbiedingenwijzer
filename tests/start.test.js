@@ -634,3 +634,64 @@ test("acties: de zoekbalk blijft bovenin staan, en na zoeken halverwege de lijst
   assert.equal(a.run("gescrold.length"), 1);
   a.klaar();
 });
+
+test("eten: zoeken op ingrediënten bij het kiezen van een gerecht, met tikfouten en als niet alles kan", async () => {
+  const a = await app(v2({ list: [] }));
+  a.run('tab("eten")');
+  await a.wacht();
+  await a.run("dagOpen(1)");
+  assert.match(a.els.dagInhoud.innerHTML, /id="dkZoek"/);
+  const zoek = w => { a.run(`DK.zoek = ${JSON.stringify(w)}`); return [...a.run("dkZoeken(8).map(g => g.id)")]; };
+  assert.deepEqual(zoek("aardappen, rookworst, andijvie"), ["andijvieworst"]);
+  assert.deepEqual(zoek("andijvie rookwrst"), ["andijvieworst"]);
+  assert.ok(zoek("stampot").length >= 6);
+  assert.deepEqual(zoek("andijvie rookworst sp"), ["andijvieworst"]); // nog aan het typen
+  assert.ok(zoek("rookworst en mosselen").length);
+  assert.match(a.run("dkUit()"), /Geen gerecht met alles erin[\s\S]*Zonder (rookworst|mosselen)/);
+  assert.equal(zoek("qqqqqq").length, 0);
+  assert.match(a.run("dkUit()"), /Niets gevonden\. Zoek op een ander/);
+  a.run('DK.zoek = ""; dagKnop("keuken", "stamppot")');
+  assert.ok(a.run('dkZoeken(8).length > 4 && dkZoeken(8).every(g => g.tags.includes("stamppot"))'));
+  a.klaar();
+});
+
+test("eten: de week in met waar je zin in hebt, en een dag wissen op het hoofdscherm", async () => {
+  const a = await app(v2({ list: [] }));
+  a.run('tab("eten")');
+  await a.wacht();
+  a.run('wpKnop("zin", 0); wpKnop("zin", 1); wpKnop("zin", 2); wpKnop("zin", 3); wpKnop("zin", 3)');
+  assert.equal(a.run("WP.wens"), "stamppot, italiaans, mexicaans");
+  assert.match(a.els.weekplan.innerHTML, /aria-pressed="true">Italiaans/);
+  a.run('wpKnop("maak")');
+  assert.equal(a.run("wpGemist.length"), 0);
+  assert.ok(a.run('["it", "me"].every(c => WP.dagen.some(d => d.id && GERECHT(d.id).bron.c === c)) && WP.dagen.some(d => d.id && GERECHT(d.id).tags.includes("stamppot"))'));
+  const i = a.run("WP.dagen.findIndex(d => d.id)"),
+    id = a.run(`WP.dagen[${i}].id`);
+  assert.match(a.els.weekplan.innerHTML, new RegExp(`data-wpa="dagleeg\\|${i}"`));
+  a.run(`wpKnop("dagleeg", ${i})`);
+  assert.equal(a.run(`WP.dagen[${i}].id`), undefined);
+  assert.doesNotMatch(a.els.weekplan.innerHTML, new RegExp(`data-wpa="dagleeg\\|${i}"`));
+  a.els.undo.onclick();
+  assert.equal(a.run(`WP.dagen[${i}].id`), id);
+  a.klaar();
+});
+
+test("eten: naast een merk in de actie staat het goedkopere huismerk", async () => {
+  const actie = { w: "Hoogvliet", n: "Unox rookworst", f: "275 gram", d: "Actieprijs", o: 3.49, p: 2.79, a: "2000-01-01", b: "2999-01-01" };
+  const rw = p => ({ op: {}, ook: {}, woorden: { rookworst: { hoogvliet: [["G'woon Gelderse rookworst", "275 gram", p]] } } });
+  const open = async (offers, schap) => {
+    const a = await app(v2({ list: [], town: "Utrecht", vast: ["hoogvliet"] }), { "data/offers.json": { offers }, "data/schapprijzen.json": schap });
+    a.run('tab("eten")');
+    await a.wacht();
+    await a.run("dagOpen(1)");
+    const h = a.run('dkRegel({ t: "rookworst" })');
+    a.klaar();
+    return h;
+  };
+  assert.match(await open([actie], rw(1.49)), /Unox rookworst[\s\S]*Goedkoper zonder actie[\s\S]*G&#39;woon Gelderse rookworst, 275 gram \(huismerk\)[\s\S]*≈ €\s1,49/);
+  assert.doesNotMatch(await open([actie], rw(3.99)), /zonder actie/i);
+  // Een klein worstje in de actie lijkt goedkoop, maar is het per kilo niet.
+  assert.match(await open([{ ...actie, f: "100 gram", o: 2.19, p: 1.1 }], rw(1.49)), /Per kilo goedkoper, zonder actie/);
+  assert.match(await open([{ ...actie, f: "per zak" }], rw(1.49)), /<b>Zonder actie/);
+  assert.match(await open([{ ...actie, n: "Zeep" }], rw(1.49)), /Geen actie[\s\S]*≈ €\s1,49/);
+});

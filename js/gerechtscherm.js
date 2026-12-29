@@ -1,6 +1,6 @@
 // Tab "Eten": gerechten voorstellen, vervolgvragen, historie en favorieten. De rekenregels staan in gerechten.js.
 "use strict";
-const GERCHIPS = ["Groente", "Vlees", "Kip", "Vis", "Vega", "Aardappel", "Pasta", "Rijst", "Soep", "Stoofpot", "Bbq", "Snel"];
+const GERCHIPS = ["Groente", "Vlees", "Kip", "Vis", "Vega", "Aardappel", "Pasta", "Rijst", "Soep", "Stamppot", "Stoofpot", "Italiaans", "Mexicaans", "Aziatisch", "Bbq", "Snel"];
 let gerTab = "voor", // voor, hist of fav
   gerNu = [], // de voorgestelde gerechten: { id, a }
   gerGezien = [], // eerder getoond bij deze wens, voor "Andere gerechten"
