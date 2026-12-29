@@ -2,7 +2,8 @@
 // De foto wordt op het toestel gelezen (js/recept.js) en niet bewaard.
 "use strict";
 let vergBeurt = 0, // telt op bij sluiten en bij een nieuwe foto, zodat een late uitslag niets meer aanpast
-  vergLaag = null; // aantal lagen op de foto
+  vergLaag = null, // aantal lagen op de foto
+  vergHier = null; // het product van de uitslag die in beeld staat
 const vergMeld = t => {
   $("vergMeld").textContent = t;
   $("vergMeld").hidden = !t;
@@ -92,12 +93,13 @@ function vergHtml(hier, R, N) {
   else if (top && R.per) h += `<div class="verguit"><h3>Niet eerlijk te vergelijken</h3><p>De app kent alleen prijzen van een andere soort. Die staan hieronder.</p></div>`;
   else if (top) h += `<div class="verguit"><h3>Laagste bekende prijs: ${esc(CHM[top.a.ch].n)}</h3><p>${vergEur(top.per)} per ${R.eenheid}. Vul de prijs en inhoud van jouw product in om te zien wat het scheelt.</p></div>`;
   else h += `<div class="verguit"><h3>Geen vergelijkbare prijs gevonden</h3><p>Probeer een algemener woord, zoals toiletpapier of kaas.</p></div>`;
+  h += `<div class="vergknop"><button class="start" data-vergzet="lijst">Zet op ${openLijst() ? esc(openLijst().naam) : "mijn lijstje"}</button><button class="cp" data-vergzet="wens">Bewaar op wenslijstje</button></div>`;
   if (R.winkels.length) h += `<ul class="verglijst">${R.winkels.map(r => vergRij(r, R, N)).join("")}</ul>`;
   if (R.los.length) h += `<h3>Wel te koop, maar niet om te rekenen</h3><p class="hint">Hier ontbreekt de prijs of de inhoud.</p><ul class="verglijst">${R.los.map(r => vergRij(r, R, N)).join("")}</ul>`;
   if (R.onbekend.length) h += `<p class="hint">Geen prijs bekend bij ${esc(R.onbekend.map(c => CHM[c].n).join(", "))}. Daar kan het dus ook goedkoper zijn.</p>`;
   const oudste = SCHAPP && vergWoord(hier.t) && R.winkels.filter(r => r.a.s && SCHAPP.op[r.a.ch]).map(r => SCHAPP.op[r.a.ch]).sort()[0];
   h += `<p class="hint">Alleen winkels binnen ${S.km} km van ${esc(plaats())}. Merk en kwaliteit kunnen verschillen${R.eenheid === "rol" ? ", en ook het aantal vellen per rol" : ""}. De prijs in de winkel geldt.${oudste ? " Winkelprijzen van " + esc(fdate(oudste)) + ", via Checkjebon.nl en aldi.nl." : ""}</p>`;
-  return h + `<button class="cp" data-vergzet="${esc(hier.t)}">Zet ${esc(hier.t)} op mijn lijstje</button>`;
+  return h;
 }
 function vergToon() {
   const t = $("vergNaam").value.trim();
@@ -105,13 +107,14 @@ function vergToon() {
   const prijs = +$("vergPrijs").value.replace(/[^\d.,]/g, "").replace(",", ".") || null,
     hier = { t, prijs, inhoud: $("vergInhoud").value.trim(), laag: vergLaag, winkel: $("vergWinkel").value },
     N = near(false);
+  vergHier = hier;
   bewaar("vergWinkel", hier.winkel);
   const R = vergelijk(hier, N);
   if (hier.inhoud && !R.m) vergMeld("Schrijf de inhoud als bijvoorbeeld 16 rollen, 500 g of 1,5 l.");
   $("vergUit").innerHTML = vergHtml(hier, R, N);
   $("vergUit").scrollIntoView({ block: "start", behavior: "smooth" }); // op een telefoon staat de uitslag onder de rand
 }
-$("vergKnop").onclick = $("wmVerg").onclick = vergOpen;
+$("vergKnop").onclick = vergOpen;
 $("vergSluit").onclick = () => $("vergDlg").close();
 $("vergDlg").addEventListener("close", () => vergBeurt++);
 for (const id of ["vergCamera", "vergAlbum"])
@@ -129,7 +132,8 @@ $("vergVorm").addEventListener("submit", async e => {
 });
 $("vergUit").addEventListener("click", e => {
   const b = e.target.closest("[data-vergzet]");
-  if (!b) return;
+  if (!b || !vergHier) return;
   $("vergDlg").close();
-  addT(b.dataset.vergzet);
+  if (b.dataset.vergzet === "wens") wensZet(vergHier);
+  else addT(vergHier.t);
 });

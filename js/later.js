@@ -101,6 +101,7 @@ function laterTekenen() {
         `<li><button class="laterk" data-later-open="${esc(x.id)}"><b>${esc(x.naam)}</b><small>${esc(laterWanneer(x))}, ${laterAantal(x.list.length)}</small><small>${esc(laterStatus(x))}</small></button><button class="cp" data-later-wijzig="${esc(x.id)}" aria-label="Wijzig ${esc(x.naam)}">Wijzig</button></li>`,
     )
     .join("");
+  wensTekenen();
 }
 
 // --- Het venster: naam, dag en plaats ---
