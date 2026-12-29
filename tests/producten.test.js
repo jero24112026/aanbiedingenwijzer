@@ -389,3 +389,140 @@ test("wat een product is, telt mee als de folder het niet in de naam zet", () =>
   assert.equal(run("actieNaam(O[0])"), "Alle Lay's 200 gram (chips)");
   wis();
 });
+
+// --- De pop-up: één vraag tegelijk, met zelf typen ---
+const lijst = () => run("S.list.map(i => i.t).join()");
+const open = (...regels) => {
+  wis();
+  ctx.L = regels;
+  run("OFF = []; S.list = L.map(t => ({ t, q: 1, w: true })); soortNaToevoegen(S.list.map(i => i.t))");
+};
+const vraag = () => run("SV && SV.rijen[SV.nu].g.k");
+const chip = n => tik({ sv: run("SV.nu") + "|o" + run("SV.rijen[SV.nu].g").o.findIndex(o => o.n === n) });
+const typ = t => {
+  ctx.T = t;
+  run("SV.tips = soortTips(SV.rijen[SV.nu].g, T)");
+  return run("SV.tips.map(x => x.n)");
+};
+const verder = () => tik({ sv: "klaar" });
+
+test("na een lijstje als tekst komen de vragen één voor één", () => {
+  open("mosterd", "komkommer", "melk", "vla");
+  assert.equal(run("SV.rijen.length"), 3);
+  assert.equal(vraag(), "mosterd");
+  chip("Grof"); // zonder extra wensen gaat hij na één tik door
+  assert.equal(vraag(), "melk");
+  chip("Halfvolle");
+  assert.equal(vraag(), "melk", "hier kun je nog een wens kiezen");
+  verder();
+  assert.equal(vraag(), "vla");
+  tik({ sv: "terug" });
+  assert.equal(vraag(), "melk");
+  chip("Volle");
+  verder();
+  verder(); // vla overslaan
+  assert.equal(run("SV"), null);
+  assert.equal(lijst(), "mosterd grof,komkommer,volle melk,vla");
+  assert.ok(run('onduidelijk("vla")'), "overgeslagen: de vraag blijft op het lijstje staan");
+});
+
+test("sluit je halverwege, dan blijven je antwoorden staan en komt er geen nieuwe vraag", () => {
+  open("kaas", "melk");
+  chip("Geraspt");
+  run("soortKlaar()");
+  assert.equal(lijst(), "geraspte kaas,melk");
+  assert.equal(run("SV"), null);
+});
+
+test("kaas, geraspt: daarna meteen welke geraspte kaas, met jong en 48+", () => {
+  open("kaas", "melk");
+  chip("Geraspt");
+  verder();
+  assert.equal(vraag(), "geraspte kaas");
+  chip("Jong");
+  tik({ sv: run("SV.nu") + "|evet48" });
+  verder();
+  assert.equal(vraag(), "melk");
+  verder();
+  assert.equal(lijst(), "geraspte jonge kaas 48+,melk");
+  open("kaas");
+  chip("Geraspt");
+  verder();
+  tik({ sv: "terug" });
+  chip("Plakken"); // bedacht: de vervolgvraag vervalt
+  assert.equal(run("SV.rijen.length"), 1);
+  verder();
+  assert.equal(lijst(), "kaas plakken");
+});
+
+test("zelf typen geeft suggesties van dit product, en je eigen tekst kan altijd", () => {
+  open("geraspte kaas");
+  assert.equal(typ("jonge 48+")[0], "geraspte jonge kaas 48+");
+  assert.deepEqual([...typ("jong")].slice(0, 2), ["geraspte jonge kaas", "geraspte jong belegen kaas"]);
+  assert.equal(typ("jong").at(-1), "“jong”");
+  typ("jonge 48+");
+  verder();
+  assert.equal(lijst(), "geraspte jonge kaas 48+");
+  assert.equal(run('metKeuze("geraspte kaas")'), "geraspte jonge kaas 48+");
+
+  open("kaas");
+  chip("Plakken");
+  typ("lactose");
+  verder();
+  assert.equal(lijst(), "kaas plakken lactosevrij", "een wens typen wist de gekozen soort niet");
+
+  open("kaas");
+  typ("Old Amsterdam");
+  verder();
+  assert.equal(lijst(), "Old Amsterdam");
+  assert.ok(run('onduidelijk("kaas")'), "eigen tekst onthouden we niet voor de volgende keer");
+});
+
+test("een actie van nu is ook te kiezen, en wat je typt wordt veilig getoond", () => {
+  open("kaas");
+  ctx.O = [actie("Beemster kaas")];
+  run("CHM[O[0].ch] = CHM[O[0].ch] || { n: 'Plus' }; OFF = O; planWinkels = () => ({ plus: 1 })");
+  assert.ok(typ("beemster").includes("Beemster kaas"));
+  tik({ sv: "tip|" + run('SV.tips.findIndex(t => t.n === "Beemster kaas")') });
+  assert.equal(lijst(), "Beemster kaas");
+  run("OFF = []");
+});
+
+test("typen op het lijstje geeft ook soorten als suggestie", () => {
+  wis();
+  assert.ok(run('woordTips("geraspte", 9)').includes("geraspte jonge kaas"));
+  assert.deepEqual([...run('woordTips("g", 9)')], []);
+});
+
+test("aangevulde soorten: jong, 48+ en 30+ bij kaas, en andere ontbrekende keuzes", () => {
+  wis();
+  for (const [t, n, f] of [
+    ["geraspte jonge kaas", "PLUS Geraspte kaas jong"],
+    ["geraspte jonge kaas", "Milner geraspte kaas"], // de folder zegt de soort niet: mag, met melding
+    ["geraspte jonge kaas 48+", "Silifke Geraspte kaas jong 48+"],
+    ["geraspte jonge kaas 48+", "PLUS Geraspte kaas jong"], // gewone kaas is 48+, tenzij er iets anders staat
+    ["kaas plakken 30+", "Beemster 30+ plakken kaas"],
+    ["fijne havermout", "G'woon Havermout fijn"],
+    ["muntdrop", "AH Muntendrop"],
+  ])
+    assert.equal(hoort(t, n, f), true, `${t} hoort bij ${n}`);
+  for (const [t, n, f] of [
+    ["geraspte jonge kaas", "Geraspte kaas jong belegen"],
+    ["geraspte jonge kaas", "Goudse jonge kaas plakken"],
+    ["geraspte jonge kaas 48+", "Melkan Geraspte kaas jong 30+"],
+    ["kaas plakken 30+", "Goudse kaas plakken 48+"],
+    ["fijne havermout", "G'woon Havermout grof"],
+    ["salami", "Wagner Big sensation smokey salami"],
+  ])
+    assert.equal(hoort(t, n, f), false, `${t} hoort niet bij ${n}`);
+});
+
+test("een geplakt lijstje houdt de soort die er al staat, dan vraagt de app het niet nog eens", () => {
+  wis();
+  vm.runInContext(lees("js/ingredienten.js"), ctx, { filename: "js/ingredienten.js" });
+  ctx.I = JSON.parse(lees("data/ingredienten.json"));
+  ctx.T = "Geraspte jonge kaas 48+\n2 volle melk\ntonijn in water\nkaas\n500 g gehakt\nboter om in te bakken";
+  assert.equal(run("ingZet(I); leesRecept(T).map(p => p.t).join()"), "geraspte jonge kaas 48+,volle melk,tonijn in water,kaas,gehakt,boter");
+  assert.equal(run('leesRecept("2 volle melk")[0].q'), 2);
+  assert.equal(run('onduidelijk("geraspte jonge kaas 48+")'), null);
+});

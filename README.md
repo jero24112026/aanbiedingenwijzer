@@ -23,7 +23,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel (naar keuze huismerk of A-merk), en melden als een andere winkel goedkoper is |
 | `js/actiekeuze.js` | De knop "Kies uit 3 acties" achter een product op het lijstje: pop-up met de beste actie voorop, swipen langs de andere en zelf kiezen. "Maak mijn plan" gaat eerst langs de producten waarvoor nog niets gekozen is. De keuze staat in `S.kies`, alleen op het toestel |
 | `js/keuze.js` | Verpakking bij elk product en "Klopt niet" bij een verkeerde actie; alles blijft op het toestel |
-| `js/varianten.js` | Pop-up "Welke bedoel je?" als een boodschap er in soorten is, met wensen zoals lactosevrij en glutenvrij; onthoudt je keuze op het toestel |
+| `js/varianten.js` | Pop-up als een boodschap er in soorten is: één vraag tegelijk, kiezen of zelf typen met suggesties, met wensen zoals lactosevrij en glutenvrij; onthoudt je keuze op het toestel |
 | `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
 | `js/winkelslijst.js` | Tab Winkels: vaste winkels kiezen; de besparing per winkel onderaan de kassabon op het lijstje; en in het profiel bij App welke winkels we vergelijken (`welkeWinkels`, volgt vanzelf uit de geladen acties) |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
@@ -162,7 +162,7 @@ Eén product per regel in `producten`:
 
 `k` woord op het lijstje · `w` andere woorden · `v` de vraag (anders "Welke boter?") · `e` wensen uit `extra` · `z` ook acties tonen waarin de folder de soort niet noemt, met een melding erbij · `o` de soorten: `n` tekst op de knop, `l` tekst op het lijstje, `w` andere manieren om dat te schrijven, `t` zoekwoord (anders `k`), `ja` en `nee` regels waar de actie wel of niet aan moet voldoen (kleine letters, zonder accenten), `min`/`max` aantal eieren, `mag` bewerkte soorten uit `BEWERKT` die hier wel mogen (`-` = alleen `NIET` overslaan), `x` = nooit tonen als de folder de soort niet noemt. Een soort met alleen `n` en `l` verwijst naar een soort of product elders in het bestand.
 
-In `extra` staan de wensen: `i` id, `n` knop, `w` hoe je het op het lijstje schrijft, `r` hoe het in de folder staat, `t` tekst op het lijstje als die anders is dan `i`. Een wens telt alleen als de folder het echt zegt.
+In `extra` staan de wensen: `i` id, `n` knop, `w` hoe je het op het lijstje schrijft, `r` hoe het in de folder staat, `t` tekst op het lijstje als die anders is dan `i`. Een wens telt alleen als de folder het echt zegt. Eén uitzondering: `48+` telt ook als er geen vetgehalte staat, want gewone kaas is 48+ en minder vet staat er altijd bij.
 
 ## Formaat van `data/vakantie.json`
 

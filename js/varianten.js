@@ -11,7 +11,9 @@ let VAR = { extra: [], producten: [] },
   VARSOORT = new Map(), // tekst van een soort -> { g: product, o: soort }
   VARGEZIEN = new Map(),
   KEUZES = lees("keuzes", {}),
-  SV = null; // de open pop-up: { rijen: [{ i: tekst op het lijstje, g, l, e }], klaar }
+  // De open pop-up, één vraag tegelijk: nu = welke vraag, tips = suggesties bij wat je typt,
+  // rijen = [{ i: tekst op het lijstje, g, l, e, vrij: zelf getypt, van: de vraag waar deze uit volgt }]
+  SV = null;
 const DIEETEXTRA = { gluten: "glutenvrij", vega: "vegetarisch" };
 // Hierbij gaat het om gezondheid of geloof: dan hoort de verwijzing naar het etiket erbij.
 const OPETIKET = /^(lactosevrij|glutenvrij|vegetarisch|vegan|halal|suikervrij|cafeinevrij|parfumvrij)$/;
@@ -140,64 +142,165 @@ function lijstTekst(oud, nieuw) {
     S.list.splice(S.list.indexOf(it), 1);
   } else it.t = nieuw;
 }
+function soortRij(i) {
+  const v = variantLezen(i),
+    c = KEUZES[v.g.k];
+  return { i, g: v.g, l: v.o ? v.o.l : c ? c.l : null, e: [...v.e, ...dieetMist(v)] };
+}
 // Vraagt per product welke soort het is. teksten = regels van het lijstje; ook = ook al gekozen soorten tonen.
 function soortVragen(teksten, ook) {
-  const rijen = [];
-  for (const i of new Set(teksten)) {
-    const v = variantLezen(i);
-    if (!v.g || (!ook && !onduidelijk(i))) continue;
-    const c = KEUZES[v.g.k];
-    rijen.push({ i, g: v.g, l: v.o ? v.o.l : c ? c.l : null, e: [...v.e, ...dieetMist(v)] });
-  }
+  const rijen = [...new Set(teksten)].filter(i => variantLezen(i).g && (ook || onduidelijk(i))).map(soortRij);
   if (!rijen.length || !$("soortDlg").showModal) return false;
-  SV = { rijen };
+  SV = { rijen, nu: 0, tips: [] };
   soortTeken();
   if (!$("soortDlg").open) $("soortDlg").showModal();
   $("soortDlg").scrollTop = 0;
   return true;
 }
-function soortTeken() {
-  const een = SV.rijen.length === 1,
-    knop = (r, id, n, aan) => `<button type="button" class="chip" data-sv="${r}|${id}" aria-pressed="${aan}">${esc(n)}</button>`;
-  const rij = (r, i) => {
-    const kop = r.g.v || `Welke ${r.g.k}?`,
-      ex = (r.g.e || []).map(extraVan);
-    return (
-      `<section class="svrij">${een ? "" : `<h3>${esc(kop)}</h3>`}<div class="fl" role="group" aria-label="${esc(kop)}">` +
-      r.g.o.map((o, j) => knop(i, "o" + j, o.n, r.l === o.l)).join("") +
-      knop(i, "a", "Maakt niet uit", r.l === "") +
-      `</div>${ex.length ? `<p class="svx">Moet het ook zijn:</p><div class="fl" role="group" aria-label="Extra wensen voor ${esc(r.g.k)}">${ex.map(x => knop(i, "e" + x.i, x.n, r.e.includes(x.i))).join("")}</div>` : ""}</section>`
-    );
-  };
-  const etiket = SV.rijen.some(r => (r.g.e || []).some(x => OPETIKET.test(x)));
-  $("soortInhoud").innerHTML =
-    `<h2>${een ? esc(SV.rijen[0].g.v || `Welke ${SV.rijen[0].g.k}?`) : "Welke bedoel je?"}</h2><p class="hint">Dan laten we alleen acties zien die kloppen. We onthouden je keuze; aanpassen kan op je lijstje.</p>` +
-    SV.rijen.map(rij).join("") +
-    (etiket ? '<p class="hint">Een wens zoals glutenvrij of lactosevrij telt alleen als de folder het zegt. Lees bij een allergie altijd zelf het etiket.</p>' : "") +
-    '<button type="button" class="start svklaar" data-sv="klaar">Klaar</button>';
+
+// --- Zelf typen, met suggesties ---
+const woordBegint = (tk, tekst) => tk.every(t => tekst.split(" ").some(w => w.startsWith(t) || stem(w) === stem(t)));
+// Bekende boodschappen die passen bij wat je typt: "geraspte" -> "geraspte jonge kaas".
+function woordTips(tekst, max) {
+  const tk = norm(tekst).split(" ").filter(Boolean),
+    uit = new Set();
+  if (norm(tekst).length < 2) return [];
+  for (const g of VAR.producten) for (const l of [g.k, ...g.o.map(o => o.l)]) if (norm(l) !== norm(tekst) && woordBegint(tk, norm(l))) uit.add(l);
+  return [...uit].sort((a, b) => norm(b).startsWith(tk[0]) - norm(a).startsWith(tk[0]) || a.length - b.length).slice(0, max);
 }
+// De acties van nu die het best passen bij wat je typt, elke naam één keer.
+function actieTips(tekst, max) {
+  const tk = norm(tekst).split(" ").filter(Boolean),
+    N = planWinkels(),
+    gezien = new Set([norm(tekst)]),
+    sc = o => {
+      const n = norm(o.n);
+      return mq(tk, o) * 3 + tk.filter(t => n.startsWith(t)).length * 3 + (isNow(o) ? 1 : 0) - n.length / 60;
+    };
+  return matches(tekst, OFF.filter(o => (isNow(o) || isSoon(o)) && o.ch in N))
+    .sort((a, b) => sc(b) - sc(a))
+    .filter(o => !gezien.has(norm(o.n)) && gezien.add(norm(o.n)))
+    .slice(0, max);
+}
+// Suggesties in de pop-up: eerst de soorten van dit product, dan andere boodschappen en acties, en altijd je eigen tekst.
+function soortTips(g, tekst) {
+  let k = norm(tekst);
+  if (!k) return [];
+  const e = [];
+  for (const x of (g.e || []).map(extraVan))
+    if (x.wre.test(k)) {
+      e.push(x.i);
+      k = k.replace(x.wre, " ").replace(/ +/g, " ").trim();
+    }
+  const eigen = norm(g.k).split(" ").map(stem),
+    rest = k.split(" ").filter(w => w && !eigen.includes(stem(w))),
+    uit = [],
+    bij = (l, ex) => uit.push({ l, e: ex, n: variantTekst(l || g.k, ex) });
+  if (rest.length) {
+    // Een soort waar het hele woord in staat gaat voor: "jong" is eerst jong en dan pas jong belegen.
+    const l = g.o.filter(o => woordBegint(rest, norm([o.n, o.l, ...(o.w || [])].join(" "))));
+    for (const o of l.sort((a, b) => a.n.length - b.n.length)) bij(o.l, e);
+    for (const x of (g.e || []).map(extraVan)) if (!e.includes(x.i) && woordBegint(rest, norm(x.n))) bij("", [...e, x.i]);
+  } else if (e.length) bij("", e);
+  const al = new Set([norm(tekst), ...uit.map(t => norm(t.n))]),
+    nieuw = n => !al.has(norm(n)) && al.add(norm(n));
+  for (const n of woordTips(tekst, 3)) if (nieuw(n)) uit.push({ vrij: n, n });
+  for (const o of actieTips(tekst, 3)) if (nieuw(o.n)) uit.push({ vrij: o.n, n: actieNaam(o), bij: `${CHM[o.ch].n} · ${o.d}` });
+  return [...uit.slice(0, 7), { vrij: tekst.trim(), n: `“${tekst.trim()}”`, bij: "zo op mijn lijstje" }];
+}
+function soortKies(r, t) {
+  SV.rijen = SV.rijen.filter(x => x.van !== r); // een ander antwoord: de vervolgvraag vervalt
+  const v = t.vrij ? variantLezen(t.vrij) : null;
+  // Typ je "jonge kaas", dan is dat gewoon een soort van dit product.
+  if (v && v.g === r.g) t = { l: v.o ? v.o.l : "", e: v.e };
+  r.vrij = t.vrij || null;
+  if (r.vrij) return;
+  r.l = t.l || r.l || ""; // alleen een wens getypt: de gekozen soort blijft staan
+  r.e = [...new Set([...r.e, ...t.e])];
+}
+function soortTipsTeken() {
+  const tekst = $("svIn").value;
+  SV.tips = soortTips(SV.rijen[SV.nu].g, tekst);
+  $("svKeuzes").hidden = !!SV.tips.length;
+  $("svTips").hidden = !SV.tips.length;
+  svKnop();
+  $("svTips").innerHTML = SV.tips.map((t, i) => `<button type="button" data-sv="tip|${i}"><span>${esc(t.n)}</span>${t.bij ? `<small>${esc(t.bij)}</small>` : ""}</button>`).join("");
+}
+
+// "Overslaan" zolang er niets gekozen of getypt is.
+function svKnop() {
+  const r = SV.rijen[SV.nu],
+    laatste = SV.nu === SV.rijen.length - 1,
+    leeg = !SV.tips.length && !soortTekst(r),
+    b = $("svVerder");
+  if (!b) return;
+  b.textContent = laatste ? "Klaar" : leeg ? "Overslaan" : "Volgende";
+  b.className = leeg && !laatste ? "cp" : "start";
+}
+const soortVraag = g => g.v || `Welke ${g.k}?`;
+const soortTekst = r => r.vrij || (r.l == null && !r.e.length ? null : variantTekst(r.l || r.g.k, r.e));
+function soortTeken() {
+  const i = SV.nu,
+    n = SV.rijen.length,
+    r = SV.rijen[i],
+    kop = soortVraag(r.g),
+    ex = (r.g.e || []).map(extraVan),
+    knop = (id, naam, aan) => `<button type="button" class="chip" data-sv="${i}|${id}" aria-pressed="${aan}">${esc(naam)}</button>`;
+  SV.tips = [];
+  $("soortInhoud").innerHTML =
+    (n > 1 ? `<p class="svstap">Vraag ${i + 1} van ${n}</p><progress class="svbalk" max="${n}" value="${i + 1}" aria-hidden="true"></progress>` : "") +
+    `<h2 id="svKop" tabindex="-1">${esc(kop)}</h2>` +
+    `<label class="svtyp">Typ wat je zoekt, of kies hieronder<input id="svIn" autocomplete="off" enterkeyhint="done" maxlength="80" placeholder="Bijvoorbeeld een soort of merk"></label><div id="svTips" class="svtips" hidden></div>` +
+    `<div id="svKeuzes">${r.vrij ? `<p class="svvrij">Je koos: <b>${esc(r.vrij)}</b></p>` : ""}` +
+    `<div class="fl" role="group" aria-label="${esc(kop)}">${r.g.o.map((o, j) => knop("o" + j, o.n, !r.vrij && r.l === o.l)).join("")}${knop("a", "Maakt niet uit", !r.vrij && r.l === "")}</div>` +
+    (ex.length ? `<p class="svx">Moet het ook zijn:</p><div class="fl" role="group" aria-label="Extra wensen voor ${esc(r.g.k)}">${ex.map(x => knop("e" + x.i, x.n, !r.vrij && r.e.includes(x.i))).join("")}</div>` : "") +
+    (ex.some(x => OPETIKET.test(x.i)) ? '<p class="hint">Een wens zoals glutenvrij of lactosevrij telt alleen als de folder het zegt. Lees bij een allergie altijd zelf het etiket.</p>' : "") +
+    `</div><div class="svnav">${i ? '<button type="button" class="cp" data-sv="terug">Vorige</button>' : ""}<button type="button" id="svVerder" data-sv="klaar"></button></div>`;
+  svKnop();
+}
+function soortNaar(i) {
+  SV.nu = i;
+  soortTeken();
+  $("soortDlg").scrollTop = 0;
+  const k = $("svKop");
+  if (k && k.focus) k.focus({ preventScroll: true });
+}
+// Naar de volgende vraag, of klaar. "Kaas" -> "Geraspt": dan komt meteen de vraag welke geraspte kaas.
+function soortVerder() {
+  const r = SV.rijen[SV.nu],
+    nieuw = soortTekst(r);
+  if (nieuw && !SV.rijen.some(x => x.van === r) && andereGroep(r, nieuw)) {
+    const t = metKeuze(nieuw);
+    if (onduidelijk(t) && !SV.rijen.some(x => x.i === t)) SV.rijen.splice(SV.nu + 1, 0, { ...soortRij(t), van: r });
+  }
+  if (SV.nu < SV.rijen.length - 1) soortNaar(SV.nu + 1);
+  else soortKlaar();
+}
+const andereGroep = (r, t) => {
+  const g = variantLezen(t).g;
+  return !!g && g !== r.g;
+};
+// Zet alle antwoorden op het lijstje. Wat je niet hebt beantwoord, blijft staan zoals het was.
 function soortKlaar() {
   if (!SV) return;
   const { rijen } = SV;
   SV = null;
   if ($("soortDlg").open) $("soortDlg").close();
-  const door = [];
   for (const r of rijen) {
-    if (r.l == null && !r.e.length) continue; // niets gekozen: het woord blijft staan
-    if (r.l != null) {
+    const nieuw = soortTekst(r);
+    if (!nieuw) continue;
+    // Eigen tekst onthouden we niet: anders zou "kaas" voortaan altijd dat ene merk worden.
+    if (!r.vrij && r.l != null) {
       const n = dieetExtra(r.g).filter(x => !r.e.includes(x));
       KEUZES = { ...KEUZES, [r.g.k]: { l: r.l, e: r.e, ...(n.length ? { n } : {}) } };
     }
-    const nieuw = variantTekst(r.l || r.g.k, r.e);
     lijstTekst(r.i, nieuw);
-    // "Saus" -> "Ketchup" -> welke ketchup? Dezelfde vraag komt nooit twee keer.
-    if (r.l && VARGROEP.get(norm(r.l)) && VARGROEP.get(norm(r.l)) !== r.g) door.push(nieuw);
+    if (andereGroep(r, nieuw)) lijstTekst(nieuw, metKeuze(nieuw));
   }
   bewaar("keuzes", KEUZES);
   ZOEK = { van: null, m: new Map() }; // het plan opnieuw laten zoeken
   save();
   all();
-  if (door.length) soortNaToevoegen(door);
 }
 // Na het toevoegen van producten: vul de vorige keuze in en vraag de rest.
 function soortNaToevoegen(teksten) {
@@ -228,18 +331,46 @@ document.addEventListener("click", e => {
     d = b && b.dataset;
   if (!d) return;
   if (d.soort != null) return void soortVragen(d.soort ? [d.soort] : S.list.map(i => i.t), !!d.soort);
-  if (d.sv === "klaar") return soortKlaar();
   if (!SV) return;
-  const [i, id] = d.sv.split("|"),
-    r = SV.rijen[+i];
-  if (id === "a") r.l = r.l === "" ? null : "";
-  else if (id[0] === "o") r.l = r.l === r.g.o[+id.slice(1)].l ? null : r.g.o[+id.slice(1)].l;
-  else r.e = r.e.includes(id.slice(1)) ? r.e.filter(x => x !== id.slice(1)) : [...r.e, id.slice(1)];
-  // Eén product zonder extra wensen: na één tik klaar.
-  if (SV.rijen.length === 1 && r.l != null && !(r.g.e || []).length) return soortKlaar();
+  if (d.sv === "klaar") return soortEnter();
+  if (d.sv === "terug") return soortNaar(SV.nu - 1);
+  const [i, id] = d.sv.split("|");
+  if (i === "tip") return soortTip(SV.tips[+id]);
+  const r = SV.rijen[+i],
+    uit = r.vrij; // een knop vervangt wat je zelf typte
+  SV.rijen = SV.rijen.filter(x => x.van !== r);
+  r.vrij = null;
+  if (id === "a") r.l = r.l === "" && !uit ? null : "";
+  else if (id[0] === "o") {
+    const l = r.g.o[+id.slice(1)].l;
+    r.l = r.l === l && !uit ? null : l;
+  } else r.e = r.e.includes(id.slice(1)) ? r.e.filter(x => x !== id.slice(1)) : [...r.e, id.slice(1)];
+  // Geen extra wensen bij dit product: na één tik door naar de volgende vraag.
+  if (r.l != null && !(r.g.e || []).length) return soortVerder();
   const y = $("soortDlg").scrollTop;
   soortTeken();
   $("soortDlg").scrollTop = y;
   const f = $("soortInhoud").querySelector(`[data-sv="${d.sv}"]`);
   if (f) f.focus({ preventScroll: true });
+});
+function soortTip(t) {
+  const r = SV.rijen[SV.nu];
+  soortKies(r, t);
+  // Je eigen tekst is het hele antwoord; bij een soort kun je nog een wens aantikken.
+  if (r.vrij || !(r.g.e || []).length) return soortVerder();
+  soortNaar(SV.nu);
+}
+// Enter of Volgende terwijl er nog tekst staat: neem de bovenste suggestie van dit product, anders je eigen tekst.
+function soortEnter() {
+  const l = SV.tips;
+  if (l.length) soortKies(SV.rijen[SV.nu], l[0].vrij ? l[l.length - 1] : l[0]);
+  soortVerder();
+}
+document.addEventListener("input", e => {
+  if (SV && e.target.id === "svIn") soortTipsTeken();
+});
+document.addEventListener("keydown", e => {
+  if (!SV || e.target.id !== "svIn" || e.key !== "Enter") return;
+  e.preventDefault();
+  if (SV.tips.length) soortEnter();
 });
