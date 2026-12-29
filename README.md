@@ -29,7 +29,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
 | `js/mandje.js` | Openingsscherm met de naam van de app, en een klein winkelmandje dat zich vult als laadpictogram |
 | `js/kaartscan.js` | Streepjescode van een klantenkaart lezen met de camera of uit een foto of schermafdruk, zonder bibliotheek |
-| `js/klantenkaart.js` | Klantenkaart per winkel (zoals de Bonuskaart) tonen, ook vanzelf als alles is afgevinkt. Blijft alleen op het toestel |
+| `js/klantenkaart.js`, `css/kaart.css` | Klantenkaart per winkel (zoals de Bonuskaart) tonen, ook vanzelf als alles is afgevinkt. Nog geen kaart: de weg naar het aanvragen (`KAARTVRAAG`). Van Lidl Plus onthouden we alleen dat je het hebt; de code zit in de app van Lidl. Blijft alleen op het toestel |
 | `js/later.js` | Lijstjes voor later: bewaren met een dag en een plaats, openen en teruggaan naar het gewone lijstje. Het plan rekent dan met de winkels en acties van die plaats en dag. Alles blijft op het toestel (`S.lijsten`) |
 | `js/bijwinkel.js` | Opent het lijstje van de winkel waar je bent, met een keuze bij meer winkels naast elkaar. De locatie blijft op het toestel |
 | `js/gangpad.js` | Zelf kiezen in welk gangpad een product of afdeling ligt, onthouden per filiaal; de afvinklijst volgt de gangpaden. Blijft alleen op het toestel |

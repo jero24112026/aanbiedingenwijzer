@@ -37,6 +37,7 @@ document.addEventListener("click", e => {
   save();
   all();
   renderWinkels();
+  kaartenTonen();
 });
 
 // In het profiel bij App: welke winkels meedoen in de vergelijking. Volgt vanzelf uit de geladen acties.
