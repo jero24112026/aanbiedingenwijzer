@@ -205,6 +205,25 @@ const wpSleutel = d => JSON.stringify([d.id, d.ant, d.soep, d.soepAnt, WP.person
 // Dagen die nog gekookt worden en niet al zo op het lijstje staan.
 const wpTeDoen = () => WP.dagen.filter(d => d.id && d.tijd !== "niet" && d.d >= TODAY && d.op !== wpSleutel(d));
 
+// Haalt het gerecht van een dag. Geeft terug hoe je dat ongedaan maakt.
+function wpDagLeeg(d) {
+  const oud = { ...d };
+  for (const k of ["id", "ant", "soep", "soepAnt", "op", "wens", "duur", "vast"]) delete d[k];
+  return () => {
+    Object.assign(d, oud);
+    wpBewaar();
+    wpTekenen();
+  };
+}
+// Waar heb je zin in? Aantikken zet het woord bij de wensen voor de week, nog een keer haalt het eraf.
+const WP_ZIN = ["Stamppot", "Italiaans", "Mexicaans", "Aziatisch", "Hollands", "Frans", "Soep", "Vis", "Vegetarisch"];
+const wpZinAan = z => wpWensen(WP.wens).some(w => norm(w) === norm(z));
+function wpZin(z) {
+  const los = wpWensen(WP.wens);
+  WP.wens = (wpZinAan(z) ? los.filter(w => norm(w) !== norm(z)) : [...los, z.toLowerCase()]).join(", ");
+}
+const wpZinHtml = () => `<div class="fl" role="group" aria-label="Waar heb je zin in?">${WP_ZIN.map((z, i) => `<button type="button" class="chip" data-wpa="zin|${i}" aria-pressed="${wpZinAan(z)}">${z}</button>`).join("")}</div>`;
+
 // --- Tekenen ---
 function wpVragen(i, id, ant, wat) {
   const g = GERECHT(id);
@@ -259,7 +278,7 @@ function wpRijHtml(d, i) {
   const tekst = g
     ? `<b>${esc(g.naam)}</b><small>${gs.length > 1 ? "Met soep vooraf, " : ""}${gerTijd(g.totaal)}, ${g.pakje ? "met pakje" : "zelf gemaakt"}, ${eur(g.prijs)} p.p.</small>`
     : `<b>${d.tijd === "niet" ? "Niet koken" : "Kies een gerecht"}</b>`;
-  return `<li><button data-wpa="toon|${i}" class="${klas}"><i>${dag}<br>${nr}</i><span>${tekst}</span>${g ? gerechtTeken(g.naam) : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button></li>`;
+  return `<li><button data-wpa="toon|${i}" class="${klas}"><i>${dag}<br>${nr}</i><span>${tekst}</span>${g ? gerechtTeken(g.naam) : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button>${g && d.d >= TODAY ? `<button class="wis" data-wpa="dagleeg|${i}" aria-label="Haal ${esc(g.naam)} van ${esc(fdate(d.d))}">×</button>` : ""}</li>`;
 }
 function wpTekenen() {
   const el = $("weekplan");
@@ -274,8 +293,8 @@ function wpTekenen() {
     som = koken.reduce((s, d) => s + wpGerechten(d).reduce((t, g) => t + g.kosten, 0), 0),
     nieuw = wpTeDoen().length;
   el.innerHTML =
-    `<h2>Wat eten we?</h2><p class="wpsub"><span>Voor ${WP.personen} ${WP.personen === 1 ? "persoon" : "personen"}</span>${wpKlaar() ? '<button class="lbtn" data-wpa="maak">Nieuw voorstel</button>' : ""}</p>` +
-    (wpKlaar() ? "" : '<button class="start" data-wpa="maak">Stel mijn week voor</button>') +
+    `<p class="wpsub"><span>Voor ${WP.personen} ${WP.personen === 1 ? "persoon" : "personen"}</span>${wpKlaar() ? '<button class="lbtn" data-wpa="maak">Nieuw voorstel</button>' : ""}</p>` +
+    (wpKlaar() ? "" : '<p class="wpzin"><b>Waar heb je zin in?</b> Kies wat je deze week wilt eten, of laat het aan ons over.</p>' + wpZinHtml() + '<button class="start" data-wpa="maak">Stel mijn week voor</button>') +
     (wpGemist.length ? `<p class="kaartmeld" role="status">Dit paste niet in je week: ${esc(wpGemist.join(", "))}. Kies op een dag meer tijd, of verhoog je budget.</p>` : "") +
     agendaKaart() +
     `<ul class="wprijen">${WP.dagen.map(wpRijHtml).join("")}</ul>` +
@@ -287,6 +306,7 @@ function wpTekenen() {
         '<p><button class="lbtn" data-wpa="wis">Week leegmaken</button></p>'
       : "") +
     `<details class="wpinst"${wpVorm ? " open" : ""}><summary>Wensen, personen en budget</summary><div class="wpform"><label class="breed">Wat wil je deze week eten?<input id="wpWens" value="${esc(WP.wens)}" placeholder="bijv. 2x vis, pasta, iets met aardappelen" autocomplete="off"></label><label>Personen<select id="wpPers">${$("gerPers").innerHTML}</select></label><label>Budget per dag, ongeveer (€)<input id="wpBud" type="number" inputmode="decimal" min="0" max="200" step="1" value="${WP.budget || ""}" placeholder="geen"></label><label>Vanaf<select id="wpVan">${starts.map(s => `<option value="${s}"${s === begin ? " selected" : ""}>${s === TODAY ? "vandaag" : esc(fdate(s))}</option>`).join("")}</select></label></div>` +
+    (wpKlaar() ? wpZinHtml() : "") +
     `<p class="hint">Zet een komma tussen je wensen; de overige dagen vult de app gevarieerd aan. Het budget geldt voor iedereen samen. Op zondag en feestdagen mag het hoofdgerecht tot de helft duurder zijn.</p></details>`;
   el.querySelector("#wpPers").value = WP.personen;
   dagTekenen(); // staat er een dag open, dan verandert die mee
@@ -356,6 +376,12 @@ function wpKnop(actie, i) {
     wpTekenen();
     return wpOpLijst();
   }
+  if (actie === "zin") wpZin(WP_ZIN[i]);
+  if (actie === "dagleeg") {
+    const naam = GERECHT(d.id).naam,
+      op = d.op;
+    toast(naam + " is uit je week gehaald" + (op ? ". De boodschappen staan nog op je lijstje" : ""), wpDagLeeg(d));
+  }
   if (actie === "vast") d.vast = !d.vast;
   if (actie === "soepweg") {
     delete d.soep;
@@ -414,7 +440,7 @@ async function weekplanStart() {
     await gerechtenLaden();
   } catch (e) {
     wpBezig = false;
-    el.innerHTML = '<h2>Weekplanner</h2><p class="empty">De gerechten konden niet worden geladen. Open dit tabblad straks nog een keer.</p>';
+    el.innerHTML = '<p class="empty">De gerechten konden niet worden geladen. Open dit tabblad straks nog een keer.</p>';
     return;
   }
   el.addEventListener("click", e => {
@@ -422,6 +448,10 @@ async function weekplanStart() {
     if (!b) return;
     const [actie, i] = b.dataset.wpa.split("|");
     wpKnop(actie, +i);
+    // Opnieuw getekend: zet de focus terug, zodat je verder kunt kiezen.
+    const zelfde = actie === "zin" ? b.dataset.wpa : actie === "dagleeg" ? "toon|" + i : "",
+      terug = zelfde && el.querySelector(`[data-wpa="${zelfde}"]`);
+    if (terug) terug.focus({ preventScroll: true });
   });
   el.addEventListener("change", e => wpWijzig(e.target));
   WP.personen = GERO.personen;

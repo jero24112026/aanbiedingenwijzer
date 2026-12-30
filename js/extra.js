@@ -8,6 +8,10 @@ function profielTab(t = PFTAB) {
   PFTAB = t;
   for (const k in PFTABS) $(PFTABS[k]).hidden = k !== t;
   for (const b of document.querySelectorAll("[data-pftab]")) b.setAttribute("aria-pressed", b.dataset.pftab === t);
+  if (t === "winkels") {
+    renderWinkels();
+    kaartenTonen();
+  }
   voetTonen();
 }
 // De voettekst met uitleg en privacy staat alleen in het profiel bij het tabblad App, zodat de andere schermen rustig blijven.
@@ -38,6 +42,7 @@ document.addEventListener("change", e => {
   S.vast = l;
   save();
   all();
+  kaartenTonen();
 });
 // Zet de bewaarde instellingen in de velden van het profiel.
 function instellingenTonen() {
@@ -74,7 +79,7 @@ async function winkelmodus(c) {
   $("wmBar").hidden = !c;
   if (c) {
     $("wmNaam").textContent = CHM[c] ? CHM[c].n : "";
-    $("wmKaart").textContent = kaartNaam(c);
+    $("wmKaart").innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 9v6M10 9v6M13 9v6M17 9v6"/></svg>${esc(kaartNaam(c))}`;
     $("wmKaart").hidden = ZONDERKAART.includes(c);
   }
   renderPlan();

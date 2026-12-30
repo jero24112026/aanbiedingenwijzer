@@ -69,6 +69,8 @@ test("de app start bij een nieuwe gebruiker en tekent het plan", async () => {
   a.run('addT("melk")');
   assert.match(a.els.plan.innerHTML, /class="store"/);
   assert.match(a.els.plan.innerHTML, /data-gang="melk"[^>]*>Gangpad kiezen/);
+  assert.match(a.els.plan.innerHTML, /data-pg="albert heijn"[\s\S]*<span class="pgnr">1<\/span>Zuivel/);
+  assert.match(a.els.plan.innerHTML, /<select data-fil="albert heijn">/);
   assert.match(a.els.src.textContent, /echte folderacties van \d+ winkels/);
   a.klaar();
 });
@@ -97,6 +99,7 @@ test("profiel: één tabblad tegelijk, en de voettekst alleen bij App", async ()
   a.run('tab("profiel")');
   assert.equal(dicht(), "pfWinkels pfApp voet");
   a.run('profielTab("winkels")');
+  assert.match(a.els.mijnKaarten.innerHTML, /data-kaart="|geen klantenkaart/);
   assert.equal(dicht(), "pfReis pfApp voet");
   a.run('profielTab("app")');
   assert.equal(dicht(), "pfReis pfWinkels");
@@ -111,11 +114,24 @@ test("profiel: één tabblad tegelijk, en de voettekst alleen bij App", async ()
 test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen na elkaar", async () => {
   const a = await app(v2({ vast: ["jumbo", "lidl"] }));
   for (const t of ["eten", "aanb", "winkels", "profiel", "lijst"]) a.run(`tab("${t}")`);
+  a.run('tab("profiel"); profielTab("winkels")');
   assert.equal((a.els.wlijst.innerHTML.match(/✓ Vaste winkel/g) || []).length, 2);
+  a.run('S.vast = ["jumbo"]; all()'); // de lijst volgt een keuze in het uitklapmenu
+  assert.equal((a.els.wlijst.innerHTML.match(/✓ Vaste winkel/g) || []).length, 1);
+  a.run('S.vast = ["jumbo", "lidl"]; all()');
   assert.match(a.els.plan.innerHTML, /data-kaart="jumbo"/);
   assert.match(a.els.plan.innerHTML, /data-weg="/);
   await a.run('winkelmodus("jumbo")');
+  assert.match(a.els.wmKaart.innerHTML, /Extra/);
+  assert.equal(a.els.wmKaart.hidden, false);
+  assert.match(a.els.plan.innerHTML, /class="store wm-actief bs" data-c="jumbo"/);
   a.els.wmUit.onclick();
+  a.run("$(\"boodDlg\"); boodOpen()");
+  assert.equal(a.run('!!WM || $("boodDlg").open'), true); // één winkel: meteen open, anders eerst kiezen
+  a.els.boodSluit.onclick();
+  await a.run("winkelmodus(null)");
+  assert.equal(a.els.mee.hidden, false);
+  assert.match(a.els.bonKosten.innerHTML, /Ongeveer te betalen/);
   a.run('kaartOpen("jumbo")');
   assert.match(a.els.kaartInhoud.innerHTML, /Extra&#39;s-pas|Extra's-pas/);
   await a.els.bestelKnop.onclick();
@@ -227,6 +243,9 @@ test("vragenlijst: na het welkomstscherm, met controle per vraag, en daarna geen
   a.els.vrInhoud.querySelectorAll = () => [{ dataset: { vrw: "jumbo" } }, { dataset: { vrw: "lidl" } }];
   a.els.vrVerder.onclick();
   assert.deepEqual([...a.run("S.vast")], ["jumbo", "lidl"]);
+  assert.match(a.els.vrTel.textContent, /3 van 9/);
+  assert.match(a.els.vrInhoud.innerHTML, /data-kaart="jumbo"[\s\S]*data-kaart="lidl"/);
+  a.els.vrVerder.onclick();
   assert.doesNotMatch(a.els.vrInhoud.innerHTML, /parkeren/);
   a.run('S.mode = "auto"; vrTeken()');
   assert.match(a.els.vrInhoud.innerHTML, /Betaald parkeren vermijden/);
@@ -588,7 +607,8 @@ test("gekozen winkels: een andere winkel staat niet in lijstje, plan, acties of 
     a.els.addIn.value = "pindakaas";
     a.run("showSug()");
     assert.doesNotMatch(a.els.sug.innerHTML, /Poiesz|Dirk/);
-    // De tab Winkels toont Poiesz nog wel, zodat je hem kunt kiezen.
+    // In het profiel bij Winkels staat Poiesz nog wel, zodat je hem kunt kiezen.
+    a.run('tab("profiel"); profielTab("winkels")');
     assert.match(a.els.wlijst.innerHTML, /Poiesz[\s\S]*Maak vast/);
     a.klaar();
   }
@@ -632,5 +652,87 @@ test("acties: de zoekbalk blijft bovenin staan, en na zoeken halverwege de lijst
   a.els.meta.getBoundingClientRect = () => ({ top: 300 });
   a.els.chainSel.onchange();
   assert.equal(a.run("gescrold.length"), 1);
+  a.klaar();
+});
+
+test("eten: zoeken op ingrediënten bij het kiezen van een gerecht, met tikfouten en als niet alles kan", async () => {
+  const a = await app(v2({ list: [] }));
+  a.run('tab("eten")');
+  await a.wacht();
+  await a.run("dagOpen(1)");
+  assert.match(a.els.dagInhoud.innerHTML, /id="dkZoek"/);
+  const zoek = w => { a.run(`DK.zoek = ${JSON.stringify(w)}`); return [...a.run("dkZoeken(8).map(g => g.id)")]; };
+  assert.deepEqual(zoek("aardappen, rookworst, andijvie"), ["andijvieworst"]);
+  assert.deepEqual(zoek("andijvie rookwrst"), ["andijvieworst"]);
+  assert.ok(zoek("stampot").length >= 6);
+  assert.deepEqual(zoek("andijvie rookworst sp"), ["andijvieworst"]); // nog aan het typen
+  assert.ok(zoek("rookworst en mosselen").length);
+  assert.match(a.run("dkUit()"), /Geen gerecht met alles erin[\s\S]*Zonder (rookworst|mosselen)/);
+  assert.equal(zoek("qqqqqq").length, 0);
+  assert.match(a.run("dkUit()"), /Niets gevonden\. Zoek op een ander/);
+  a.run('DK.zoek = ""; dagKnop("keuken", "stamppot")');
+  assert.ok(a.run('dkZoeken(8).length > 4 && dkZoeken(8).every(g => g.tags.includes("stamppot"))'));
+  a.klaar();
+});
+
+test("eten: de week in met waar je zin in hebt, en een dag wissen op het hoofdscherm", async () => {
+  const a = await app(v2({ list: [] }));
+  a.run('tab("eten")');
+  await a.wacht();
+  a.run('wpKnop("zin", 0); wpKnop("zin", 1); wpKnop("zin", 2); wpKnop("zin", 3); wpKnop("zin", 3)');
+  assert.equal(a.run("WP.wens"), "stamppot, italiaans, mexicaans");
+  assert.match(a.els.weekplan.innerHTML, /aria-pressed="true">Italiaans/);
+  a.run('wpKnop("maak")');
+  assert.equal(a.run("wpGemist.length"), 0);
+  assert.ok(a.run('["it", "me"].every(c => WP.dagen.some(d => d.id && GERECHT(d.id).bron.c === c)) && WP.dagen.some(d => d.id && GERECHT(d.id).tags.includes("stamppot"))'));
+  const i = a.run("WP.dagen.findIndex(d => d.id)"),
+    id = a.run(`WP.dagen[${i}].id`);
+  assert.match(a.els.weekplan.innerHTML, new RegExp(`data-wpa="dagleeg\\|${i}"`));
+  a.run(`wpKnop("dagleeg", ${i})`);
+  assert.equal(a.run(`WP.dagen[${i}].id`), undefined);
+  assert.doesNotMatch(a.els.weekplan.innerHTML, new RegExp(`data-wpa="dagleeg\\|${i}"`));
+  a.els.undo.onclick();
+  assert.equal(a.run(`WP.dagen[${i}].id`), id);
+  a.klaar();
+});
+
+test("eten: naast een merk in de actie staat het goedkopere huismerk", async () => {
+  const actie = { w: "Hoogvliet", n: "Unox rookworst", f: "275 gram", d: "Actieprijs", o: 3.49, p: 2.79, a: "2000-01-01", b: "2999-01-01" };
+  const rw = p => ({ op: {}, ook: {}, woorden: { rookworst: { hoogvliet: [["G'woon Gelderse rookworst", "275 gram", p]] } } });
+  const open = async (offers, schap) => {
+    const a = await app(v2({ list: [], town: "Utrecht", vast: ["hoogvliet"] }), { "data/offers.json": { offers }, "data/schapprijzen.json": schap });
+    a.run('tab("eten")');
+    await a.wacht();
+    await a.run("dagOpen(1)");
+    const h = a.run('dkRegel({ t: "rookworst" })');
+    a.klaar();
+    return h;
+  };
+  assert.match(await open([actie], rw(1.49)), /Unox rookworst[\s\S]*Goedkoper zonder actie[\s\S]*G&#39;woon Gelderse rookworst, 275 gram \(huismerk\)[\s\S]*≈ €\s1,49/);
+  assert.doesNotMatch(await open([actie], rw(3.99)), /zonder actie/i);
+  // Een klein worstje in de actie lijkt goedkoop, maar is het per kilo niet.
+  assert.match(await open([{ ...actie, f: "100 gram", o: 2.19, p: 1.1 }], rw(1.49)), /Per kilo goedkoper, zonder actie/);
+  assert.match(await open([{ ...actie, f: "per zak" }], rw(1.49)), /<b>Zonder actie/);
+  assert.match(await open([{ ...actie, n: "Zeep" }], rw(1.49)), /Geen actie[\s\S]*≈ €\s1,49/);
+});
+
+test("vergelijken: het gevonden product op je lijstje of je wenslijstje zetten", async () => {
+  const a = await app(v2({ list: [] }), { "data/offers.json": { offers: [{ w: "Albert Heijn", n: "Toiletpapier 4-laags", f: "18 rollen", d: "Actieprijs", o: 9, p: 5.99, a: "2000-01-01", b: "2999-01-01" }] } });
+  a.run("SCHAPP = { op: {}, woorden: {}, ook: {} }; PROD = { woorden: {} }");
+  a.run('vergOpen(); $("vergNaam").value = "toiletpapier"; $("vergPrijs").value = "6,49"; $("vergInhoud").value = "16 rollen"; $("vergWinkel").value = "jumbo"; vergToon()');
+  assert.match(a.els.vergUit.innerHTML, /Goedkoper bij Albert Heijn/);
+  assert.match(a.els.vergUit.innerHTML, /data-vergzet="lijst">Zet op mijn lijstje[\s\S]*data-vergzet="wens"/);
+  assert.equal(a.els.wensVak.hidden, true);
+
+  a.run("wensZet(vergHier); wensZet(vergHier)"); // twee keer hetzelfde blijft één regel
+  assert.equal(a.run("S.wens.length + '/' + S.list.length"), "1/0");
+  assert.equal(a.els.wensVak.hidden, false);
+  assert.match(a.els.wensLijst.innerHTML, /Gezien voor €\s6,49 \(16 rollen\) bij Jumbo/);
+  assert.match(a.els.wensLijst.innerHTML, /Nu in de aanbieding bij Albert Heijn/);
+  assert.match(a.opslag["aanbiedingenwijzer.v2"], /"wens":\[\{"t":"toiletpapier"/);
+
+  a.run("addT(wensWeg(0).t)");
+  assert.equal(a.run("S.wens.length + '/' + S.list[0].t"), "0/toiletpapier");
+  assert.equal(a.els.wensVak.hidden, true);
   a.klaar();
 });

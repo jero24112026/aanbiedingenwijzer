@@ -13,6 +13,8 @@ const STAPPEN = [
   { doel: ".route", tab: "winkels", titel: "Je looproute", tekst: "Zet de afdelingen in de volgorde waarin jij door de winkel loopt. Je afvinklijst volgt die volgorde." },
   { doel: "#tabEten", tab: "lijst", titel: "Wat eten we?", tekst: "Geef aan waar je zin in hebt en krijg gerechten voorgesteld. De boodschappen zet je in één keer op je lijstje." },
   { doel: "#tabAanb", tab: "lijst", titel: "Alle aanbiedingen", tekst: "Blader door alle acties, ook die van volgende week. Met één tik zet je iets op je lijstje." },
+  { doel: "#vergKnop", tab: "lijst", titel: "Is dit een goede prijs?", tekst: "Twijfel je in de winkel? Tik hier en maak een foto van het schapkaartje. Je ziet waar het goedkoper is en zet het op je lijstje of wenslijstje." },
+  { doel: "#menuKnop", tab: "lijst", titel: "Menu en opties", tekst: "Hier vind je je profiel en deze rondleiding. Wat bij één scherm hoort, staat naast de titel onder Opties." },
 ];
 
 const RL = Object.assign({ klaar: false, tips: {} }, lees("rondleiding", {}));

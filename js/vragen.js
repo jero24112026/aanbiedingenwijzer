@@ -18,6 +18,7 @@ const VR_ICOON = {
 const VRAGEN = [
   { id: "town", t: "Waar woon je?", h: "Zo vinden we de winkels bij jou in de buurt." },
   { id: "vast", t: "Waar winkel je graag?", h: "Kies er zoveel als je wilt. Je lijstje en je plan gebruiken alleen deze winkels. Later aanpassen kan bij Profiel." },
+  { id: "kaart", t: "Welke klantenkaarten heb je?", h: "Zet ze er één keer in, dan staan ze klaar bij het afrekenen. Je kaarten blijven op dit toestel." },
   { id: "mode", t: "Hoe ga je naar de winkel?", h: "Dit bepaalt je reistijd en wat de rit kost." },
   { id: "km", t: "Hoe ver wil je gaan?", h: "De afstand van huis tot de winkel." },
   { id: "doel", t: "Wat vind je belangrijk?", h: "Hiermee kiezen we de winkels in je plan." },
@@ -25,6 +26,8 @@ const VRAGEN = [
   { id: "pers", t: "Voor wie kook je?", h: "Voor de juiste hoeveelheden en gerechten." },
   { id: "merk", t: "Wat komt er in je mandje?", h: "Is een product er niet, dan zoeken we zo een alternatief." },
 ];
+// De vraag over klantenkaarten slaan we over als geen van je winkels er een heeft.
+const vrStappen = () => VRAGEN.filter(v => v.id !== "kaart" || kaartWinkels().length);
 const vrKaart = (k, v, t, s, icoon) =>
   `<button type="button" class="vrk" data-vr="${k}|${v}" aria-pressed="${String(S[k] == null ? "" : S[k]) === String(v)}"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${VR_ICOON[icoon]}"/></svg></i><span><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</span></button>`;
 const VR_SCHERM = {
@@ -36,6 +39,7 @@ const VR_SCHERM = {
     const gekozen = c => !VR.nieuw && S.vast.includes(c);
     return `<div class="vrw">${l.map(c => `<button type="button" data-vrw="${esc(c.id)}" aria-pressed="${gekozen(c.id)}"><span class="wchip" style="${wstijl(c.id)}">${esc(c.n)}</span><small>${N[c.id] ? km1(N[c.id].d) : ""}</small></button>`).join("")}</div>`;
   },
+  kaart: () => kaartRijen(),
   mode: () =>
     vrKaart("mode", "lopen", "Lopend", "", "lopen") +
     vrKaart("mode", "fiets", "Met de fiets", "", "fiets") +
@@ -70,19 +74,20 @@ function vragenTonen(nieuw, klaar) {
   $("vragenDlg").showModal();
 }
 function vrTeken() {
-  const v = VRAGEN[VR.stap];
-  $("vrTel").textContent = `Vraag ${VR.stap + 1} van ${VRAGEN.length}`;
-  $("vrBalk").style.width = ((VR.stap + 1) / VRAGEN.length) * 100 + "%";
+  const l = vrStappen(),
+    v = l[VR.stap];
+  $("vrTel").textContent = `Vraag ${VR.stap + 1} van ${l.length}`;
+  $("vrBalk").style.width = ((VR.stap + 1) / l.length) * 100 + "%";
   $("vrTitel").textContent = v.t;
   $("vrHint").textContent = v.h;
   $("vrInhoud").innerHTML = VR_SCHERM[v.id]();
   $("vrFout").textContent = "";
   $("vrTerug").hidden = !VR.stap;
-  $("vrVerder").textContent = VR.stap === VRAGEN.length - 1 ? "Klaar" : "Volgende";
+  $("vrVerder").textContent = VR.stap === l.length - 1 ? "Klaar" : "Volgende";
 }
 // Controleert het antwoord op vragen waar niets is voorgekozen; geeft een melding of niets terug.
 function vrControle() {
-  const id = VRAGEN[VR.stap].id;
+  const id = vrStappen()[VR.stap].id;
   if (id === "town") {
     const t = TWM.get(norm($("vrTown").value));
     if (!t) return "Kies een woonplaats uit de lijst";
@@ -98,7 +103,7 @@ function vrVerder() {
   const fout = vrControle();
   if (fout) return void ($("vrFout").textContent = fout);
   save();
-  if (VR.stap === VRAGEN.length - 1) return vrSluit(true);
+  if (VR.stap === vrStappen().length - 1) return vrSluit(true);
   VR.stap++;
   vrTeken();
   $("vragenDlg").scrollTop = 0;
@@ -129,7 +134,7 @@ function vrPersonen(n) {
 }
 $("vrInhoud").addEventListener("click", e => {
   const b = e.target.closest("button");
-  if (!b) return;
+  if (!b || b.dataset.kaart) return; // een klantenkaart opent js/klantenkaart.js
   const { vr, vrw, vrp, vrd, vre } = b.dataset;
   if (vrw) return b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
   if (vr) {
@@ -153,7 +158,7 @@ $("vrInhoud").addEventListener("keydown", e => {
 $("vrVerder").onclick = vrVerder;
 $("vrTerug").onclick = () => {
   VR.stap--;
-  if (VRAGEN[VR.stap].id === "town" || VRAGEN[VR.stap].id === "vast") VR.nieuw = false; // het eerdere antwoord blijft staan
+  if (["town", "vast"].includes(vrStappen()[VR.stap].id)) VR.nieuw = false; // het eerdere antwoord blijft staan
   vrTeken();
 };
 $("vrOver").onclick = () => vrSluit(false);

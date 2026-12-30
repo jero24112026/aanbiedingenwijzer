@@ -20,19 +20,21 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/tekeningen.js` | Eigen tekeningen van producten en gerechten, en de kleur per winkel |
 | `js/scherm.js` | Het scherm tekenen |
 | `js/vakantie.js` | Vakantiestand: je lijstje vertaald, met vervangers en zelf maken |
-| `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel (naar keuze huismerk of A-merk), en melden als een andere winkel goedkoper is |
+| `js/alternatief.js` | "Niet aanwezig": alternatief in dezelfde winkel (naar keuze huismerk of A-merk), en melden als een andere winkel goedkoper is, of een tip voor een extra winkel met een goede actie |
+| `js/boodschappen.js`, `css/boodschappen.css` | Per lijstje kiezen welke winkels meedoen (`S.mee`), wat je per winkel ongeveer kwijt bent, en de rustige afvinklijst in de winkel |
 | `js/actiekeuze.js` | De knop "Kies uit 3 acties" achter een product op het lijstje: pop-up met de beste actie voorop, swipen langs de andere en zelf kiezen. "Maak mijn plan" gaat eerst langs de producten waarvoor nog niets gekozen is. De keuze staat in `S.kies`, alleen op het toestel |
 | `js/keuze.js` | Verpakking bij elk product en "Klopt niet" bij een verkeerde actie; alles blijft op het toestel |
-| `js/varianten.js` | Pop-up "Welke bedoel je?" als een boodschap er in soorten is, met wensen zoals lactosevrij en glutenvrij; onthoudt je keuze op het toestel |
+| `js/varianten.js` | Pop-up als een boodschap er in soorten is: één vraag tegelijk, kiezen of zelf typen met suggesties, met wensen zoals lactosevrij en glutenvrij; onthoudt je keuze op het toestel |
 | `js/extra.js` | Instellingen inklappen, vaste winkels kiezen, thema, winkelmodus, favorieten, prijsverloop |
-| `js/winkelslijst.js` | Tab Winkels: vaste winkels kiezen; de besparing per winkel onderaan de kassabon op het lijstje; en in het profiel bij App welke winkels we vergelijken (`welkeWinkels`, volgt vanzelf uit de geladen acties) |
+| `js/winkelslijst.js` | In het profiel bij Winkels: de winkels bij jou in de buurt en je vaste winkels kiezen; de besparing per winkel onderaan de kassabon op het lijstje; en in het profiel bij App welke winkels we vergelijken (`welkeWinkels`, volgt vanzelf uit de geladen acties) |
 | `js/effecten.js` | Tasje dat naar het lijstje vliegt en confetti bij afstrepen |
 | `js/mandje.js` | Openingsscherm met de naam van de app, en een klein winkelmandje dat zich vult als laadpictogram |
 | `js/kaartscan.js` | Streepjescode van een klantenkaart lezen met de camera of uit een foto of schermafdruk, zonder bibliotheek |
-| `js/klantenkaart.js` | Klantenkaart per winkel (zoals de Bonuskaart) tonen, ook vanzelf als alles is afgevinkt. Blijft alleen op het toestel |
+| `js/klantenkaart.js`, `css/kaart.css` | Klantenkaart per winkel (zoals de Bonuskaart) tonen, ook vanzelf als alles is afgevinkt. Nog geen kaart: de weg naar het aanvragen (`KAARTVRAAG`). Van Lidl Plus onthouden we alleen dat je het hebt; de code zit in de app van Lidl. Blijft alleen op het toestel |
 | `js/later.js` | Lijstjes voor later: bewaren met een dag en een plaats, openen en teruggaan naar het gewone lijstje. Het plan rekent dan met de winkels en acties van die plaats en dag. Alles blijft op het toestel (`S.lijsten`) |
 | `js/bijwinkel.js` | Opent het lijstje van de winkel waar je bent, met een keuze bij meer winkels naast elkaar. De locatie blijft op het toestel |
 | `js/gangpad.js` | Zelf kiezen in welk gangpad een product of afdeling ligt, onthouden per filiaal; de afvinklijst volgt de gangpaden. Blijft alleen op het toestel |
+| `js/plattegrond.js` | Geschatte plattegrond van een supermarkt met je looproute erop, en kiezen naar welk filiaal je gaat. De keuze blijft alleen op het toestel |
 | `js/welkom.js` | Welkomstscherm bij het eerste bezoek |
 | `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |
 | `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
@@ -46,8 +48,10 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/inhuis.js` | Pop-up "Wat heb je al in huis?", voor elk onderdeel dat ingrediënten toevoegt |
 | `js/recept.js` | Lijstje of recept inlezen uit geplakte tekst, een schermafdruk of een foto |
 | `js/handschrift.js` | Handgeschreven briefje laten lezen door AI bij Cloudflare, na een melding (staat uit tot het adres is ingevuld) |
-| `js/vergelijk.js`, `js/vergelijkscherm.js`, `css/vergelijk.css` | Prijs vergelijken: foto van een schapkaartje of verpakking, en waar het per rol, kilo of liter goedkoper is |
+| `js/vergelijk.js`, `js/vergelijkscherm.js`, `css/vergelijk.css` | Prijs vergelijken: foto van een schapkaartje of verpakking, en waar het per rol, kilo of liter goedkoper is. Openen met de zwevende knop rechtsonder |
+| `js/wenslijst.js` | Wenslijstje op de tab Lijstje, gevuld vanuit Prijs vergelijken |
 | `js/schapprijs.js` | De gewone prijs op het lijstje als er geen actie is, en de actie bij een andere winkel in de buurt |
+| `js/menu.js`, `css/menu.css` | De keuzemenu's: Menu rechtsboven en Opties naast de titel van elk scherm. De menu's zelf staan in `index.html` |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |
@@ -57,7 +61,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/schapprijzen.json` | Gewone prijzen per winkel voor Prijs vergelijken en voor producten zonder actie op het lijstje, eens per week van Checkjebon.nl en aldi.nl |
-| `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
+| `data/filialen.json` | Echte filialen uit OpenStreetMap: `[breedte, lengte, adres]`, zonder adres als dat niet bekend is (verschijnt na de eerste run van **Filialen bijwerken**) |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
 | `data/varianten.json` | Soorten per boodschap (boter: ongezouten, gezouten, margarine ...); met de hand bijgehouden |
@@ -139,7 +143,7 @@ Eén gerecht per regel, met ingrediënten voor 4 personen:
 {"i":"chili","n":"Chili con carne","z":"zoekwoorden","g":["vlees","rijst"],"v":["gehakt"],"x":["500 g {gehakt}"],"p":2.7,"m":25,"t":45,"s":["Bak het {gehakt} rul."]}
 ```
 
-`i` id (niet meer wijzigen: staat in historie en favorieten) · `n` naam · `z` extra zoekwoorden · `g` tags (`vlees`, `vis`, `bbq`, `soep`, `stoof`, `bijzonder` voor zondag, `feest`) · `v` vervolgvragen · `x` ingrediënten · `p` geschatte prijs per persoon · `m` minuten werk · `t` minuten in totaal · `sz` eerste en laatste maand van het seizoen · `s` stappen. `c` keuken (`nl`, `it`, `az`, `me`, `fr`) · `pk` versie met een pakje: `x` wat je dan koopt, `w` welke ingrediënten vervallen (deel van de regel), `m` minuten minder werk. `{gehakt}` wordt het gekozen product, `{#gehakt}` de stap die bij de keuze hoort.
+`i` id (niet meer wijzigen: staat in historie en favorieten) · `n` naam · `z` extra zoekwoorden · `g` tags (`vlees`, `vis`, `bbq`, `soep`, `stoof`, `bijzonder` voor zondag, `feest`) · `v` vervolgvragen · `x` ingrediënten · `p` geschatte prijs per persoon · `m` minuten werk · `t` minuten in totaal · `sz` eerste en laatste maand van het seizoen · `s` stappen. `stamppot` als tag zet het gerecht bij de soort Stamppot. `c` keuken (`nl`, `it`, `az`, `me`, `fr`; ook als zoekwoord, zoals "italiaans") · `pk` versie met een pakje: `x` wat je dan koopt, `w` welke ingrediënten vervallen (deel van de regel), `m` minuten minder werk. `{gehakt}` wordt het gekozen product, `{#gehakt}` de stap die bij de keuze hoort.
 
 `vragen` bevat per vraag de tekst (`v`) en de opties (`o`): `n` naam, `w` product, `x` extra ingrediënten, `p` meerprijs, `m` en `r` extra minuten werk en wachten, `s` stap; de eerste optie is de standaard. `hoofd`, `groenten` en `basis` worden met elkaar gecombineerd tot complete maaltijden (`samen` en `erbij` zijn de producten voor zelf samenstellen: `t` product, `x` hoeveelheid voor 4 personen, `p` prijs per persoon; `t` niet hernoemen, staat in bewaarde weken) (`k` is de kooktijd, `w` de bereidingen die bij die groente passen). Prijzen zijn schattingen.
 
@@ -162,7 +166,7 @@ Eén product per regel in `producten`:
 
 `k` woord op het lijstje · `w` andere woorden · `v` de vraag (anders "Welke boter?") · `e` wensen uit `extra` · `z` ook acties tonen waarin de folder de soort niet noemt, met een melding erbij · `o` de soorten: `n` tekst op de knop, `l` tekst op het lijstje, `w` andere manieren om dat te schrijven, `t` zoekwoord (anders `k`), `ja` en `nee` regels waar de actie wel of niet aan moet voldoen (kleine letters, zonder accenten), `min`/`max` aantal eieren, `mag` bewerkte soorten uit `BEWERKT` die hier wel mogen (`-` = alleen `NIET` overslaan), `x` = nooit tonen als de folder de soort niet noemt. Een soort met alleen `n` en `l` verwijst naar een soort of product elders in het bestand.
 
-In `extra` staan de wensen: `i` id, `n` knop, `w` hoe je het op het lijstje schrijft, `r` hoe het in de folder staat, `t` tekst op het lijstje als die anders is dan `i`. Een wens telt alleen als de folder het echt zegt.
+In `extra` staan de wensen: `i` id, `n` knop, `w` hoe je het op het lijstje schrijft, `r` hoe het in de folder staat, `t` tekst op het lijstje als die anders is dan `i`. Een wens telt alleen als de folder het echt zegt. Eén uitzondering: `48+` telt ook als er geen vetgehalte staat, want gewone kaas is 48+ en minder vet staat er altijd bij.
 
 ## Formaat van `data/vakantie.json`
 

@@ -1,9 +1,10 @@
 /* Tab Eten: de week als rustige rijen, en het venster om een dag te kiezen (js/dagkeuze.js) */
 .wprijen{list-style:none;margin:10px 0 0;padding:0}
-.wprijen button{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.wprijen li{display:flex;align-items:center;border-bottom:1px solid var(--line)}.wprijen button{display:flex;align-items:center;gap:14px;flex:1;min-width:0;min-height:76px;padding:8px 0;border:0;background:none;text-align:left}
 .wprijen i{flex:none;width:34px;font-style:normal;font-size:14px;font-weight:600;color:var(--mute);line-height:1.3}
 .wprijen span:not(.tegel){flex:1}.wprijen b{display:block;line-height:1.3;overflow-wrap:anywhere}.wprijen small{display:block;font-size:14px;color:var(--mute)}
 .wprijen .leeg b{color:var(--acc)}.wprijen .ic{color:var(--acc);margin-right:14px}.wprijen .voorbij{opacity:.55}
+.wprijen .wis{flex:none;justify-content:center;width:44px;min-height:44px;margin-left:4px;padding:0;font-size:24px;color:var(--mute)}.wpzin{margin:14px 0 8px}
 .wpsub{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute)}.wpsub .lbtn{color:var(--acc);font-weight:700;text-decoration:none}
 #gerZoek{margin-top:26px}#gerZoek>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
 .dagdlg{width:min(520px,100vw);max-width:none;max-height:92dvh;margin:auto auto 0;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));overflow:auto}
@@ -26,6 +27,7 @@
 .dkdeel{border:2px solid var(--line);border-radius:20px;padding:4px 14px 12px;margin:10px 0}.dkdeel .dkkop b{color:var(--acc)}
 .dkregel{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:6px 0;text-align:left}button.dkregel{border-top:1px solid var(--line);padding:10px 0}
 .dkregel>span:not(.dkprijs){flex:1}.dkprijs{text-align:right}.dkprijs s{color:var(--mute);font-size:13px}
+.dkregel{flex-wrap:wrap}.dkregel>span:not(.dkprijs):not(.dkgewoon){min-width:0;flex-basis:50%}.dkregel>.dkgewoon{display:flex;flex:0 0 100%;gap:12px;align-items:center;background:var(--tint);border-radius:14px;padding:8px 12px}.dkgewoon>span:first-child{flex:1;min-width:0}#dkZoek{margin:4px 0 10px}
 .dkbij .dkmaak{margin-top:0}.dkbij .chip{color:#1d0b45;background:#fff}.dkbij .dkmaak .chip[aria-pressed=true]{color:#fff;background:#4b22b8}
 .dkvoet{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--bg);padding:12px 0 8px;text-align:center}.dagdlg .dkvoet .start{width:100%}
 .agkaart{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:12px 0 0;padding:8px 16px;border:0;border-radius:20px;background:var(--tint);color:var(--ink);text-align:left}.agkaart .ic{flex:none;color:var(--acc)}

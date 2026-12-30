@@ -31,7 +31,7 @@ test("js/app.js laadt als laatste", () => {
 
 test("elk element dat de code met $(\"id\") zoekt, staat in index.html", () => {
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
-  const dynamisch = new Set(["undo", "pakketten", "kaartNr", "kaartFout", "kaartFoto", "kaartVideo", "vrTown"]); // ids die de code zelf aanmaakt
+  const dynamisch = new Set(["undo", "pakketten", "kaartNr", "kaartFout", "kaartFoto", "kaartVideo", "vrTown", "svIn", "svTips", "svKeuzes", "svKop", "svVerder"]); // ids die de code zelf aanmaakt
   const ontbreekt = [];
   for (const s of jsBestanden) {
     for (const m of lees(s).matchAll(/\$\("([A-Za-z0-9_-]+)"\)/g)) {
@@ -43,7 +43,7 @@ test("elk element dat de code met $(\"id\") zoekt, staat in index.html", () => {
 
 test("sw.js cachet alle scripts en bestanden die index.html laadt", () => {
   const schil = lees("sw.js").match(/SCHIL = \[([\s\S]*?)\]/)[1];
-  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/plan.css", "css/eten.css", "css/vragen.css", "css/vergelijk.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
+  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/plan.css", "css/eten.css", "css/vragen.css", "css/vergelijk.css", "css/kaart.css", "css/boodschappen.css", "css/menu.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
   for (const m of schil.matchAll(/"([^"]+)"/g)) {
     if (m[1] !== "./") assert.ok(fs.existsSync(path.join(root, m[1])), `${m[1]} in SCHIL bestaat niet`);
   }
@@ -125,7 +125,7 @@ test("nergens staat nog het oude logo, en een nieuwe versie komt meteen door", (
 });
 
 test("tabs Winkels en Profiel, besparingsteller en effecten staan in de pagina", () => {
-  for (const id of ["winkels", "profiel", "wlijst", "spaar", "spaarBedrag", "tabWinkels", "tabProfiel", "pfReis", "pfWinkels", "pfApp"]) {
+  for (const id of ["winkels", "profiel", "wlijst", "spaar", "spaarBedrag", "tabWinkels", "menuKnop", "pfReis", "pfWinkels", "pfApp"]) {
     assert.ok(html.includes(`id="${id}"`), `id ${id} ontbreekt`);
   }
   for (const f of ["js/winkelslijst.js", "js/effecten.js"]) {
@@ -153,7 +153,7 @@ test("dubbel tikken en invulvelden zoomen niet in, met twee vingers vergroten bl
   assert.match(lees("css/app.css"), /html\{touch-action:manipulation\}/);
   assert.doesNotMatch(html.match(/<meta name="viewport"[^>]*>/)[0], /user-scalable|maximum-scale/);
   // Safari zoomt in op een veld met letters kleiner dan 16px.
-  for (const f of ["css/app.css", "css/lijst.css", "css/plan.css", "css/vragen.css"]) {
+  for (const f of ["css/app.css", "css/lijst.css", "css/plan.css", "css/vragen.css", "css/boodschappen.css"]) {
     for (const [regel, kies, maat] of lees(f).matchAll(/([^{}]+)\{[^{}]*font-size:(\d+)px[^{}]*\}/g)) {
       if (/(select|textarea|input(?!\[type=(range|checkbox)))[^\s,>+~]*\s*(,|$)/.test(kies)) assert.ok(+maat >= 16, `${f}: ${regel}`);
     }
@@ -180,7 +180,7 @@ test("profiel: elke instelling staat onder het tabblad waar hij bij hoort", () =
   const deel = id => profiel.split(/(?=<div class="ctl" id=")/).find(d => d.includes(`id="${id}"`));
   for (const [id, velden] of Object.entries({
     pfReis: ["town", "mode", "km", "park"],
-    pfWinkels: ["vast", "doel", "max", "stop"],
+    pfWinkels: ["vast", "doel", "max", "stop", "wlijst"],
     pfApp: ["thema", "vragenOpnieuw", "opScherm"],
   }))
     for (const v of velden) assert.ok(deel(id).includes(`id="${v}"`), `${v} hoort bij ${id}`);

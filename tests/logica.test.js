@@ -145,11 +145,16 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
     tipsNaPlan() {},
     laterTekenen() {},
     kaartKnop: () => "",
+    kaartenTonen() {},
     gangKnop: () => "",
     gangSorteer: r => r,
+    plattegrondHtml: () => "",
+    filiaalHtml: () => "",
     vakantiePlan: () => false,
+    laterEn: l => l.join(" en "),
+    winkelsTxt: n => n + " winkels",
   });
-  for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "vergelijk", "schapprijs", "keuze", "varianten", "voeding", "extra", "winkelslijst"])
+  for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "boodschappen", "vergelijk", "schapprijs", "keuze", "varianten", "voeding", "extra", "winkelslijst"])
     vm.runInContext(fs.readFileSync(path.join(root, `js/${f}.js`), "utf8"), c2, { filename: `js/${f}.js` });
   c2.PROD = null;
   vm.runInContext(tweeWinkels + "instellingenTonen(); all();", c2);
@@ -157,7 +162,7 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
   assert.match(els.plan.innerHTML, /1 product heeft nu geen actie bij je vaste winkels: die haal je bij Lidl\./);
   assert.match(els.vast.innerHTML, /<summary>Albert Heijn \+ Lidl<\/summary>/);
   assert.equal((els.vast.innerHTML.match(/ checked/g) || []).length, 2);
-  // Tab Winkels: aan- en uitzetten, maar er blijft minstens één vaste winkel over.
+  // Profiel, bij Winkels: aan- en uitzetten, maar er blijft minstens één vaste winkel over.
   const tik = c => klik({ target: { closest: () => ({ dataset: { vast: c } }) } });
   vm.runInContext("toast = () => {};", c2);
   const vast = () => [...vm.runInContext("S.vast", c2)];

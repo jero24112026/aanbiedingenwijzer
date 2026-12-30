@@ -1,4 +1,4 @@
-// Winkels-tab (winkels in de buurt, vaste winkels kiezen) en de besparingsteller onderaan de kassabon.
+// Winkels bij jou in het profiel (afstand, aantal acties, vaste winkels kiezen) en de besparingsteller onderaan de kassabon.
 "use strict";
 // per: besparing per winkel, bijvoorbeeld { lidl: 1.6 }
 function spaarZet(sv, apx, per = {}) {
@@ -14,10 +14,10 @@ function spaarZet(sv, apx, per = {}) {
 function renderWinkels() {
   const el = $("wlijst");
   if (!OFF.length || !TWM.has(norm(S.town))) {
-    el.innerHTML = '<p class="empty">Kies eerst je woonplaats bij Profiel.</p>';
+    el.innerHTML = '<p class="empty">Kies eerst je woonplaats bij Profiel, onder Reis.</p>';
     return;
   }
-  const N = buurtWinkels();
+  const N = buurtWinkels(S.town); // instellingen gaan over je eigen plaats, ook als er een lijstje voor later open staat
   const ids = Object.keys(N).sort((a, b) => N[a].d - N[b].d);
   el.innerHTML = ids
     .map(c => {
@@ -37,6 +37,7 @@ document.addEventListener("click", e => {
   save();
   all();
   renderWinkels();
+  kaartenTonen();
 });
 
 // In het profiel bij App: welke winkels meedoen in de vergelijking. Volgt vanzelf uit de geladen acties.

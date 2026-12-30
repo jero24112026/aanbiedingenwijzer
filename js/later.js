@@ -1,10 +1,10 @@
 // Lijstjes voor later: een lijstje bewaren met een datum en een plaats, bijvoorbeeld voor een weekendje weg.
 // Open je er een, dan werkt de hele app met dat lijstje, die datum en die plaats, tot je teruggaat naar je gewone lijstje.
-// S.lijsten = [{ id, naam, dag, town, list, done, kies, weg, land }]; dag "" = nog geen datum, town "" = je eigen plaats.
+// S.lijsten = [{ id, naam, dag, town, list, done, kies, weg, land, mee }]; dag "" = nog geen datum, town "" = je eigen plaats.
 // S.open = id van het geopende lijstje; S.gewoon = je gewone lijstje zolang er een ander openstaat. Alles alleen op dit toestel.
 // openLijst() en plaats() staan in js/status.js, de datum van het plan in planDag() in js/plan.js.
 "use strict";
-const LATERLEEG = () => ({ list: [], done: {}, kies: {}, weg: {}, land: "" });
+const LATERLEEG = () => ({ list: [], done: {}, kies: {}, weg: {}, land: "", mee: [] });
 const laterKopie = l => l.map(i => ({ ...i }));
 const laterAantal = n => n + (n === 1 ? " product" : " producten");
 const laterEn = l => (l.length > 1 ? l.slice(0, -1).join(", ") + " en " + l[l.length - 1] : l.join(""));
@@ -40,8 +40,8 @@ function laterOpen(id) {
 
 // --- Welke folders kennen we al voor die dag? ---
 // Een paar langlopende acties zijn nog geen folder: een winkel telt pas mee met een kwart van het aantal acties van vandaag.
-function laterFolders(dag, town) {
-  const N = town === S.town ? planWinkels(town) : near(false, town),
+function laterFolders(dag, town, mee = S.mee) {
+  const N = town === S.town || lijstMee(mee).length ? planWinkels(town, mee) : near(false, town),
     nu = {},
     dan = {};
   for (const o of OFF) {
@@ -58,7 +58,7 @@ const laterZondag = dag => dagPlus(dag, -((datumVan(dag).getDay() + 6) % 7) - 1)
 function laterStatus(l) {
   if (!l.dag) return "Kies een datum als je weet wanneer je gaat";
   if (l.dag < TODAY) return "Deze datum is geweest. Kies een nieuwe om het weer te gebruiken";
-  const F = laterFolders(l.dag, l.town || S.town),
+  const F = laterFolders(l.dag, l.town || S.town, l === openLijst() ? S.mee : l.mee || []),
     n = F.wel.length + F.niet.length;
   if (!n) return "Geen acties van winkels binnen je reisafstand";
   if (!F.wel.length) return `Acties nog niet bekend, meestal vanaf ${fdate(laterZondag(l.dag))}`;
@@ -95,12 +95,14 @@ function laterTekenen() {
     ? `<p><b>${esc(laterWanneer(nu))}</b><br>${esc(laterStatus(nu))}</p><div><button class="cp" data-later-open="">Terug naar mijn gewone lijstje</button><button class="cp" data-later-wijzig="${esc(nu.id)}">Wijzig</button></div>`
     : "";
   const l = (S.lijsten || []).filter(x => x !== nu).sort((a, b) => (a.dag || "9") < (b.dag || "9") ? -1 : 1);
+  $("laterVak").hidden = !l.length;
   $("laterLijst").innerHTML = l
     .map(
       x =>
         `<li><button class="laterk" data-later-open="${esc(x.id)}"><b>${esc(x.naam)}</b><small>${esc(laterWanneer(x))}, ${laterAantal(x.list.length)}</small><small>${esc(laterStatus(x))}</small></button><button class="cp" data-later-wijzig="${esc(x.id)}" aria-label="Wijzig ${esc(x.naam)}">Wijzig</button></li>`,
     )
     .join("");
+  wensTekenen();
 }
 
 // --- Het venster: naam, dag en plaats ---

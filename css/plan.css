@@ -11,13 +11,11 @@
 .dagtip button{border:0;border-radius:14px;background:#fff;color:#4b22b8;min-height:48px;padding:0 18px;font-weight:700}
 .plandag{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:0 0 10px}
 .planmeer{font-size:14px;color:var(--mute)}.planmeer p{margin:6px 0}
-#winkels>.vakland{margin-top:24px}
 body.wm #winkels>h2{display:none}
-/* Profiel staat rechtsboven, zodat het menu onderin vier vaste plekken heeft */
+/* Het menu staat rechtsboven, zodat de balk onderin alleen de vier schermen heeft */
 .kopr2{display:flex;align-items:center;gap:8px}
-.profk{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:15px;background:var(--tint);color:var(--acc)}
+.profk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-size:15px;font-weight:700;border:0;border-radius:15px;background:var(--tint);color:var(--acc)}
 .profk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.profk[aria-pressed=true]{background:var(--acc);color:var(--on)}
 .opscherm{margin:14px 0;padding:4px 16px;border-radius:16px;background:var(--tint)}.opscherm summary{display:flex;align-items:center;min-height:48px;font-weight:600;color:var(--acc);cursor:pointer}
 .opscherm h3{font-size:16px;margin-top:14px}.opscherm ol{margin:8px 0;padding-left:22px}.opscherm li{margin:6px 0}
 @media(display-mode:standalone){.opscherm{display:none}}
@@ -39,3 +37,18 @@ body.wm #winkels>h2{display:none}
 #gangNrs [aria-pressed=true]{background:var(--acc);color:var(--on)}
 #gangForm{display:flex;gap:8px;align-items:end}#gangForm label{flex:1;min-width:0}#gangForm input{width:100%}
 #gangDlg .sync{display:flex;min-height:44px}#gangDlg .sync input{display:inline-block;width:22px;height:22px;margin:0;flex:none;accent-color:var(--acc)}
+/* Filiaal kiezen en de geschatte plattegrond (js/plattegrond.js) */
+.filk{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;font-size:14px;font-weight:600}
+.filk select{width:100%;min-height:48px;padding:0 12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.pg{margin:6px 0 10px;padding:0 14px;border-radius:16px;background:var(--tint)}.pg summary{display:flex;align-items:center;min-height:48px;font-weight:600;color:var(--acc);cursor:pointer}
+.pg summary{justify-content:space-between;list-style:none}.pg summary::-webkit-details-marker{display:none}
+.pg summary::after{content:'';width:9px;height:9px;margin-right:4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}.pg[open] summary::after{transform:rotate(225deg)}
+.pg svg{display:block;width:100%;max-width:460px;margin:0 auto}.pg .hint{margin:8px 0 14px}
+.pg rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5}.pg rect.vol{stroke:var(--acc);stroke-width:2}.pg rect.kassa{fill:var(--line)}
+.pg text{fill:var(--mute);font-size:11px;font-weight:600;text-anchor:middle}.pg .vol+text{fill:var(--ink)}
+.pg .muur{fill:none;stroke:var(--mute);stroke-width:3;stroke-linecap:round}
+.pg .pad{fill:none;stroke:var(--acc);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;opacity:.45}
+.pg .pijl{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pg .stop circle{fill:var(--acc);stroke:var(--tint);stroke-width:2}.pg .stop text{fill:var(--on);font-size:12px;font-weight:700}
+.pg .nu circle{stroke:var(--ink);stroke-width:3}.pg .af circle{fill:var(--line)}.pg .af text{fill:var(--mute)}
+.pgnr{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:8px;border-radius:11px;background:var(--acc);color:var(--on);font-size:12px}

@@ -54,7 +54,7 @@ def _period(slug: str):
 
 def _begin(a: str, b: str, tekst: str) -> str:
     """De link noemt maandag, maar op de voorkant staat 'Geldig van di 22 t/m zo 27 december': dan geldt dat."""
-    m = re.search(r"geldig van [a-z]+ (\d{1,2})(?: ([a-z]+))?\s+t/m", re.sub(r"\s+", " ", tekst or ""), re.I)
+    m = re.search(r"geldig van [a-z]+ (\d{1,2})(?: ([a-z]+))?(?: \d{4})?\s+t/m", re.sub(r"\s+", " ", tekst or ""), re.I)
     if not m:
         return a
     for n in range(4):
@@ -108,7 +108,7 @@ def lees_spread(pages: list, spots: list) -> list:
     for h in spots:
         d = _deal(h.get("url")) if h.get("type") == "externalLink" else None
         name = re.sub(r"^(bekijk\s+)+", "", (h.get("title") or "").strip(), flags=re.I)
-        name = TAIL.sub("", name).strip()
+        name = re.sub(r"\bVms\b", "vitamine, mineralen en supplementen", TAIL.sub("", name).strip())
         if d and name:
             rechts = len(pages) > 1 and ((h.get("position") or {}).get("left") or 0) >= 0.5
             links.append((name, d, pages[1 if rechts else 0].get("text") or ""))

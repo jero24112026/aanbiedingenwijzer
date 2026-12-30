@@ -1,8 +1,8 @@
 // Eén dag van het weekmenu: een gerecht kiezen (soort, met of zonder pakje, eerder gegeten) of zelf samenstellen.
 // De gerechten staan in js/gerechten.js, de week in js/weekplan.js.
 "use strict";
-const KEUKENS = { "": "Alles", nl: "Hollands", it: "Italiaans", az: "Aziatisch", me: "Mexicaans", fr: "Frans", soep: "Soep", vega: "Vegetarisch" };
-let DK = null; // de open dag: { i, wijze, keuken, maak, soorten, keuze, uitklap, laatWeg, aantal }
+const KEUKENS = { "": "Alles", nl: "Hollands", stamppot: "Stamppot", it: "Italiaans", az: "Aziatisch", me: "Mexicaans", fr: "Frans", soep: "Soep", vega: "Vegetarisch" };
+let DK = null; // de open dag: { i, wijze, keuken, zoek, maak, soorten, keuze, uitklap, laatWeg, aantal }
 
 // --- Acties bij producten ---
 // De beste actie van nu voor een product, bij een winkel waar je plan mee rekent.
@@ -13,6 +13,35 @@ function besteActie(t) {
     (a, o) => (!a || o.e.sav > a.e.sav ? o : a),
     null,
   );
+}
+// Het goedkoopste product zonder actie bij die winkels, vaak het huismerk. Per kilo of stuk als we dat weten.
+function besteGewoon(t) {
+  if (!SCHAPP) return null;
+  // Onthouden zolang de dag openstaat: elke tik tekent alle producten opnieuw.
+  const al = DK && (DK.gewoon = DK.gewoon || new Map());
+  if (al && al.has(t)) return al.get(t);
+  const l = Object.keys(planWinkels())
+      .map(c => schapProduct(t, c))
+      .filter(p => p && dieetTekst(p.n))
+      .map(p => ({ p, m: inhoudVan(p, t) })),
+    tel = u => l.filter(x => x.m && x.m.u === u).length,
+    u = ["g", "ml", "st"].sort((a, b) => tel(b) - tel(a))[0],
+    goed = l.filter(x => x.m && x.m.u === u),
+    prijs = x => (goed.length ? perPrijs(x.p.p, x.m) : x.p.p);
+  const uit = ((goed.length ? goed : l).sort((a, b) => prijs(a) - prijs(b))[0] || { p: null }).p;
+  if (al) al.set(t, uit);
+  return uit;
+}
+// Wat er boven een gewone prijs naast een actie staat, of "" als de actie voordeliger is.
+// "Goedkoper" alleen als we van allebei weten hoeveel erin zit: een zak en een los stuk zijn niet te vergelijken.
+function gewoonKop(t, a, p) {
+  const ap = a.e.p || a.e.va;
+  if (!ap) return "Zonder actie";
+  const x = a.e.p && !a.v ? hoeveel(`${a.n} ${a.f}`, a.d, norm(bedoeld(t).t)) : null,
+    y = inhoudVan(p, t);
+  if (!x || !y || x.u !== y.u) return p.p < ap ? "Zonder actie" : "";
+  if (perPrijs(p.p, y) >= perPrijs(ap, x)) return "";
+  return p.p < ap ? "Goedkoper zonder actie" : `Per ${perNaam(x.u, t)} goedkoper, zonder actie`;
 }
 function actieDeel(M) {
   if (!ING) return null;
@@ -26,6 +55,7 @@ async function dagOpen(i) {
   if (!d) return;
   try {
     await gerechtenLaden();
+    await schapprijsLaden(); // voor het huismerk naast de actie
     await ingLaden().catch(() => {}); // alleen voor het aantal acties
   } catch (e) {
     return toast("De gerechten konden niet worden geladen");
@@ -35,6 +65,7 @@ async function dagOpen(i) {
     i,
     wijze: eigen ? "zelf" : "kies",
     keuken: "",
+    zoek: "",
     maak: (d.ant || {}).pk === "pakje" || (eigen && eigen.maak === "pakje") ? "pakje" : d.id ? "zelf" : pakjeMag() && S.maak === "pakje" ? "pakje" : "zelf",
     soorten: eigen ? eigen.delen.map(x => x[0]) : samenSoorten().filter(s => ["aardappel", "vlees", "groente"].includes(s)),
     keuze: eigen ? Object.fromEntries(eigen.delen) : {},
@@ -46,7 +77,7 @@ async function dagOpen(i) {
   if (!$("dagDlg").open) $("dagDlg").showModal();
 }
 const dkKnop = (actie, t, aan, klas = "chip") => `<button type="button" class="${klas}" data-dk="${esc(actie)}" aria-pressed="${!!aan}">${esc(t)}</button>`;
-const dkAnt = g => ({ ...gerechtBegin(g.id, ""), ...(DK.maak === "pakje" && g.bron.pk && pakjeMag() ? { pk: "pakje" } : {}) });
+const dkAnt = g => ({ ...gerechtBegin(g.id, gerVerbeter(DK.zoek)), ...(DK.maak === "pakje" && g.bron.pk && pakjeMag() ? { pk: "pakje" } : {}) });
 const wekenGeleden = d => {
   const n = Math.round((datumVan(TODAY) - datumVan(d)) / 6048e5);
   return n < 1 ? "deze week" : n === 1 ? "1 week geleden" : n + " weken geleden";
@@ -60,23 +91,37 @@ function eerderGegeten() {
     .slice(0, 8);
 }
 function dkZoeken(aantal) {
-  const niet = [...WP.dagen.map(d => d.id), ...eerderGegeten().map(h => h.id)].filter(Boolean),
-    L = gerechtenZoeken({ keuken: DK.keuken, dag: wpSoortDag(WP.dagen[DK.i].d), niet, aantal, zaad: WP.dagen[DK.i].d });
+  // Wie zelf zoekt, ziet alles: ook wat al in de week staat of eerder gegeten is.
+  const wens = gerVerbeter(DK.zoek),
+    niet = wens.trim() ? [] : [...WP.dagen.map(d => d.id), ...eerderGegeten().map(h => h.id)].filter(Boolean),
+    vraag = { wens, keuken: DK.keuken, dag: wpSoortDag(WP.dagen[DK.i].d), niet, aantal, zaad: WP.dagen[DK.i].d };
+  let L = gerechtenZoeken(vraag);
+  // Niets met alles erin: dan wat het meeste ervan heeft.
+  if (!L.length && wens.trim()) L = gerechtenZoeken({ ...vraag, deels: true });
   // Met een pakje: gerechten waar een pakje voor is eerst.
   return DK.maak === "pakje" ? L.sort((a, b) => !!b.bron.pk - !!a.bron.pk) : L;
 }
+const dkMist = g => gerWensen(gerVerbeter(DK.zoek)).wel.filter(t => !gerWoord(g, t));
 function dkKies() {
+  return (
+    `<div class="dkmaak">${pakjeMag() ? dkKnop("maak|zelf", "Alles zelf maken", DK.maak === "zelf") + dkKnop("maak|pakje", "Met een pakje", DK.maak === "pakje") : ""}</div>` +
+    `<input type="search" id="dkZoek" class="gerwens" value="${esc(DK.zoek)}" placeholder="Bijv. aardappel, rookworst, andijvie" autocomplete="off" enterkeyhint="search" aria-label="Zoek op gerecht of ingrediënt">` +
+    `<div class="fl dkrij">${Object.entries(KEUKENS).map(([k, n]) => dkKnop("keuken|" + k, n, DK.keuken === k)).join("")}</div><div id="dkUit">${dkUit()}</div>`
+  );
+}
+// Alles onder de zoekbalk; tijdens het typen verandert alleen dit deel.
+function dkUit() {
   const kaart = (id, ant, extra) => {
     const M = gerechtMet(id, ant, WP.personen),
       a = actieDeel(M);
     return { M, act: a && a.n ? `<em>${a.n} van ${a.van} in de actie</em>` : "", extra };
   };
-  const eerder = eerderGegeten(),
-    L = dkZoeken(DK.aantal);
+  const zoekt = !!gerVerbeter(DK.zoek).trim(),
+    eerder = zoekt ? [] : eerderGegeten(),
+    L = dkZoeken(DK.aantal),
+    deels = zoekt && L.length && L.every(g => dkMist(g).length);
   return (
-    `<div class="dkmaak">${pakjeMag() ? dkKnop("maak|zelf", "Alles zelf maken", DK.maak === "zelf") + dkKnop("maak|pakje", "Met een pakje", DK.maak === "pakje") : ""}</div>` +
-    `<div class="fl dkrij">${Object.entries(KEUKENS).map(([k, n]) => dkKnop("keuken|" + k, n, DK.keuken === k)).join("")}</div>` +
-    `<div class="dkidee"><div class="dkkop"><span><b>Geen inspiratie?</b>${eerder.length ? "Dit aten jullie al even niet." : "Wij kiezen iets wat bij je week past."}</span>${dkKnop("verras", "Kies voor mij", false, "start")}</div>` +
+    (zoekt ? "" : `<div class="dkidee"><div class="dkkop"><span><b>Geen inspiratie?</b>${eerder.length ? "Dit aten jullie al even niet." : DK.keuken ? "Wij kiezen uit deze soort: " + KEUKENS[DK.keuken] + "." : "Wij kiezen iets wat bij je week past."}</span>${dkKnop("verras", "Kies voor mij", false, "start")}</div>` +
     (eerder.length
       ? `<div class="dkeerder">${eerder
           .map(h => {
@@ -85,13 +130,17 @@ function dkKies() {
           })
           .join("")}</div>`
       : "") +
-    `</div><h3>${eerder.length ? "Andere gerechten" : "Gerechten"}</h3>` +
+    "</div>") +
+    `<h3 role="status">${deels ? "Geen gerecht met alles erin. Dit komt het dichtst in de buurt" : zoekt && L.length ? "Gevonden gerechten" : eerder.length ? "Andere gerechten" : "Gerechten"}</h3>` +
     (L.length
       ? `<ul class="dklijst">${L.map(g => {
-          const { M, act } = kaart(g.id, dkAnt(g));
-          return `<li><button type="button" data-dk="gerecht|${esc(g.id)}">${gerechtTeken(M.naam)}<span><b>${esc(M.naam)}</b><small>${gerTijd(M.totaal)}, ± ${eur(M.prijs)} p.p.${M.pakje ? ", met pakje" : ""}</small>${act}</span></button></li>`;
+          const { M, act } = kaart(g.id, dkAnt(g)),
+            mist = deels ? dkMist(g) : [];
+          return `<li><button type="button" data-dk="gerecht|${esc(g.id)}">${gerechtTeken(M.naam)}<span><b>${esc(M.naam)}</b><small>${gerTijd(M.totaal)}, ± ${eur(M.prijs)} p.p.${M.pakje ? ", met pakje" : ""}${mist.length ? `<br>Zonder ${esc(mist.join(" en "))}` : ""}</small>${act}</span></button></li>`;
         }).join("")}</ul>${L.length >= DK.aantal ? '<button type="button" class="more" data-dk="meer">Meer gerechten</button>' : ""}`
-      : '<p class="empty">Hier hebben we nog geen gerecht voor dat bij jullie past. Kies een andere soort.</p>')
+      : zoekt
+        ? `<p class="empty">Niets gevonden${DK.keuken ? " bij " + KEUKENS[DK.keuken] + ". Kies Alles, of" : "."} ${DK.keuken ? "zoek" : "Zoek"} op een ander ingrediënt.</p>`
+        : '<p class="empty">Hier hebben we nog geen gerecht voor dat bij jullie past. Kies een andere soort.</p>')
   );
 }
 
@@ -110,8 +159,14 @@ function samenId() {
   return delen.length ? ["eigen", delen.join("+"), bij && !DK.laatWeg ? bij.i : "", DK.maak].join("|") : "";
 }
 function dkRegel(o) {
-  const a = besteActie(o.t);
-  return `${teken(o.t, a)}<span><b>${esc(o.t[0].toUpperCase() + o.t.slice(1))}</b>${a ? `<span class="wchip" style="${wstijl(a.ch)}">${esc(CHM[a.ch].n)}</span> <span class="stk">${esc(a.d)}</span><small>${esc(actieNaam(a))}</small>` : "<small>Nu geen actie</small>"}</span><span class="dkprijs price">${a && (a.e.p || a.e.va != null) ? priceHtml(a, 1) : ""}</span>`;
+  const a = besteActie(o.t),
+    p = besteGewoon(o.t),
+    kop = a && p ? gewoonKop(o.t, a, p) : "",
+    winkel = c => `<span class="wchip" style="${wstijl(c)}">${esc(CHM[c].n)}</span>`,
+    gewoon = q => `<small>${esc(q.n)}${q.f && !norm(q.n).endsWith(norm(q.f)) ? ", " + esc(q.f) : ""}${HUIS.test(norm(q.n)) ? " (huismerk)" : ""}</small>`;
+  // Geen actie: de voordeligste gewone prijs. Wel een actie: die prijs erbij als hij lager is, of als de actieprijs onbekend is.
+  const rij = `${teken(o.t, a)}<span><b>${esc(o.t[0].toUpperCase() + o.t.slice(1))}</b>${a ? `${winkel(a.ch)} <span class="stk">${esc(a.d)}</span><small>${esc(actieNaam(a))}</small>` : p ? `${winkel(p.ch)} <small>Geen actie</small>${gewoon(p)}` : "<small>Nu geen actie</small>"}</span><span class="dkprijs price">${a && (a.e.p || a.e.va != null) ? priceHtml(a, 1) : !a && p ? `<b>≈ ${eur(p.p)}</b>` : ""}</span>`;
+  return rij + (kop ? `<span class="dkgewoon"><span><b>${kop}</b>${winkel(p.ch)}${gewoon(p)}</span><span class="dkprijs price"><b>≈ ${eur(p.p)}</b></span></span>` : "");
 }
 function dkZelf() {
   const soorten = samenSoorten(),
@@ -180,7 +235,7 @@ function dagKnop(actie, arg = "") {
   else if (actie === "eerder") return void dagZet(arg, { ...(gerechtHistorie().find(h => h.id === arg) || {}).a });
   else if (actie === "verras") {
     // Wat het langst geleden is en de meeste acties heeft; anders het voorstel met de meeste acties.
-    const eerder = eerderGegeten(),
+    const eerder = DK.zoek.trim() ? [] : eerderGegeten(),
       L = eerder.length ? eerder.map(h => [h.id, h.a]) : dkZoeken(8).map(g => [g.id, dkAnt(g)]),
       deel = ([id, a]) => {
         const x = actieDeel(gerechtMet(id, a, WP.personen));
@@ -215,7 +270,7 @@ function dagKnop(actie, arg = "") {
     renderGerecht();
     return $("gerechtDlg").showModal();
   } else if (actie === "leeg") {
-    for (const k of ["id", "ant", "soep", "soepAnt", "op", "wens", "duur", "vast"]) delete d[k];
+    wpDagLeeg(d);
     wpBewaar();
     wpTekenen();
   }
@@ -232,6 +287,12 @@ $("dagInhoud").addEventListener("click", e => {
   dagKnop(actie, arg);
   const zelfde = DK && [...$("dagInhoud").querySelectorAll("[data-dk]")].find(x => x.dataset.dk === s);
   if (zelfde) zelfde.focus({ preventScroll: true });
+});
+$("dagInhoud").addEventListener("input", e => {
+  if (!DK || e.target.id !== "dkZoek") return;
+  DK.zoek = e.target.value;
+  DK.aantal = 8;
+  $("dagInhoud").querySelector("#dkUit").innerHTML = dkUit();
 });
 $("dagInhoud").addEventListener("change", e => DK && wpWijzig(e.target));
 $("dagSluit").onclick = dagSluit;

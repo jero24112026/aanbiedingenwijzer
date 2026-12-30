@@ -14,7 +14,7 @@ const ctx = {
   document: { getElementById: () => ({}), addEventListener() {} },
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "alternatief", "vergelijk"]) vm.runInContext(lees(`js/${f}.js`), ctx, { filename: `js/${f}.js` });
+for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "alternatief", "boodschappen", "vergelijk"]) vm.runInContext(lees(`js/${f}.js`), ctx, { filename: `js/${f}.js` });
 const run = (code, x) => {
   ctx.x = x;
   return JSON.parse(JSON.stringify(vm.runInContext(code, ctx) ?? null));
@@ -125,11 +125,14 @@ test("schapprijzen: Aldi-pagina lezen, en een winkel die wegvalt houdt zijn oude
   assert.deepEqual(d.woorden.melk, { plus: [["Melk", "1 l", 3]], aldi: [["Melk", "1 l", 1]] });
 });
 
-test("snelknop en venster staan in de pagina", () => {
+test("zwevende knop en venster staan in de pagina", () => {
   const html = lees("index.html"),
     v = html.slice(html.indexOf('id="vergDlg"'));
-  assert.ok(html.indexOf('id="vergKnop"') < html.indexOf("</nav>"));
-  assert.match(html.slice(html.indexOf('id="wmBar"'), html.indexOf("<header>")), /id="wmVerg"/);
+  // Los van het menu en van main, zodat hij op elk tabblad en in de winkelmodus blijft staan.
+  const knop = html.indexOf('id="vergKnop"');
+  assert.ok(knop > html.indexOf("</nav>") && knop < html.indexOf("<main>"));
+  assert.match(lees("css/vergelijk.css"), /\.zweef\{position:fixed;right:/);
+  assert.doesNotMatch(lees("css/app.css"), /body\.wm[^{]*\.zweef[^{]*\{display:none/);
   assert.ok(v.indexOf("fotolet") < v.indexOf('id="vergCamera"'));
   assert.match(v, /id="vergCamera" accept="image\/\*" capture="environment"/);
 });

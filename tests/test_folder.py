@@ -55,6 +55,14 @@ class Folder(unittest.TestCase):
         t = "WEEK\n52\nGeldig van di 22 t/m\nzo 27 december 2026"
         self.assertEqual(kruidvat._begin("2026-12-21", "2026-12-27", t), "2026-12-22")
         self.assertEqual(kruidvat._begin("2026-12-21", "2026-12-27", "Kerst"), "2026-12-21")
+        t = "Geldig van di 29 december 2026\nt/m zo 10 januari 2027"
+        self.assertEqual(kruidvat._begin("2026-12-28", "2027-01-10", t), "2026-12-29")
+
+    def test_vms_zijn_vitamines(self):
+        tekst = "Kruidvat en Kruidvat Science\nvitamine, mineralen en\nsupplementen**\nM.u.v. Melatonine 3 en 5 mg.\n2+1\nGRATIS*"
+        spots = [{"type": "externalLink", "url": "https://www.kruidvat.nl/a/1/kruidvat-vms-21-gratis", "title": "Bekijk Kruidvat Vms 21 Gratis"}]
+        self.assertEqual(kruidvat.lees_spread([{"number": 1, "text": tekst}], spots),
+                         [(("Kruidvat en Kruidvat Science vitamine, mineralen en supplementen", "M.u.v. Melatonine 3 en 5 mg."), "2+1 gratis")])
 
     def test_categorie(self):
         self.assertEqual(kruidvat.categorie("Alle micellair water"), "drogist")
