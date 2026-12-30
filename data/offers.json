@@ -1,4 +1,4 @@
-{"updated":"2026-12-30T12:20+01:00","bron":"websites van de winkels zelf","offers":[
+{"updated":"2026-12-30T13:50+01:00","bron":"websites van de winkels zelf","offers":[
 {"w":"Action","n":"Alvär Airflow babyspenen","f":"6 - 18 maanden","d":"Weekactie","a":"2026-12-30","b":"2027-01-05","p":1.99,"o":2.49,"c":"baby"},
 {"w":"Action","n":"Kids Creative viltstiften","f":"24 stuks","d":"Weekactie","a":"2026-12-30","b":"2027-01-05","p":0.58,"o":0.69,"c":"baby"},
 {"w":"Action","n":"Accelerate proteïne wafel Chocolade","f":"40 gram","d":"Weekactie","a":"2026-12-30","b":"2027-01-05","p":0.79,"o":0.95,"c":"boodschappen"},
@@ -341,7 +341,7 @@
 {"w":"Aldi","n":"Fritessaus XL (Remia)","f":"1 l","d":"2 voor 2,49","a":"2027-01-04","b":"2027-01-10","p":1.245,"c":"boodschappen"},
 {"w":"Aldi","n":"Gegrilde groenten","f":"800 g","d":"14% korting","a":"2027-01-04","b":"2027-01-10","p":2.89,"o":3.39,"c":"boodschappen"},
 {"w":"Aldi","n":"Gehaktmix (De Kruiden Company)","f":"40 g","d":"2 voor 1,00","a":"2027-01-04","b":"2027-01-10","p":0.5,"c":"boodschappen"},
-{"w":"Aldi","n":"Geschrapte wortelen","f":"500 g","d":"Actieprijs","a":"2027-01-04","b":"2027-01-10","p":0.79,"o":0.99,"c":"boodschappen"},
+{"w":"Aldi","n":"Geschrapte wortelen","f":"500 g","d":"20% korting","a":"2027-01-04","b":"2027-01-10","p":0.79,"o":0.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Gesuikerde donut","f":"Per stuk","d":"4 voor 1,00","a":"2027-01-04","b":"2027-01-10","p":0.25,"c":"boodschappen"},
 {"w":"Aldi","n":"Gouda stuk 48+ jong belegen","f":"1 kg","d":"Actieprijs","a":"2027-01-04","b":"2027-01-10","p":5.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Goudse kaasplakken 30+","f":"250-300 g","d":"Tot 28% korting","a":"2027-01-04","b":"2027-01-10","p":2.49,"o":3.49,"c":"boodschappen"},
@@ -400,8 +400,8 @@
 {"w":"Aldi","n":"Tompoucen","f":"4-16 stuks","d":"15% korting","a":"2027-01-04","b":"2027-01-10","p":1.99,"o":2.35,"c":"boodschappen"},
 {"w":"Aldi","n":"Vegan proteïnepoeder (Aldi Sports)","f":"450 g","d":"Actieprijs","a":"2027-01-04","b":"2027-01-10","p":7.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Verse melk","f":"1 l","d":"Vanaf 0,99","a":"2027-01-04","b":"2027-01-10","p":0.99,"o":1.45,"c":"boodschappen"},
-{"w":"Aldi","n":"Verse worsten","f":"2 stuks, 1 kg","d":"Actieprijs","a":"2027-01-04","b":"2027-01-10","p":5.79,"c":"boodschappen"},
-{"w":"Aldi","n":"Waddenbrood","f":"Heel","d":"Actieprijs","a":"2027-01-04","b":"2027-01-10","p":1.69,"o":2.09,"c":"boodschappen"},
+{"w":"Aldi","n":"Verse worst","f":"2 stuks, 1 kg","d":"Actieprijs","a":"2027-01-04","b":"2027-01-10","p":5.79,"o":6.88,"c":"boodschappen"},
+{"w":"Aldi","n":"Waddenbrood","f":"Heel","d":"19% korting","a":"2027-01-04","b":"2027-01-10","p":1.69,"o":2.09,"c":"boodschappen"},
 {"w":"Aldi","n":"Zalmfilet met huid","f":"300 g","d":"Actieprijs","a":"2027-01-04","b":"2027-01-10","p":5.99,"o":6.74,"c":"boodschappen"},
 {"w":"Aldi","n":"Zoete aardappelen","f":"Per kg","d":"Actieprijs","a":"2027-01-04","b":"2027-01-10","p":1.49,"c":"boodschappen"},
 {"w":"Aldi","n":"Kattenbrokjes (Whiskas)","f":"800 g","d":"25% korting","a":"2027-01-04","b":"2027-01-10","p":2.99,"o":3.99,"c":"dier"},
@@ -453,6 +453,7 @@
 {"w":"Aldi","n":"Blond of dubbel 4-pack (Grimbergen)","f":"4x0.5 l","d":"Actieprijs","a":"2027-01-08","b":"2027-01-14","p":5.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Bounty, Mars, Snickers of Twix 5-pack","f":"225-285 g","d":"Actieprijs","a":"2027-01-08","b":"2027-01-14","p":2.29,"c":"boodschappen"},
 {"w":"Aldi","n":"Echte perenappelstroop","f":"330 g","d":"Actieprijs","a":"2027-01-08","b":"2027-01-13","p":1.79,"c":"boodschappen"},
+{"w":"Aldi","n":"Eetrijpe avocado's","f":"2 stuks","d":"20% korting","a":"2027-01-08","b":"2027-01-10","p":1.99,"o":2.49,"c":"boodschappen"},
 {"w":"Aldi","n":"Fruitdrank (Dubbelfrisss)","f":"1.5 l","d":"Actieprijs","a":"2027-01-08","b":"2027-01-14","p":1.39,"c":"boodschappen"},
 {"w":"Aldi","n":"Hazelnootpasta (Duo Penotti)","f":"350 g","d":"Actieprijs","a":"2027-01-08","b":"2027-01-14","p":1.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Iced tea peach of green tea honey (Arizona)","f":"1.75 l","d":"Actieprijs","a":"2027-01-08","b":"2027-01-14","p":2.49,"c":"boodschappen"},
