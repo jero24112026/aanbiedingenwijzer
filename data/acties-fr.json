@@ -1,4 +1,4 @@
-{"updated":"2026-12-28","offers":[
+{"updated":"2026-12-30","offers":[
 {"w":"Aldi","n":"12 macarons gourmands (Mucci)","f":"144g","d":"25% korting","a":"2026-12-29","b":"2027-01-04","p":2.99,"o":3.99,"c":"boodschappen"},
 {"w":"Aldi","n":"16 mini feuilletés d'escargot (Gourmet Finest Cuisine)","f":"176g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":4.99,"c":"boodschappen"},
 {"w":"Aldi","n":"4 crépinettes de porc","f":"500g","d":"25% korting","a":"2026-12-29","b":"2027-01-04","p":2.99,"o":3.99,"c":"boodschappen"},
@@ -29,7 +29,7 @@
 {"w":"Aldi","n":"Billes de mozzarella (Cucina)","f":"125g","d":"60% korting op de 2e","a":"2026-12-29","b":"2027-01-04","p":0.98,"o":1.4,"c":"boodschappen"},
 {"w":"Aldi","n":"Biscuits nappés au chocolat au lait (Biscotto)","f":"800g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":4.75,"c":"boodschappen"},
 {"w":"Aldi","n":"Biscuits pour le café ou le thé (Biscotto)","f":"380g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":2.49,"c":"boodschappen"},
-{"w":"Aldi","n":"Bloc de foie gras de canard du sud-ouest (Gourmet Finest Cuisine)","f":"230g","d":"10% korting","a":"2026-12-29","b":"2027-01-04","p":8.99,"o":9.99,"c":"boodschappen"},
+{"w":"Aldi","n":"Bloc de foie gras de canard du sud-ouest (Gourmet Finest Cuisine)","f":"230g","d":"€1,00 korting","a":"2026-12-29","b":"2027-01-04","p":8.99,"o":9.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Boisson spiritueuse epicee 35° (Captain Morgan)","f":"70cl","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":12.75,"c":"dranken"},
 {"w":"Aldi","n":"Boudins blancs aux cèpes (Gourmet Finest Cuisine)","f":"375g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":2.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Brosse détachante (Dr.beckmann)","f":"0.65l","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":2.99,"c":"huishouden"},
@@ -41,6 +41,7 @@
 {"w":"Aldi","n":"Champagne 1er cru brut (Nicolas Guesquin)","f":"75cl","d":"50% korting op de 2e","a":"2026-12-29","b":"2027-01-04","p":16.865,"o":22.49,"c":"dranken"},
 {"w":"Aldi","n":"Chiffonnade apéro (Gourmet Finest Cuisine)","f":"50g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":1.29,"c":"boodschappen"},
 {"w":"Aldi","n":"Chips au chaudron saveur tomate et basilic (Sun Snacks)","f":"150g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":1.19,"c":"boodschappen"},
+{"w":"Aldi","n":"Chips de légumes (Sun Snacks)","f":"100g","d":"35% korting","a":"2026-12-29","b":"2027-01-04","p":1.29,"o":1.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Châtaignes (Gourmet Finest Cuisine)","f":"420g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":4.49,"c":"boodschappen"},
 {"w":"Aldi","n":"Cidre de bretagne brut igp (Pays Gourmand)","f":"75cl","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":1.99,"c":"dranken"},
 {"w":"Aldi","n":"Cidre de bretagne doux igp (Pays Gourmand)","f":"75cl","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":1.99,"c":"dranken"},
@@ -144,7 +145,7 @@
 {"w":"Aldi","n":"Raclette nature (Le Cavalier)","f":"800g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":6.65,"c":"boodschappen"},
 {"w":"Aldi","n":"Raviolis (Panzani)","f":"2.4kg","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":7.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Red bull® pêche blanche","f":"250ml","d":"20% korting op de 2e","a":"2026-12-29","b":"2027-01-04","p":1.145,"o":1.27,"c":"dranken"},
-{"w":"Aldi","n":"Red bull® regular","f":"250ml","d":"20% korting op de 2e","a":"2026-12-29","b":"2027-01-04","p":1.045,"o":1.16,"c":"dranken"},
+{"w":"Aldi","n":"Red bull® regular","f":"250ml","d":"20% korting op de 2e","a":"2026-12-29","b":"2027-01-04","p":1.015,"o":1.13,"c":"dranken"},
 {"w":"Aldi","n":"Rhum blanc","f":"70cl","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":9.89,"c":"dranken"},
 {"w":"Aldi","n":"Roulés au jambon cru (Gourmet Finest Cuisine)","f":"100g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":1.99,"c":"boodschappen"},
 {"w":"Aldi","n":"Rôti de porc (Le Marsigny)","f":"240g","d":"Folderprijs","a":"2026-12-29","b":"2027-01-04","p":1.99,"c":"boodschappen"},
