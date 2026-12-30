@@ -180,7 +180,7 @@ test("profiel: elke instelling staat onder het tabblad waar hij bij hoort", () =
   const deel = id => profiel.split(/(?=<div class="ctl" id=")/).find(d => d.includes(`id="${id}"`));
   for (const [id, velden] of Object.entries({
     pfReis: ["town", "mode", "km", "park"],
-    pfWinkels: ["vast", "doel", "max", "stop"],
+    pfWinkels: ["vast", "doel", "max", "stop", "wlijst"],
     pfApp: ["thema", "vragenOpnieuw", "opScherm"],
   }))
     for (const v of velden) assert.ok(deel(id).includes(`id="${v}"`), `${v} hoort bij ${id}`);

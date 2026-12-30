@@ -8,6 +8,7 @@ function profielTab(t = PFTAB) {
   PFTAB = t;
   for (const k in PFTABS) $(PFTABS[k]).hidden = k !== t;
   for (const b of document.querySelectorAll("[data-pftab]")) b.setAttribute("aria-pressed", b.dataset.pftab === t);
+  if (t === "winkels") renderWinkels();
   voetTonen();
 }
 // De voettekst met uitleg en privacy staat alleen in het profiel bij het tabblad App, zodat de andere schermen rustig blijven.

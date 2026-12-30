@@ -157,7 +157,7 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
   assert.match(els.plan.innerHTML, /1 product heeft nu geen actie bij je vaste winkels: die haal je bij Lidl\./);
   assert.match(els.vast.innerHTML, /<summary>Albert Heijn \+ Lidl<\/summary>/);
   assert.equal((els.vast.innerHTML.match(/ checked/g) || []).length, 2);
-  // Tab Winkels: aan- en uitzetten, maar er blijft minstens één vaste winkel over.
+  // Profiel, bij Winkels: aan- en uitzetten, maar er blijft minstens één vaste winkel over.
   const tik = c => klik({ target: { closest: () => ({ dataset: { vast: c } }) } });
   vm.runInContext("toast = () => {};", c2);
   const vast = () => [...vm.runInContext("S.vast", c2)];
