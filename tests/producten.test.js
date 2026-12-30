@@ -19,7 +19,7 @@ const ctx = {
   clearTimeout() {},
 };
 vm.createContext(ctx);
-for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "vergelijk", "schapprijs", "keuze", "varianten", "voeding"])
+for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "boodschappen", "vergelijk", "schapprijs", "keuze", "varianten", "voeding"])
   vm.runInContext(lees(`js/${f}.js`), ctx, { filename: `js/${f}.js` });
 const run = code => vm.runInContext(code, ctx);
 ctx.V = JSON.parse(lees("data/varianten.json"));

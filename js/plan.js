@@ -138,7 +138,8 @@ function planDag() {
   if (l && l.dag) return l.dag > TODAY ? l.dag : TODAY; // een lijstje voor later heeft zijn eigen dag
   if (PDAG >= TODAY) return PDAG;
   // Is het je boodschappendag, maar zijn je winkels al dicht? Dan de volgende.
-  const dicht = (S.vast.length ? S.vast : ["albert heijn"]).every(c => winkelDag(c) > TODAY);
+  const w = lijstMee().length ? lijstMee() : S.vast,
+    dicht = (w.length ? w : ["albert heijn"]).every(c => winkelDag(c) > TODAY);
   if ((S.dagen || []).length)
     for (let i = dicht ? 1 : 0; i < 8; i++) {
       const d = dagPlus(TODAY, i);
@@ -149,9 +150,13 @@ function planDag() {
 // Doen in lijstje en plan ook andere winkels mee dan je vaste? Je kiest het bij Profiel (S.ook: "" = nee, "1" = ja).
 // Nog niets gekozen: alleen je vaste winkels, behalve als je die zelf nog nooit hebt ingevuld.
 const ookAnders = () => (S.ook != null ? !!S.ook : !S.ingesteld && S.vast.join() === vastLijst().join());
+// De winkels die je alleen voor dit lijstje koos (S.mee, js/boodschappen.js). Leeg = de keuze uit je profiel geldt.
+const lijstMee = (mee = S.mee) => (mee || []).filter(c => CHM[c]);
 // Je vaste winkels, of bij een lijstje voor een andere plaats de vaste winkels die daar zitten. Zit er geen een,
 // dan de dichtstbijzijnde supermarkt.
-function vastHier(N, ALL, town = plaats()) {
+function vastHier(N, ALL, town = plaats(), mee = S.mee) {
+  const eigen = lijstMee(mee).filter(c => N[c] || ALL[c]);
+  if (eigen.length) return eigen;
   if (town === S.town) return S.vast;
   const l = S.vast.filter(c => N[c]);
   if (l.length) return l;
@@ -160,17 +165,20 @@ function vastHier(N, ALL, town = plaats()) {
   return s.length ? [s[0]] : S.vast;
 }
 // Alle winkels in de buurt van de plaats van je lijstje, met je vaste winkels erbij als die verder weg zijn.
-function buurtWinkels(town = plaats()) {
+function buurtWinkels(town = plaats(), mee = S.mee) {
   const N = near(false, town),
     ALL = near(true, town);
-  for (const c of vastHier(N, ALL, town)) if (!N[c] && ALL[c]) N[c] = ALL[c];
+  for (const c of vastHier(N, ALL, town, mee)) if (!N[c] && ALL[c]) N[c] = ALL[c];
   return N;
 }
 // De winkels waar lijstje en plan mee rekenen. In een andere plaats doen alle winkels daar mee: je eigen winkels zitten er vaak niet.
-const alleenVast = (town = plaats()) => town === S.town && !ookAnders();
-function planWinkels(town = plaats()) {
-  const N = buurtWinkels(town);
-  if (alleenVast(town)) for (const c of Object.keys(N)) if (!S.vast.includes(c)) delete N[c];
+const alleenVast = (town = plaats(), mee = S.mee) => lijstMee(mee).length > 0 || (town === S.town && !ookAnders());
+function planWinkels(town = plaats(), mee = S.mee) {
+  const N = buurtWinkels(town, mee);
+  if (alleenVast(town, mee)) {
+    const l = vastHier(N, N, town, mee);
+    for (const c of Object.keys(N)) if (!l.includes(c)) delete N[c];
+  }
   return N;
 }
 // Zoeken in alle acties is het zware deel; het plan wordt per scherm voor meer dagen en keuzes berekend.

@@ -43,7 +43,7 @@ test("elk element dat de code met $(\"id\") zoekt, staat in index.html", () => {
 
 test("sw.js cachet alle scripts en bestanden die index.html laadt", () => {
   const schil = lees("sw.js").match(/SCHIL = \[([\s\S]*?)\]/)[1];
-  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/plan.css", "css/eten.css", "css/vragen.css", "css/vergelijk.css", "css/kaart.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
+  for (const s of [...scripts, "css/app.css", "css/lijst.css", "css/plan.css", "css/eten.css", "css/vragen.css", "css/vergelijk.css", "css/kaart.css", "css/boodschappen.css"]) assert.ok(schil.includes(`"${s}"`), `${s} staat niet in SCHIL`);
   for (const m of schil.matchAll(/"([^"]+)"/g)) {
     if (m[1] !== "./") assert.ok(fs.existsSync(path.join(root, m[1])), `${m[1]} in SCHIL bestaat niet`);
   }
@@ -153,7 +153,7 @@ test("dubbel tikken en invulvelden zoomen niet in, met twee vingers vergroten bl
   assert.match(lees("css/app.css"), /html\{touch-action:manipulation\}/);
   assert.doesNotMatch(html.match(/<meta name="viewport"[^>]*>/)[0], /user-scalable|maximum-scale/);
   // Safari zoomt in op een veld met letters kleiner dan 16px.
-  for (const f of ["css/app.css", "css/lijst.css", "css/plan.css", "css/vragen.css"]) {
+  for (const f of ["css/app.css", "css/lijst.css", "css/plan.css", "css/vragen.css", "css/boodschappen.css"]) {
     for (const [regel, kies, maat] of lees(f).matchAll(/([^{}]+)\{[^{}]*font-size:(\d+)px[^{}]*\}/g)) {
       if (/(select|textarea|input(?!\[type=(range|checkbox)))[^\s,>+~]*\s*(,|$)/.test(kies)) assert.ok(+maat >= 16, `${f}: ${regel}`);
     }
