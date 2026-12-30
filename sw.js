@@ -13,6 +13,7 @@ const SCHIL = [
   "css/vergelijk.css",
   "css/kaart.css",
   "css/boodschappen.css",
+  "css/menu.css",
   "fonts/sora.woff2",
   "data/plaatsen.js",
   "js/basis.js",
@@ -60,6 +61,7 @@ const SCHIL = [
   "js/wenslijst.js",
   "js/vergelijkscherm.js",
   "js/vragen.js",
+  "js/menu.js",
   "js/app.js",
   "icons/icoon-192.png",
 ];

@@ -51,6 +51,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/vergelijk.js`, `js/vergelijkscherm.js`, `css/vergelijk.css` | Prijs vergelijken: foto van een schapkaartje of verpakking, en waar het per rol, kilo of liter goedkoper is. Openen met de zwevende knop rechtsonder |
 | `js/wenslijst.js` | Wenslijstje op de tab Lijstje, gevuld vanuit Prijs vergelijken |
 | `js/schapprijs.js` | De gewone prijs op het lijstje als er geen actie is, en de actie bij een andere winkel in de buurt |
+| `js/menu.js`, `css/menu.css` | De keuzemenu's: Menu rechtsboven en Opties naast de titel van elk scherm. De menu's zelf staan in `index.html` |
 | `js/app.js` | Knoppen, invoer en het laden van de gegevens |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installeerbare app, offline gebruik, iconen en opstartbeelden |
 | `data/plaatsen.js` | De plaatsenlijst (1.401 woonplaatsen) |

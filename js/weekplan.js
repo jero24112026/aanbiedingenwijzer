@@ -293,7 +293,7 @@ function wpTekenen() {
     som = koken.reduce((s, d) => s + wpGerechten(d).reduce((t, g) => t + g.kosten, 0), 0),
     nieuw = wpTeDoen().length;
   el.innerHTML =
-    `<h2>Wat eten we?</h2><p class="wpsub"><span>Voor ${WP.personen} ${WP.personen === 1 ? "persoon" : "personen"}</span>${wpKlaar() ? '<button class="lbtn" data-wpa="maak">Nieuw voorstel</button>' : ""}</p>` +
+    `<p class="wpsub"><span>Voor ${WP.personen} ${WP.personen === 1 ? "persoon" : "personen"}</span>${wpKlaar() ? '<button class="lbtn" data-wpa="maak">Nieuw voorstel</button>' : ""}</p>` +
     (wpKlaar() ? "" : '<p class="wpzin"><b>Waar heb je zin in?</b> Kies wat je deze week wilt eten, of laat het aan ons over.</p>' + wpZinHtml() + '<button class="start" data-wpa="maak">Stel mijn week voor</button>') +
     (wpGemist.length ? `<p class="kaartmeld" role="status">Dit paste niet in je week: ${esc(wpGemist.join(", "))}. Kies op een dag meer tijd, of verhoog je budget.</p>` : "") +
     agendaKaart() +
@@ -440,7 +440,7 @@ async function weekplanStart() {
     await gerechtenLaden();
   } catch (e) {
     wpBezig = false;
-    el.innerHTML = '<h2>Weekplanner</h2><p class="empty">De gerechten konden niet worden geladen. Open dit tabblad straks nog een keer.</p>';
+    el.innerHTML = '<p class="empty">De gerechten konden niet worden geladen. Open dit tabblad straks nog een keer.</p>';
     return;
   }
   el.addEventListener("click", e => {

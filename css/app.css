@@ -301,15 +301,10 @@ nav .n:empty{display:none}
 .opening .mandje{--mand:#ffd21e;--mand-rand:#ffe58a;--mand-binnen:#2d1761}
 
 /* Bij de winkel: lijstje openen op basis van locatie */
-.bij{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:14px;font-size:14px}
-.bij label{display:flex;align-items:center;gap:8px;min-height:44px}
-body.wm .bij{display:none}
 #bijKeuze .cp{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin:8px 0;font-size:16px}
 
 /* Vakantiestand (js/vakantie.js) */
-.vak .bij,.vak #bestelKnop{display:none}
-.vakland{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:15px}
-.vakland select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);font-weight:600}
+.vak #bijKnop,.vak #bijKnop+.sync,.vak #bestelKnop{display:none}
 .vak .items small,.vak .items .wt{display:none}
 .vaksub{display:block;color:var(--mute);font-size:13px}
 .vakzelf{padding:0 14px 8px;font-size:14px}.vakzelf summary{color:var(--acc);min-height:40px;cursor:pointer}
@@ -393,14 +388,14 @@ h2{font-size:28px;letter-spacing:-.03em}
 .ck{align-items:center}.ck b{font-weight:600;font-size:17px}.store .row{font-size:16px}body.wm .ck b{font-size:19px}.row .tegel{width:48px;height:48px}
 .row.dn .tegel{opacity:.45}.row .price{text-align:right;max-width:124px;white-space:normal}.row .price b,.row .price s{display:block;margin:0}.row .price b{font-size:18px}.row .price>.stk+br{display:none}
 body.wm .store .row{padding:14px 0}.alt,.lbtn.weg{margin-top:0}
-#plan>h2{font-size:20px;margin:0}#plan>.best{margin-top:18px}.bij{margin:18px 0 0}.more{background:var(--tint);color:var(--acc)}.more:hover{background:var(--tint);color:var(--acc)}
+#plan>h2{font-size:20px;margin:0}#plan>.best{margin-top:18px}.more{background:var(--tint);color:var(--acc)}.more:hover{background:var(--tint);color:var(--acc)}
 .actie .stk,.actie .wchip{vertical-align:middle;margin-bottom:3px}
 .store>.start{margin-top:16px}.store+.lbtn{margin-top:8px}
 .wait{border:0;border-radius:20px;background:var(--zon);color:#1d0b45}.wait .s,.wait small{color:#1d0b45}
 .bars i{background:var(--wk)}
 .wk{border-radius:0;box-shadow:none;border-bottom:1px solid var(--line);padding:12px 0;margin:0}.wk .cp{white-space:nowrap}
 #aanb .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 28px}
-#cats,#weeks,#gerChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:3px 16px}#cats .chip,#weeks .chip,#gerChips .chip{flex:none}
+#weeks,#gerChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:3px 16px}#weeks .chip,#gerChips .chip{flex:none}
 .actie{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
 .actie>div{flex:1}.actie h4{margin:0 0 4px;font-size:16px;line-height:1.25;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .actie .ap{flex:none;max-width:104px;text-align:right;line-height:1.35}.actie .ap b{display:block;font-size:18px;font-weight:700;color:var(--ink)}
