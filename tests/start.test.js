@@ -715,3 +715,24 @@ test("eten: naast een merk in de actie staat het goedkopere huismerk", async () 
   assert.match(await open([{ ...actie, f: "per zak" }], rw(1.49)), /<b>Zonder actie/);
   assert.match(await open([{ ...actie, n: "Zeep" }], rw(1.49)), /Geen actie[\s\S]*≈ €\s1,49/);
 });
+
+test("vergelijken: het gevonden product op je lijstje of je wenslijstje zetten", async () => {
+  const a = await app(v2({ list: [] }), { "data/offers.json": { offers: [{ w: "Albert Heijn", n: "Toiletpapier 4-laags", f: "18 rollen", d: "Actieprijs", o: 9, p: 5.99, a: "2000-01-01", b: "2999-01-01" }] } });
+  a.run("SCHAPP = { op: {}, woorden: {}, ook: {} }; PROD = { woorden: {} }");
+  a.run('vergOpen(); $("vergNaam").value = "toiletpapier"; $("vergPrijs").value = "6,49"; $("vergInhoud").value = "16 rollen"; $("vergWinkel").value = "jumbo"; vergToon()');
+  assert.match(a.els.vergUit.innerHTML, /Goedkoper bij Albert Heijn/);
+  assert.match(a.els.vergUit.innerHTML, /data-vergzet="lijst">Zet op mijn lijstje[\s\S]*data-vergzet="wens"/);
+  assert.equal(a.els.wensVak.hidden, true);
+
+  a.run("wensZet(vergHier); wensZet(vergHier)"); // twee keer hetzelfde blijft één regel
+  assert.equal(a.run("S.wens.length + '/' + S.list.length"), "1/0");
+  assert.equal(a.els.wensVak.hidden, false);
+  assert.match(a.els.wensLijst.innerHTML, /Gezien voor €\s6,49 \(16 rollen\) bij Jumbo/);
+  assert.match(a.els.wensLijst.innerHTML, /Nu in de aanbieding bij Albert Heijn/);
+  assert.match(a.opslag["aanbiedingenwijzer.v2"], /"wens":\[\{"t":"toiletpapier"/);
+
+  a.run("addT(wensWeg(0).t)");
+  assert.equal(a.run("S.wens.length + '/' + S.list[0].t"), "0/toiletpapier");
+  assert.equal(a.els.wensVak.hidden, true);
+  a.klaar();
+});

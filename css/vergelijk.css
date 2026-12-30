@@ -1,7 +1,13 @@
-/* Prijs vergelijken: de snelknop midden in het menu en het venster */
-nav .snel{color:#fff;overflow:visible}
-nav .snel i{display:grid;place-items:center;width:50px;height:50px;margin:-26px 0 0;border-radius:50%;background:#fff;color:#4b22b8;border:4px solid var(--bar)}
-nav .snel svg{width:24px;height:24px}
+/* Prijs vergelijken: de zwevende knop rechtsonder en het venster */
+/* Net boven het tabmenu, op gelijke hoogte met "Maak mijn plan"; die knop laat rechts ruimte vrij (.naarvak) */
+.zweef{position:fixed;right:max(16px,calc(50% - 604px));bottom:calc(92px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:64px;height:64px;padding:0;border:3px solid var(--bg);border-radius:50%;background:var(--sun);color:#1d0b45;box-shadow:0 6px 18px #1d0b4559}
+.zweef svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.zweef span{font-size:10px;font-weight:700;line-height:1.2}
+.naarvak{padding-right:76px}
+body{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+body.wm{padding-bottom:calc(96px + env(safe-area-inset-bottom))}body.wm .zweef{bottom:calc(16px + env(safe-area-inset-bottom))}
+.vergknop{display:grid;gap:8px;margin:12px 0}.vergknop .cp{min-height:50px}
+.wensnu{font-weight:600}#wensLijst .laterk{min-width:0;overflow-wrap:anywhere}#wensLijst .x{flex:none;width:44px;min-height:44px;font-size:24px}
 #vergDlg{width:min(520px,calc(100vw - 24px))}
 #vergDlg .start{width:100%}
 #vergVorm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}

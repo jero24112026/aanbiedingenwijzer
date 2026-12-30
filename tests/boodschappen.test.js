@@ -29,6 +29,7 @@ const ctx = {
   isFav: () => false,
   prijsInfo: () => "",
   winkelmodus() {},
+  wensTekenen() {},
   PROD: null,
   fetch: async () => ({ ok: false }),
   vakantiePlan: () => false,

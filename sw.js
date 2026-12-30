@@ -57,6 +57,7 @@ const SCHIL = [
   "js/handschrift.js",
   "js/vergelijk.js",
   "js/schapprijs.js",
+  "js/wenslijst.js",
   "js/vergelijkscherm.js",
   "js/vragen.js",
   "js/app.js",
