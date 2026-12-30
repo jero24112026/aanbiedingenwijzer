@@ -83,6 +83,7 @@ Sinds jouw laatste upload (30 dec 2026 12:15) heeft Martijn niets nieuws live ge
 
 ## Nog niet live
 
+- Is een product nergens in de actie, dan kijkt de app nu ook welke van je eigen winkels gewoon het goedkoopst is, zoals eieren bij Aldi. ([#95](https://github.com/jero24112026/aanbiedingenwijzer/pull/95)), van Jelle
 - De app controleert de folder van Vomar nu zelf, elke ochtend, en laat acties weg die niet kloppen. ([#74](https://github.com/jero24112026/aanbiedingenwijzer/pull/74)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle

@@ -663,6 +663,13 @@
  ],
  "open": [
   {
+   "nr": 95,
+   "wie": "Jelle",
+   "titel": "Lijstje: ook zonder actie de goedkoopste eigen winkel",
+   "tekst": "Is een product nergens in de actie, dan kijkt de app nu ook welke van je eigen winkels gewoon het goedkoopst is, zoals eieren bij Aldi.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/95"
+  },
+  {
    "nr": 74,
    "wie": "Jelle",
    "titel": "Vomar: de app controleert de folder zelf",
