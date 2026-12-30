@@ -8,6 +8,16 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- In Eten zoek je nu een gerecht op ingrediënt, kies je per soort zoals stamppot of Italiaans, wis je een dag met één tik en zie je ook het goedkopere huismerk. ([#88](https://github.com/jero24112026/aanbiedingenwijzer/pull/88))
+- Na het invoeren van een lijstje vraagt de app per product één voor één welke soort je bedoelt, met meer keuzes (zoals jonge 48+ geraspte kaas) en een veld waarin je zelf typt en suggesties krijgt. ([#93](https://github.com/jero24112026/aanbiedingenwijzer/pull/93))
+- Je kiest per lijstje welke winkels meedoen, ziet wat je per winkel ongeveer kwijt bent, en krijgt in de winkel een rustige afvinklijst met hulp als iets er niet is. ([#92](https://github.com/jero24112026/aanbiedingenwijzer/pull/92))
+- Acties van Kruidvat beginnen nu op de juiste dag, en de vitamines vind je weer op naam. ([#91](https://github.com/jero24112026/aanbiedingenwijzer/pull/91))
+- Je ziet je looproute op een geschatte plattegrond van de supermarkt, en je kiest zelf naar welk filiaal je gaat. ([#90](https://github.com/jero24112026/aanbiedingenwijzer/pull/90))
+- De app vraagt welke klantenkaarten je hebt, helpt je een ontbrekende kaart aan te vragen en toont je kaart in de winkel met één grote knop. ([#89](https://github.com/jero24112026/aanbiedingenwijzer/pull/89))
+- Het menu is logisch opgebouwd: onderin de schermen op volgorde van gebruik, rechtsboven een Menu, en op elk scherm één knop die de keuzes van dat scherm opent. ([#87](https://github.com/jero24112026/aanbiedingenwijzer/pull/87))
+- Prijs vergelijken open je nu met een zwevende knop rechtsonder, en wat je vindt zet je op je lijstje of op een nieuw wenslijstje. ([#86](https://github.com/jero24112026/aanbiedingenwijzer/pull/86))
+- De lijst "Winkels bij jou" staat niet meer onderaan de tab Plan, maar in het profiel bij Winkels. ([#85](https://github.com/jero24112026/aanbiedingenwijzer/pull/85))
+- Alle nieuwe functies van 29 december staan samen live, en de plattegrond zie je ook terwijl je in de winkel afvinkt. ([#94](https://github.com/jero24112026/aanbiedingenwijzer/pull/94))
 - Alternatieven in je plan zijn nu echt hetzelfde product en sturen je niet meer naar een extra winkel. ([#84](https://github.com/jero24112026/aanbiedingenwijzer/pull/84))
 - De zoekbalk op de tab Acties blijft bovenin staan als je naar beneden scrolt. ([#83](https://github.com/jero24112026/aanbiedingenwijzer/pull/83))
 - Tik op je lijstje op een product en je kunt de naam aanpassen, zonder het te verwijderen en opnieuw toe te voegen. ([#82](https://github.com/jero24112026/aanbiedingenwijzer/pull/82))
@@ -69,11 +79,10 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (27 dec 2026 23:32) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (30 dec 2026 12:15) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- De lijst "Winkels bij jou" staat niet meer onderaan de tab Plan, maar in het profiel bij Winkels. ([#85](https://github.com/jero24112026/aanbiedingenwijzer/pull/85)), van Jelle
 - De app controleert de folder van Vomar nu zelf, elke ochtend, en laat acties weg die niet kloppen. ([#74](https://github.com/jero24112026/aanbiedingenwijzer/pull/74)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle

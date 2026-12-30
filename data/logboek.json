@@ -1,9 +1,89 @@
 {
  "laatste": {
-  "Jelle": "2026-12-27T22:32:56Z",
+  "Jelle": "2026-12-30T11:15:37Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 88,
+   "wie": "Jelle",
+   "titel": "Eten: zoeken op ingrediënt, kiezen per soort, dag wissen en huismerk",
+   "tekst": "In Eten zoek je nu een gerecht op ingrediënt, kies je per soort zoals stamppot of Italiaans, wis je een dag met één tik en zie je ook het goedkopere huismerk.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/88",
+   "op": "2026-12-30T11:15:37Z"
+  },
+  {
+   "nr": 93,
+   "wie": "Jelle",
+   "titel": "Lijstje: vragen per product één voor één, met zelf typen",
+   "tekst": "Na het invoeren van een lijstje vraagt de app per product één voor één welke soort je bedoelt, met meer keuzes (zoals jonge 48+ geraspte kaas) en een veld waarin je zelf typt en suggesties krijgt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/93",
+   "op": "2026-12-30T11:15:36Z"
+  },
+  {
+   "nr": 92,
+   "wie": "Jelle",
+   "titel": "Boodschappen doen: winkels per lijstje, kosten per winkel en een rustige afvinklijst",
+   "tekst": "Je kiest per lijstje welke winkels meedoen, ziet wat je per winkel ongeveer kwijt bent, en krijgt in de winkel een rustige afvinklijst met hulp als iets er niet is.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/92",
+   "op": "2026-12-30T11:15:36Z"
+  },
+  {
+   "nr": 91,
+   "wie": "Jelle",
+   "titel": "Kruidvat: juiste begindag en vitamines herkenbaar",
+   "tekst": "Acties van Kruidvat beginnen nu op de juiste dag, en de vitamines vind je weer op naam.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/91",
+   "op": "2026-12-30T11:15:36Z"
+  },
+  {
+   "nr": 90,
+   "wie": "Jelle",
+   "titel": "Looproute op een geschatte plattegrond, en je filiaal kiezen",
+   "tekst": "Je ziet je looproute op een geschatte plattegrond van de supermarkt, en je kiest zelf naar welk filiaal je gaat.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/90",
+   "op": "2026-12-30T11:15:36Z"
+  },
+  {
+   "nr": 89,
+   "wie": "Jelle",
+   "titel": "Klantenkaarten invullen, aanvragen en snel tonen",
+   "tekst": "De app vraagt welke klantenkaarten je hebt, helpt je een ontbrekende kaart aan te vragen en toont je kaart in de winkel met één grote knop.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/89",
+   "op": "2026-12-30T11:15:36Z"
+  },
+  {
+   "nr": 87,
+   "wie": "Jelle",
+   "titel": "Menu overzichtelijk en logisch opgebouwd",
+   "tekst": "Het menu is logisch opgebouwd: onderin de schermen op volgorde van gebruik, rechtsboven een Menu, en op elk scherm één knop die de keuzes van dat scherm opent.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/87",
+   "op": "2026-12-30T11:15:36Z"
+  },
+  {
+   "nr": 86,
+   "wie": "Jelle",
+   "titel": "Prijs vergelijken: zwevende knop en wenslijstje",
+   "tekst": "Prijs vergelijken open je nu met een zwevende knop rechtsonder, en wat je vindt zet je op je lijstje of op een nieuw wenslijstje.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/86",
+   "op": "2026-12-30T11:15:36Z"
+  },
+  {
+   "nr": 85,
+   "wie": "Jelle",
+   "titel": "Winkels bij jou: van Plan naar het profiel",
+   "tekst": "De lijst \"Winkels bij jou\" staat niet meer onderaan de tab Plan, maar in het profiel bij Winkels.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/85",
+   "op": "2026-12-30T11:15:36Z"
+  },
+  {
+   "nr": 94,
+   "wie": "Jelle",
+   "titel": "Nieuwe functies van 29 december samen live",
+   "tekst": "Alle nieuwe functies van 29 december staan samen live, en de plattegrond zie je ook terwijl je in de winkel afvinkt.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/94",
+   "op": "2026-12-30T11:15:35Z"
+  },
   {
    "nr": 84,
    "wie": "Jelle",
@@ -582,13 +662,6 @@
   }
  ],
  "open": [
-  {
-   "nr": 85,
-   "wie": "Jelle",
-   "titel": "Winkels bij jou: van Plan naar het profiel",
-   "tekst": "De lijst \"Winkels bij jou\" staat niet meer onderaan de tab Plan, maar in het profiel bij Winkels.",
-   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/85"
-  },
   {
    "nr": 74,
    "wie": "Jelle",
