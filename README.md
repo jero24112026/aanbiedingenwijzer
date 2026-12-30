@@ -33,6 +33,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `js/later.js` | Lijstjes voor later: bewaren met een dag en een plaats, openen en teruggaan naar het gewone lijstje. Het plan rekent dan met de winkels en acties van die plaats en dag. Alles blijft op het toestel (`S.lijsten`) |
 | `js/bijwinkel.js` | Opent het lijstje van de winkel waar je bent, met een keuze bij meer winkels naast elkaar. De locatie blijft op het toestel |
 | `js/gangpad.js` | Zelf kiezen in welk gangpad een product of afdeling ligt, onthouden per filiaal; de afvinklijst volgt de gangpaden. Blijft alleen op het toestel |
+| `js/plattegrond.js` | Geschatte plattegrond van een supermarkt met je looproute erop, en kiezen naar welk filiaal je gaat. De keuze blijft alleen op het toestel |
 | `js/welkom.js` | Welkomstscherm bij het eerste bezoek |
 | `js/rondleiding.js` | Rondleiding met ballonnen en losse tips |
 | `js/account.js` | Inloggen met Google, instellingen per gebruiker en betaalde pakketten (staat uit tot hij is ingesteld) |
@@ -57,7 +58,7 @@ Een webapp die folderacties van Nederlandse winkels bundelt (boodschappen, drank
 | `data/prijzen.json` | Eerdere actieprijzen per product, voor "Laagste actieprijs sinds …" |
 | `data/producten.json` | Productnummers en prijzen van AH en Jumbo voor Online bestellen |
 | `data/schapprijzen.json` | Gewone prijzen per winkel voor Prijs vergelijken en voor producten zonder actie op het lijstje, eens per week van Checkjebon.nl en aldi.nl |
-| `data/filialen.json` | Echte filialen uit OpenStreetMap (verschijnt na de eerste run van **Filialen bijwerken**) |
+| `data/filialen.json` | Echte filialen uit OpenStreetMap: `[breedte, lengte, adres]`, zonder adres als dat niet bekend is (verschijnt na de eerste run van **Filialen bijwerken**) |
 | `data/gerechten.json` | Gerechten, vervolgvragen en ingrediënten; met de hand bijgehouden |
 | `data/vakantie.json` | Woordenlijst voor de vakantiestand en het prijsniveau per winkelketen |
 | `data/varianten.json` | Soorten per boodschap (boter: ongezouten, gezouten, margarine ...); met de hand bijgehouden |

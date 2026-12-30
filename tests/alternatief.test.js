@@ -33,6 +33,8 @@ const ctx = {
   kaartKnop: () => "",
   gangKnop: () => "",
   gangSorteer: r => r,
+  plattegrondHtml: () => "",
+  filiaalHtml: () => "",
 };
 vm.createContext(ctx);
 for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "vergelijk", "schapprijs", "keuze", "varianten", "voeding"])

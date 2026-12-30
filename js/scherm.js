@@ -109,6 +109,8 @@ function renderPlan() {
       .filter(Boolean);
     if (!rows.length) continue;
     rows = gangSorteer(rows, c, RT);
+    const kaart = plattegrondHtml(rows, c, RT);
+    let nr = 0; // het nummer van de stop op de plattegrond
     const nb = R.N[c],
       ix = COPY.length,
       ch = CHM[c];
@@ -130,13 +132,13 @@ function renderPlan() {
           .join("\n"),
     );
     h +=
-      `<div class="store${WM === c ? " wm-actief" : ""}${c === WTAB ? "" : " dicht"}" data-c="${c}"><h3>${esc(ch.n)}${svPer[c] ? ` <span class="vdl price">${apx ? "≈ " : ""}${eur(r2(svPer[c]))} voordeel</span>` : ""}</h3><div class="pk"><span>${nb ? km1(nb.d) + ", " + mins(nb.d) + ". " + (car() ? esc(pkTxt(nb.b.pk)) : S.mode === "fiets" ? "Gratis stallen" : "Geen parkeerkosten") : "Geen filiaal gevonden in de buurt"}${S.vast.includes(c) ? ". Vaste winkel" : ""}</span><span class="knoppen">${kaartKnop(c)}<button class="cp" data-copy="${ix}">Kopieer lijst</button></span></div>` +
+      `<div class="store${WM === c ? " wm-actief" : ""}${c === WTAB ? "" : " dicht"}" data-c="${c}"><h3>${esc(ch.n)}${svPer[c] ? ` <span class="vdl price">${apx ? "≈ " : ""}${eur(r2(svPer[c]))} voordeel</span>` : ""}</h3><div class="pk"><span>${nb ? km1(nb.d) + ", " + mins(nb.d) + ". " + (car() ? esc(pkTxt(nb.b.pk)) : S.mode === "fiets" ? "Gratis stallen" : "Geen parkeerkosten") : "Geen filiaal gevonden in de buurt"}${S.vast.includes(c) ? ". Vaste winkel" : ""}</span><span class="knoppen">${kaartKnop(c)}<button class="cp" data-copy="${ix}">Kopieer lijst</button></span></div>${filiaalHtml(c)}${kaart}` +
       rows
         .map(({ x, o, a, w, was, kop }, ri) => {
           const key = norm(x.it.t);
           const hd =
             ri === 0 || rows[ri - 1].kop !== kop
-              ? `<div class="aisle">${esc(kop)}</div>`
+              ? `<div class="aisle">${kaart ? `<span class="pgnr">${++nr}</span>` : ""}${esc(kop)}</div>`
               : "";
           const open = w && w.k === "open";
           const al = w ? [] : alts(x, o, opRoute);

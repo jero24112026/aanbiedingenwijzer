@@ -69,6 +69,8 @@ test("de app start bij een nieuwe gebruiker en tekent het plan", async () => {
   a.run('addT("melk")');
   assert.match(a.els.plan.innerHTML, /class="store"/);
   assert.match(a.els.plan.innerHTML, /data-gang="melk"[^>]*>Gangpad kiezen/);
+  assert.match(a.els.plan.innerHTML, /data-pg="albert heijn"[\s\S]*<span class="pgnr">1<\/span>Zuivel/);
+  assert.match(a.els.plan.innerHTML, /<select data-fil="albert heijn">/);
   assert.match(a.els.src.textContent, /echte folderacties van \d+ winkels/);
   a.klaar();
 });

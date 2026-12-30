@@ -124,10 +124,10 @@ function build() {
   // Echte filialen uit OpenStreetMap (data/filialen.json) waar die er zijn; anders een schatting per woonplaats.
   const echt = FIL && FIL.winkels ? FIL.winkels : {};
   for (const c of CH)
-    for (const [la, lo] of echt[c.id] || []) {
+    for (const [la, lo, adr] of echt[c.id] || []) {
       const t = dichtstePlaats(la, lo),
         k = c.id + la + "," + lo;
-      BR.push({ c: c.id, pk: park(t, dist(t.la, t.lo, la, lo), k), la, lo, echt: true });
+      BR.push({ c: c.id, pk: park(t, dist(t.la, t.lo, la, lo), k), la, lo, adr, echt: true });
     }
   for (const t of TW)
     for (const c of CH) {

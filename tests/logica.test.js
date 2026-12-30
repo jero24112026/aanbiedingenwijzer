@@ -147,6 +147,8 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
     kaartKnop: () => "",
     gangKnop: () => "",
     gangSorteer: r => r,
+    plattegrondHtml: () => "",
+    filiaalHtml: () => "",
     vakantiePlan: () => false,
   });
   for (const f of ["basis", "winkels", "status", "zoeken", "prijs", "plan", "tekeningen", "scherm", "alternatief", "vergelijk", "schapprijs", "keuze", "varianten", "voeding", "extra", "winkelslijst"])
