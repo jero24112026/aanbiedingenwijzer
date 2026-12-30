@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- Is een product nergens in de actie, dan kijkt de app nu ook welke van je eigen winkels gewoon het goedkoopst is, zoals eieren bij Aldi. ([#95](https://github.com/jero24112026/aanbiedingenwijzer/pull/95))
 - In Eten zoek je nu een gerecht op ingrediënt, kies je per soort zoals stamppot of Italiaans, wis je een dag met één tik en zie je ook het goedkopere huismerk. ([#88](https://github.com/jero24112026/aanbiedingenwijzer/pull/88))
 - Na het invoeren van een lijstje vraagt de app per product één voor één welke soort je bedoelt, met meer keuzes (zoals jonge 48+ geraspte kaas) en een veld waarin je zelf typt en suggesties krijgt. ([#93](https://github.com/jero24112026/aanbiedingenwijzer/pull/93))
 - Je kiest per lijstje welke winkels meedoen, ziet wat je per winkel ongeveer kwijt bent, en krijgt in de winkel een rustige afvinklijst met hulp als iets er niet is. ([#92](https://github.com/jero24112026/aanbiedingenwijzer/pull/92))
@@ -79,11 +80,10 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (30 dec 2026 12:15) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (30 dec 2026 20:39) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
-- Is een product nergens in de actie, dan kijkt de app nu ook welke van je eigen winkels gewoon het goedkoopst is, zoals eieren bij Aldi. ([#95](https://github.com/jero24112026/aanbiedingenwijzer/pull/95)), van Jelle
 - De app controleert de folder van Vomar nu zelf, elke ochtend, en laat acties weg die niet kloppen. ([#74](https://github.com/jero24112026/aanbiedingenwijzer/pull/74)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
