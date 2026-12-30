@@ -191,6 +191,15 @@ function zoekActies(soort, dag, t, pool) {
   return ZOEK.m.get(k);
 }
 
+// De gewone prijs van een product per winkel, omgerekend naar dezelfde verpakking. Ingevuld door js/schapprijs.js.
+let gewonePrijzen = () => ({});
+// De goedkoopste van deze winkels voor een product zonder actie. Blijft bij `thuis` als het nog geen 5 cent scheelt.
+function gewoonBij(gew, thuis, winkels) {
+  let best = thuis;
+  if (gew[thuis] > 0) for (const c of winkels) if (gew[c] > 0 && gew[c] < gew[best] - (best === thuis ? 0.045 : 0)) best = c;
+  return best;
+}
+
 function plan(doel = S.doel, dag = planDag()) {
   const vast = vastHier(near(false), near(true)),
     N = planWinkels(),
@@ -206,12 +215,19 @@ function plan(doel = S.doel, dag = planDag()) {
     // Zelf gekozen in de pop-up met acties (js/actiekeuze.js): geldt zolang die actie loopt en bij het product past.
     const ke = (S.kies || {})[norm(it.t)],
       eigen = (ke && m.find(o => actieKey(o) === ke)) || null;
-    return { it, by, m, eigen, sm: zoekActies("straks" + waar, dag, it.t, () => soonP) };
+    return { it, by, m, eigen, gew: gewonePrijzen(it.t, Object.keys(N)), sm: zoekActies("straks" + waar, dag, it.t, () => soonP) };
   });
   const moet = [...new Set(its.filter(x => x.eigen).map(x => x.eigen.ch))]; // hier kom je door je eigen keuze toch al
   const cand = [...new Set(its.flatMap(x => Object.keys(x.by)))].filter(
     c => !vast.includes(c) && !moet.includes(c) && reach.includes(c) && !pkMijd(N[c].b),
   );
+  // Wat de producten zonder actie bij deze winkels samen gewoon kosten. Kennen we de prijs bij een winkel niet,
+  // dan rekenen we met de hoogste die we wel kennen: een winkel wint nooit op een prijs die we niet weten.
+  const gewoonSom = (pick, l) =>
+    its.reduce((a, x, j) => {
+      const bekend = pick[j] ? [] : Object.values(x.gew);
+      return bekend.length ? a + Math.min(...l.map(c => x.gew[c] || Math.max(...bekend))) * x.it.q : a;
+    }, 0);
   const K = +S.max;
   let best = null;
   const evalC = sub => {
@@ -228,7 +244,8 @@ function plan(doel = S.doel, dag = planDag()) {
       if (o) sc -= kort(o, x.it.q);
     }
     if (!doel) for (const c of sub) sc += pkTelt(N[c]);
-    if (!best || sc < best.sc - 1e-9) best = { sc, sub: sub.slice(), mem, pick };
+    // Leveren de acties evenveel op, dan winnen de winkels waar de rest het goedkoopst is.
+    if (!best || sc < best.sc - 1e-9 || (sc < best.sc + 1e-9 && gewoonSom(pick, mem) < gewoonSom(best.pick, best.mem) - 0.045)) best = { sc, sub: sub.slice(), mem, pick };
   };
   const rec = (st, sub) => {
     evalC(sub);
@@ -256,10 +273,15 @@ function plan(doel = S.doel, dag = planDag()) {
       eigen = [vrij, dichtbij, vast].find(l => l.length);
     recDoel(doel === "snel" ? eigen : [...eigen, ...cand], 0, []);
   } else rec(0, []);
-  // Wat nergens in de actie is, haal je bij de vaste winkel waar je toch al het meeste haalt; anders bij de dichtstbijzijnde.
+  // Wat nergens in de actie is, haal je bij de vaste winkel waar je toch al het meeste haalt;
+  // anders bij de goedkoopste, en daarna de dichtstbijzijnde.
   const aantal = c => best.pick.filter(o => o && o.ch === c).length,
-    ver = c => (N[c] ? N[c].d : 1e9);
-  best.basis = vast.filter(c => best.mem.includes(c)).sort((a, b) => aantal(b) - aantal(a) || ver(a) - ver(b))[0];
+    ver = c => (N[c] ? N[c].d : 1e9),
+    som = c => r2(gewoonSom(best.pick, [c]));
+  best.basis = vast.filter(c => best.mem.includes(c)).sort((a, b) => aantal(b) - aantal(a) || (doel === "snel" ? 0 : som(a) - som(b)) || ver(a) - ver(b))[0];
+  // Kom je ook bij een andere winkel waar het gewoon goedkoper is, dan haal je het daar.
+  const route = [...new Set(best.pick.filter(Boolean).map(o => o.ch))];
+  best.gewoon = its.map(x => gewoonBij(x.gew, best.basis, route));
   const waits = [];
   its.forEach((x, j) => {
     if (!x.it.w || !x.sm.length) return;

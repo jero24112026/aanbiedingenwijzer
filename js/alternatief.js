@@ -286,10 +286,9 @@ const wegVan = key => {
   return w && w.d === TODAY ? w : null;
 };
 function wegToepassen(R) {
-  const B = R.best,
-    basis = B.basis;
+  const B = R.best;
   B.was = B.pick.slice();
-  B.waar = B.pick.map(o => (o ? o.ch : basis));
+  B.waar = B.pick.map((o, j) => (o ? o.ch : B.gewoon[j]));
   B.weg = R.its.map((x, j) => {
     const w = wegVan(norm(x.it.t));
     if (!w || !CHM[w.c]) return null;

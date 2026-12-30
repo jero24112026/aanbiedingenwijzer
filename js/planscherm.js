@@ -9,7 +9,7 @@ const dagNaam = d => (d === TODAY ? "vandaag" : datumVan(d).toLocaleDateString("
 // Wat een plan oplevert: korting, winkels waar je echt iets haalt, de hele rit en de tijd (schatting).
 function planTotaal(R) {
   const B = R.best,
-    w = [...new Set(B.waar || B.pick.map(o => (o ? o.ch : B.basis)))].filter(c => c && CHM[c]);
+    w = [...new Set(B.waar || B.pick.map((o, j) => (o ? o.ch : B.gewoon[j])))].filter(c => c && CHM[c]);
   let korting = 0;
   B.pick.forEach((o, j) => o && (korting += kort(o, R.its[j].it.q)));
   // Rondje van huis langs de winkels, steeds naar de dichtstbijzijnde.

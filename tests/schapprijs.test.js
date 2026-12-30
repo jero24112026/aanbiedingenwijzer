@@ -59,3 +59,16 @@ test("actie bij een andere winkel staat onder de gewone prijs, maar alleen als h
   assert.equal(plat(run('lijstPrijs(rij("boter", 1, A), null, "albert heijn")')), "≈ € 2,50 actie € 1,50 bij Dirk");
   assert.equal(plat(run('lijstPrijs(rij("boter", 1, actie("dirk", "Roomboter", "100 gram", "Actieprijs", 2, 1.5)), null, "albert heijn")')), "≈ € 2,50");
 });
+
+test("eieren zonder actie: Aldi goedkoper dan AH staat eronder, per ei vergeleken", () => {
+  run(`PROD.woorden["albert heijn"].eieren = [3, "AH Scharreleieren", "12 stuks", 3.39];
+  CHM.aldi = { n: "Aldi" };
+  SCHAPP.woorden.eieren = { aldi: [["Scharreleieren", "12 stuks", 3.29], ["Mega scharreleieren", "10 stuks", 3.99]], dirk: [["Scharreleieren", "30 stuks", 6.99]], hoogvliet: [["Scharreleieren", "10 stuks", 3.2]] };
+  gewoon = (t, l) => ({ ...rij(t, 2), gew: gewonePrijzen(t, l) });`);
+  const h = l => plat(run(`lijstPrijs(gewoon("eieren", ${JSON.stringify(l)}), null, "albert heijn")`));
+  assert.equal(h(["albert heijn", "aldi"]), "≈ € 6,78 goedkoper ≈ € 6,58 bij Aldi");
+  assert.match(run('PRIJSTXT.get("eieren")'), /goedkoper bij Aldi: ongeveer €\s6,58$/);
+  assert.equal(h(["albert heijn", "dirk"]), "≈ € 6,78"); // een tray van 30 is geen doos van 12
+  assert.equal(h(["albert heijn", "hoogvliet"]), "≈ € 6,78"); // 10 voor 3,20 is per ei duurder
+  assert.equal(h(["albert heijn"]), "≈ € 6,78"); // Aldi doet niet mee
+});

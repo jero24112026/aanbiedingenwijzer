@@ -189,3 +189,30 @@ test("is er niet: een klein voordeel is geen extra winkel waard als het ook op j
   assert.doesNotMatch(plan(), /Haal het bij Aldi/);
   assert.match(plan(), /Tip: in de actie bij Dirk/);
 });
+
+// Gewone prijzen: eieren zijn bij Aldi goedkoper dan bij AH, melk bij AH.
+const GEWOON = `PROD = { woorden: { "albert heijn": { eieren: [1, "AH Scharreleieren", "12 stuks", 3.39], melk: [2, "AH Halfvolle melk", "1 l", 0.8] } } };
+  SCHAPP = { op: {}, ook: {}, woorden: { eieren: { aldi: [["Scharreleieren", "12 stuks", 3.29]], jumbo: [["Scharreleieren", "12 stuks", 3.6]] }, melk: { aldi: [["Halfvolle melk", "1 l", 0.89]] } } };`;
+const waar = () => [...run("(() => { const R = plan(); wegToepassen(R); return R.best.waar; })()")];
+
+test("geen acties: het lijstje gaat naar de eigen winkel waar het gewoon het goedkoopst is", () => {
+  for (const vast of ['["albert heijn", "aldi"]', '["aldi", "albert heijn"]', '["lidl", "albert heijn", "aldi"]'])
+    for (const doel of ["", "deal", "balans"]) {
+      begin(["eieren"], `${GEWOON} S.vast = ${vast}; S.doel = "${doel}";`);
+      assert.deepEqual(waar(), ["aldi"], vast + doel);
+    }
+  begin(["eieren"], `${GEWOON} S.vast = ["albert heijn"]; S.doel = "deal";`);
+  assert.deepEqual(waar(), ["albert heijn"]); // Aldi is niet gekozen
+});
+
+test("kom je toch bij twee winkels, dan haal je een product zonder actie waar het goedkoopst is", () => {
+  begin(["kaas", "koffie", "eieren"], GEWOON);
+  assert.deepEqual(waar(), ["jumbo", "aldi", "aldi"]);
+  assert.match(plan(), /1 product heeft nu geen actie bij je vaste winkels: die haal je bij Aldi\./);
+});
+
+test("een gewone prijs is geen reden voor een extra winkel, wel voor een regel op het lijstje", () => {
+  begin(["kaas", "eieren"], `${GEWOON} S.doel = "deal";`);
+  assert.deepEqual(waar(), ["jumbo", "jumbo"]);
+  assert.match(tekst(run('(() => { const R = plan(); return lijstPrijs(R.its[1], null, "jumbo"); })()')), /goedkoper ≈ €\s3,29 bij Aldi/);
+});
