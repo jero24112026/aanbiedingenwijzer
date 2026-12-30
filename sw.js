@@ -11,6 +11,7 @@ const SCHIL = [
   "css/eten.css",
   "css/vragen.css",
   "css/vergelijk.css",
+  "css/kaart.css",
   "fonts/sora.woff2",
   "data/plaatsen.js",
   "js/basis.js",

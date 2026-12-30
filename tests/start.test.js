@@ -99,6 +99,7 @@ test("profiel: één tabblad tegelijk, en de voettekst alleen bij App", async ()
   a.run('tab("profiel")');
   assert.equal(dicht(), "pfWinkels pfApp voet");
   a.run('profielTab("winkels")');
+  assert.match(a.els.mijnKaarten.innerHTML, /data-kaart="|geen klantenkaart/);
   assert.equal(dicht(), "pfReis pfApp voet");
   a.run('profielTab("app")');
   assert.equal(dicht(), "pfReis pfWinkels");
@@ -121,6 +122,8 @@ test("elk tabblad, winkelmodus, klantenkaart, bestellen en vakantiestand openen 
   assert.match(a.els.plan.innerHTML, /data-kaart="jumbo"/);
   assert.match(a.els.plan.innerHTML, /data-weg="/);
   await a.run('winkelmodus("jumbo")');
+  assert.match(a.els.wmKaart.innerHTML, /Extra/);
+  assert.equal(a.els.wmKaart.hidden, false);
   a.els.wmUit.onclick();
   a.run('kaartOpen("jumbo")');
   assert.match(a.els.kaartInhoud.innerHTML, /Extra&#39;s-pas|Extra's-pas/);
@@ -233,6 +236,9 @@ test("vragenlijst: na het welkomstscherm, met controle per vraag, en daarna geen
   a.els.vrInhoud.querySelectorAll = () => [{ dataset: { vrw: "jumbo" } }, { dataset: { vrw: "lidl" } }];
   a.els.vrVerder.onclick();
   assert.deepEqual([...a.run("S.vast")], ["jumbo", "lidl"]);
+  assert.match(a.els.vrTel.textContent, /3 van 9/);
+  assert.match(a.els.vrInhoud.innerHTML, /data-kaart="jumbo"[\s\S]*data-kaart="lidl"/);
+  a.els.vrVerder.onclick();
   assert.doesNotMatch(a.els.vrInhoud.innerHTML, /parkeren/);
   a.run('S.mode = "auto"; vrTeken()');
   assert.match(a.els.vrInhoud.innerHTML, /Betaald parkeren vermijden/);

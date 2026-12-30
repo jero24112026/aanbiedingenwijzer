@@ -10,7 +10,7 @@ const lees = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const opslag = {},
   luister = {},
   elementen = {};
-const element = () => ({ addEventListener() {}, close() { this.open = false; }, showModal() { this.open = true; } });
+const element = id => ({ addEventListener(soort, f) { if (id === "kaartDlg" && soort === "click") luister.klik = f; }, close() { this.open = false; }, showModal() { this.open = true; } });
 const ctx = {
   PLAATSEN: "Utrecht,52.09,5.12,4",
   localStorage: {
@@ -19,7 +19,7 @@ const ctx = {
     removeItem: k => delete opslag[k],
   },
   document: {
-    getElementById: id => (elementen[id] = elementen[id] || element()),
+    getElementById: id => (elementen[id] = elementen[id] || element(id)),
     addEventListener: (soort, f) => (luister[soort] = f),
     querySelector: () => (elementen.kaartDlg.open ? elementen.kaartDlg : null),
   },
@@ -135,17 +135,59 @@ test("de kaart komt vanzelf als alles van de winkel is afgevinkt", () => {
   assert.match(elementen.kaartInhoud.innerHTML, /Bonuskaart[\s\S]*<svg/);
 });
 
-test("zonder kaart vraagt de app er één keer om, en niet bij Aldi of Lidl", () => {
+test("zonder kaart vraagt de app er één keer om, en niet bij Aldi", () => {
   assert.equal(vinkAf("jumbo"), true);
   assert.match(elementen.kaartInhoud.innerHTML, /toevoegen/);
   assert.equal(vinkAf("jumbo"), false);
-  assert.equal(vinkAf("lidl"), false);
+  assert.equal(vinkAf("aldi"), false);
   assert.equal(run('kaartKnop("aldi")'), "");
   run('kaartBewaar("etos", { geen: 1 })');
   assert.equal(vinkAf("etos"), false);
 });
 
+test("geen kaart: uitleg en een link naar de winkel, daarna invullen", () => {
+  const doe = d => luister.klik({ target: { closest: () => ({ dataset: { kaartdoe: d } }) } });
+  const h = () => elementen.kaartInhoud.innerHTML;
+  run('kaartBewaar("jumbo", null); kaartOpen("jumbo")');
+  assert.match(h(), /toevoegen/);
+  doe("geen");
+  assert.match(h(), /Nog geen Extra[\s\S]*href="https:\/\/www\.jumbo\.com\/extras" target="_blank" rel="noopener noreferrer"/);
+  assert.equal(elementen.kaartDlg.open, true);
+  doe("aanvraag"); // de website opent; terug in de app staat het invullen klaar
+  assert.match(h(), /toevoegen[\s\S]*id="kaartNr"/);
+  doe("geen"); // de tweede keer gewoon dicht
+  assert.equal(elementen.kaartDlg.open, false);
+  assert.equal(run('kaartLees("jumbo").geen'), 1);
+});
+
+test("Lidl Plus: alleen onthouden dat je het hebt, geen code bewaren", () => {
+  const doe = d => luister.klik({ target: { closest: () => ({ dataset: { kaartdoe: d } }) } });
+  assert.equal(vinkAf("lidl"), true);
+  assert.match(elementen.kaartInhoud.innerHTML, /Nog geen Lidl Plus/);
+  assert.doesNotMatch(elementen.kaartInhoud.innerHTML, /kaartNr|kaartFoto/);
+  doe("app");
+  assert.match(elementen.kaartInhoud.innerHTML, /coupons/);
+  assert.equal(run('JSON.stringify(kaartLees("lidl"))'), '{"app":1}');
+  doe("geen");
+  assert.equal(elementen.kaartDlg.open, false);
+  assert.equal(vinkAf("lidl"), false);
+});
+
+test("mijn klantenkaarten: de bekende kaarten van je vaste winkels, en wat je zelf toevoegde", () => {
+  delete opslag["aanbiedingenwijzer.kaarten"];
+  run('S.vast = ["jumbo", "aldi", "lidl"]; kaartBewaar("lidl", { app: 1 }); kaartBewaar("jumbo", null); kaartBewaar("etos", { nr: "12345678" })');
+  assert.equal(run("kaartWinkels().join()"), "jumbo,lidl,etos");
+  const h = run("kaartRijen()");
+  assert.match(h, /Nog niet ingevuld[\s\S]*data-geen="1"/);
+  assert.match(h, /In de app van Lidl/);
+  run('kaartBewaar("lidl", null)');
+  assert.match(run("kaartRijen()"), /data-kaart="lidl" data-app="1">Ik heb hem/);
+  run('S.vast = ["aldi"]; kaartBewaar("lidl", null); kaartBewaar("etos", null)');
+  assert.equal(run("kaartRijen()"), "");
+});
+
 test("kaarten blijven op het toestel en worden mee gewist", () => {
+  run('kaartBewaar("albert heijn", { nr: "4006381333931" })');
   assert.ok("aanbiedingenwijzer.kaarten" in opslag);
   assert.doesNotMatch(lees("js/account.js") + lees("js/profiel.js"), /kaarten|kaartLees/);
   run('kaartBewaar("albert heijn", null)');

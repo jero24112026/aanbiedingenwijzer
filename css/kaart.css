@@ -1,0 +1,11 @@
+/* Klantenkaarten: de lijst in het profiel en de vragenlijst, het aanvragen en de grote knop in de winkelmodus.
+   Het venster met de streepjescode zelf staat in css/app.css. */
+.kaartrij{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.kaartrij>span{flex:1 1 150px}.kaartrij b,.kaartrij small{display:block}.kaartrij small{font-size:14px;color:var(--mute)}
+.kaartrij .cp{min-height:44px;white-space:nowrap}
+#kaartDlg ol,#kaartDlg ul{padding-left:22px;line-height:1.5}#kaartDlg li{margin:6px 0}
+#kaartDlg a.start{display:grid;place-items:center;min-height:50px;text-align:center;text-decoration:none}
+#kaartDlg .kaartkies .cp{min-height:50px;font-weight:700}
+/* Linksonder; rechtsonder is voor Prijs vergelijken */
+.wmbar #wmKaart:not([hidden]){position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 22px;border-radius:28px;background:var(--acc);color:var(--on);font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+body.wm #winkels{padding-bottom:calc(96px + env(safe-area-inset-bottom))}

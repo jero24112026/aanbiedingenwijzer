@@ -145,6 +145,7 @@ test("scherm: het plan toont beide vaste winkels en het keuzevak heeft beide aan
     tipsNaPlan() {},
     laterTekenen() {},
     kaartKnop: () => "",
+    kaartenTonen() {},
     gangKnop: () => "",
     gangSorteer: r => r,
     plattegrondHtml: () => "",

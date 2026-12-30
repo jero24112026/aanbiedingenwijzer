@@ -2,9 +2,17 @@
 // De kaarten staan alleen op dit toestel, onder aanbiedingenwijzer.kaarten. Ze zitten bewust niet in S,
 // zodat ze ook met een account nooit naar de server gaan.
 "use strict";
-const KAARTNAAM = { "albert heijn": "Bonuskaart", jumbo: "Extra's-pas" };
-// Aldi heeft geen klantenkaart; Lidl Plus gebruikt een wisselende code die alleen de eigen app kan tonen.
-const ZONDERKAART = ["aldi", "lidl"];
+const KAARTNAAM = { "albert heijn": "Bonuskaart", jumbo: "Extra's-pas", lidl: "Lidl Plus" };
+const ZONDERKAART = ["aldi"]; // Aldi heeft geen klantenkaart
+// Waar je een kaart aanvraagt. De pagina opent pas na een tik; de app kan niet zien wat je daar invult.
+const KAARTVRAAG = {
+  "albert heijn": { url: "https://www.ah.nl/mijn/inschrijven/invullen", waarom: "Voor de meeste bonusacties heb je hem nodig.", daarna: "Open je Bonuskaart in de app van Albert Heijn en maak een schermafdruk, of kopieer het nummer." },
+  jumbo: { url: "https://www.jumbo.com/extras", waarom: "Hiermee spaar je punten.", daarna: "Open je pas in de app van Jumbo en maak een schermafdruk. Een pas van de servicebalie kun je scannen." },
+  lidl: { url: "https://www.lidl.nl/c/lidl-plus/s10008463", waarom: "Sommige acties gelden alleen met de app Lidl Plus.", daarna: "Zet de app Lidl Plus op je telefoon en maak daar je account." },
+};
+// Lidl Plus zit in de eigen app van Lidl. Of een kopie van die code blijft werken is niet zeker, en coupons moet je toch
+// daar aanzetten. We onthouden dus alleen dat je hem hebt ({ app: 1 }) en helpen je er op het goede moment aan herinneren.
+const inEigenApp = c => c === "lidl";
 const kaartNaam = c => KAARTNAAM[c] || "Klantenkaart";
 const kaartLees = c => lees("kaarten", {})[c];
 function kaartBewaar(c, k) {
@@ -59,6 +67,25 @@ function streepjes(nr, soort) {
 }
 
 // --- Het venster ---
+const kaartTonen = (k, naam, winkel, melding) =>
+  `<h2>${naam}</h2><p class="hint">${winkel}: laat deze code scannen bij de kassa of met de handscanner.</p>${melding ? `<p class="kaartmeld" role="status">${esc(melding)}</p>` : ""}
+        <div class="kaartvlak">${k.foto ? `<img src="${esc(k.foto)}" alt="${naam}">` : `${streepjes(k.nr, k.soort)}<b>${esc(k.nr)}</b>`}</div>
+        <p class="knoppen"><button class="start" data-kaartdoe="sluit">Klaar</button><button class="cp" data-kaartdoe="wijzig">Wijzigen</button><button class="cp gevaar" data-kaartdoe="weg">Verwijderen</button></p>`;
+const kaartInApp = () =>
+  `<h2>Lidl Plus</h2><p>Open de app Lidl Plus en laat daar je kaart scannen bij de kassa.</p>
+        <ul><li>Zet je coupons in die app aan voordat je afrekent. Anders tellen ze niet mee.</li><li>Werkt de app even niet? Noem bij de kassa het mobiele nummer waarmee je je hebt aangemeld.</li></ul>
+        <p class="hint">Deze kaart kan niet in Mazzelkar staan, want hij hoort bij de app van Lidl.</p>
+        <p class="knoppen"><button class="start" data-kaartdoe="sluit">Klaar</button><button class="cp" data-kaartdoe="geen">Ik heb geen Lidl Plus</button></p>`;
+// Nog geen kaart: uitleg en de weg naar de winkel zelf.
+function kaartAanvraag(c, naam, winkel) {
+  const v = KAARTVRAAG[c],
+    app = inEigenApp(c);
+  return `<h2>Nog geen ${naam}?</h2><p>${v.waarom} Aanmelden is gratis en gaat via ${winkel} zelf.</p>
+        <ol><li>Tik op Aanvragen. De website van ${winkel} opent.</li><li>${v.daarna}</li><li>Kom hier terug en ${app ? "tik op Ik heb hem al" : "zet je kaart erin"}.</li></ol>
+        <p class="kaartkies"><a class="start" href="${v.url}" target="_blank" rel="noopener noreferrer" data-kaartdoe="aanvraag">Aanvragen bij ${winkel}</a><button class="cp" data-kaartdoe="${app ? "app" : "wijzig"}">Ik heb hem al</button></p>
+        <p class="hint">Mazzelkar ziet niet wat je op die website invult.</p>
+        <p class="knoppen"><button class="lbtn" data-kaartdoe="geen">Nu niet</button></p>`;
+}
 let kaartWinkel = null,
   kaartTwijfel = "";
 const KAART_OK = "Kaart overgenomen. Klopt het nummer met dat op je kaart?";
@@ -71,10 +98,12 @@ function kaartOpen(c, wijzig, melding) {
   kaartWinkel = c;
   kaartTwijfel = "";
   $("kaartInhoud").innerHTML =
-    k && !k.geen && !wijzig
-      ? `<h2>${naam}</h2><p class="hint">${winkel}: laat deze code scannen bij de kassa.</p>${melding ? `<p class="kaartmeld" role="status">${esc(melding)}</p>` : ""}
-        <div class="kaartvlak">${k.foto ? `<img src="${esc(k.foto)}" alt="${naam}">` : `${streepjes(k.nr, k.soort)}<b>${esc(k.nr)}</b>`}</div>
-        <p class="knoppen"><button class="start" data-kaartdoe="sluit">Klaar</button><button class="cp" data-kaartdoe="wijzig">Wijzigen</button><button class="cp gevaar" data-kaartdoe="weg">Verwijderen</button></p>`
+    k && k.app
+      ? kaartInApp()
+      : k && !k.geen && !wijzig
+      ? kaartTonen(k, naam, winkel, melding)
+      : KAARTVRAAG[c] && (inEigenApp(c) || (k && !wijzig))
+      ? kaartAanvraag(c, naam, winkel)
       : `<h2>${naam} toevoegen</h2><p class="hint">${winkel}: neem je kaart één keer over. Daarna staat hij klaar bij het afrekenen. Hij blijft alleen op dit toestel.</p>
         <p class="hint fotolet">Let op: je bent zelf verantwoordelijk voor wat er op je foto staat. Zorg dat er geen onnodige of persoonlijke informatie in beeld is, want de app leest alles wat zichtbaar is.</p>
         <p class="kaartkies"><button class="start" data-kaartdoe="scan">Kaart scannen</button><label class="cp">Schermafdruk of foto kiezen<input id="kaartFoto" type="file" accept="image/*"></label></p>
@@ -136,9 +165,19 @@ $("kaartDlg").addEventListener("click", e => {
   if (doe === "bewaar") kaartNummer();
   else if (doe === "scan") kaartScan();
   else if (doe === "wijzig") kaartOpen(kaartWinkel, true);
-  else if (doe) {
+  else if (doe === "app") kaartOpslaan({ app: 1 });
+  else if (doe === "aanvraag") {
+    // De link opent zelf een nieuw tabblad. Als je terugkomt, staat het invullen klaar.
+    const c = kaartWinkel;
+    if (!inEigenApp(c)) setTimeout(() => $("kaartDlg").open && kaartWinkel === c && kaartOpen(c, true), 500);
+  } else if (doe) {
+    const k = kaartLees(kaartWinkel);
     if (doe === "weg") kaartBewaar(kaartWinkel, null);
-    if (doe === "geen") kaartBewaar(kaartWinkel, { geen: 1 });
+    if (doe === "geen") {
+      kaartBewaar(kaartWinkel, { geen: 1 });
+      // Voor het eerst "geen kaart": laat zien hoe je er een krijgt. Daarna is "Nu niet" gewoon dicht.
+      if (!k && KAARTVRAAG[kaartWinkel] && !inEigenApp(kaartWinkel)) return kaartOpen(kaartWinkel);
+    }
     $("kaartDlg").close();
   }
 });
@@ -148,13 +187,39 @@ $("kaartDlg").addEventListener("keydown", e => {
 $("kaartDlg").addEventListener("change", e => {
   if (e.target.id === "kaartFoto" && e.target.files[0]) kaartFoto(e.target.files[0]);
 });
-$("kaartDlg").addEventListener("close", cameraUit);
+$("kaartDlg").addEventListener("close", () => {
+  cameraUit();
+  kaartenTonen();
+});
 $("kaartSluit").onclick = () => $("kaartDlg").close();
 $("wmKaart").onclick = () => kaartOpen(WM);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-kaart]");
-  if (b) kaartOpen(b.dataset.kaart);
+  if (!b) return;
+  if (b.dataset.geen) kaartBewaar(b.dataset.kaart, { geen: 1 });
+  if (b.dataset.app) kaartBewaar(b.dataset.kaart, { app: 1 });
+  kaartOpen(b.dataset.kaart);
 });
+
+// --- Mijn klantenkaarten: in het profiel bij Winkels en in de vragenlijst ---
+// Van je vaste winkels de kaarten die we kennen, en alles wat je al hebt toegevoegd.
+function kaartWinkels() {
+  const alle = lees("kaarten", {});
+  return [...new Set([...Object.keys(KAARTVRAAG).filter(c => S.vast.includes(c)), ...Object.keys(alle).filter(c => !alle[c].geen)])];
+}
+function kaartRijen() {
+  return kaartWinkels()
+    .map(c => {
+      const k = kaartLees(c),
+        heeft = k && !k.geen;
+      return `<div class="kaartrij"><span><b>${esc(kaartNaam(c))}</b><small>${esc(CHM[c] ? CHM[c].n : c)} · ${heeft ? (k.app ? "In de app van Lidl" : "Staat klaar") : k ? "Geen kaart" : "Nog niet ingevuld"}</small></span>${heeft ? `<button type="button" class="cp" data-kaart="${esc(c)}">Tonen</button>` : k ? `<button type="button" class="cp" data-kaart="${esc(c)}">Aanvragen</button>` : `<button type="button" class="cp" data-kaart="${esc(c)}"${inEigenApp(c) ? ' data-app="1"' : ""}>Ik heb hem</button><button type="button" class="cp" data-kaart="${esc(c)}" data-geen="1">Geen kaart</button>`}</div>`;
+    })
+    .join("");
+}
+function kaartenTonen() {
+  $("mijnKaarten").innerHTML = kaartRijen() || '<p class="hint">Je vaste winkels hebben geen klantenkaart die we kennen.</p>';
+  if ($("vragenDlg").open) vrTeken();
+}
 
 // --- Vanzelf: het laatste product van een winkel is afgevinkt, dus nu ga je betalen ---
 const allesAf = vakjes => vakjes.length > 0 && vakjes.every(v => v.checked);

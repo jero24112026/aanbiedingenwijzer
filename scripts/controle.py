@@ -16,9 +16,10 @@ MAX_KB = 40
 
 # Domeinen die de app wel mag noemen (alleen als tekst of link, niet om iets te laden).
 # AH en Jumbo: links van "Online bestellen", die pas openen als de gebruiker erop tikt.
+# Lidl: de link naar Lidl Plus bij de klantenkaarten (js/klantenkaart.js), ook pas na een tik.
 # Google Agenda en Outlook: knoppen om het weekmenu te koppelen (js/agenda.js), ook pas na een tik.
 # Open Food Facts en de licentie: de bronvermelding in de voettekst, verplicht bij data/voeding.json.
-TOEGESTAAN: set[str] = {"www.ah.nl", "www.jumbo.com", "calendar.google.com", "outlook.live.com",
+TOEGESTAAN: set[str] = {"www.ah.nl", "www.jumbo.com", "www.lidl.nl", "calendar.google.com", "outlook.live.com",
                         "openfoodfacts.org", "opendatacommons.org"}
 # Het eigen Supabase-project (inloggen en pakketten, zie js/account.js). Niets anders.
 # En het eigen programma bij Cloudflare dat handgeschreven briefjes leest (js/handschrift.js).
