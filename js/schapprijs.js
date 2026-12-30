@@ -54,6 +54,36 @@ function schapProduct(t, c) {
 // Van Lidl en een paar andere winkels zijn er geen gewone prijzen: dan de prijs van AH of Jumbo, met de naam erbij.
 const richtProduct = (t, c) => schapProduct(t, c) || webProduct(t, "albert heijn") || webProduct(t, "jumbo");
 
+// De gewone prijs per winkel voor dezelfde hoeveelheid als bij AH of Jumbo: 10 eieren tellen als de prijs voor 12.
+// Een veel grotere of kleinere verpakking, of een prijs onder de helft, is niet hetzelfde product en telt niet mee.
+// Winkels waarvan we de prijs niet kennen, staan er niet in.
+let GEWOON_PER = { p: null, s: null, m: new Map() };
+gewonePrijzen = (t, winkels) => {
+  if (!SCHAPP) return {};
+  if (GEWOON_PER.p !== PROD || GEWOON_PER.s !== SCHAPP || GEWOON_PER.m.size > 2000) GEWOON_PER = { p: PROD, s: SCHAPP, m: new Map() };
+  const k = winkels.slice().sort().join() + "|" + norm(t);
+  if (GEWOON_PER.m.has(k)) return GEWOON_PER.m.get(k);
+  const uit = {},
+    ref = webProduct(t, "albert heijn") || webProduct(t, "jumbo"),
+    m = ref && inhoudVan(ref, t);
+  if (m)
+    for (const c of winkels) {
+      const p = schapProduct(t, c),
+        x = p && inhoudVan(p, t),
+        f = x && x.u === m.u ? x.v / m.v : 0;
+      if (f >= 0.75 && f <= 1.5 && p.p / f >= ref.p / 2) uit[c] = p.p / f;
+    }
+  GEWOON_PER.m.set(k, uit);
+  return uit;
+};
+// Een winkel uit je plan waar het product zonder actie goedkoper is dan p bij winkel c, of null.
+function gewoonElders(x, c, p) {
+  const gew = x.gew || {},
+    z = gewoonBij(gew, c, Object.keys(gew)),
+    q = z !== c && p && schapProduct(x.it.t, z);
+  return q && q.p < p.p ? q : null;
+}
+
 // Is de actie echt voordeliger dan het gewone product? Per kilo, liter of stuk als we dat weten.
 function actieLager(t, o, p) {
   if (!o.e.p || o.v) return false;
@@ -83,8 +113,9 @@ function lijstPrijs(x, o, c) {
   }
   const p = richtProduct(t, c),
     e = actieElders(x, c, p),
-    k = e && kost(e, q);
-  const woord = [p && `ongeveer ${eur(r2(p.p * q))} bij ${CHM[p.ch].n}`, e && `in de aanbieding bij ${CHM[e.ch].n} voor ${eur(k.som)}${k.pak > q ? ` (pak er ${k.pak})` : ""}`].filter(Boolean);
+    k = e && kost(e, q),
+    g = e ? null : gewoonElders(x, c, p);
+  const woord = [p && `ongeveer ${eur(r2(p.p * q))} bij ${CHM[p.ch].n}`, e && `in de aanbieding bij ${CHM[e.ch].n} voor ${eur(k.som)}${k.pak > q ? ` (pak er ${k.pak})` : ""}`, g && `goedkoper bij ${CHM[g.ch].n}: ongeveer ${eur(r2(g.p * q))}`].filter(Boolean);
   if (woord.length) PRIJSTXT.set(norm(t), woord.join(", "));
-  return gewoonHtml(x.it, c) + (e ? `<small>actie ${eur(k.som)}</small><small>bij ${esc(CHM[e.ch].n)}</small>${k.pak > q ? `<small>pak er ${k.pak}</small>` : ""}` : "");
+  return gewoonHtml(x.it, c) + (e ? `<small>actie ${eur(k.som)}</small><small>bij ${esc(CHM[e.ch].n)}</small>${k.pak > q ? `<small>pak er ${k.pak}</small>` : ""}` : "") + (g ? `<small>goedkoper ≈ ${eur(r2(g.p * q))}</small><small>bij ${esc(CHM[g.ch].n)}</small>` : "");
 }
