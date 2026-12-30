@@ -141,36 +141,17 @@ function showSug() {
     sug = [];
     return;
   }
-  const tk = norm(v).split(" ").filter(Boolean),
-    sc = o => {
-      const n = norm(o.n);
-      let s = mq(tk, o) * 3;
-      for (const t of tk) if (n.startsWith(t)) s += 3;
-      return s + (isNow(o) ? 1 : 0) - n.length / 60;
-    };
-  const N = planWinkels();
-  const ms = matches(
-    v,
-    OFF.filter(o => (isNow(o) || isSoon(o)) && o.ch in N),
-  ).sort((a, b) => sc(b) - sc(a));
-  const seen = new Set(),
-    best = [];
-  for (const o of ms) {
-    const k = norm(o.n);
-    if (!seen.has(k) && k !== norm(v)) {
-      seen.add(k);
-      best.push(o);
-    }
-    if (best.length > 5) break;
-  }
+  const woorden = woordTips(v, 3),
+    best = actieTips(v, 6 - woorden.length).filter(o => !woorden.some(w => norm(w) === norm(o.n)));
   // Wat je typt staat bovenaan, zodat Enter jouw woord toevoegt en niet een actie die er op lijkt.
   const vraag = onduidelijk(v);
-  sug = [v, ...best.map(o => o.n)];
+  sug = [v, ...woorden, ...best.map(o => o.n)];
   si = 0;
   box.innerHTML = sug
     .map((s, i) => {
-      const o = best[i - 1];
-      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(actieNaam(o)) : "“" + esc(s) + "”"}</span><small>${!o && vraag ? "kies daarna welke soort" : o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) + (o.e.p ? " · " + esc(eur(o.e.p)) + (o.e.n > 1 ? " p.st." : "") : "") : "alle acties met dit woord"}</small></button>`;
+      const o = best[i - 1 - woorden.length],
+        woord = i && !o;
+      return `<button data-s="${i}" class="${i === si ? "on" : ""}"><span>${o ? esc(actieNaam(o)) : woord ? esc(s) : "“" + esc(s) + "”"}</span><small>${woord ? "" : !o && vraag ? "kies daarna welke soort" : o ? esc(CHM[o.ch].n) + (maat(o) ? " · " + esc(maat(o)) : "") + " · " + esc(o.d) + (o.e.p ? " · " + esc(eur(o.e.p)) + (o.e.n > 1 ? " p.st." : "") : "") : "alle acties met dit woord"}</small></button>`;
     })
     .join("");
   box.hidden = false;

@@ -110,6 +110,18 @@ function ingZoek(w) {
   return a && { ...a, w };
 }
 
+// De soort uit data/varianten.json die in de regel staat, zonder de hoeveelheid ervoor; anders null.
+function ingSoort(tekst) {
+  if (typeof variantLezen !== "function" || !VAR.producten.length) return null;
+  const w = ingWoorden(tekst.replace(/\([^)]*\)?/g, " ").replace(/\s*[x×]\s*\d{1,2}\s*$/i, ""));
+  for (let i = 0; i < Math.min(4, w.length); i++) {
+    const t = w.slice(i).map(x => x.o).join(" ").toLowerCase(),
+      v = variantLezen(t);
+    if (v.o || (v.g && v.e.length)) return t;
+  }
+  return null;
+}
+
 // Eén stukje van een regel: { p, naam, soort, maat } of null. Zonder hoeveelheid is soort "".
 function ingStuk(tekst) {
   const haakjes = (tekst.match(/\(([^)]*)\)?/) || [])[1] || "";
@@ -175,6 +187,8 @@ function ingStuk(tekst) {
     const ervoor = ingLos(z.w.slice(0, z.i)).filter(x => x.v == null && x.n.length > 2);
     naam = ervoor.length && ervoor.length < 3 ? [...ervoor, ...z.w.slice(z.i, z.i + z.n)].map(x => x.o).join(" ").toLowerCase() : z.p.t;
   } else naam = schoon.map(x => x.o).join(" ");
+  // Een regel van een lijstje die al een soort noemt, houdt die: "geraspte jonge kaas 48+" wordt niet "geraspte kaas".
+  if (!eenheid || eenheid[0] === "pak") naam = ingSoort(tekst) || naam;
   return { p: z ? z.p : null, naam: naam.replace(/halfomhalf ?/i, "half om half "), maat, eenheid };
 }
 
@@ -218,6 +232,8 @@ function ingRegel(regel) {
       if (leen && leen.p) r[0] = leen;
     }
     if (r.length > 1 && !r.every(x => x && x.p)) r = [ingStuk(keus[0])];
+    // "Tonijn in water" is een eigen soort; dan hoort het stuk na "in" er wel bij.
+    if (r.length === 1 && !keus[1] && kort !== ingSchoon(deel) && r[0] && (!r[0].eenheid || r[0].eenheid[0] === "pak")) r[0].naam = ingSoort(deel) || r[0].naam;
     for (let x of r) {
       if (x && !x.p && !x.leeg && keus[1]) {
         // "zonnebloem- of olijfolie": het eerste woord is maar half.
