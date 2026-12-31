@@ -85,6 +85,7 @@ Sinds jouw laatste upload (31 dec 2026 05:25) heeft Martijn niets nieuws live ge
 
 ## Nog niet live
 
+- De nieuwe folder van Lidl wordt ook rond de jaarwisseling vanzelf gevonden. ([#97](https://github.com/jero24112026/aanbiedingenwijzer/pull/97)), van Jelle
 - De app controleert de folder van Vomar nu zelf, elke ochtend, en laat acties weg die niet kloppen. ([#74](https://github.com/jero24112026/aanbiedingenwijzer/pull/74)), van Jelle
 - Per winkel zit er nu een schakelaar achter de schermen: zet je een winkel uit, dan verdwijnen zijn acties en prijzen uit de app. ([#54](https://github.com/jero24112026/aanbiedingenwijzer/pull/54)), van Jelle
 - Groothandels Makro, Sligro en Hanos, alleen voor wie een pas heeft. ([#29](https://github.com/jero24112026/aanbiedingenwijzer/pull/29)), van Jelle
