@@ -1,9 +1,17 @@
 {
  "laatste": {
-  "Jelle": "2026-12-30T19:39:43Z",
+  "Jelle": "2026-12-31T04:25:29Z",
   "Martijn": "2026-12-21T22:31:26Z"
  },
  "live": [
+  {
+   "nr": 96,
+   "wie": "Jelle",
+   "titel": "Lidl: folder van 4 t/m 10 januari",
+   "tekst": "De acties uit de Lidl-folder van 4 t/m 10 januari staan in de app.",
+   "link": "https://github.com/jero24112026/aanbiedingenwijzer/pull/96",
+   "op": "2026-12-31T04:25:29Z"
+  },
   {
    "nr": 95,
    "wie": "Jelle",

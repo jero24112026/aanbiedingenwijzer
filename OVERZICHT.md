@@ -8,6 +8,7 @@ Makkelijker lezen, met een keuze wie je bent: [logboek](https://jero24112026.git
 
 Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
+- De acties uit de Lidl-folder van 4 t/m 10 januari staan in de app. ([#96](https://github.com/jero24112026/aanbiedingenwijzer/pull/96))
 - Is een product nergens in de actie, dan kijkt de app nu ook welke van je eigen winkels gewoon het goedkoopst is, zoals eieren bij Aldi. ([#95](https://github.com/jero24112026/aanbiedingenwijzer/pull/95))
 - In Eten zoek je nu een gerecht op ingrediënt, kies je per soort zoals stamppot of Italiaans, wis je een dag met één tik en zie je ook het goedkopere huismerk. ([#88](https://github.com/jero24112026/aanbiedingenwijzer/pull/88))
 - Na het invoeren van een lijstje vraagt de app per product één voor één welke soort je bedoelt, met meer keuzes (zoals jonge 48+ geraspte kaas) en een veld waarin je zelf typt en suggesties krijgt. ([#93](https://github.com/jero24112026/aanbiedingenwijzer/pull/93))
@@ -80,7 +81,7 @@ Sinds jouw laatste upload (21 dec 2026 23:31) heeft Jelle dit live gezet:
 
 ## Voor Jelle: nieuw van Martijn
 
-Sinds jouw laatste upload (30 dec 2026 20:39) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
+Sinds jouw laatste upload (31 dec 2026 05:25) heeft Martijn niets nieuws live gezet. Eerdere wijzigingen staan onderaan.
 
 ## Nog niet live
 
