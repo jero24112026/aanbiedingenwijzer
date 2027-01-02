@@ -1,6 +1,7 @@
 """Test van de gelezen Lidl-folder: keuren, omzetten en samenvoegen met lidl.nl."""
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -58,6 +59,26 @@ class Samenvoegen(unittest.TestCase):
     def test_ander_product_of_zonder_lidl_plus_blijft_apart(self):
         for s in (self.site("Hummus", 0.99), self.site("Wasa", 0.89), self.site("Wasa", 0.99, "Actieprijs")):
             self.assertEqual(len(L.voeg_samen([s], [L.actie(WASA, TOT)])), 2)
+
+
+class Ophalen(unittest.TestCase):
+    def haal(self, vandaag, **folders):
+        """Welke folder er gekozen wordt; folders is naam -> (eerste dag, laatste dag)."""
+        def _json(slug):
+            if dagen := folders.get(slug.replace("-", "_")):
+                return {"title": "", "offerStartDate": dagen[0], "offerEndDate": dagen[1], "pages": []}
+        with tempfile.TemporaryDirectory() as m, mock.patch.object(L, "today", lambda: vandaag), \
+                mock.patch.object(L, "_json", _json), mock.patch("builtins.print") as uit:
+            L.haal(Path(m))
+        return uit.call_args[0][0].split(":")[0]
+
+    def test_week_1_heet_bij_lidl_naar_het_oude_jaar(self):
+        self.assertEqual(self.haal("2026-12-31", hah_wk53_2026=("2026-12-28", "2027-01-03"),
+                                   hah_wk1_2026=("2027-01-04", "2027-01-10")), "hah-wk1-2026")
+
+    def test_folder_van_vorig_jaar_telt_niet(self):
+        self.assertEqual(self.haal("2027-03-04", hah_wk9_2027=("2027-03-01", "2027-03-07"),
+                                   hah_wk10_2026=("2026-03-02", "2026-03-08")), "hah-wk9-2027")
 
 
 if __name__ == "__main__":

@@ -111,8 +111,9 @@ def haal(doel: Path) -> None:
     nu = dt.date.fromisoformat(today())
     for dag in (nu + dt.timedelta(7), nu):
         jaar, week, _ = dag.isocalendar()
-        for slug in dict.fromkeys((f"hah-wk{week}-{jaar}", f"hah-wk{week:02}-{jaar}")):
-            if folder := _json(slug):
+        # Lidl vergist zich rond de jaarwisseling in het jaar: week 1 van 2027 heet daar hah-wk1-2026.
+        for slug in (f"hah-wk{w}-{j}" for j in (jaar, jaar - 1) for w in dict.fromkeys((week, f"{week:02}"))):
+            if (folder := _json(slug)) and folder["offerStartDate"] <= dag.isoformat() <= folder["offerEndDate"]:
                 doel.mkdir(parents=True, exist_ok=True)
                 with ThreadPoolExecutor(4) as pool:
                     list(pool.map(lambda pagina: _bewaar(pagina, doel), folder["pages"]))
